@@ -500,10 +500,17 @@ def run(week_key=None):
                     f"was added. Re-apply overrides to data/events/<week>_all.json and regenerate "
                     f"before posting (do NOT just re-run preflight)")
             elif any(v in low for v in _varies) and not has_override_for(nm, d):
+                # The check is scoped by the EVENT's month (has_override_for reads
+                # d[:7]); the message must name that month too. It used to print the
+                # post's Monday month, so W49 (Mon Nov 30, events in December) said
+                # "no confirmed venue for 2026-11" and invited a fake November entry
+                # that could never clear the block (2026-11-30).
+                _ev_month = d[:7] if re.match(r"^\d{4}-\d{2}", d or "") else monday.strftime('%Y-%m')
                 errors.append(
                     f"[venue] featured/EOTW '{nm}' rotates venue monthly and has NO confirmed "
-                    f"venue for {monday.strftime('%Y-%m')} -- add an entry to data/venue_overrides.json "
-                    f"(match + month + venue) before posting (its scraped venue is likely stale)")
+                    f"venue for {_ev_month} (the event's month, {d or 'no date'}) -- add an entry "
+                    f"to data/venue_overrides.json (match + month + venue) before posting (its "
+                    f"scraped venue is likely stale)")
             elif e.get("resurfaced_from_upcoming") or e.get("from_upcoming_ledger"):
                 warnings.append(
                     f"[venue] featured '{nm}' was resurfaced from the upcoming ledger; its venue "
