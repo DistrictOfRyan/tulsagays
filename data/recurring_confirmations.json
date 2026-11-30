@@ -188,12 +188,12 @@
       "note": ""
     },
     "relationships outside the box": {
-      "status": "active",
+      "status": "paused",
       "last_verified": "2026-08-03",
       "verified_venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "verified_by": "seed-baseline",
       "verified_through": null,
-      "note": ""
+      "note": "Paused 2026-11-30 (W49 unblock session): okeq.org/event-calendar/ shows no session in Nov or Dec 2026 (read via the calendar's simcal month grid), https://okeq.org/okeq-events/relationships-outside-the-box is HTTP 404, and the last listing found anywhere is OKEQ's 2026-03-05 entry (Rainbow Library, 'Not an Oklahomans for Equality Program'). The 2026-08-03 stamp was seed-baseline, never a source read. Set back to active only with a dated listing from the group or OKEQ."
     },
     "monday movie night": {
       "status": "active",
@@ -229,11 +229,11 @@
     },
     "friday happy hour at tulsa eagle": {
       "status": "active",
-      "last_verified": "2026-09-09",
+      "last_verified": "2026-11-30",
       "verified_venue": "Tulsa Eagle, 1338 E 3rd St",
-      "verified_by": "human:session-2026-09-09-ig-post-read",
+      "verified_by": "human:session-2026-11-30-ig-post-read",
       "verified_through": null,
-      "note": "Venue's own IG, 2 weeks: 2026-08-28 /p/Dcl2rmMlXMC/ + 2026-09-04 /p/Dc34PLCAcU7/. The 10pm Friday party name varies and is NOT listed."
+      "note": "Venue's own IG, 2 weeks: 2026-08-28 /p/Dcl2rmMlXMC/ + 2026-09-04 /p/Dc34PLCAcU7/. The 10pm Friday party name varies and is NOT listed. Re-confirmed 2026-11-30 from the venue's own IG: /p/DfaNHM6lMbD/ (2026-11-06) 'ISAAC opens today 2 for Friday Happy Hour!' and /p/Df-QNh9ufvt/ (2026-11-20) 'Friday HappyHour $4 Imports until 8PM'."
     },
     "rainbow reconstruction: queer study & support group": {
       "status": "active",

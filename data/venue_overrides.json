@@ -69,6 +69,22 @@
       "date": "2026-10-03",
       "venue": "George E. Francis Riverview Park, 700 S Main St, Miami, OK 74354",
       "note": "OKEQ's calendar had defaulted this to its own Tulsa building address (Dennis R. Neill Equality Center) -- the same default-address bug class as QWC/HHHH/Twisted Arts/Broadway Clubhouse above. Confirmed 2026-09-28 by fetching the event's own Facebook page directly (facebookexternalhit UA): og:title '6th Annual Miami NEOK Pride 2026', og:url slug 'events/riverview-park/6th-annual-miami-neok-pride-2026/1342145834376254', description confirms Saturday Oct 3 2026. Street address for Riverview Park (Miami, OK -- this is Northeast Oklahoma Pride, not Miami FL) confirmed via miamiok.gov/facilities and TravelOK.com."
+    },
+    {
+      "match": "queer women's collective",
+      "month": "2026-12",
+      "venue": "Nothing's Left Brewing Co., 1502 E 6th St, Tulsa",
+      "time": "5:30 PM - 7:30 PM",
+      "url": "https://www.instagram.com/p/DgFjoQ4Jiix/",
+      "note": "December 2026 (Wed Dec 2, ugly-sweater meetup, last of the year) confirmed 2026-11-30 from the organizers' own Instagram @qwc_tul, post https://www.instagram.com/p/DgFjoQ4Jiix/ (posted 2026-11-23, read via Graph business_discovery): 'Wednesday, Dec 2 / 5:30-7:30pm / Nothing's Left Brewing Co. / 1502 E 6th St.' okeq.org/event-calendar/ (December view, read the same day) still showed 5:00-6:30 pm with 'QWC meeting locations vary month to month', and the scraped row carried OkEq's default building (Dennis R. Neill Equality Center) and 5:00 PM: both stale."
+    },
+    {
+      "match": "homo hotel",
+      "month": "2026-12",
+      "venue": "Aloft Tulsa Downtown (WXYZ Bar), 200 Civic Center, Tulsa, OK 74103",
+      "time": "6:00 PM - 8:00 PM",
+      "url": "https://www.facebook.com/events/1847158996597006/",
+      "note": "December 2026 HHHH 'Homo for the Holidays' (Fri Dec 4, 6-8 PM) at the WXYZ Bar inside Aloft Tulsa Downtown, raffle benefits H.O.P.E. Confirmed 2026-11-30 against two first-party HHHH sources read through the Graph API with the HHHH page token: (1) HHHH's own Facebook event 1847158996597006 (start 2026-12-04T18:00-06:00, end 20:00, place 'Aloft Tulsa Downtown', description 'at the WXYZ Bar inside @AloftHotelDowntownTulsa, 200 Civic Center, Tulsa, OK 74103', is_canceled false); (2) the HHHH Page's one-week-out post of 2026-11-27 (https://www.facebook.com/122110726089313741/posts/122157393147313741) repeating the same date, time and address. homohotelhappyhour.com still showed the November (DoubleTree) event when checked the same day, and the okeq scrape carried the Dennis R. Neill Equality Center default: both stale."
     }
   ]
 }
