@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 235,
-  "event_count": 142,
+  "event_count": 141,
   "events_source": "data/events/2026-W49_rendered.json",
   "events": [
     {
@@ -126,7 +126,7 @@
       "url": "https://circlecinema.easy-ware-ticketing.com/eventsByMovie/A000003305"
     },
     {
-      "name": "Open Meditation, Tues.",
+      "name": "Open Meditation - Tues.",
       "date": "2026-12-01",
       "time": "12:30 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
@@ -177,9 +177,9 @@
     {
       "name": "Queer Women's Collective Tulsa",
       "date": "2026-12-02",
-      "time": "5:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.facebook.com/queerwomenscollectivetulsa"
+      "time": "5:30 PM - 7:30 PM",
+      "venue": "Nothing's Left Brewing Co., 1502 E 6th St, Tulsa",
+      "url": "https://www.instagram.com/p/DgFjoQ4Jiix/"
     },
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
@@ -280,13 +280,6 @@
       "url": ""
     },
     {
-      "name": "Relationships Outside the Box",
-      "date": "2026-12-03",
-      "time": "7:00 PM - 8:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/okeq-events/relationships-outside-the-box"
-    },
-    {
       "name": "Rainbow Reconstruction: Queer Study & Support Group",
       "date": "2026-12-03",
       "time": "7:00 PM - 8:30 PM",
@@ -306,6 +299,13 @@
       "time": "12:10 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
       "url": "https://circlecinema.easy-ware-ticketing.com/eventsByMovie/A000003305"
+    },
+    {
+      "name": "The Mahjong Social Club: Two Player Showdown with “My Wife Plays Mahjong”",
+      "date": "2026-12-03",
+      "time": "6:00 PM - 9:30 PM",
+      "venue": "Living Arts of Tulsa",
+      "url": "https://livingarts.org/calendar/the-mahjong-social-club-two-player-showdown-with-my-wife-plays-mahjong/"
     },
     {
       "name": "DJ | 2 Legit",
@@ -371,13 +371,6 @@
       "url": "https://calendar.utulsa.edu/?trumbaEmbed=view%3Devent%26eventid%3D212492599"
     },
     {
-      "name": "The Mahjong Social Club: Two Player Showdown with “My Wife Plays Mahjong”",
-      "date": "2026-12-03",
-      "time": "",
-      "venue": "Living Arts of Tulsa",
-      "url": "https://livingarts.org/calendar/the-mahjong-social-club-two-player-showdown-with-my-wife-plays-mahjong/"
-    },
-    {
       "name": "Ghostwriter @ Mercury Lounge",
       "date": "2026-12-03",
       "time": "",
@@ -395,8 +388,8 @@
       "name": "Homo Hotel Happy Hour",
       "date": "2026-12-04",
       "time": "6:00 PM - 8:00 PM",
-      "venue": "Homo Hotel",
-      "url": ""
+      "venue": "Aloft Tulsa Downtown (WXYZ Bar), 200 Civic Center, Tulsa, OK 74103",
+      "url": "https://www.facebook.com/events/1847158996597006/"
     },
     {
       "name": "Free Drop-In Therapy Sessions",
@@ -504,7 +497,7 @@
       "url": "https://www.eventbrite.com/e/merry-and-brights-christmas-celebration-2026-tickets-1996174560847"
     },
     {
-      "name": "Glow on the Green, Christmas Lights & Live Rock ’n’ Roll!",
+      "name": "Glow on the Green - Christmas Lights & Live Rock ’n’ Roll!",
       "date": "2026-12-04",
       "time": "7:00 PM",
       "venue": "Guthrie Green",
