@@ -2,19 +2,10 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-11-30T16:15:26Z",
+  "generated_at": "2026-11-30T21:15:07Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
-    {
-      "name": "Bois Night Gaymes",
-      "date": "2026-11-30",
-      "time": "",
-      "venue": "Piehole",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
     {
       "name": "Bitter Christmas",
       "date": "2026-11-30",
@@ -74,6 +65,15 @@
       "date": "2026-12-01",
       "time": "12:10 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Tea Party Tuesday",
+      "date": "2026-12-01",
+      "time": "2:00 PM - 8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
