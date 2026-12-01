@@ -25,6 +25,22 @@ Usage:
   python tools/scraper_health_check.py --quick     # multi-site sub-sources only
   python tools/scraper_health_check.py --no-alert  # never write to action inbox
   python tools/scraper_health_check.py --json      # machine-readable summary only
+  python tools/scraper_health_check.py --budget 720   # stop probing after 720s (rest = SKIP)
+  python tools/scraper_health_check.py --selftest  # offline proof of budget + confirm logic
+
+Time budget and confirm pass (2026-12-01, F-5807 / F-5423):
+  The nightly task killed this script at 540s and threw the whole report away. A
+  pass takes 300-560s depending on the network (runner.log 11-17..12-01), so 6 of
+  the last 15 nights timed out, and each confirm re-ran ALL ~50 sources (~400s)
+  just to double-check one or two regressions. Now:
+    --budget N         sources not reached within N seconds are written as SKIP
+                       ("time budget ... used up") instead of losing every row. A
+                       SKIP row keeps the source's previous status as last_status,
+                       so the next night's regression diff still has a baseline.
+    confirm pass       built in: only the sources that regressed are probed again
+                       (bounded by --confirm-budget), and only regressions that fail
+                       twice reach the dashboard. The old wrapper pushed the brief
+                       BEFORE its confirm pass, so transient blips still alerted.
 """
 
 import argparse
@@ -67,13 +83,51 @@ def _classify(raw_count: int, dated_count: int) -> str:
     return OK
 
 
+# ── Time budget (2026-12-01) ──────────────────────────────────────────────────
+# One deadline per pass (the full probe, then the confirm re-probe). Checked
+# between sources, so a pass overruns by at most one source's own timeout
+# (Playwright goto 30s + settle, requests 20s).
+_DEADLINE = None
+_BUDGET_LABEL = ""
+BUDGET_SKIP_PREFIX = "time budget"
+
+
+def _set_deadline(seconds) -> None:
+    global _DEADLINE, _BUDGET_LABEL
+    if seconds and seconds > 0:
+        _DEADLINE = time.monotonic() + seconds
+        _BUDGET_LABEL = f"{int(seconds)}s"
+    else:
+        _DEADLINE, _BUDGET_LABEL = None, ""
+
+
+def _out_of_time() -> bool:
+    return _DEADLINE is not None and time.monotonic() >= _DEADLINE
+
+
+def _skip_row(source: str, url: str = "") -> dict:
+    return {"source": source, "url": url, "raw": 0, "dated": 0, "status": SKIP,
+            "error": f"{BUDGET_SKIP_PREFIX} ({_BUDGET_LABEL}) used up before this "
+                     f"source was probed", "secs": 0}
+
+
+def _wanted(source: str, only) -> bool:
+    return only is None or source in only
+
+
 # ── Sub-source probes for the two big multi-site modules ──────────────────────
 
-def _probe_community_groups() -> list:
+def _probe_community_groups(only=None) -> list:
     from scraper.community_groups import CommunityGroupsScraper
     s = CommunityGroupsScraper()
     out = []
     for key, url in s.SOURCES.items():
+        src = f"community_groups/{key}"
+        if not _wanted(src, only):
+            continue
+        if _out_of_time():
+            out.append(_skip_row(src, url))
+            continue
         t0 = time.time()
         try:
             if key in getattr(s, "SQUARESPACE_JSON_SOURCES", set()):
@@ -93,7 +147,7 @@ def _probe_community_groups() -> list:
     return out
 
 
-def _probe_extended_calendars() -> list:
+def _probe_extended_calendars(only=None) -> list:
     import scraper.extended_calendars as ec
     import inspect
     cls = [c for _, c in inspect.getmembers(ec, inspect.isclass)
@@ -101,6 +155,12 @@ def _probe_extended_calendars() -> list:
     s = cls()
     out = []
     for url, name, category, lgbtq_only in ec.SITES:
+        src = f"extended_calendars/{name}"
+        if not _wanted(src, only):
+            continue
+        if _out_of_time():
+            out.append(_skip_row(src, url))
+            continue
         t0 = time.time()
         try:
             # Health probe always skips the LGBTQ-relevance filter (lgbtq_only=True
@@ -127,7 +187,7 @@ def _probe_extended_calendars() -> list:
     return out
 
 
-def _probe_rendered_sites() -> list:
+def _probe_rendered_sites(only=None) -> list:
     """Per-spec health for the config-driven rendered-site scraper (Playwright).
     Each enabled spec is run individually so one breaking (e.g. Cain's changes
     its DOM) is flagged on its own, not hidden in a module-level total."""
@@ -137,6 +197,12 @@ def _probe_rendered_sites() -> list:
     try:
         for spec in _load_specs():
             if spec.get("strategy") == "dead" or not spec.get("enabled", True):
+                continue
+            src = f"rendered_sites/{spec['name']}"
+            if not _wanted(src, only):
+                continue
+            if _out_of_time():
+                out.append(_skip_row(src, spec.get("url", "")))
                 continue
             t0 = time.time()
             try:
@@ -176,11 +242,13 @@ def _probe_module(name: str, fn) -> dict:
                 "secs": round(time.time() - t0, 1)}
 
 
-def _module_level_checks(full: bool) -> list:
+def _module_level_checks(full: bool, only=None) -> list:
     """Module-level scrape() checks for the non-multi-site scrapers.
 
     The slow aggregators (Google/Facebook/Eventbrite/Playwright/Slack) are only
     run with --full so the routine guard finishes in ~1-2 min, not ~10."""
+    if only is not None and not any("/" not in o and not o.startswith("must:") for o in only):
+        return []
     from scraper import (recurring, specific_orgs, twisted_arts, churches, bars,
                          ticketing_sites, okeq_calendar, qlist, homo_hotel,
                          tulsa_arts_district, community_calendars, instagram_orgs,
@@ -208,7 +276,12 @@ def _module_level_checks(full: bool) -> list:
             ("facebook_events", facebook_events.scrape),
             ("timetree_scraper", timetree_scraper.scrape),
         ]
-    return [_probe_module(n, f) for n, f in mods]
+    out = []
+    for n, f in mods:
+        if not _wanted(n, only):
+            continue
+        out.append(_skip_row(n) if _out_of_time() else _probe_module(n, f))
+    return out
 
 
 # MUST-SCRAPE sources (William 2026-07-06: "100% must be scraped sites").
@@ -257,35 +330,147 @@ def _check_must_sources() -> list:
     return rows
 
 
-def run(full: bool = False, quick: bool = False, skip_rendered: bool = False) -> list:
+def run(full: bool = False, quick: bool = False, skip_rendered: bool = False,
+        only=None) -> list:
+    """Probe every source, or with `only` (a set of source names) just those.
+    The must-source rows read this week's file rather than a site, so a targeted
+    re-probe never repeats them."""
     results = []
-    results += _probe_community_groups()
-    results += _probe_extended_calendars()
+    results += _probe_community_groups(only)
+    results += _probe_extended_calendars(only)
     if not skip_rendered:
-        results += _probe_rendered_sites()
+        results += _probe_rendered_sites(only)
     if not quick:
-        results += _module_level_checks(full)
-    results += _check_must_sources()
+        results += _module_level_checks(full, only)
+    if only is None:
+        results += _check_must_sources()
     return results
 
 
-def _load_prev() -> dict:
+def _prev_status(row: dict) -> str:
+    """The status a row stands for in the next run's regression diff. A source
+    skipped for time keeps the last status it was actually measured at."""
+    if row.get("status") == SKIP and row.get("last_status"):
+        return row["last_status"]
+    return row.get("status", "")
+
+
+def _load_prev_data() -> dict:
     if HEALTH_FILE.exists():
         try:
-            data = json.loads(HEALTH_FILE.read_text(encoding="utf-8"))
-            return {r["source"]: r["status"] for r in data.get("results", [])}
+            return json.loads(HEALTH_FILE.read_text(encoding="utf-8"))
         except Exception:
             return {}
     return {}
 
 
-def _write_health(results: list, now: str):
+def _load_prev() -> dict:
+    data = _load_prev_data()
+    return {r["source"]: _prev_status(r) for r in data.get("results", []) if "source" in r}
+
+
+def _write_health(results: list, now: str, meta: dict = None):
     HEALTH_FILE.parent.mkdir(parents=True, exist_ok=True)
     summary = {s: sum(1 for r in results if r["status"] == s)
                for s in (OK, JUNK, DEAD, IDLE, SKIP)}
-    HEALTH_FILE.write_text(json.dumps(
-        {"checked_at": now, "summary": summary, "results": results},
-        indent=2), encoding="utf-8")
+    body = {"checked_at": now, "summary": summary}
+    body.update(meta or {})
+    body["results"] = results
+    HEALTH_FILE.write_text(json.dumps(body, indent=2), encoding="utf-8")
+
+
+def _budget_skipped(results: list) -> list:
+    return [r for r in results if r.get("status") == SKIP
+            and str(r.get("error", "")).startswith(BUDGET_SKIP_PREFIX)]
+
+
+def confirm_regressions(results: list, prev: dict, reprobe) -> tuple:
+    """Split first-pass regressions into confirmed and transient.
+
+    A regression is a source that was OK last time and is JUNK/DEAD now. Each is
+    probed once more through `reprobe(names) -> rows`; only those that fail again
+    count. A transient row is replaced in `results` by its healthy re-probe. A
+    source the re-probe could not reach (no row, or SKIP on the confirm budget)
+    stays a regression, which is what the old wrapper did when its confirm pass
+    failed. Returns (results, confirmed, transient)."""
+    first = [r for r in results if r["status"] in (JUNK, DEAD) and prev.get(r["source"]) == OK]
+    if not first:
+        return results, [], []
+    second = {r["source"]: r for r in (reprobe({r["source"] for r in first}) or [])}
+    confirmed, transient = [], []
+    for r in first:
+        again = second.get(r["source"])
+        if again is not None and again["status"] in (OK, IDLE):
+            again["confirm"] = f"first pass {r['status']}, recovered on re-check"
+            transient.append(again)
+        else:
+            confirmed.append(r)
+    if transient:
+        swap = {r["source"]: r for r in transient}
+        results = [swap.get(r["source"], r) for r in results]
+    return results, confirmed, transient
+
+
+def _selftest() -> int:
+    """Offline proof (no network): budget SKIP rows, last_status carry-over, and
+    the targeted confirm pass. Prints SELFTEST PASS / FAIL."""
+    fails = []
+
+    def ck(label, cond):
+        print(f"  [{'ok' if cond else 'FAIL'}] {label}")
+        if not cond:
+            fails.append(label)
+
+    _set_deadline(0.000001)
+    time.sleep(0.01)
+    row = _skip_row("rendered_sites/X", "https://x")
+    ck("an exhausted budget yields a SKIP row", _out_of_time() and row["status"] == SKIP)
+    ck("the SKIP row says why", row["error"].startswith(BUDGET_SKIP_PREFIX))
+    _set_deadline(0)
+    ck("budget 0 means no deadline", not _out_of_time())
+
+    row["last_status"] = OK
+    ck("a skipped source keeps its last measured status", _prev_status(row) == OK)
+    ck("a measured row reports its own status", _prev_status({"status": DEAD}) == DEAD)
+
+    prev = {"a": OK, "b": OK, "c": DEAD, "d": OK}
+    results = [{"source": "a", "status": DEAD}, {"source": "b", "status": DEAD},
+               {"source": "c", "status": DEAD}, {"source": "d", "status": OK}]
+    asked = []
+
+    def reprobe(names):
+        asked.append(set(names))
+        return [{"source": "a", "status": OK}, {"source": "b", "status": DEAD}]
+
+    res, confirmed, transient = confirm_regressions(results, prev, reprobe)
+    ck("confirm re-probes ONLY the regressed sources", asked == [{"a", "b"}])
+    ck("a source that fails twice is a confirmed regression", [r["source"] for r in confirmed] == ["b"])
+    ck("a source that recovers on re-check is transient", [r["source"] for r in transient] == ["a"])
+    ck("the transient row is replaced by its healthy re-probe",
+       next(r for r in res if r["source"] == "a")["status"] == OK)
+    ck("a long-dead source is never a regression", all(r["source"] != "c" for r in confirmed))
+
+    _, confirmed2, _ = confirm_regressions(
+        [{"source": "a", "status": DEAD}], {"a": OK},
+        lambda names: [_skip_row("a")])
+    ck("an unreachable re-check keeps the regression", [r["source"] for r in confirmed2] == ["a"])
+    _, c3, t3 = confirm_regressions([{"source": "a", "status": OK}], {"a": OK},
+                                    lambda names: (_ for _ in ()).throw(AssertionError("called")))
+    ck("no regression means no re-probe", c3 == [] and t3 == [])
+
+    # TulsaGo's elfsight venue split, the parse the 2026-12-01 repair depends on.
+    try:
+        from scraper.rendered_sites import _ELFSIGHT_VENUE_RE, _ELFSIGHT_APP_RE
+        m = _ELFSIGHT_VENUE_RE.search("Tuesday Trivia |\U0001F4CDNEFF Brewing")
+        ck("elfsight title splits name | venue", bool(m) and m.group(1) == "NEFF Brewing")
+        ck("elfsight widget id is found in the page",
+           _ELFSIGHT_APP_RE.findall('<div class="elfsight-app-ee0c864b-6dd2-4d92-b618-41a250c52c23" data-x>')
+           == ["ee0c864b-6dd2-4d92-b618-41a250c52c23"])
+    except Exception as e:
+        ck(f"elfsight helpers import ({e})", False)
+
+    print("SELFTEST PASS" if not fails else f"SELFTEST FAIL ({len(fails)})")
+    return 0 if not fails else 1
 
 
 def _push_dashboard(regressions: list, now: str) -> bool:
@@ -338,17 +523,47 @@ def main():
                     help="skip Playwright-rendered_sites probes (faster, avoids hang)")
     ap.add_argument("--no-alert", action="store_true", help="never write to action inbox")
     ap.add_argument("--json", action="store_true", help="machine-readable summary only")
+    ap.add_argument("--budget", type=int, default=0,
+                    help="seconds for the full probe pass; sources not reached in time "
+                         "are written as SKIP instead of the run dying (0 = no limit)")
+    ap.add_argument("--confirm-budget", type=int, default=240,
+                    help="seconds for re-probing the regressed sources")
+    ap.add_argument("--no-confirm", action="store_true",
+                    help="report first-pass regressions without re-probing them")
+    ap.add_argument("--selftest", action="store_true", help="offline proof, then exit")
     args = ap.parse_args()
+    if args.selftest:
+        sys.exit(_selftest())
 
+    t_start = time.monotonic()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    prev_data = _load_prev_data()
     prev = _load_prev()
+    _set_deadline(args.budget)
     results = run(full=args.full, quick=args.quick, skip_rendered=args.skip_rendered)
+    skipped = _budget_skipped(results)
 
-    # Regression = was OK (or unseen but now broken is also worth surfacing once)
-    regressions = [r for r in results
-                   if r["status"] in (JUNK, DEAD) and prev.get(r["source"]) == OK]
+    # Regression = was OK last run and is JUNK/DEAD now. Each one is probed again
+    # (only those sources) and must fail twice: on 2026-07-31 four sources blipped
+    # at 2:50am and all four were clean on a re-run with no code change.
+    transient = []
+    if args.no_confirm:
+        regressions = [r for r in results
+                       if r["status"] in (JUNK, DEAD) and prev.get(r["source"]) == OK]
+    else:
+        def _reprobe(names):
+            _set_deadline(args.confirm_budget)
+            return run(full=args.full, quick=args.quick,
+                       skip_rendered=args.skip_rendered, only=names)
+        results, regressions, transient = confirm_regressions(results, prev, _reprobe)
+    _set_deadline(0)
     recovered = [r for r in results
                  if r["status"] == OK and prev.get(r["source"]) in (JUNK, DEAD)]
+    for r in results:
+        if r["status"] == SKIP and prev.get(r["source"]):
+            r["last_status"] = prev[r["source"]]
+    budget_prev = bool(prev_data.get("budget_exhausted"))
+    elapsed = round(time.monotonic() - t_start, 1)
 
     # Automation-profile session liveness. Added 2026-09-02: @tcc_pride returned
     # 0 events for a week where 0 was coincidentally correct, while all three IG
@@ -388,7 +603,11 @@ def main():
     except Exception as e:
         print(f"[health] ig-profile-session probe skipped: {e}")
 
-    _write_health(results, now)
+    _write_health(results, now, meta={
+        "elapsed_s": elapsed, "budget_s": args.budget,
+        "budget_exhausted": bool(skipped),
+        "skipped_for_time": [r["source"] for r in skipped],
+        "transient": [r["source"] for r in transient]})
     if not args.no_alert:
         # Newly broken sources are fleet work (fix it or mark it known-dead), so
         # since 2026-10-27 they go to the TODAY dashboard only. _alert_regressions
@@ -404,7 +623,12 @@ def main():
                           "idle": sum(1 for r in results if r["status"] == IDLE),
                           "dead_sources": [r["source"] for r in results if r["status"] == DEAD],
                           "regressions": [r["source"] for r in regressions],
-                          "recovered": [r["source"] for r in recovered]}, indent=2))
+                          "recovered": [r["source"] for r in recovered],
+                          "transient": [r["source"] for r in transient],
+                          "skipped_for_time": [r["source"] for r in skipped],
+                          "budget_exhausted": bool(skipped),
+                          "budget_exhausted_prev": budget_prev,
+                          "elapsed_s": elapsed}, indent=2))
         return
 
     ok = [r for r in results if r["status"] == OK]
@@ -434,6 +658,13 @@ def main():
         print(f"\n+++ {len(recovered)} RECOVERED since last run +++")
         for r in recovered:
             print(f"  + {r['source']}")
+    if transient:
+        print(f"\n~ {len(transient)} transient (failed once, clean on re-check): "
+              + ", ".join(r["source"] for r in transient))
+    if skipped:
+        print(f"\nSKIPPED for time ({args.budget}s budget): "
+              + ", ".join(r["source"] for r in skipped))
+    print(f"\nElapsed {elapsed}s")
     if ig_session is not None:
         _st = "OK" if ig_session["ok"] else "BLOCKED"
         print(f"\nIG automation profile session: {_st} - {ig_session['detail']}")

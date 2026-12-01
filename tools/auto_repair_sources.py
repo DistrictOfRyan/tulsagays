@@ -152,7 +152,8 @@ def main():
             # 2026-11-06: an API or iCal spec (json/ical) is read from a feed, not a
             # page layout, so re-deriving DOM selectors can only replace a correct
             # spec with a worse guess. Leave those for a person to re-point.
-            if spec.get("strategy") in ("json", "ical"):
+            # 2026-12-01: "elfsight" (TulsaGo's widget API) is a feed reader too.
+            if spec.get("strategy") in ("json", "ical", "elfsight"):
                 escalated.append(name)
                 continue
             # Confirm it's actually broken right now (skip ones still working).

@@ -1086,8 +1086,11 @@ def test_w32_venue_relocation():
           "homo hotel" in load_venue_varies())
     check("HHHH has a CONFIRMED venue for August 2026",
           has_override_for("Homo Hotel Happy Hour", "2026-08-07"))
+    # 2099, not a near month: 2026-12 was "the future" when this was written, and
+    # 4cc066ca (2026-11-30) correctly added a real December HHHH override, which
+    # turned this check red with no defect anywhere.
     check("HHHH with no override for a future month would BLOCK",
-          not has_override_for("Homo Hotel Happy Hour", "2026-12-04"))
+          not has_override_for("Homo Hotel Happy Hour", "2099-12-04"))
 
 
 def test_w48_confirmed_row_wins_dedup():
