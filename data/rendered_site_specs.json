@@ -24,18 +24,21 @@
   },
   {
     "name": "TulsaGo",
-    "url": "https://tulsago.com/experience",
-    "strategy": "json_ld",
+    "url": "https://www.tulsago.com/experience",
+    "strategy": "elfsight",
     "enabled": true,
     "priority": 2,
     "lgbtq_only": false,
-    "wait_until": "networkidle",
-    "wait_ms": 2500,
+    "require_lgbtq_match": true,
+    "elfsight_days": 21,
+    "elfsight_max_pages": 8,
     "sample": {
-      "name": "Third Thursday Jazz Featuring the Booker Gillespie Trio",
-      "date": "2026-06-18"
+      "name": "First Tuesday Live Music featuring Rusty Meyers",
+      "venue": "Tulsa Club Hotel",
+      "date": "2026-12-01",
+      "time": "17:30"
     },
-    "note": "21 schema.org Event JSON-LD blocks, all with startDate (ISO YYYY-MM-DD). Verified end-to-end through the framework's _extract_json_ld_from_soup: 21/21 events dated. Best/most reliable case in this batch."
+    "note": "2026-12-01 (F-5786): REPAIRED, not dead. tulsago.com answers 200 (Squarespace) but /experience no longer carries the 21 JSON-LD Event blocks the json_ld spec read (2026-06-18 sample); it now embeds two Elfsight Event Calendar widgets (PARTNER EVENTS - MAIN, and a monthly 'DECEMBER 2026-ALL EVENTS'). Strategy 'elfsight' discovers the widget ids from the page each run and reads the widget's own JSON API, no browser: 2026-12-01 read 500 occurrences / 201 events over 21 days in ~13s (the old Playwright render took 31s for 0). It is a general city feed (559 upcoming in the monthly widget, mostly bar trivia, holiday lights, Muskogee/Bartlesville rows), so require_lgbtq_match keeps only queer-keyword rows in the weekly scrape, like the library spec; the health guard still measures the whole feed. TulsaGo contributed 0 rows to W41-W49 under the old spec."
   },
   {
     "name": "TulsaKids Magazine",

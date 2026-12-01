@@ -37,6 +37,10 @@ SELFTESTS = [
     # Event of the Week freshness (2026-11-23): weekly shows, repeat series and
     # the same building must not keep taking the hero slot.
     ("eotw_selector selftest", ["eotw_selector.py", "--selftest"]),
+    # Scraper health guard (2026-12-01): time budget writes SKIP instead of the
+    # nightly task dying at its timeout, the confirm pass re-probes only the
+    # regressed sources, and TulsaGo's Elfsight parse still splits name | venue.
+    ("scraper_health_check selftest", ["tools/scraper_health_check.py", "--selftest"]),
 ]
 
 

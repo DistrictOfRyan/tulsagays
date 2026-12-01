@@ -10,7 +10,7 @@ Spec schema (one object per site in data/rendered_site_specs.json):
   {
     "name": "Philbrook Museum",          # display + source label
     "url": "https://philbrook.org/calendar/",
-    "strategy": "json_ld" | "dom" | "json" | "ical" | "dead",
+    "strategy": "json_ld" | "dom" | "json" | "ical" | "elfsight" | "dead",
     "enabled": true,
     "priority": 2,
     "lgbtq_only": false,                 # if false, runner relevance filter applies
@@ -32,6 +32,9 @@ Spec schema (one object per site in data/rendered_site_specs.json):
     # strategy "json_ld" (optional):
     "metro_only": true,                   # drop events whose schema.org addressLocality
                                           # is not in config.METRO_CITIES (2026-11-06)
+    # strategy "elfsight" (2026-12-01, no browser):
+    "elfsight_days": 21,                  # read occurrences this many days ahead
+    "elfsight_max_pages": 8,              # x100 occurrences per widget, safety cap
     "note": "..."
   }
 
@@ -61,6 +64,18 @@ logger = logging.getLogger(__name__)
 SPECS_FILE = Path(__file__).resolve().parent.parent / "data" / "rendered_site_specs.json"
 _UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36")
+
+# Elfsight Event Calendar widget endpoints (strategy "elfsight"). The page embeds
+# <div class="elfsight-app-<widget uuid>">; the boot call returns the widget's data
+# source id and a short-lived public token, and the data service answers with
+# dated occurrences (query) and the event records (items). Mapped from the live
+# widget's own network calls on 2026-12-01.
+_ELFSIGHT_BOOT = "https://core.service.elfsight.com/p/boot/"
+_ELFSIGHT_DATA = "https://widget-data.service.elfsight.com/api/event-calendar/v1/sources"
+_ELFSIGHT_APP_RE = re.compile(
+    r"elfsight-app-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
+# TulsaGo's curators title events "Trivia Night |\U0001F4CDNEFF Brewing".
+_ELFSIGHT_VENUE_RE = re.compile("\\s*\\|\\s*\U0001F4CD\\s*(.+?)\\s*$")
 
 
 def _load_specs() -> List[Dict]:
@@ -397,6 +412,121 @@ class RenderedSitesScraper(BaseScraper):
                                           url=ev_url, priority=priority))
         return events
 
+    def _extract_elfsight(self, spec: Dict) -> List[Dict]:
+        """Read every Elfsight Event Calendar widget embedded on spec['url'].
+
+        Added 2026-12-01 for TulsaGo. Its /experience page used to carry 21
+        schema.org Event JSON-LD blocks; it now embeds two Elfsight widgets
+        ("PARTNER EVENTS - MAIN" and a monthly "DECEMBER 2026-ALL EVENTS"), so the
+        json_ld spec read 0 events and the health guard called the site DEAD while
+        tulsago.com answered 200. Widget ids are discovered from the page on every
+        run because the curators create a new widget each month, and nothing here
+        needs a browser (one page GET, then the widget's own JSON API).
+
+        Occurrence dates/times come from the data service's query with
+        timeZone=America/Chicago, so a recurring event yields one dated row per
+        night it actually runs. The time goes through tz_guard.iso_to_local like
+        every other source."""
+        from scraper.tz_guard import iso_to_local
+        page = spec["url"]
+        try:
+            r = self.session.get(page, timeout=20)
+            r.raise_for_status()
+        except Exception as e:
+            logger.warning("[rendered_sites] %s: page fetch failed: %s", spec["name"], e)
+            return []
+        widgets = list(dict.fromkeys(_ELFSIGHT_APP_RE.findall(r.text)))
+        if not widgets:
+            logger.warning("[rendered_sites] %s: no elfsight-app widget on %s", spec["name"], page)
+            return []
+        tz = spec.get("elfsight_tz", "America/Chicago")
+        horizon = (datetime.now() + timedelta(days=int(spec.get("elfsight_days", 21)))
+                   ).strftime("%Y-%m-%d")
+        priority = int(spec.get("priority", 2))
+        answered, n_occ, seen, events = False, 0, set(), []
+        for wid in widgets:
+            try:
+                boot = self.session.get(_ELFSIGHT_BOOT, params={"page": page, "w": wid},
+                                        timeout=20).json()
+                wd = boot["data"]["widgets"][wid]["data"]
+            except Exception as e:
+                logger.warning("[rendered_sites] %s: elfsight boot failed for %s: %s",
+                               spec["name"], wid, e)
+                continue
+            src = (wd.get("settings") or {}).get("source")
+            token = wd.get("public_widget_token")
+            if wd.get("app") != "event-calendar" or not src or not token:
+                continue
+            base = f"{_ELFSIGHT_DATA}/{src}"
+            hdr = {"x-widget-token": token, "Referer": page}
+            occs, cursor = [], None
+            try:
+                for _ in range(int(spec.get("elfsight_max_pages", 8))):
+                    params = {"timeZone": tz, "inLocalTimeZone": "true",
+                              "selection[mode]": "count", "selection[limit]": "100",
+                              "selection[pastLimit]": "0", "selection[groupBy]": "none"}
+                    if cursor:
+                        params["cursor"] = cursor
+                    q = self.session.get(base + "/query", params=params, headers=hdr, timeout=20)
+                    q.raise_for_status()
+                    payload = q.json()["payload"]
+                    answered = True
+                    batch = [o for grp in (payload.get("upcoming") or {}).values()
+                             for o in (grp or []) if isinstance(o, dict)]
+                    occs += [o for o in batch
+                             if ((o.get("start") or {}).get("date") or "") <= horizon]
+                    info = payload.get("pageInfo") or {}
+                    last = ((batch[-1].get("start") or {}).get("date") or "") if batch else ""
+                    if not batch or not info.get("hasNextPage") or last > horizon:
+                        break
+                    cursor = info.get("nextCursor")
+                ids = sorted({o.get("eventId") for o in occs if o.get("eventId")})
+                items = {}
+                for i in range(0, len(ids), 50):
+                    ir = self.session.get(base + "/items", params={"ids": ",".join(ids[i:i + 50])},
+                                          headers=hdr, timeout=20)
+                    ir.raise_for_status()
+                    for it in ir.json().get("payload") or []:
+                        if isinstance(it, dict) and it.get("id"):
+                            items[it["id"]] = it
+            except Exception as e:
+                logger.warning("[rendered_sites] %s: elfsight data read failed for %s: %s",
+                               spec["name"], wid, e)
+                continue
+            n_occ += len(occs)
+            for o in occs:
+                it = items.get(o.get("eventId"))
+                if not it or it.get("isHidden"):
+                    continue
+                name = _html.unescape(str(it.get("name") or "")).strip()
+                venue = spec["name"]
+                m = _ELFSIGHT_VENUE_RE.search(name)
+                if m:
+                    venue = m.group(1).strip() or venue
+                    name = name[:m.start()].strip()
+                st = o.get("start") or {}
+                d = str(st.get("date") or "")
+                if not name or not re.match(r"\d{4}-\d{2}-\d{2}$", d):
+                    continue
+                t = ""
+                if not it.get("isAllDay") and st.get("type") != "date" and st.get("time"):
+                    _, t = iso_to_local(f"{d}T{st['time']}")
+                key = (name.lower(), d, t)
+                if key in seen:
+                    continue
+                seen.add(key)
+                link = next((((a.get("link") or {}).get("value") or "")
+                             for a in (it.get("actions") or [])
+                             if isinstance(a, dict) and (a.get("link") or {}).get("value")), "")
+                desc = re.sub(r"<[^>]+>", " ", _html.unescape(str(it.get("description") or "")))
+                events.append(self.make_event(
+                    name=name, date=d, time=t, venue=venue,
+                    description=" ".join(desc.split())[:500],
+                    url=link if link.startswith("http") else page, priority=priority))
+        if answered:
+            self.last_read = {"ok": True, "items": n_occ}
+        return events
+
     def _scrape_spec(self, spec: Dict) -> List[Dict]:
         """Extract one spec's raw events, with no exclude/relevance filtering
         applied. The health guard and auto-repair call this directly, so it
@@ -441,6 +571,8 @@ class RenderedSitesScraper(BaseScraper):
             return self._extract_ical(spec)
         if strat == "json":
             return self._extract_json(spec)
+        if strat == "elfsight":
+            return self._extract_elfsight(spec)
         if spec.get("render") is False:
             # Server-rendered page behind an anti-bot interstitial that challenges
             # headless Chromium but not a plain HTTP client (108 Contemporary's
