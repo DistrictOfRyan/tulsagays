@@ -13,8 +13,16 @@ How it stays classy:
     palette (no burnt orange, no gold deco lines, no rainbow bars: those are HHHH's).
   * Captions get one seasonal phrase and one seasonal emoji, never a holiday ad.
 
+William 2026-12-02, raising the bar: "make sure they're always decorated for the
+holidays in a classy way ... it doesn't have to be subtle." So a theme's "decor" block
+now also dresses EVERY card (cover, day, closing, mid-week): a scatter (snow, confetti,
+hearts, leaves, sparkles) and, for Christmas and New Year's, ornaments or fireworks
+hanging from the top corners. finish() paints it last and only on exact background
+pixels kept 3px clear of content, so the no-layout-cost rule above still holds.
+tests/holiday/check_days.py decor proves 0 content pixels change.
+
 Themes live in data/holiday_themes.json. A week is themed by its Thursday, so a
-Nov 30 - Dec 6 deck is a December deck.
+Nov 30 - Dec 6 deck is a December deck; the week holding 12/31 is New Year's.
   TULSAGAYS_HOLIDAY=off              disable entirely
   TULSAGAYS_HOLIDAY_DATE=YYYY-MM-DD  preview the theme for that date
 """
@@ -387,15 +395,154 @@ def decorate_cover(img: Image.Image, theme: Optional[Dict], wm_top: int, wm_bott
     cy = (wm_top + wm_bottom) // 2
     _paste(img, _cluster(theme, size), 92, cy - size // 2)
     _paste(img, _cluster(theme, size, mirror=True), W - 92 - size, cy - size // 2)
+    _request_decor(img, theme, "cover")
 
 
 def decorate_corners(img: Image.Image, theme: Optional[Dict], y: int = 22, size: int = 84) -> None:
-    """Small mirrored motifs in the two top corners (day / closing / engagement slides)."""
+    """Small mirrored motifs in the two top corners (day / closing / engagement slides).
+    A theme that hangs something from the top edge (ornaments, fireworks) uses that
+    instead, drawn by finish()."""
     if not theme:
         return
     W = img.size[0]
-    _paste(img, _cluster(theme, size), 34, y)
-    _paste(img, _cluster(theme, size, mirror=True), W - 34 - size, y)
+    if not (theme.get("decor") or {}).get("hang"):
+        _paste(img, _cluster(theme, size), 34, y)
+        _paste(img, _cluster(theme, size, mirror=True), W - 34 - size, y)
+    _request_decor(img, theme, "card")
+
+
+# ── Full-card decoration (William 2026-12-02) ────────────────────────────────
+# "Make sure they're always decorated for the holidays in a classy way ... it doesn't
+# have to be subtle." The motif pair above stays; a theme's "decor" block adds, on
+# EVERY card, a scatter (falling snow, confetti, hearts, leaves) and optionally
+# something hanging from the top corners (Christmas ornaments, New Year fireworks).
+#
+# It never covers content: finish() runs as the slide's last step and paints only on
+# pixels that are still the bare background (#0a0a0a), shrunk 3px away from every
+# glyph, line and box, and the scatter is lighter over the content column. So the
+# layout, the overflow guard and preflight are untouched, exactly like the original
+# touch. Solemn slides never get here: their callers already pass theme=None.
+
+_BG = (10, 10, 10)    # image_maker.BG, the bare slide background (#0a0a0a)
+
+
+def _request_decor(img: Image.Image, theme: Dict, kind: str) -> None:
+    if theme.get("decor"):
+        img.info["_tg_decor"] = {"theme": theme, "kind": kind}
+
+
+def _seed_for(img: Image.Image, theme: Dict, kind: str) -> int:
+    import hashlib
+    h = hashlib.md5(img.resize((24, 24)).tobytes() + f"{theme.get('key')}{kind}".encode())
+    return int(h.hexdigest()[:8], 16)
+
+
+def _ornament(d, x, length, r, color, ss):
+    """A glass bauble on a thread from the top edge, with a cap and a highlight."""
+    cy = length + r
+    d.line([(x, 0), (x, length)], fill=(255, 255, 255, 150), width=max(1, ss))
+    d.rounded_rectangle([x - r * 0.32, length - r * 0.10, x + r * 0.32, length + r * 0.22],
+                        radius=r * 0.08, fill=(235, 240, 248, 235))
+    d.ellipse([x - r, cy - r, x + r, cy + r], fill=color)
+    d.ellipse([x - r * 0.62, cy - r * 0.70, x - r * 0.05, cy - r * 0.18], fill=(255, 255, 255, 95))
+    d.arc([x - r, cy - r, x + r, cy + r], 200, 340, fill=(255, 255, 255, 70), width=max(1, ss))
+
+
+def _confetti_bit(d, rnd, x, y, s, color):
+    kind = rnd.random()
+    if kind < 0.45:
+        _sparkle(d, x, y, s, color, waist=0.18)
+    elif kind < 0.8:
+        a = math.radians(rnd.uniform(0, 180))
+        w, h = s * 0.45, s * 1.15
+        pts = [(-w, -h), (w, -h), (w, h), (-w, h)]
+        d.polygon([(x + px * math.cos(a) - py * math.sin(a), y + px * math.sin(a) + py * math.cos(a))
+                   for px, py in pts], fill=color)
+    else:
+        d.ellipse([x - s * 0.35, y - s * 0.35, x + s * 0.35, y + s * 0.35], fill=color)
+
+
+def _decor_layer(size, theme: Dict, kind: str, seed: int) -> Image.Image:
+    import random
+    W, H = size
+    ss = 2
+    layer = Image.new("RGBA", (W * ss, H * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    rnd = random.Random(seed)
+    decor = theme.get("decor") or {}
+    cols = decor.get("colors") or theme.get("colors") or ["#FFFFFF"]
+    scatter = decor.get("scatter")
+    n = int(decor.get("count", 64) * (W * H) / (1080 * 1080))
+
+    def alpha_at(x, y, lo, hi):
+        a = rnd.randint(lo, hi)
+        inner = W * 0.13 < x < W * 0.87 and H * 0.09 < y < H * 0.91
+        return int(a * (0.5 if inner else 1.0))
+
+    for _ in range(n if scatter else 0):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        if W * 0.16 < x < W * 0.84 and y < H * 0.13:
+            continue  # keep the day title / cover headline band clean
+        X, Y = x * ss, y * ss
+        if scatter == "snow":
+            col = _rgba(rnd.choice(cols), alpha_at(x, y, 95, 185))
+            if rnd.random() < 0.62:
+                rr = rnd.uniform(1.8, 4.2) * ss
+                d.ellipse([X - rr, Y - rr, X + rr, Y + rr], fill=col)
+            else:
+                _snowflake(d, X, Y, rnd.uniform(7, 16) * ss, col, max(1, ss))
+        elif scatter == "confetti":
+            _confetti_bit(d, rnd, X, Y, rnd.uniform(5, 12) * ss, _rgba(rnd.choice(cols), alpha_at(x, y, 120, 210)))
+        elif scatter == "hearts":
+            _heart(d, X, Y, rnd.uniform(6, 13) * ss, _rgba(rnd.choice(cols), alpha_at(x, y, 90, 170)))
+        elif scatter == "leaves":
+            _leaf(d, X, Y, rnd.uniform(8, 15) * ss, _rgba(rnd.choice(cols), alpha_at(x, y, 90, 170)),
+                  max(1, ss), angle_deg=rnd.uniform(0, 360))
+        else:  # sparkles / stars
+            _sparkle(d, X, Y, rnd.uniform(4, 10) * ss, _rgba(rnd.choice(cols), alpha_at(x, y, 100, 190)))
+
+    hang = decor.get("hang")
+    if hang == "ornaments":
+        oc = decor.get("ornament_colors") or cols
+        # (x, thread length, radius) per side, mirrored on the right; kept inside the
+        # top corners so the cover headline and day titles stay clear even unmasked.
+        spec = [(46, 54, 22), (100, 22, 15), (150, 84, 18)] if kind != "cover" else \
+               [(40, 70, 21), (92, 30, 14), (138, 104, 17)]
+        glow = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        gd = ImageDraw.Draw(glow)
+        for i, (x, ln, r) in enumerate(spec):
+            for side, col in ((x, oc[i % len(oc)]), (W - x, oc[(i + 2) % len(oc)])):
+                cy = (ln + r) * ss
+                gd.ellipse([side * ss - r * ss * 1.7, cy - r * ss * 1.7, side * ss + r * ss * 1.7, cy + r * ss * 1.7],
+                           fill=_rgba(col, 90))
+        from PIL import ImageFilter
+        layer.alpha_composite(glow.filter(ImageFilter.GaussianBlur(10 * ss)))
+        d = ImageDraw.Draw(layer)
+        for i, (x, ln, r) in enumerate(spec):
+            _ornament(d, x * ss, ln * ss, r * ss, _rgba(oc[i % len(oc)]), ss)
+            _ornament(d, (W - x) * ss, ln * ss, r * ss, _rgba(oc[(i + 2) % len(oc)]), ss)
+    elif hang == "fireworks":
+        for (x, y, r, i) in ((92, 84, 62, 0), (190, 44, 30, 1), (W - 92, 84, 62, 2), (W - 190, 44, 30, 3)):
+            _firework(d, x * ss, y * ss, r * ss, _rgba(cols[i % len(cols)], 230),
+                      _rgba(cols[(i + 1) % len(cols)], 230), max(2, 2 * ss))
+    return layer.resize((W, H), Image.LANCZOS)
+
+
+def finish(img: Image.Image) -> Image.Image:
+    """Paint any requested full-card decoration onto bare background only. Call it as
+    the slide's last drawing step. Idempotent; a no-op without a request."""
+    req = img.info.pop("_tg_decor", None)
+    if not req or _off():
+        return img
+    from PIL import ImageChops, ImageFilter
+    theme, kind = req["theme"], req["kind"]
+    layer = _decor_layer(img.size, theme, kind, _seed_for(img, theme, kind))
+    # exact background only: a faint anti-aliased glyph edge counts as content
+    diff = ImageChops.difference(img.convert("RGB"), Image.new("RGB", img.size, _BG)).convert("L")
+    bg = diff.point(lambda v: 255 if v == 0 else 0).filter(ImageFilter.MinFilter(7))
+    alpha = ImageChops.multiply(layer.getchannel("A"), bg)
+    img.paste(layer.convert("RGB"), (0, 0), alpha)
+    return img
 
 
 # ── Captions ─────────────────────────────────────────────────────────────────

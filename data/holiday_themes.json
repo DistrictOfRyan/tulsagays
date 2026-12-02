@@ -2,6 +2,7 @@
   "_about": "Holiday touch for TulsaGays posts (William 2026-11-18: 'give them a little extra special holiday touch when they land on a holiday month. Elegantly classy and minimalist but give it some extra flair'). content/holiday_theme.py reads this. A week is themed by its Thursday (ISO midweek), so a Nov 30 to Dec 6 deck is a December deck. Colors stay inside the TulsaGays palette (no burnt orange, no gold deco lines, no rainbow bars, which are HHHH's look). Every line here ships verbatim: no em dashes, nothing from preflight_post.BANNED_PHRASES. To add a holiday, add an entry; set TULSAGAYS_HOLIDAY=off to disable, TULSAGAYS_HOLIDAY_DATE=YYYY-MM-DD to preview a month.",
   "_about_week_of": "A theme with week_of (MM-DD list) applies only to the Mon-Sun deck that contains that date, and is checked before the month themes. Used for holidays in months with no month theme (July 4th).",
   "_about_days": "days: the holiday's own date gets its name beside the date on that day's slide (e.g. '11/26 · THANKSGIVING') and a nod in the caption prompt. solemn days show their name quietly and drop every festive motif on that slide. Fixed dates use date (MM-DD); rule is easter, easter-47 (Mardi Gras) or nth:MONTH:WEEKDAY:N (WEEKDAY 0=Mon, so nth:11:3:4 is the 4th Thursday of November); dates lists exact days. Hanukkah first-candle dates are from the hebcal.com API (pulled 2026-11-18); Thanksgiving checked against date.nager.at's US holiday list (2026-11-26, 2027-11-25).",
+  "_about_decor": "decor (William 2026-12-02: 'make sure they're always decorated for the holidays in a classy way ... it doesn't have to be subtle'): every card of a themed week also gets a full-card layer drawn by holiday_theme.finish(), on bare background pixels only, so it never covers text. scatter = snow | confetti | hearts | leaves | sparkles; count = items per 1080x1080 card; hang = ornaments (Christmas baubles from the top corners) | fireworks; colors / ornament_colors stay inside the TulsaGays palette.",
   "days": [
     {"label": "New Year's Day", "date": "01-01"},
     {"label": "Valentine's Day", "date": "02-14"},
@@ -27,6 +28,7 @@
       "week_of": ["07-04"],
       "label": "Fourth of July",
       "motif": "firework",
+      "decor": {"scatter": "confetti", "count": 40, "hang": "fireworks"},
       "colors": ["#FFFFFF", "#FF1493", "#80CCFF"],
       "emoji": "🎆",
       "taglines": [
@@ -39,15 +41,18 @@
     },
     {
       "key": "new_year",
+      "week_of": ["12-31"],
       "months": [1],
       "until_day": 7,
       "label": "New Year",
       "motif": "sparkle",
+      "decor": {"scatter": "confetti", "count": 60, "colors": ["#FF1493", "#80CCFF", "#C0AEFF", "#FFFFFF"], "hang": "fireworks"},
       "colors": ["#FFFFFF", "#FF1493", "#80CCFF"],
       "emoji": "✨",
       "taglines": [
         "New year, same fabulous people. Tulsa is already back out.",
-        "Resolution idea: leave the house. Tulsa made it easy this week."
+        "Resolution idea: leave the house. Tulsa made it easy this week.",
+        "Countdown week. Pick your party and your midnight kiss."
       ],
       "footer_note": "Fresh-start nights, brunches and parties · see the full list",
       "closing_line": "New year, new nights out in Tulsa.",
@@ -58,6 +63,7 @@
       "months": [2],
       "label": "Valentine's",
       "motif": "heart",
+      "decor": {"scatter": "hearts", "count": 36},
       "colors": ["#FF1493", "#F0A0B0", "#FFFFFF"],
       "emoji": "💘",
       "taglines": [
@@ -73,6 +79,7 @@
       "months": [6],
       "label": "Pride Month",
       "motif": "pride_sparkle",
+      "decor": {"scatter": "sparkles", "count": 50},
       "colors": ["#FF1493", "#FFD060", "#A8D8A8", "#80CCFF", "#C0AEFF", "#F0A0B0"],
       "emoji": "🌈",
       "taglines": [
@@ -88,6 +95,7 @@
       "months": [10],
       "label": "Spooky Season",
       "motif": "moon",
+      "decor": {"scatter": "sparkles", "count": 40, "colors": ["#C0AEFF", "#FFFFFF"]},
       "colors": ["#C0AEFF", "#FF1493", "#FFFFFF"],
       "emoji": "🦇",
       "taglines": [
@@ -103,6 +111,7 @@
       "months": [11],
       "label": "Friendsgiving",
       "motif": "leaf",
+      "decor": {"scatter": "leaves", "count": 30},
       "colors": ["#F0A0B0", "#FF1493", "#FFFFFF"],
       "emoji": "🍂",
       "taglines": [
@@ -118,15 +127,17 @@
       "months": [12],
       "label": "Holiday Season",
       "motif": "snowflake",
+      "decor": {"scatter": "snow", "count": 70, "colors": ["#FFFFFF", "#DCEBFF", "#80CCFF"], "hang": "ornaments", "ornament_colors": ["#FF1493", "#80CCFF", "#A8D8A8", "#DCEBFF", "#C0AEFF"]},
       "colors": ["#DCEBFF", "#80CCFF", "#FF1493"],
-      "emoji": "✨",
+      "emoji": "🎄",
       "taglines": [
         "Holiday season in Tulsa. Ugly sweaters optional, glitter required.",
-        "Deck the halls, then get out of the house. Tulsa is sparkling."
+        "Deck the halls, then get out of the house. Tulsa is sparkling.",
+        "Tis the season to be seen. Tulsa is dressed for it."
       ],
       "footer_note": "Holiday parties, drag brunches and NYE plans · see the full list",
       "closing_line": "Holiday parties all over Tulsa this week.",
-      "caption_line": "✨ Holiday season in Tulsa. Glitter required."
+      "caption_line": "🎄 Holiday season in Tulsa. Glitter required."
     }
   ]
 }

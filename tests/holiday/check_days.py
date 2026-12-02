@@ -136,10 +136,15 @@ def header():
     # colour is pink on some days, so compare against the same slide with the layer off)
     pink_on = sum(_pink(on.getpixel(p)) and not _pink(off.getpixel(p)) for p in band)
     pink_off = sum(on.getpixel(p) != off.getpixel(p) for p in band if not _pink(on.getpixel(p)))
-    body_same = on.crop((0, 140, W, H)).tobytes() == off.crop((0, 140, W, H)).tobytes()
+    # Since 2026-12-02 the theme also paints a full-card decor layer (snow, confetti,
+    # leaves) on bare background, so "body identical" means every CONTENT pixel (not
+    # background in the plain render) is unchanged: nothing moved, nothing covered.
+    on_px, off_px = on.crop((0, 140, W, H)).get_flattened_data(), off.crop((0, 140, W, H)).get_flattened_data()
+    body_same = all(a == b for a, b in zip(on_px, off_px) if b != BG)
     wed_on = _render_day("Wednesday", "2026-11-26")
     wed_off = _render_day("Wednesday", "2026-11-26", off=True)
-    pink_wed = sum(wed_on.getpixel(p) != wed_off.getpixel(p) for p in band)
+    # content pixels only: the month's decor layer (leaves in November) may fall in the band
+    pink_wed = sum(wed_on.getpixel(p) != wed_off.getpixel(p) for p in band if wed_off.getpixel(p) != BG)
     print(f"header: pink px added by THANKSGIVING={pink_on}, non-pink px changed={pink_off} | "
           f"Wednesday (no holiday) header px changed={pink_wed}"
           f" | body below header identical={body_same}")
@@ -278,6 +283,40 @@ def captions():
         _fail(bad)
 
 
+def decor():
+    """Full-card decor (William 2026-12-02): December cards get ornaments + snow, New
+    Year's week (incl. the week of 12/31) gets fireworks + confetti, on bare background
+    only. Content pixels must match the plain render exactly."""
+    bad = []
+    for ref, want in (("2026-12-10", "holidays"), ("2026-12-31", "new_year"), ("2027-01-06", "new_year")):
+        on = _render_day("Thursday", ref)
+        off = _render_day("Thursday", ref, off=True)
+        W, H = on.size
+        on_px = [on.getpixel((x, y)) for y in range(0, H, 2) for x in range(0, W, 2)]
+        off_px = [off.getpixel((x, y)) for y in range(0, H, 2) for x in range(0, W, 2)]
+        ys = [y for y in range(0, H, 2) for x in range(0, W, 2)]
+        # below the header (the 12/31 date line legitimately gains "NEW YEAR'S EVE")
+        covered = sum(1 for a, b, y in zip(on_px, off_px, ys) if y >= 140 and b != BG and a != b)
+        added = sum(1 for a, b in zip(on_px, off_px) if b == BG and a != b)
+        _env(ref)
+        key = (ht.theme_for() or {}).get("key")
+        _env()
+        corner = sum(on.getpixel((x, y)) != BG for x in range(20, 190, 3) for y in range(0, 150, 3))
+        print(f"decor: {ref} theme={key} decor px added={added} content px changed={covered} top-left ink={corner}")
+        if key != want:
+            bad.append(f"{ref}: theme {key}, wanted {want}")
+        if covered:
+            bad.append(f"{ref}: decor changed {covered} content pixels")
+        if added < 400 or corner < 40:
+            bad.append(f"{ref}: decor too faint (added={added}, corner={corner})")
+    plain = _render_day("Thursday", "2026-09-17")
+    plain_off = _render_day("Thursday", "2026-09-17", off=True)
+    if plain.tobytes() != plain_off.tobytes():
+        bad.append("a non-holiday week changed")
+    if bad:
+        _fail(bad)
+
+
 if __name__ == "__main__":
     {"labels": labels, "header": header, "solemn_day": solemn_day, "july4": july4,
-     "plain_identical": plain_identical, "captions": captions}[sys.argv[1]]()
+     "plain_identical": plain_identical, "captions": captions, "decor": decor}[sys.argv[1]]()
