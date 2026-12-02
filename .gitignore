@@ -8,6 +8,8 @@ data/*
 !data/major_tulsa_events.json
 !data/holiday_themes.json
 # holiday_themes.json: content/holiday_theme.py reads it on every render; without it CI and any clone render plain decks (2026-11-18)
+!data/spotlight_orgs.json
+# spotlight_orgs.json: content/org_spotlight.py reads it on every render; without it no clone draws the Council Oak spotlight slide (2026-12-02)
 logo/tulsa_skyline_source.jpg
 data/fb_auto_profile/
 data/fb_group_auth.json
