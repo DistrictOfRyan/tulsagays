@@ -900,6 +900,7 @@ def make_cover_slide(post_type: str, date_range: str,
                    or "Hundreds of fabulous events this week \u00b7 visit to see the full list",
                    H - 48, f_footer_cta, LIGHT_GRAY)
     _pink_bar(draw, H - 10, height=3)
+    _ht.finish(img)  # full-card holiday decoration, background pixels only
     _watermark(draw)
     return img
 
@@ -985,6 +986,7 @@ def make_featured_slide(event: Dict) -> Image.Image:
     # Bottom
     _draw_centered(draw, "tulsagays.com", H - 60, f_footer, GRAY)
     _pink_bar(draw, H - 4, height=4)
+    _ht.finish(img)  # full-card holiday decoration, background pixels only (no-op without a request)
     _watermark(draw)
     return img
 
@@ -1297,6 +1299,7 @@ def make_day_slide(day_name: str, events: List[Dict],
     _draw_centered(draw, cta_line1, footer_y, f_cta, NEON_PINK)
     footer_y += footer_cta_h + 10
     _draw_centered(draw, "SEE ALL AT TULSAGAYS.COM", footer_y, f_footer_big, WHITE)
+    _ht.finish(img)  # full-card holiday decoration, background pixels only
     _watermark(draw)
     return img
 
@@ -1344,6 +1347,7 @@ def make_closing_slide() -> Image.Image:
     y = _draw_centered(draw, "tulsagays.com  \u00b7  linktr.ee/tulsagays", y, f_link, NEON_PINK)
 
     _pink_bar(draw, H - 4, height=4)
+    _ht.finish(img)  # full-card holiday decoration, background pixels only (no-op without a request)
     _watermark(draw)
     return img
 
@@ -1685,6 +1689,7 @@ def make_engagement_slide(
     draw.text(((W - fw) // 2, H - 52), footer_text, font=f_footer,
               fill=GRAY)
 
+    _ht.finish(img)  # full-card holiday decoration, background pixels only
     return img
 
 
