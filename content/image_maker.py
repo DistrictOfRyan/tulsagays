@@ -34,6 +34,11 @@ PAD = 96  # side padding
 # can hard-block on any overlapping/overflowing slide.
 _LAYOUT_WARNINGS: List[Dict] = []
 
+# Org spotlights the last create_carousel() drew (org key + the dated rows it shows),
+# for any caller that needs to know which spotlight went into the deck.
+LAST_SPOTLIGHTS: List[Dict] = []
+
+
 def _record_layout_issue(slide: str, issue: str):
     _LAYOUT_WARNINGS.append({"slide": slide, "issue": issue})
 
@@ -1507,6 +1512,24 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
     slides.append(make_cover_slide(post_type, date_range, featured_event=eotw,
                                    upcoming_event=upcoming_event,
                                    featured_events=_promote))
+
+    # Slide 2 (only some weeks): an org spotlight styled after that org's own flyer.
+    # William 2026-12-02: "We do this every time Council Oak has something that
+    # they're doing, so they should be highlighted." Orgs + looks live in
+    # data/spotlight_orgs.json; content/org_spotlight.py draws it. Capped at one, so
+    # cover + spotlight + 7 days + closing stays at Instagram's 10. A render failure
+    # never costs the week its deck.
+    LAST_SPOTLIGHTS.clear()
+    if events_by_day:
+        try:
+            from content import org_spotlight as _spot
+            for _s in _spot.find_spotlights(events_by_day)[:_spot.MAX_SPOTLIGHTS_PER_DECK]:
+                slides.append(_spot.render(_s, warn=_record_layout_issue))
+                LAST_SPOTLIGHTS.append({"org": _s["org"]["key"],
+                                        "events": [{k: e.get(k, "") for k in ("name", "date", "time", "venue", "url")}
+                                                   for e in _s["events"]]})
+        except Exception as _e:  # noqa: BLE001
+            print(f"[spotlight] WARNING: spotlight slide skipped: {_e}")
 
     # Slides per day
     if events_by_day:

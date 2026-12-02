@@ -1,0 +1,36 @@
+{
+  "_doc": "Org spotlights (William 2026-12-02): every week a listed org has a public event, the carousel gets a dedicated slide styled after that org's own flyer, right behind the cover. William: 'We do this every time Council Oak has something that they're doing, so they should be highlighted.' Renderer: content/org_spotlight.py (hooked into image_maker.create_carousel). 'match' is lowercase substrings of the event name or source. 'style' is the org's standing look; a 'series' entry pins one show's copy and flyer palette (match = lowercase name substring). Before adding a series, read the org's own flyer and event page and record where in 'evidence_url' + 'flyer_note'. Never invent a date, price or venue here; those come from the dated event rows in manual_events.json.",
+  "orgs": [
+    {
+      "key": "council_oak",
+      "name": "Council Oak Men's Chorale",
+      "match": ["council oak", "comc"],
+      "sources": ["council_oak"],
+      "exclude": ["rehearsal", "audition", "cancel", "postpon"],
+      "style": {
+        "bg": "#0A0907",
+        "gold_hi": "#F6E3B4",
+        "gold_mid": "#D2AA62",
+        "gold_lo": "#9A7434",
+        "ink": "#F7F2E8",
+        "muted": "#B9AE9C",
+        "glow": "#FFB25E",
+        "motif": "snowflake"
+      },
+      "series": [
+        {
+          "match": "comfort & joy",
+          "title_lines": ["Comfort", "& Joy"],
+          "subtitle": "Winter 2026 Concert",
+          "tagline": "Come in from the cold, honey. A full gay men's chorus, warm carols, and a room that feels like home.",
+          "venue_short": "Fellowship UCC",
+          "address": "2900 S Harvard Ave, Tulsa",
+          "price": "$25",
+          "tickets": "counciloak.org/concerts",
+          "evidence_url": "https://www.facebook.com/events/1093351120249517/",
+          "flyer_note": "Read 2026-12-02 from COMC's own Facebook event cover (posted 2026-10-01) and counciloak.org/concerts: black ground, metallic gold serif title, gold hairline rules, snowflake + map-pin icons, Dec 8, 10 & 11, 2026, 7:30 PM, Fellowship Congregational UCC, $25."
+        }
+      ]
+    }
+  ]
+}

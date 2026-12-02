@@ -16,5 +16,11 @@
       "match": "trans day of remembrance event",
       "date": "2026-11-20"
     }
+  ],
+  "2026-W50": [
+    {
+      "match": "council oak men's chorale: comfort & joy",
+      "date": "2026-12-08"
+    }
   ]
 }
