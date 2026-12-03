@@ -2,78 +2,78 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-11-30T21:15:07Z",
+  "generated_at": "2026-12-03T03:55:59Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
     {
-      "name": "Bitter Christmas",
-      "date": "2026-11-30",
-      "time": "12:10 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "An Artful Evening With Adrian Brune",
-      "date": "2026-11-30",
-      "time": "7:00 PM",
-      "venue": "Magic City Books",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Noir Nights with Josh Fadem: He Ran All the Way - on 35mm Film",
-      "date": "2026-11-30",
-      "time": "7:00 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Monday Movie Night",
-      "date": "2026-11-30",
-      "time": "7:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Gaymer Night",
-      "date": "2026-11-30",
-      "time": "8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Bracelet-making event",
-      "date": "2026-12-01",
+      "name": "Clothing Drive at Saturn Room",
+      "date": "2026-12-02",
       "time": "",
-      "venue": "University of Tulsa (see @osq_and_a)",
+      "venue": "Saturn Room",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Bitter Christmas",
-      "date": "2026-12-01",
-      "time": "12:10 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
+      "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
+      "date": "2026-12-02",
+      "time": "",
+      "venue": "Tulsa Artist Fellowship",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Tea Party Tuesday",
-      "date": "2026-12-01",
-      "time": "2:00 PM - 8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "name": "“A Dozen Loops: The Radical Voice of Woody Guthrie” + “Tom Paxton: A Car Full of Songs,” + “The Melody of Riot: Jay Farrar, Son Volt, and the Legacy of Woody Guthrie,” at Woody Guthrie Center",
+      "date": "2026-12-02",
+      "time": "10:00 AM",
+      "venue": "Woody Guthrie Center",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Permanent Exhibits and “Thin Wild Mercury: Dylan 1966” + “Face Value” at Bob Dylan Center",
+      "date": "2026-12-02",
+      "time": "10:00 AM",
+      "venue": "Bob Dylan Center",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Lunch Specials at Elgin Park",
+      "date": "2026-12-02",
+      "time": "11:00 AM",
+      "venue": "Elgin Park Brewery",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Happy Hour: $1 off glass of wine & local beers – $4.50 mules AND 1/2 price apps with any bar purchase! at The Chowhouse",
+      "date": "2026-12-02",
+      "time": "2:00 PM",
+      "venue": "The Chowhouse",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Happy Hour at Cabin Boys Brewpub",
+      "date": "2026-12-02",
+      "time": "3:00 PM",
+      "venue": "Cabin Boys Brewpub",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Happy Hour at in the raw vū",
+      "date": "2026-12-02",
+      "time": "3:00 PM",
+      "venue": "in the raw vū",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
