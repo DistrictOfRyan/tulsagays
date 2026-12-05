@@ -753,12 +753,12 @@
     fetch('/data/events-current.json')
         .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
         .then(function(events){
-            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week's full list.</p>'; return; }
+            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week\'s full list.</p>'; return; }
             w.innerHTML = events.slice(0,5).map(function(e){
                 return '<div class="lew-event"><span class="lew-day">' + (e.day_short||e.date||'') + '</span><span class="lew-name">' + e.name + '</span><span class="lew-venue">' + (e.venue||'') + '</span></div>';
             }).join('');
         })
-        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week's events.</p>'; });
+        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week\'s events.</p>'; });
 })();
 </script><div class="social-callout">
 <p class="social-callout-title">Follow Along</p>
