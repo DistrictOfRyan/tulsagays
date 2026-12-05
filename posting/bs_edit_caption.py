@@ -65,6 +65,42 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip()
 
 
+_COVERED_JS = """(btn) => {
+  const r = btn.getBoundingClientRect();
+  const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+  return !(el && btn.contains(el));
+}"""
+
+
+def _clear_and_publish(page, box, new: str):
+    """Click Publish only once nothing covers it and the editor still holds `new`.
+
+    Steps, cheapest first: plain click if clear, blur the editor, Escape, then a
+    DOM click on the button itself (React handles a dispatched click; the layer
+    only blocks pointer hit-testing). Returns how it clicked, or None to cancel.
+    """
+    btn = page.get_by_role("button", name="Publish").last
+
+    def intact():
+        return _norm(box.inner_text()) == _norm(new) and btn.is_visible()
+
+    for how, act in (("clear", None),
+                     ("after blur", lambda: page.evaluate("document.activeElement && document.activeElement.blur()")),
+                     ("after Escape", lambda: page.keyboard.press("Escape"))):
+        if act:
+            act()
+            page.wait_for_timeout(800)
+        if not intact():
+            return None
+        if not btn.evaluate(_COVERED_JS):
+            btn.click(timeout=8000)
+            return how
+    if not intact():
+        return None
+    btn.dispatch_event("click")
+    return "DOM click, layer still over the button"
+
+
 def run(match: str, date_label: str, year: int, dry_run: bool, week: str) -> int:
     from playwright.sync_api import sync_playwright
     out_dir = ROOT / "data" / "posts" / week / "_bs_edit"
@@ -121,7 +157,18 @@ def run(match: str, date_label: str, year: int, dry_run: bool, week: str) -> int
                     print("[edit] editor readback mismatch; NOT publishing")
                     page.get_by_role("button", name="Cancel").last.click()
                     break
-                page.get_by_role("button", name="Publish").last.click(timeout=8000)
+                # A caption ending in a hashtag leaves Business Suite's hashtag
+                # typeahead open, and its layer swallows the Publish click (2026-12-05,
+                # W45 edit: "#visittulsa ... subtree intercepts pointer events").
+                # A ':visible' test on the layer wrapper missed it (the wrapper has no
+                # size, its child does), so test what is actually under the button.
+                how = _clear_and_publish(page, box, new)
+                if how is None:
+                    entry["result"] = "could not clear the typeahead without changing the editor; cancelled"
+                    log.append(entry)
+                    print("[edit] Publish stayed covered or the editor changed; NOT publishing")
+                    break
+                print(f"[edit] Publish clicked ({how})")
                 page.wait_for_timeout(9000)
                 page.screenshot(path=str(out_dir / f"{attempt:02d}_{r['platform']}_after.png"))
                 entry["result"] = "published edit"
