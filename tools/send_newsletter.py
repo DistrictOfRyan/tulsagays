@@ -29,6 +29,28 @@ API = "https://api.kit.com/v4"
 # Host from config.SITE_URL (city-specific, NEVER_SYNC) so it matches docs/CNAME.
 # See the 2026-09-08 note in tools/post_weekly.py.
 SITE = (getattr(config, "SITE_URL", "") or "").rstrip("/")
+# Tulsa Gays is an anonymous account. Through W48 every broadcast went out from
+# the account owner's personal Gmail, name and all, because Kit's default sender
+# was that address. Fixed 2026-12-05: events@tulsagays.com (from name "Tulsa
+# Gays") is confirmed and default in Kit, and every broadcast pins it here, so a
+# later change to Kit's default cannot quietly put the personal address back.
+SENDER = getattr(config, "NEWSLETTER_SENDER", "") or "events@tulsagays.com"
+
+
+def sender_ok():
+    """True when SENDER is a confirmed Kit sending address. A real send refuses otherwise."""
+    req = urllib.request.Request(API + "/account", headers=_hdr())
+    try:
+        d = json.load(urllib.request.urlopen(req, timeout=20))
+    except Exception as e:
+        return False, f"could not read Kit sending addresses ({e})"
+    rows = d.get("sending_addresses") or d.get("account", {}).get("sending_addresses") or []
+    for r in rows:
+        if (r.get("email_address") or "").lower() == SENDER.lower():
+            if r.get("status") == "confirmed":
+                return True, f"{SENDER} confirmed (from name {r.get('from_name')!r})"
+            return False, f"{SENDER} is {r.get('status')} in Kit, not confirmed"
+    return False, f"{SENDER} is not a Kit sending address"
 
 
 def _hdr():
@@ -172,11 +194,21 @@ def main():
 
     if dry_run:
         subj, preview, html = build_email(week)
-        print(f"DRY RUN (no send): would send '{subj}' ({len(html)} bytes) for {week}")
-        return 0
+        ok, why = sender_ok()
+        print(f"sender check: {'PASS' if ok else 'BLOCK'} - {why}")
+        print(f"DRY RUN (no send): would send '{subj}' ({len(html)} bytes) for {week} from {SENDER}")
+        return 0 if ok else 2
+
+    ok, why = sender_ok()
+    print(f"sender check: {'PASS' if ok else 'BLOCK'} - {why}")
+    if send and not ok:
+        print("ABORTED: will not send from any address but the Tulsa Gays sender (anonymity).")
+        return 2
 
     subj, preview, html = build_email(week)
     payload = {"subject": subj, "preview_text": preview, "content": html, "public": False}
+    if ok:
+        payload["email_address"] = SENDER
     if send:
         payload["send_at"] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
 
