@@ -253,12 +253,34 @@ _PREAMBLE_MARKERS = (
     "writing the caption", "per instructions", "per the instructions",
 )
 
+# W45 2026-11-09 shipped to Instagram (still live at instagram.com/p/DfhgHKDIINB):
+# "Writing this week's Tulsa Gays caption, curating from the real event list (no
+# HHHH this week, so leading with Tulsa Area Prime Timers)." A literal marker list
+# only ever catches the last wording, so match the SHAPE instead: a short opening
+# paragraph where the model talks about its own work (the caption, the event list,
+# what it is leading with, what it skipped). Real post copy never says "caption" or
+# "event list". Added 2026-12-05 after the W43 literal fix missed this variant.
+_NARRATION_RE = re.compile(
+    r"\b(?:caption|event list|instructions?\b|per the rules\b)"
+    r"|\b(?:writing|drafting|curating|composing|generating)\b[^.\n]{0,60}\b(?:caption|post|copy|events?|list)\b"
+    r"|\bso (?:i'm |i am |we're )?leading with\b|\b(?:no|skipping) hhhh\b",
+    re.I)
+
+
+def looks_like_model_narration(paragraph: str) -> bool:
+    """True when a short paragraph is the model narrating its task instead of
+    talking to the audience. Shared by _strip_llm_preamble and preflight_post."""
+    p = (paragraph or "").strip()
+    if not p or len(p) >= 300:
+        return False
+    low = p.lower()
+    return any(m in low for m in _PREAMBLE_MARKERS) or bool(_NARRATION_RE.search(p))
+
 
 def _strip_llm_preamble(text: str) -> str:
     parts = (text or "").split("\n\n")
     while parts:
-        first = parts[0].strip().lower()
-        if first and any(m in first for m in _PREAMBLE_MARKERS) and len(first) < 300:
+        if looks_like_model_narration(parts[0]):
             parts.pop(0)
             continue
         break
