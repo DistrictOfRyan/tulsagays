@@ -37,6 +37,14 @@ def corrected(caption: str, year: int) -> tuple[str, list]:
     if m:
         notes.append(f"stripped leading note: {caption[:m.end()].strip()[:90]!r}")
         caption = caption[m.end():]
+    else:
+        # W45 (2026-11-09): a narrating first paragraph with no '---' under it.
+        # Same shape check the generator and preflight use (2026-12-05).
+        from content.generator import looks_like_model_narration
+        head, sep, rest = caption.partition("\n\n")
+        if sep and looks_like_model_narration(head):
+            notes.append(f"stripped leading note: {head.strip()[:90]!r}")
+            caption = rest.lstrip("\n")
 
     def fix(mm):
         wd = _WD[mm.group(1).lower()]
