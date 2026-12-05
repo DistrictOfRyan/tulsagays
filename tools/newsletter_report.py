@@ -42,17 +42,28 @@ def fetch_metrics():
                "latest_broadcast": None, "error": None}
     try:
         # Total active subscribers (account-level)
-        subs = _get("/subscribers?per_page=1", api_key, base)
-        # v4 returns pagination with total_count when available
-        tc = subs.get("pagination", {}).get("total_count")
-        if tc is None and isinstance(subs.get("subscribers"), list):
-            tc = len(subs["subscribers"])
-        metrics["subscribers"] = tc
+        # Kit v4 only returns pagination.total_count when include_total_count=true.
+        # Without it this fell back to len() of a per_page=1 page, so it reported
+        # "subscribers=1" when the list held 15 active (and "broadcasts=5" for 33).
+        # Fixed 2026-12-05. Pending = signed up, never clicked the confirmation email.
+        subs = _get("/subscribers?per_page=1&status=active&include_total_count=true", api_key, base)
+        metrics["subscribers"] = subs.get("pagination", {}).get("total_count")
+        pend = _get("/subscribers?per_page=1&status=inactive&include_total_count=true", api_key, base)
+        metrics["unconfirmed_signups"] = pend.get("pagination", {}).get("total_count")
 
         # Broadcasts (sent newsletters)
-        bc = _get("/broadcasts?per_page=5", api_key, base)
+        bc = _get("/broadcasts?per_page=5&include_total_count=true", api_key, base)
         blist = bc.get("broadcasts", [])
         metrics["broadcasts"] = bc.get("pagination", {}).get("total_count", len(blist))
+        if blist:
+            try:
+                st = _get(f"/broadcasts/{blist[0]['id']}/stats", api_key, base)
+                s = st.get("broadcast", {}).get("stats", {})
+                metrics["latest_open_rate"] = s.get("open_rate")
+                metrics["latest_click_rate"] = s.get("click_rate")
+                metrics["latest_recipients"] = s.get("recipients")
+            except Exception:
+                pass
         if blist:
             latest = blist[0]
             metrics["latest_broadcast"] = {

@@ -920,9 +920,16 @@ def run(week_key=None):
         # A model note posted above the real caption: W37 (2026-09-07) went out on
         # Instagram and the Page opening with "HHHH is in this week's list (event
         # #5/#9), so it leads with full hype per the rules." then a '---' line.
+        # W45 (2026-11-09) shipped "Writing this week's Tulsa Gays caption, curating
+        # from the real event list (...)" with no '---', so neither pattern below saw
+        # it. The shared shape check from the generator now runs on the first paragraph.
+        try:
+            from content.generator import looks_like_model_narration as _narr
+        except Exception:
+            _narr = lambda _p: False
         if re.match(r"^[^\n]{0,400}\n\s*\n?\s*-{3,}\s*\n", cleaned) or re.search(
                 r"\b(per the rules|as instructed|here is the caption|here's the caption|draft caption)\b",
-                cleaned[:400], re.I):
+                cleaned[:400], re.I) or _narr(cleaned.split("\n\n", 1)[0]):
             errors.append(f"[harness-leak] caption ({os.path.basename(cap_path)}) opens with a model note / "
                           f"'---' separator above the real copy: {cleaned[:90]!r}")
         # A real weekly caption points people to the site. A caption that does not
