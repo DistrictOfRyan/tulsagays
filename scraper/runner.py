@@ -37,6 +37,7 @@ from scraper import (
     instagram_orgs,
     rendered_sites,
 )
+from scraper import source_guard
 from scraper.relevance import compile_keywords
 
 logger = logging.getLogger(__name__)
@@ -1082,16 +1083,11 @@ def run_all_scrapers() -> List[Dict]:
     else:
         logger.info("Skipping playwright_scrapers -- playwright not installed")
 
-    for name, scrape_fn in scrapers:
-        if scrape_fn is None:
-            continue  # Skip placeholder entries
-        logger.info(f"Running scraper: {name}")
-        try:
-            events = scrape_fn()
-            logger.info(f"  {name}: {len(events)} events")
-            all_events.extend(events)
-        except Exception as e:
-            logger.error(f"  {name}: FAILED - {e}", exc_info=True)
+    # Per-source wall-clock caps (scraper/source_guard.py): a source that overruns is
+    # logged by name ("SOURCE CAPPED") and skipped instead of eating the whole prep
+    # budget (W50, 2026-12-07: scrape took 19,822s vs 2.8-4.3ks baseline).
+    all_events = source_guard.run_sources(
+        scrapers, os.path.join(config.DATA_DIR, "scrape_source_timings.json"))
 
     return all_events
 
