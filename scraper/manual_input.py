@@ -101,6 +101,15 @@ def scrape() -> List[Dict]:
             if item.get(_k):
                 event[_k] = item[_k]
 
+        # Curator-recorded source check (2026-12-08). tools/truth_status.py counts a row as
+        # confirmed when it carries human_verified.evidence_url, but this loader used to drop
+        # the field, so a check written into manual_events.json never reached the deck: W50
+        # blocked on Council Oak's Comfort & Joy, whose entry was verified 2026-12-02 against
+        # COMC's own Facebook event. Pass it through only when it names an evidence URL.
+        _hv = item.get("human_verified")
+        if isinstance(_hv, dict) and (_hv.get("evidence_url") or "").strip():
+            event["human_verified"] = _hv
+
         # Log source_note for traceability but don't include in event dict
         source_note = item.get("source_note", "")
         if source_note:
