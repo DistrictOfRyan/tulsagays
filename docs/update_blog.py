@@ -405,7 +405,7 @@ INDEX_TEMPLATE = r"""<!DOCTYPE html>
     </main>
     <footer class="site-footer">
         <div class="footer-inner">
-            <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a></p>
+            <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a> &middot; <a href="https://safespacealliance.com" target="_blank" rel="noopener">Verified Safe Space</a></p>
             <p>Updated weekly &middot; Your guide to LGBTQ+ Tulsa</p>
             <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; 2026 Tulsa Gays&#8482;</p>
         </div>
@@ -466,7 +466,7 @@ ARCHIVE_TEMPLATE = r"""<!DOCTYPE html>
     </main>
     <footer class="site-footer">
         <div class="footer-inner">
-            <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a></p>
+            <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a> &middot; <a href="https://safespacealliance.com" target="_blank" rel="noopener">Verified Safe Space</a></p>
             <p>Updated weekly &middot; Your guide to LGBTQ+ Tulsa</p>
             <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; 2026 Tulsa Gays&#8482;</p>
         </div>
