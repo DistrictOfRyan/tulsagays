@@ -199,7 +199,7 @@ class FreedomOklahomaScraper(BaseOrgScraper):
     source_name = "freedom_oklahoma"
     BASE_URL = "https://www.freedomoklahoma.org"
     EVENTS_URL = "https://www.freedomoklahoma.org/events"
-    DEFAULT_VENUE = "Oklahoma City / Tulsa area"
+    DEFAULT_VENUE = ""  # never invent a location (see playwright_scrapers.FreedomOklahomaScraper)
     PRIORITY = 2
 
     def scrape(self) -> List[Dict]:

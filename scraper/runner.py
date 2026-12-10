@@ -587,8 +587,35 @@ def _is_cancelled(event: Dict) -> bool:
     return bool(_CANCELLED_DESC_RE.search(event.get("description") or ""))
 
 
+# Oklahoma cities well outside the Tulsa metro. The region filter keeps in-state
+# events, so they still list on the website with their real city, but a 100-mile
+# drive is never a Tulsa TOP PICK, featured slot, EOTW or weekend headline.
+# Location fields only, never the name ("Norman" is a first name), and a location
+# that also names a metro place is left alone. The city lists are per-city config
+# (config.OUTSIDE_METRO_CITIES / METRO_CITIES); a city without the list gets no
+# rule. Origin 2026-12-10: Freedom Oklahoma's OKC "Allies Zine Training Series"
+# was the weekend preview's Pick of the Weekend, because its scraper had filled
+# the blank location with "Oklahoma City / Tulsa area".
+def _city_rx(cities):
+    names = [c.lower() for c in (cities or []) if c]
+    return re.compile(r"\b(" + "|".join(map(re.escape, names)) + r")\b") if names else None
+
+
+_OUTSIDE_METRO_RX = _city_rx(getattr(config, "OUTSIDE_METRO_CITIES", None))
+_METRO_RX = _city_rx(getattr(config, "METRO_CITIES", None))
+
+
+def _outside_tulsa_metro(event: Dict) -> bool:
+    if _OUTSIDE_METRO_RX is None:
+        return False
+    loc = _location_text(event)
+    return bool(_OUTSIDE_METRO_RX.search(loc)) and not (_METRO_RX and _METRO_RX.search(loc))
+
+
 def _is_never_feature(event: Dict) -> bool:
     if _is_cancelled(event):
+        return True
+    if _outside_tulsa_metro(event):
         return True
     text = ((event.get("name") or "") + " " + (event.get("description") or "")).lower()
     return any(sig in text for sig in _NEVER_FEATURE_SIGNALS)

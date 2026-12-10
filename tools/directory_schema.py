@@ -119,6 +119,13 @@ def apply_contacts(html: str, contacts: dict):
 
     report["unmatched"] = sorted(set(contacts) - seen)
 
+    # Keep the declared count honest. The 2026-12-10 directory scan appended
+    # Claiborne & Company by hand and left numberOfItems at 96 over 97 entries.
+    n = len(data.get("itemListElement", []))
+    if data.get("numberOfItems") != n:
+        report["applied"].append(f"numberOfItems {data.get('numberOfItems')} -> {n}")
+        data["numberOfItems"] = n
+
     raw = m.group(2)
     lead = raw[: len(raw) - len(raw.lstrip())]
     trail = raw[len(raw.rstrip()):]

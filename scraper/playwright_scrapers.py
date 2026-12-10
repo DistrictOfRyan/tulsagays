@@ -19,6 +19,7 @@ import sys
 import os
 import re
 import json
+import html as html_lib
 import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional
@@ -419,15 +420,100 @@ class PlaywrightBaseScraper(BaseScraper):
 # ── Individual scrapers ────────────────────────────────────────────────────────
 
 class FreedomOklahomaScraper(PlaywrightBaseScraper):
-    """Freedom Oklahoma -- Squarespace events page (JS-rendered)."""
+    """Freedom Oklahoma -- read from the Squarespace site's own JSON feed.
+
+    Freedom Oklahoma is a STATEWIDE org based in Oklahoma City, so its events are
+    not Tulsa events by default. Until 2026-12-10 this scraper parsed the rendered
+    page and filled every blank location with a made-up "Oklahoma City / Tulsa
+    area". That string names Tulsa, so it passed every in-region check, and the
+    Dec 11 2026 "Allies Zine Training Series" (session 3 of an OKC immigration-
+    allyship series whose page says the location is emailed after registration;
+    session 1 on Oct 16 was listed at "Oklahoma City") became the Friday weekend
+    preview's PICK OF THE WEEKEND.
+
+    Now /events?format=json gives each event's real start and end (epoch ms,
+    converted to local time through tz_guard) and its location fields. A blank
+    location borrows the city of the latest event in the same series that has
+    one, and says so. With no such evidence the venue stays EMPTY. Never invent
+    a location: the Tulsa-metro check (runner._outside_tulsa_metro) depends on it.
+    """
 
     source_name = "freedom_oklahoma"
     BASE_URL = "https://www.freedomoklahoma.org"
     EVENTS_URL = "https://www.freedomoklahoma.org/events"
-    DEFAULT_VENUE = "Oklahoma City / Tulsa area"
+    FEED_URL = "https://www.freedomoklahoma.org/events?format=json"
+    DEFAULT_VENUE = ""  # never invent one, see the docstring
     PRIORITY = 1
 
+    @staticmethod
+    def _location(item: Dict) -> str:
+        loc = item.get("location") or {}
+        parts: List[str] = []
+        for key in ("addressTitle", "addressLine1", "addressLine2"):
+            val = re.sub(r"\s+", " ", str(loc.get(key) or "")).strip(" ,")
+            if val and val not in parts:
+                parts.append(val)
+        return ", ".join(parts)
+
+    @staticmethod
+    def _series_key(title: str) -> str:
+        t = re.sub(r"\b(session|part|week)\s*\d+\b", " ", (title or "").lower())
+        return re.sub(r"[^a-z]+", " ", t).strip()
+
+    @staticmethod
+    def _local(ms) -> tuple:
+        try:
+            iso = datetime.utcfromtimestamp(int(ms) / 1000).strftime("%Y-%m-%dT%H:%M:%SZ")
+        except (TypeError, ValueError, OverflowError):
+            return "", ""
+        d, hm = iso_to_local(iso)
+        if not hm:
+            return d, ""
+        return d, datetime.strptime(hm, "%H:%M").strftime("%I:%M %p").lstrip("0")
+
+    @staticmethod
+    def _body_text(body: str) -> str:
+        body = re.sub(r"(?is)<(style|script)[^>]*>.*?</\1>", " ", body or "")
+        text = html_lib.unescape(re.sub(r"<[^>]+>", " ", body))
+        text = re.sub(r"#block-[\w-]+\s*\{[^}]*\}", " ", text)  # stray Squarespace CSS
+        return re.sub(r"\s+", " ", text).strip()
+
+    def parse_feed(self, data: Dict) -> List[Dict]:
+        items = list(data.get("upcoming") or []) + list(data.get("past") or [])
+        dated = sorted((i for i in items if i.get("startDate")),
+                       key=lambda i: i["startDate"], reverse=True)
+        events: List[Dict] = []
+        for item in items:
+            name = re.sub(r"\s+", " ", html_lib.unescape(item.get("title") or "")).strip()
+            date_str, start = self._local(item.get("startDate"))
+            if not name or not date_str:
+                continue
+            end_date, end = self._local(item.get("endDate"))
+            time_str = f"{start} - {end}" if start and end and end_date == date_str and end != start else start
+            text = self._body_text(item.get("body") or "")
+            venue = self._location(item)
+            if not venue:
+                key = self._series_key(name)
+                prior = next((p for p in dated if p is not item
+                              and p["startDate"] < item["startDate"]
+                              and self._series_key(p.get("title") or "") == key
+                              and self._location(p)), None)
+                if prior:
+                    note = ("exact spot emailed after registration"
+                            if re.search(r"\bemail", text, re.I) else "exact spot not posted")
+                    venue = f"{self._location(prior)} ({note})"
+            url = self.BASE_URL + item["fullUrl"] if item.get("fullUrl") else self.EVENTS_URL
+            events.append(self.make_event(name=name, date=date_str, time=time_str, venue=venue,
+                                          description=text[:700], url=url, priority=self.PRIORITY))
+        return events
+
     def scrape(self) -> List[Dict]:
+        data = self.fetch_json(self.FEED_URL)
+        if isinstance(data, dict) and ("upcoming" in data or "past" in data):
+            events = self.parse_feed(data)
+            logger.info(f"[{self.source_name}] Found {len(events)} events in the site's JSON feed")
+            return events
+        logger.warning(f"[{self.source_name}] JSON feed unavailable, falling back to the rendered page")
         html = self.fetch_page_js(
             self.EVENTS_URL,
             wait_for_selector=".eventlist-event, .summary-item, [class*='eventlist']",

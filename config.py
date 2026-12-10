@@ -28,6 +28,18 @@ METRO_CITIES = [
     "Skiatook", "Coweta", "Wagoner", "Kiefer", "Sperry", "Turley", "Oakhurst",
 ]
 
+# In-state cities too far from this metro to be a pick. Their events still list
+# on the website (the region filter keeps all of Oklahoma), but runner.
+# _outside_tulsa_metro keeps them off TOP PICK boxes, featured slots, EOTW and the
+# weekend headline. Added 2026-12-10 after Freedom Oklahoma's OKC "Allies Zine
+# Training Series" was the weekend preview's Pick of the Weekend.
+# CITY-SPECIFIC: an OKC site must not inherit this list (it would block itself).
+OUTSIDE_METRO_CITIES = [
+    "Oklahoma City", "OKC", "Edmond", "Norman", "Midwest City", "Del City",
+    "Yukon", "Stillwater", "Lawton", "Enid", "Ardmore", "Durant", "Shawnee",
+    "Ponca City", "El Reno", "Chickasha",
+]
+
 CITY_BBOX = "36.05,-96.05,36.25,-95.85"  # Tulsa, OK - EXACT original hardcoded
 # value from scraper/eventbrite_meetup.py. Deliberately NOT widened to the full
 # OSM city boundary: TulsaGays is the live earning site and this box is proven,
