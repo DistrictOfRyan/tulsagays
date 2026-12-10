@@ -380,16 +380,18 @@
     {
       "name": "Allies Zine Training Series",
       "date": "2026-10-16",
-      "time": "6:00 PM8:00 PM",
-      "venue": "Oklahoma City / Tulsa area",
-      "description": "Did you know the new head of ICE under Markwayne Mullin’s Department of Interior is set to be Lance Schroyer, who many 2SLGBTQ+ Oklahomans and allies recognize from his militant leadership at the Oklahoma Capitol “protecting” some elected officials from Oklahoma residents and voters who dared disagree with them? The fight for collective liberation relies on body sovereignty, and there’s deep allyship and action needed to make that a reality at this moment, across movements. And that’s why we’re",
+      "time": "6:00 PM - 8:00 PM",
+      "venue": "Oklahoma City",
+      "description": "Did you know the new head of ICE under Markwayne Mullin’s Department of Interior is set to be Lance Schroyer, who many 2SLGBTQ+ Oklahomans and allies recognize from his militant leadership at the Oklahoma Capitol “protecting” some elected officials from Oklahoma residents and voters who dared disagree with them? The fight for collective liberation relies on body sovereignty, and there’s deep allyship and action needed to make that a reality at this moment, across movements. And that’s why we’re jazzed to continue our Allies’ Handbook Zine series this fall, over the course of the next four months. Join us for a series of conversations about what it looks like to show up and take action to cre",
       "url": "https://www.freedomoklahoma.org/events/allies-zine-training-series",
       "source_urls": [
         "https://www.freedomoklahoma.org/events/allies-zine-training-series"
       ],
       "priority": 1,
       "source": "freedom_oklahoma",
-      "lgbtq_relevant": true
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "never_feature_reason": "outside the Tulsa metro (Oklahoma City), 2026-12-10 fix"
     },
     {
       "name": "Tulsa Pride Festival & Parade",

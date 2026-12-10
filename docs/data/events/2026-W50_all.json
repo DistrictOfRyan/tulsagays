@@ -497,9 +497,9 @@
     {
       "name": "Allies Zine Training Series",
       "date": "2026-12-11",
-      "time": "6:00 PM8:00 PM",
-      "venue": "Oklahoma City / Tulsa area",
-      "description": "Join us for our third session in our Allies Zine training series! This session we will discuss the results of the November 3 election and how me might anticipate our newly elected officials showing up for or against our communities. We will spend the evening creating a power map together to better understand who has the decision making power when it comes to our immigrant communities and how we can make sure our allyship is rooted in action!Make sure to register for the eventhere, as the locatio",
+      "time": "6:00 PM - 8:00 PM",
+      "venue": "Oklahoma City (exact spot emailed after registration)",
+      "description": "Join us for our third session in our Allies Zine training series! This session we will discuss the results of the November 3 election and how me might anticipate our newly elected officials showing up for or against our communities. We will spend the evening creating a power map together to better understand who has the decision making power when it comes to our immigrant communities and how we can make sure our allyship is rooted in action! Make sure to register for the event here , as the location will be shared via email!",
       "url": "https://www.freedomoklahoma.org/events/allies-zine-training-series-1",
       "source_urls": [
         "https://www.freedomoklahoma.org/events/allies-zine-training-series-1"
@@ -509,7 +509,9 @@
       "lgbtq_relevant": true,
       "sanity_flags": [
         "LLM: Time field garbled: '6:00 PM8:00 PM' (missing separator)"
-      ]
+      ],
+      "never_feature": true,
+      "never_feature_reason": "outside the Tulsa metro (Oklahoma City), 2026-12-10 fix"
     },
     {
       "name": "Rose Rock Theatre Co presents It's a Wonderful Life",
