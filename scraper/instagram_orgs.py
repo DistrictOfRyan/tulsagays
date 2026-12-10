@@ -289,14 +289,18 @@ ORGS: List[Dict] = [
                  "Tulsans. Details on Instagram @blackqueertulsa.",
     },
     {
-        # OSQ&A: listed in the map beside TU's LGBTQ library resources (campus queer
-        # student group). Campus events reach the guide only when queer, which this
-        # account's posts are by definition.
+        # OSQ&A = Oklahoma State Queers and Allies, OSU's LGBTQ+ student group in
+        # STILLWATER, not a Tulsa or TU group (corrected 2026-12-10). Its IG bio says
+        # "OSU's main LGBTQ+ student organization" and its 2026-01-09 post offers to
+        # answer "questions about OSU, Stillwater". The old default, "University of
+        # Tulsa", put its Stillwater meetings in Tulsa. The venue now names
+        # Stillwater, so config.OUTSIDE_METRO_CITIES keeps these off featured slots.
         "username": "osq_and_a",
         "source_name": "osq_and_a",
-        "default_venue": "University of Tulsa (see @osq_and_a)",
+        "default_venue": "Oklahoma State University, Stillwater (see @osq_and_a)",
         "priority": 2,
-        "blurb": "OSQ&A is a queer student group in Tulsa. Details on Instagram @osq_and_a.",
+        "blurb": "OSQ&A (Oklahoma State Queers and Allies) is Oklahoma State University's "
+                 "LGBTQ+ student group in Stillwater. Details on Instagram @osq_and_a.",
     },
     {
         # Council Oak Men's Chorale, Tulsa's gay men's chorus. counciloak.org is a

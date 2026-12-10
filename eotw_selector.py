@@ -271,7 +271,7 @@ _TRUSTED_LGBTQ_SRCS = {
     "circles_lgbtq",
     # From William's listing map (2026-11-11): queer accounts added to the IG scraper.
     "tulsa_house_of_drag",  # @tulsahouseofdrag, drag shows across venues
-    "osq_and_a",            # @osq_and_a, queer student group
+    "osq_and_a",            # @osq_and_a, OSU's queer student group in Stillwater (its venue names Stillwater, so _is_skip blocks it)
     # qlist (added 2026-09-12). scraper/qlist.py: "LGBTQ+ event aggregator for
     # Tulsa" — unlike facebook_events/manual/recurring above, qlist.app only
     # ever lists queer events, so it belongs with the trusted orgs, not the

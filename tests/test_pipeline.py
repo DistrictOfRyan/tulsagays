@@ -1481,6 +1481,62 @@ def test_freedom_oklahoma_location():
           not _outside_tulsa_metro({"name": "Norman Reedus Q&A", "venue": "Circle Cinema, Tulsa"}))
 
 
+def test_no_invented_default_venue():
+    """Regression lock, 2026-12-10: no scraper stamps a venue it cannot confirm.
+
+    OKEQ's scraper put every calendar event at its own building, so the All
+    Nations 2S Powwow (Tahlequah), the Lambda Bowling League (AMF Sheridan
+    Lanes) and the off-site Fair Housing sessions listed at the Equality Center,
+    and W42's Event of the Week, Tulsa Pride 2026, went out at the Center after
+    tulsapride.org had moved it to 6th & Frankfort. OSQ&A, Oklahoma State's
+    student group in Stillwater, was filed as "University of Tulsa", and the
+    Facebook scraper filled any missing location with "Tulsa, OK" (a Clinton vs.
+    Sallisaw football game). Fixture: real okeq.org calendar entries
+    (tests/fixtures/okeq_calendar_2026-12-10.json).
+    """
+    print("No invented default venue (OKEQ, OSQ&A, Facebook):")
+    from bs4 import BeautifulSoup
+    from scraper.okeq_calendar import OKEQCalendarScraper, CENTER_VENUE
+    from scraper.runner import _outside_tulsa_metro, _is_never_feature
+    from scraper.instagram_orgs import ORGS
+    from scraper.facebook_events import FacebookEventsScraper
+    fx = json.load(open(os.path.join(ROOT, "tests", "fixtures", "okeq_calendar_2026-12-10.json"), encoding="utf-8"))
+    s = OKEQCalendarScraper()
+    by = {}
+    for h in fx["events"]:
+        e = s._parse_event_li(BeautifulSoup(h, "html.parser").find("li"))
+        if e:
+            by[e["name"]] = e["venue"]
+    check("all 11 real calendar entries parsed", len(by) == 11, len(by))
+    check("powwow keeps OKEQ's posted Cherokee Nation location", "Cherokee Nation" in by.get("All Nations 2S Powwow", ""),
+          by.get("All Nations 2S Powwow"))
+    check("Miami NEOK Pride keeps Riverview Park, Miami", "Miami, OK" in by.get("Miami NEOK Pride", ""))
+    check("bowling is at AMF Sheridan Lanes, not the Center",
+          by.get("Lambda Bowling League", "").startswith("AMF Sheridan Lanes"), by.get("Lambda Bowling League"))
+    check("EBA happy hour is at NEFF Brewing", by.get("Tulsa Pride x EBA Happy Hour", "").startswith("NEFF Brewing"))
+    check("off-site Fair Housing gets no venue",
+          by.get("(Off-site) Fair Housing: Legal Aid Services of Oklahoma") == "")
+    check("Tulsa Pride (no location posted) is not put at the Center", by.get("Tulsa Pride 2026") == "")
+    check("rotating HHHH (no location posted) is not put at the Center", by.get("Homo Hotel Happy Hour (4H)") == "")
+    check("therapy (text says the Center) stays at the Center", by.get("Free Drop-In Therapy Sessions") == CENTER_VENUE)
+    check("a room name (Event Center) means the Center", by.get("Positively Grateful") == CENTER_VENUE)
+    check("Lynn Riggs Theater in the text means the Center", by.get("Broadway Clubhouse") == CENTER_VENUE)
+    check("no entry is at the Center without OKEQ saying so",
+          not any(v == CENTER_VENUE for n, v in by.items() if n in ("Tulsa Pride 2026", "EBA Exchange", "Miami NEOK Pride")))
+    osq = next(o for o in ORGS if o["source_name"] == "osq_and_a")
+    check("OSQ&A default venue names Stillwater, not Tulsa",
+          "Stillwater" in osq["default_venue"] and "Tulsa" not in osq["default_venue"], osq["default_venue"])
+    check("an OSQ&A event is never featured", _outside_tulsa_metro({"venue": osq["default_venue"]})
+          and _is_never_feature({"name": "Bracelet-Making Event", "venue": osq["default_venue"], "source": "osq_and_a"}))
+    fb = FacebookEventsScraper.__new__(FacebookEventsScraper)
+    fb._fetch_with_session = lambda url, timeout=0: (
+        '<html><head><meta property="og:title" content="Clinton vs. Sallisaw | Varsity Football">'
+        '<meta property="event:start_time" content="2026-11-20T19:00:00-06:00"></head></html>')
+    e = fb._parse_event_page("https://www.facebook.com/events/993556533271629/")
+    check("Facebook event with no location gets no venue, not 'Tulsa, OK'", e is not None and e["venue"] == "",
+          e and e.get("venue"))
+
+
 def main():
     print("=== TulsaGays pipeline regression suite ===")
     test_classifier()
@@ -1500,6 +1556,7 @@ def main():
     test_w40_top_pick_quality()
     test_moving_top_pick_box()
     test_freedom_oklahoma_location()
+    test_no_invented_default_venue()
     test_w46_gay_first_and_welcoming()
     test_w32_venue_relocation()
     test_w48_confirmed_row_wins_dedup()

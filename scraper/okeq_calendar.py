@@ -38,6 +38,51 @@ _GARBAGE = {
     "our partners", "stay connected", "stay connected!",
 }
 
+# Venue: read the location OKEQ posts on each event, never assume its building
+# (2026-12-10). Until then every row was stamped "Dennis R. Neill Equality
+# Center", so the All Nations 2S Powwow (Cherokee Nation Powwow Grounds,
+# Tahlequah), the Lambda Bowling League (AMF Sheridan Lanes), the Tulsa Pride x
+# EBA Happy Hour (NEFF Brewing) and the off-site Fair Housing sessions all
+# listed at the Center, and the W42 Event of the Week, Tulsa Pride 2026, went
+# out at the Center when tulsapride.org had moved it to 6th & Frankfort.
+CENTER_VENUE = "Dennis R. Neill Equality Center, 621 E 4th St"
+_CENTER_RX = re.compile(r"621\s+e(?:ast)?\.?\s+4th|equality\s+center|dennis\s+r\.?\s+neill", re.I)
+# OKEQ posts bare room names ("Wellness Room", "Lynn Riggs Theater", "Event
+# Center") only for rooms in its own building.
+_ROOM_RX = re.compile(r"\b(?:room|theat(?:er|re)|library|clinic|event\s+center|gallery|conference)\b", re.I)
+_PLACE_RX = re.compile(r"\d|,\s*(?:ok|oklahoma)\b", re.I)
+_OFFSITE_RX = re.compile(r"\boff[- ]?site\b|not\s+held\s+on[- ]?site", re.I)
+_CENTER_TEXT_RX = re.compile(
+    r"equality\s+center|621\s+e(?:ast)?\.?\s+4th|lynn?\s+riggs|rainbow\s+library|wellness\s+room"
+    r"|glass\s+conference|okeq\s+health\s+clinic|bruce\s+goff\s+event\s+center", re.I)
+
+
+def okeq_venue(posted: str, name: str, description: str = "") -> str:
+    """Venue for one OKEQ calendar event.
+
+    posted: the event's location as OKEQ shows it. When no location is set,
+    Simple Calendar repeats the event title there, which counts as none.
+    A real place is kept as posted; the Center's address or one of its rooms
+    becomes the Center. With no location, an off-site event gets no venue, an
+    event whose own text puts it in the Center gets the Center, and anything
+    else gets no venue rather than a guess.
+    """
+    loc = (posted or "").strip()
+    if loc and loc.lower() != (name or "").strip().lower():
+        if _CENTER_RX.search(loc):
+            return CENTER_VENUE
+        if _ROOM_RX.search(loc) and not _PLACE_RX.search(loc):
+            return CENTER_VENUE
+        loc = re.sub(r",?\s*(?:USA|United States)\s*$", "", loc, flags=re.I)
+        loc = re.sub(r"\s+\d{5}(?:-\d{4})?(?=,|$)", "", loc)
+        return loc.strip(" ,")
+    text = f"{name or ''} {description or ''}"
+    if _OFFSITE_RX.search(text):
+        return ""
+    if _CENTER_TEXT_RX.search(text):
+        return CENTER_VENUE
+    return ""
+
 
 class OKEQCalendarScraper(BaseScraper):
     """Scrape okeq.org event calendar via Simple Calendar HTML + AJAX."""
@@ -165,11 +210,22 @@ class OKEQCalendarScraper(BaseScraper):
         # Description: full details text minus the title
         desc = details_text.replace(name, "").strip()[:400]
 
+        # Location as posted: the address span's text, or its schema.org meta
+        posted = ""
+        addr_el = li.find(class_="simcal-event-address")
+        if addr_el:
+            posted = addr_el.get_text(" ", strip=True)
+            if not posted:
+                meta = addr_el.find("meta", attrs={"itemprop": "address"})
+                posted = (meta.get("content") or "").strip() if meta else ""
+        desc_el = li.find(class_="simcal-event-description")
+        body = desc_el.get_text(" ", strip=True) if desc_el else desc
+
         return self.make_event(
             name=name,
             date=date_str,
             time=time_str,
-            venue="Dennis R. Neill Equality Center, 621 E 4th St",
+            venue=okeq_venue(posted, name, body),
             description=desc,
             url=url,
             priority=1,

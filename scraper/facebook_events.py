@@ -330,7 +330,10 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
 
             date_line = line
             name = ""
-            venue = "Tulsa, OK"
+            # No venue until a line supplies one. This used to start as "Tulsa, OK",
+            # which put out-of-town events in Tulsa (2026-12-10: a Clinton vs.
+            # Sallisaw football game listed at "Tulsa, OK").
+            venue = ""
 
             # Scan next lines for name and venue
             j = i + 1
@@ -344,7 +347,7 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
                     break
                 if not name:
                     name = candidate
-                elif venue == "Tulsa, OK" and not re.search(r'interested|going', lower):
+                elif not venue and not re.search(r'interested|going', lower):
                     venue = candidate
                     break
 
@@ -388,7 +391,7 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
                 url = f"https://www.facebook.com/events/{best_id}/"
 
             if re.search(r'\d+\s+(?:interested|going)', venue, re.IGNORECASE):
-                venue = "Tulsa, OK"
+                venue = ""
 
             events.append(self.make_event(
                 name=name,
@@ -556,7 +559,7 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
             name=name,
             date=date_str,
             time=time_str,
-            venue=venue or "Tulsa, OK",
+            venue=venue or "",  # never a guessed city (2026-12-10)
             description=description,
             url=url,
             priority=self.PRIORITY,
