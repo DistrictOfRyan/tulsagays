@@ -625,3 +625,24 @@ Tracks new LGBTQ+ owned or friendly businesses added to the directory each week.
 - WebSearch "gay friendly Tulsa restaurant 2026": surfaced only already-directory businesses (FarmBar, Yokozuna, KEO, The People's Bakery, Elote Cafe, Dalesandro's).
 - Reddit r/tulsa (both query variants): no indexed results this scan, same pattern as every prior scan.
 - Net result: 1 new business added (Fuentes Flooring).
+
+## [2026-12-10] Claiborne & Company (RE/MAX Results)
+- Category: services (real estate)
+- URL: https://meganc.remaxresultsok.com/ (meganclaiborne.com, the URL on the OkEq listing, 301-redirects here)
+- Source: OkEq legacy Real Estate directory page https://okeq.org/?p=4148 (surfaced via WebSearch "queer-owned business Tulsa"; the page is no longer linked from okeq.org menus but still loads). Cross-verified active via RateMyAgent and Homes.com agent profiles (RE/MAX Results, Tulsa; Claiborne & Company Best of Tulsa 2019).
+- Notes: OkEq listing text: "Founded and developed by members of the LGBT community, Claiborne & Company is a top producing Real Estate team at RE/MAX Results" and "Our mission is to support, empower and evaluate the quality of service for the LGBT community." 8215 S Mingo Rd, Suite 200, Tulsa 74133 (same RE/MAX Results office as Hearts to Home Team), 918-955-7983. Badged LGBTQ-Owned on the strength of the self-description. Added to Pets & Other and the JSON-LD schema (position 97).
+
+### Reviewed but NOT added (2026-12-10 scan)
+- NEW COVERAGE GAP FOUND: the OkEq Real Estate page (okeq.org/?p=4148) has 22 listings and the directory carried only 2 of them (Hearts to Home Team, Realty by Queenie). It is an older OkEq category page (logos uploaded 2019) the current EBA page no longer links to, so prior scans never saw it. Future scans should re-check it alongside /food-drink/.
+  - Davies Fox Properties, LLC: OkEq text says "We are an LGBT-owned business focused on providing safe, affordable housing without discrimination", but the listing has no street address, no website, a Florida 407 phone and a gmail address, and a WebSearch for "Davies Fox Properties" Tulsa found no trace of the company. Held as possibly defunct; add if a live site or second source appears.
+  - Howard Doak - Cityscape Home Mortgage (1115 S Lewis Ave Suite D): confirmed active local lender (cityscapehome.com live, branch of Associated Mortgage Corp), but neither OkEq nor its site describes LGBTQ+ ownership; OkEq phone 918-622-0922 differs from the site's 918-622-0900. Held: ally-only listing on a stale page.
+  - The other 18 (individual agents and teams at Keller Williams, RE/MAX, McGraw, Coldwell Banker, eXp, plus Keyrenter Tulsa, Triangle Home Solutions, Move to Tulsa, Vance Curtis Connections, Inspiring Home and Design, Billy Hodge Enterprise, Carlson Group, House Hounds, Zip Code Envy, Reynolds & Kennedy, Ragan Group, Alicia Murphy, Tonya Jarvis, Brenda Ray, Kevin Burleson, Keller Williams Premier, Logistics Home Team): ally-only listings with no LGBTQ+ ownership statement, on a 2019-era page. Held pending confirmation each is still active; not bulk-added on a stale source.
+- OkEq Equality Business Alliance (okeq.org/eba/): same 6 named members and same 17 logo-only names as every scan since 2026-10-31. No net-new members. Page now says the EBA is relaunching with an "All-New Website and Member Directory" not yet live; re-check for it. UniComm's OWNER REQUEST (no street address, 2026-10-21) remains in effect, untouched.
+- OkEq Food & Drink: 50 listings, same set as the 2026-12-03 scan; all carry a card or a documented hold reason.
+- Tulsa Remote LGBTQ guide: same 8 businesses and 5 resources, all already in the directory.
+- The Gayly homepage: no Tulsa business coverage (Falsettos, Les Miserables, Tami Smith art feature only).
+- WebSearch "new LGBTQ business Tulsa 2026": no net-new business; "Broadway Clubhouse" (monthly show tune sing-along on okeq.org) is a recurring event, not a business. Candidate for the Monday scrape source list if it carries dates.
+- WebSearch "queer-owned business Tulsa": il Seme, Tonsorial, Dalesandro's, Dilly Diner (in directory) plus Joebots coffee bar, named only in a 2010s Autostraddle guide with no current confirmation. Not added.
+- WebSearch "gay friendly Tulsa restaurant 2026": Juniper, Bohemian Pizza, Inheritance, Dalesandro's, Dilly Diner (in directory); Tucci's Cafe Italia and Leon's appear only in the dated Autostraddle guide, and CLJ's Bar only on GayOut (fetch 403'd). Not added without current confirmation they are open.
+- Reddit r/tulsa (both query variants): no Reddit results returned, same as every prior scan.
+- Net result: 1 new business added (Claiborne & Company).
