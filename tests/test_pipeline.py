@@ -1364,6 +1364,77 @@ def test_directory_schema_contacts():
           not [p for n, c in contacts.items() for p in validate_contact(n, c)])
 
 
+def test_moving_top_pick_box():
+    """Regression lock, 2026-12-10: the moving TOP PICK box.
+
+    William: the box is supposed to go on the best event of each day, but it was
+    always on the first one. It was, by construction: main.py puts the day's
+    pick first and make_day_slide drew it on row 1, so 35 of 35 W46-W50 day
+    slides boxed slot 1 and the box read as "first", not "best". The slide now
+    lists the day in start-time order and the box follows the pick. Also locked:
+    the TOP PICK label clears the box border (the old one was cut by it) and the
+    date line's accent bar, and nothing runs into the footer (the old layout
+    estimate under-measured, so 6 of those 35 slides did).
+    """
+    print("moving TOP PICK box:")
+    from content import image_maker as im
+
+    def e(name, time, n=1):
+        return {"name": name, "time": time, "date": "2026-12-12",
+                "venue": "Club Majestic" if n == 1 else "Dennis R. Neill Equality Center",
+                "description": "A real night out with a real crowd, sugar, so come early and grab a seat up front.",
+                "url": "https://example.org/event/" + name.lower().replace(" ", "-"),
+                "source": "manual", "lgbtq_relevant": True}
+
+    pick = e("Holiday Drag Spectacular", "10:00 PM")
+    day = [pick, e("Queer Crafters Club", "6:00 PM", 2), e("Trivia Social", "7:00 PM", 2)]
+    im.make_day_slide("Saturday", day, total_day_events=7)
+    lay = dict(im.LAST_DAY_LAYOUT)
+    times = [im._parse_event_time(x.get("time", "")) for x in lay["order"]]
+    check("day slide lists events in start-time order", times == sorted(times), str(times))
+    check("box follows the pick to the last row (10 PM show after 6 and 7 PM)",
+          lay["feat_idx"] == 2 and lay["order"][2] is pick, str(lay["feat_idx"]))
+    check("TOP PICK label sits fully above the box border",
+          lay["tag_glyph"][1] < lay["box"][0] - 1, f"{lay['tag_glyph']} vs {lay['box']}")
+    check("label plate clears the event above it",
+          lay["tag_plate"][0] > lay["spans"][1][1], f"{lay['tag_plate']} vs {lay['spans'][1]}")
+    check("nothing runs into the footer", not lay["truncated"])
+
+    early = e("Drag Brunch", "11:00 AM")
+    im.make_day_slide("Saturday", [early, e("Book Club", "6:00 PM", 2), e("Karaoke", "9:00 PM")],
+                      total_day_events=3)
+    lay = dict(im.LAST_DAY_LAYOUT)
+    check("an earliest-in-the-day pick keeps row 1", lay["feat_idx"] == 0 and lay["order"][0] is early)
+    check("row-1 label does not cover the date line's accent bar",
+          lay["tag_plate"][0] > lay["header_bottom"], f"{lay['tag_plate']} vs {lay['header_bottom']}")
+
+    four = [e("Late Show", "11:30 PM"), e("Brunch", "11:00 AM", 2), e("Mixer", "5:00 PM", 2),
+            e("Open Mic", "8:00 PM")]
+    im.make_day_slide("Friday", four[:3], also_happening=four[3:], total_day_events=4)
+    lay = dict(im.LAST_DAY_LAYOUT)
+    check("four-event slide: box on the pick, nothing cut",
+          lay["order"][lay["feat_idx"]] is four[0] and not lay["truncated"])
+
+    import glob
+    manifests = sorted(glob.glob(os.path.join(ROOT, "data", "posts", "2026-W4[6-9]", "slide_manifest.json"))
+                       + glob.glob(os.path.join(ROOT, "data", "posts", "2026-W50", "slide_manifest.json")))
+    slides = moved = cut = 0
+    for mpath in manifests:
+        with open(mpath, encoding="utf-8") as fh:
+            man = json.load(fh)
+        for dname, evs in (man.get("featured_by_day") or {}).items():
+            if len(evs) < 2:
+                continue
+            im.make_day_slide(dname, evs[:3], total_day_events=len(evs))
+            slides += 1
+            moved += im.LAST_DAY_LAYOUT["feat_idx"] > 0
+            cut += bool(im.LAST_DAY_LAYOUT["truncated"])
+    if slides:
+        check(f"real W46-W50 slides: box leaves row 1 on {moved}/{slides} (needs a third)",
+              moved * 3 >= slides)
+        check(f"real W46-W50 slides: none run into the footer ({cut} did)", cut == 0)
+
+
 def main():
     print("=== TulsaGays pipeline regression suite ===")
     test_classifier()
@@ -1381,6 +1452,7 @@ def main():
     test_ybr_highlighting()
     test_w28_saturday_dedup_and_cancelled()
     test_w40_top_pick_quality()
+    test_moving_top_pick_box()
     test_w46_gay_first_and_welcoming()
     test_w32_venue_relocation()
     test_w48_confirmed_row_wins_dedup()

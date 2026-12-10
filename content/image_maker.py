@@ -38,6 +38,11 @@ _LAYOUT_WARNINGS: List[Dict] = []
 # for any caller that needs to know which spotlight went into the deck.
 LAST_SPOTLIGHTS: List[Dict] = []
 
+# Geometry of the last day slide drawn (render order, which row carries the
+# TOP PICK box, the box/label bounds, whether anything was cut at the footer),
+# so tests can check the layout from the renderer itself.
+LAST_DAY_LAYOUT: Dict = {}
+
 
 def _record_layout_issue(slide: str, issue: str):
     _LAYOUT_WARNINGS.append({"slide": slide, "issue": issue})
@@ -439,6 +444,18 @@ def _draw_flamingo_score(draw: ImageDraw.Draw, score: int, x: int, y: int, size:
         return y
     except Exception:
         return y
+
+
+def _flamingo_score_height(draw: ImageDraw.Draw, score: int, size: int = 18) -> int:
+    """Height _draw_flamingo_score adds, without drawing (keep the two in step)."""
+    try:
+        f_emoji = _font("segoe-emoji", size)
+        f_label = _font("segoe", max(11, size - 4))
+        h = _text_height(draw, "\U0001F9A9" * score, f_emoji) + 2
+        label = FLAMINGO_LABELS.get(score, "")
+        return h + (_text_height(draw, label, f_label) + 6 if label else 6)
+    except Exception:
+        return 0
 
 
 def _draw_gay_scale(draw: ImageDraw.Draw, y: int, font_size: int = 13) -> int:
@@ -1016,59 +1033,90 @@ def _day_fonts_at_scale(n: int, scale: float = 1.0):
                 1, 3, 6, _font("segoe", sz(14)))
 
 
+_TOP_PICK_TAG = "TOP PICK"
+
+
+def _top_pick_tag(draw):
+    """Font, glyph bbox and the vertical room the TOP PICK label needs above the
+    box's top border: 4px clear of whatever sits above, a 4px plate pad, the
+    glyphs, 6px down to the border (William 2026-12-10: the old label used the
+    text height without the font's top offset, so the border ran through the
+    bottom of the letters and the plate covered the date line's accent bar)."""
+    f = _font("segoe", 20)
+    bb = draw.textbbox((0, 0), _TOP_PICK_TAG, font=f)
+    return f, bb, (bb[3] - bb[1]) + 14
+
+
+def _gap_around_pick(i: int, feat_idx: int, sep_gap: int, sep_h: int, tag_room: int) -> int:
+    """Vertical advance after event i. Rows next to the TOP PICK box get no
+    ○ ○ ○ divider (the border and label divide them) but enough room for the
+    label above the box and a clear gap below its bottom border."""
+    plain = 2 * sep_gap + sep_h
+    if i + 1 == feat_idx:
+        return max(plain, tag_room)
+    if i == feat_idx:
+        return max(plain, 27)   # box bottom sits 14px under the content, 3px border
+    return plain
+
+
 def _measure_events_height(draw, all_events: List[Dict], header_y: int,
                             f_name, f_det, f_pitch, f_url, f_sep,
-                            name_max_lines: int, pitch_max_lines: int, sep_gap: int) -> int:
+                            name_max_lines: int, pitch_max_lines: int, sep_gap: int,
+                            feat_idx: int = 0, tag_room: int = 0) -> int:
     """Dry-run the day slide layout; returns simulated final y (no drawing)."""
     y = header_y
     n = len(all_events)
     for i, event in enumerate(all_events):
+        if i == feat_idx and i > 0:
+            y += 10
         ev_name  = clean_text(event.get("name", ""))
         ev_time  = event.get("time", "")
         ev_venue = clean_venue(event.get("venue", ""))
         ev_pitch = event.get("slide_description") or event.get("description", "")
         ev_url   = event.get("url", "")
         nice_dt  = format_date(event.get("date", ""))
-        # Name
-        name_lines = _wrap_to_width(draw, ev_name, f_name, W - PAD * 2)[:name_max_lines]
+        # Every increment below mirrors the drawing loop in make_day_slide line
+        # for line (2026-12-10). The old dry run used +4/+3 where the drawing
+        # uses +5/+4 and a flat 42px flamingo row, so it under-measured, the
+        # auto-scale kept fonts too big, and the last event ran into the footer
+        # margin on 6 of 35 W46-W50 day slides.
+        # Name (a clipped name gets an ellipsis, exactly as drawn)
+        name_all = _wrap_to_width(draw, ev_name, f_name, W - PAD * 2)
+        name_lines = name_all[:name_max_lines]
+        if len(name_all) > name_max_lines and name_lines:
+            name_lines[-1] = name_lines[-1].rstrip() + "\u2026"
         for ln in name_lines:
-            y += _text_height(draw, ln, f_name) + 4
-        y += 6
+            y += _text_height(draw, ln, f_name) + 5
+        y += 10
         # Venue (before time)
         if ev_venue:
             venue_line = f"@ {ev_venue}"
             if _text_width(draw, venue_line, f_det) > W - PAD * 2:
                 vlines = _wrap_to_width(draw, venue_line, f_det, W - PAD * 2)[:2]
-                y += sum(_text_height(draw, "X", f_det) + 3 for _ in vlines)
+                y += sum(_text_height(draw, "X", f_det) + 4 for _ in vlines)
             else:
-                y += _text_height(draw, "X", f_det) + 3
+                y += _text_height(draw, "X", f_det) + 4
         # Time
-        time_str = ""
-        if nice_dt and ev_time:
-            time_str = f"{nice_dt}  ·  {ev_time}"
-        elif ev_time:
-            time_str = ev_time
-        elif nice_dt:
-            time_str = nice_dt
-        if time_str:
-            y += _text_height(draw, "X", f_det) + 3
+        if nice_dt or ev_time:
+            y += _text_height(draw, "X", f_det) + 4
         y += 8
         # Flamingo score row + label
-        y += 42  # emoji row + label text + gaps
+        y += _flamingo_score_height(draw, _flamingo_score(event),
+                                    max(12, round(16 * (f_det.size / 28))))
         # Pitch
         if ev_pitch:
             _fit = _fit_sentences(draw, ev_pitch, f_pitch, W - PAD * 2 - 40, pitch_max_lines)
             pitch_list = _wrap_to_width(draw, _fit, f_pitch, W - PAD * 2 - 40)[:pitch_max_lines]
             for pl in pitch_list:
-                y += _text_height(draw, pl, f_pitch) + 4
-            y += 4
+                y += _text_height(draw, pl, f_pitch) + 5
+            y += 8
         # URL
         if ev_url:
-            y += _text_height(draw, "X", f_url) + 4
-        # Separator
+            y += _text_height(draw, "X", f_url) + 6
+        # Separator (or the room the TOP PICK box needs next to it)
         if i < n - 1 and sep_gap > 0:
-            y += sep_gap
-            y += _text_height(draw, "○  ○  ○", f_sep) + sep_gap
+            y += _gap_around_pick(i, feat_idx, sep_gap,
+                                  _text_height(draw, "○  ○  ○", f_sep), tag_room)
     return y
 
 
@@ -1079,6 +1127,7 @@ def make_day_slide(day_name: str, events: List[Dict],
     Font sizes scale with event count. No slot-based layout — content flows
     top to bottom, no wasted space.
     """
+    LAST_DAY_LAYOUT.clear()
     img = Image.new("RGB", SIZE, BG)
     draw = ImageDraw.Draw(img)
 
@@ -1088,14 +1137,18 @@ def make_day_slide(day_name: str, events: List[Dict],
         all_events.extend([e for e in also_happening if not _is_garbage(e)])
     all_events = all_events[:4]  # cap at 4 events — guarantees no overflow
 
-    # The first event is the featured/highlighted one (pink box at top).
-    # Preserve the upstream order from main.py's tier sort — LGBTQ events
-    # must stay grouped at the top, never split apart by a community filler
-    # event that happens to start earlier in the day.
-    featured_event_obj = all_events[0] if all_events else None
-    rest = all_events[1:]  # tier-sorted upstream; do NOT re-sort by time
-    all_events = ([featured_event_obj] + rest) if featured_event_obj else rest
-    feat_idx = 0
+    # The day's pick (the pink TOP PICK box) is the first event handed in:
+    # main.py's _rebalance_featured puts the day's hero first, and
+    # create_carousel puts the Event of the Week first on its own day. That
+    # contract is unchanged. What changed is the DRAWING order (William
+    # 2026-12-10): the box used to be drawn on row 1 every time (35 of 35 day
+    # slides W46-W50), so it read as "the first event", not "the best one".
+    # The slide now reads as the day's timeline, in start-time order, and the
+    # box lands on the pick wherever it falls. Ties and unknown times keep the
+    # upstream rank order (stable sort; unknown times go last).
+    pick = all_events[0] if all_events else None
+    all_events = sorted(all_events, key=lambda e: _parse_event_time(e.get("time", "")))
+    feat_idx = next((i for i, e in enumerate(all_events) if e is pick), 0)
 
     n      = len(all_events)
     accent = DAY_ACCENTS.get(day_name, GRAY)
@@ -1137,7 +1190,13 @@ def make_day_slide(day_name: str, events: List[Dict],
     y += 10
     bar_w = 60
     draw.rectangle([(W - bar_w) // 2, y, (W + bar_w) // 2, y + 3], fill=NEON_PINK)
+    header_bottom = y + 3
     y += 3 + 18
+    # When the pick is the first row, its TOP PICK label sits between the date's
+    # accent bar and the box, so make room for it instead of covering the bar.
+    _f_tag, _tag_bb, tag_room = _top_pick_tag(draw)
+    if all_events and feat_idx == 0:
+        y += max(0, header_bottom + tag_room - (y - 10))
     # Memorial dates (TDoR, World AIDS Day) and memorial events keep the slide plain.
     _ht.decorate_corners(img, None if _solemn_day else
                          _ht.theme_unless_solemn(_ht.theme_for(), all_events))
@@ -1159,7 +1218,8 @@ def make_day_slide(day_name: str, events: List[Dict],
             break
         f_nm, f_dt, f_pt, f_ur, _nm, _pm, _sg, f_sp = params
         if _measure_events_height(draw, all_events, y_content_start,
-                                  f_nm, f_dt, f_pt, f_ur, f_sp, _nm, _pm, _sg) <= content_bottom:
+                                  f_nm, f_dt, f_pt, f_ur, f_sp, _nm, _pm, _sg,
+                                  feat_idx=feat_idx, tag_room=tag_room) <= content_bottom:
             chosen_params = params
             break
     f_name, f_det, f_pitch, f_url, name_max_lines, pitch_max_lines, sep_gap, f_sep = chosen_params
@@ -1172,6 +1232,8 @@ def make_day_slide(day_name: str, events: List[Dict],
     else:
         y_first_start = None
         y_first_end   = None
+        spans = []           # (top, bottom) of each drawn event, for LAST_DAY_LAYOUT
+        drawn = 0
 
         for i, event in enumerate(all_events):
             if y >= content_bottom:
@@ -1183,6 +1245,7 @@ def make_day_slide(day_name: str, events: List[Dict],
 
             if i == feat_idx:
                 y_first_start = y - 10  # box padding above featured event
+            span_top = y
 
             ev_name  = clean_text(event.get("name", ""))
             ev_time  = event.get("time", "")
@@ -1259,16 +1322,21 @@ def make_day_slide(day_name: str, events: List[Dict],
                 y += _text_height(draw, "X", f_url) + 6
 
             # Track featured event bottom bound (for the highlight box)
+            spans.append((span_top, y))
+            drawn += 1
             if i == feat_idx:
                 y_first_end = y + 14
 
-            # ○ ○ ○ separator between events
+            # ○ ○ ○ separator between events. Rows next to the TOP PICK box skip
+            # the dots: the border and label already divide them.
             if i < n - 1 and y < content_bottom - sep_gap * 4:
-                y += sep_gap
-                _draw_centered(draw, "\u25cb  \u25cb  \u25cb", y, f_sep, "#555555")
-                y += _text_height(draw, "\u25cb  \u25cb  \u25cb", f_sep) + sep_gap
+                _sep_h = _text_height(draw, "\u25cb  \u25cb  \u25cb", f_sep)
+                if feat_idx not in (i, i + 1):
+                    _draw_centered(draw, "\u25cb  \u25cb  \u25cb", y + sep_gap, f_sep, "#555555")
+                y += _gap_around_pick(i, feat_idx, sep_gap, _sep_h, tag_room)
 
-        # ── Pink highlight box around top recommended event ────────────────
+        # -- Pink highlight box around the day's pick --------------------------
+        tag_glyph = tag_plate = None
         if y_first_start is not None and y_first_end is not None:
             draw.rounded_rectangle(
                 [PAD - 22, y_first_start,
@@ -1277,17 +1345,27 @@ def make_day_slide(day_name: str, events: List[Dict],
                 outline=NEON_PINK,
                 width=3
             )
-            # "TOP PICK" tag centered on the box's top border so the highlight
-            # reads as a deliberate editorial pick, not an arbitrary first-row
-            # box (William 2026-07-06).
-            _tag = "TOP PICK"
-            _f_tag = _font("segoe", 20)
-            _tw = _text_width(draw, _tag, _f_tag)
-            _th = _text_height(draw, _tag, _f_tag)
-            _tx = (W - _tw) // 2
-            _ty = y_first_start - _th - 6   # fully above the border, clear of the title
-            draw.rectangle([_tx - 14, _ty - 3, _tx + _tw + 14, _ty + _th + 5], fill="#000000")
-            draw.text((_tx, _ty), _tag, font=_f_tag, fill=NEON_PINK)
+            # "TOP PICK" label just above the box's top border, so the box reads
+            # as a deliberate editorial pick (William 2026-07-06). Placed from the
+            # real glyph bounds: glyphs end 6px above the border, on a black plate.
+            _gw = _tag_bb[2] - _tag_bb[0]
+            _g_bot = y_first_start - 6
+            _g_top = _g_bot - (_tag_bb[3] - _tag_bb[1])
+            _gx = (W - _gw) // 2
+            tag_plate = (_g_top - 4, _g_bot + 3)
+            tag_glyph = (_g_top, _g_bot)
+            draw.rectangle([_gx - 14, tag_plate[0], _gx + _gw + 14, tag_plate[1]], fill="#000000")
+            draw.text((_gx - _tag_bb[0], _g_top - _tag_bb[1]), _TOP_PICK_TAG,
+                      font=_f_tag, fill=NEON_PINK)
+
+        LAST_DAY_LAYOUT.clear()
+        LAST_DAY_LAYOUT.update({
+            "day": day_name, "order": all_events, "feat_idx": feat_idx,
+            "box": (y_first_start, y_first_end), "tag_glyph": tag_glyph,
+            "tag_plate": tag_plate, "header_bottom": header_bottom,
+            "spans": spans, "content_bottom": content_bottom,
+            "truncated": drawn < n or bool(spans and spans[-1][1] > content_bottom),
+        })
 
     # ── Footer ── pink divider then "X more events today" CTA ───────────────
     footer_y = H - footer_h + 8
