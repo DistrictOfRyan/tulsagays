@@ -278,6 +278,14 @@ def _parse_hour(time_str: str) -> Optional[int]:
 def _blocked_from_headline(e: Dict) -> bool:
     if e.get("never_feature"):
         return True
+    # Recompute LIVE, never trust only the flag saved at scrape time (W28 rule).
+    # This is what keeps an OKC event from heading the weekend (2026-12-10).
+    try:
+        from scraper.runner import _is_never_feature as _live_nf
+        if _live_nf(e):
+            return True
+    except Exception:
+        pass
     blob = f"{e.get('name','')} {e.get('venue','')}".lower()
     return any(sig in blob for sig in _NEVER_HEADLINE)
 

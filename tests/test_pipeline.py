@@ -1435,6 +1435,52 @@ def test_moving_top_pick_box():
         check(f"real W46-W50 slides: none run into the footer ({cut} did)", cut == 0)
 
 
+def test_freedom_oklahoma_location():
+    """Regression lock, 2026-12-10: Freedom Oklahoma events carry their REAL city.
+
+    Freedom Oklahoma's Dec 11 "Allies Zine Training Series" (an Oklahoma City
+    immigration-allyship workshop; its page says the location is emailed after
+    registration) became the Friday weekend preview's PICK OF THE WEEKEND. The
+    scraper had filled the blank location with its own "Oklahoma City / Tulsa
+    area", which names Tulsa and passed every check. Locked here: the scraper
+    reads the site's JSON feed, takes the city from the same series when a
+    session has none, never invents one, and an event outside the Tulsa metro is
+    never featured, an EOTW or a weekend headline (it still lists on the site).
+    Fixture: the real feed, trimmed (tests/fixtures/freedom_oklahoma_events_2026-12-10.json).
+    """
+    print("Freedom Oklahoma location + Tulsa-metro featuring:")
+    from scraper.playwright_scrapers import FreedomOklahomaScraper
+    from scraper.runner import _is_never_feature, _outside_tulsa_metro
+    from eotw_selector import _is_skip
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from weekend_carousel import _blocked_from_headline
+    fx = os.path.join(ROOT, "tests", "fixtures", "freedom_oklahoma_events_2026-12-10.json")
+    rows = FreedomOklahomaScraper().parse_feed(json.load(open(fx, encoding="utf-8")))
+    by = {(r["name"], r["date"]): r for r in rows}
+    z = by.get(("Allies Zine Training Series", "2026-12-11"))
+    check("Dec 11 session parsed from the feed", z is not None)
+    if z:
+        check("Dec 11 time is local, 6:00 PM - 8:00 PM", z["time"] == "6:00 PM - 8:00 PM", z["time"])
+        check("blank location takes the series city (Oklahoma City), flagged as emailed",
+              z["venue"] == "Oklahoma City (exact spot emailed after registration)", z["venue"])
+        check("never the invented 'Tulsa area' venue", not any("tulsa area" in r["venue"].lower() for r in rows))
+        check("description is the page text, no Squarespace CSS", "#block-" not in z["description"]
+              and "location will be shared via email" in z["description"])
+        for fn, label in ((_is_never_feature, "never featured"), (_is_skip, "never EOTW"),
+                          (_blocked_from_headline, "never a weekend headline")):
+            check(f"OKC session is {label}", fn(z))
+    launch = by.get(("Allies Zine Launch", "2026-04-04"))
+    check("no location and no series evidence -> venue stays empty", launch is not None and launch["venue"] == "")
+    tdor = by.get(("What Will I Become? Transgender Day of Remembrance and Resilience Screening", "2026-11-20"))
+    check("a posted OKC address is kept as posted", tdor is not None and "Oklahoma City" in tdor["venue"])
+    tulsa = {"name": "See the Holiday Lights at Guthrie Green", "venue": "Guthrie Green, 111 E Reconciliation Way, Tulsa"}
+    check("Tulsa control (Guthrie Green) is still featurable", not _is_never_feature(tulsa) and not _outside_tulsa_metro(tulsa))
+    check("a location naming OKC and a Tulsa place is left alone",
+          not _outside_tulsa_metro({"venue": "OKC Thunder watch party, Yellow Brick Road, Tulsa"}))
+    check("'Norman' in an event NAME does not count, only the location",
+          not _outside_tulsa_metro({"name": "Norman Reedus Q&A", "venue": "Circle Cinema, Tulsa"}))
+
+
 def main():
     print("=== TulsaGays pipeline regression suite ===")
     test_classifier()
@@ -1453,6 +1499,7 @@ def main():
     test_w28_saturday_dedup_and_cancelled()
     test_w40_top_pick_quality()
     test_moving_top_pick_box()
+    test_freedom_oklahoma_location()
     test_w46_gay_first_and_welcoming()
     test_w32_venue_relocation()
     test_w48_confirmed_row_wins_dedup()

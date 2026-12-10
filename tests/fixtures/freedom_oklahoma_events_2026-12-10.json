@@ -1,0 +1,79 @@
+{
+ "_source": "https://www.freedomoklahoma.org/events?format=json, fetched 2026-12-10, trimmed to 4 items",
+ "upcoming": [
+  {
+   "title": "Allies Zine Training Series ",
+   "fullUrl": "/events/allies-zine-training-series-1",
+   "startDate": 1797033600841,
+   "endDate": 1797040800841,
+   "location": {
+    "mapZoom": 12.0,
+    "mapLat": 40.7207559,
+    "mapLng": -74.0007613,
+    "markerLat": 40.7207559,
+    "markerLng": -74.0007613,
+    "addressTitle": "",
+    "addressLine1": "",
+    "addressLine2": "",
+    "addressCountry": ""
+   },
+   "body": "<p>Join us for our third session in our Allies Zine training series! This session we will discuss the results of the November 3 election and how me might anticipate our newly elected officials showing up for or against our communities. We will spend the evening creating a power map together to better understand who has the decision making power when it comes to our immigrant communities and how we can make sure our allyship is rooted in action! Make sure to register for the event here , as the location will be shared via email!</p>"
+  }
+ ],
+ "past": [
+  {
+   "title": "What Will I Become? Transgender Day of Remembrance and Resilience Screening",
+   "fullUrl": "/events/what-will-i-become-transgender-day-of-remembrance-and-resilience-screening",
+   "startDate": 1795222800551,
+   "endDate": 1795233600551,
+   "location": {
+    "mapZoom": 12.0,
+    "mapLat": 35.4667349,
+    "mapLng": -97.5244282,
+    "markerLat": 35.4667349,
+    "markerLng": -97.5244282,
+    "addressTitle": "Oklahoma Film Exchange ",
+    "addressLine1": "701 West Sheridan Avenue",
+    "addressLine2": "Oklahoma City, Oklahoma, 73102",
+    "addressCountry": "United States"
+   },
+   "body": "<p>This year for Transgender Day of Remembrance and Resilience Freedom Oklahoma and the Oklahoma Film Exchange are pleased to present, along with the Directors and Distributors, a screening of&nbsp; What Will I Become ? For more information and to register for the event click here !</p>"
+  },
+  {
+   "title": "Allies Zine Training Series",
+   "fullUrl": "/events/allies-zine-training-series",
+   "startDate": 1792191600829,
+   "endDate": 1792198800829,
+   "location": {
+    "mapZoom": 12.0,
+    "mapLat": 40.7207559,
+    "mapLng": -74.0007613,
+    "markerLat": 40.7207559,
+    "markerLng": -74.0007613,
+    "addressTitle": "",
+    "addressLine1": "",
+    "addressLine2": "Oklahoma City ",
+    "addressCountry": ""
+   },
+   "body": "<p>Did you know the new head of ICE under Markwayne Mullin’s Department of Interior is set to be Lance Schroyer, who many 2SLGBTQ+ Oklahomans and allies recognize from his militant leadership at the Oklahoma Capitol “protecting” some elected officials from Oklahoma residents and voters who dared disagree with them? The fight for collective liberation relies on body sovereignty, and there’s deep allyship and action needed to make that a reality at this moment, across movements. And that’s why we’re jazzed to continue our Allies’ Handbook Zine series this fall, over the course of the next four months. Join us for a series of conversations about what it looks like to show up and take action to cre</p>"
+  },
+  {
+   "title": "Allies Zine Launch",
+   "fullUrl": "/events/allies-zine-launch",
+   "startDate": 1775318400254,
+   "endDate": 1775325600254,
+   "location": {
+    "mapZoom": 12.0,
+    "mapLat": 40.7207559,
+    "mapLng": -74.0007613,
+    "markerLat": 40.7207559,
+    "markerLng": -74.0007613,
+    "addressTitle": "",
+    "addressLine1": "",
+    "addressLine2": "",
+    "addressCountry": ""
+   },
+   "body": "<p>Have you been looking for a way to get engaged as an ally to&nbsp;our&nbsp;Black and Brown community members being disproportionately&nbsp;targeted by ICE?! Look no further! Together with Dream Action Oklahoma, we've built an Allies Handbook Zine and now we need your help!&nbsp; Can we count on you to show up as an ally on April 4th in OKC? Join us on April 4th at 11 am in Oklahoma City (address to follow) for a training, zine folding, and the launch of our zine for allies! Come for a morning of community and reorientation of how to approach this moment as a neighbor not a savior!&nbsp; PS. Location of this event will be sent to those who register closer to the date of the event! A headcount</p>"
+  }
+ ]
+}

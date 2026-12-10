@@ -123,6 +123,13 @@ def _is_skip(e: Dict) -> bool:
     back to name/venue/source/description keyword checks."""
     if e.get("never_feature"):
         return True
+    # An event in OKC, Norman, Stillwater... is never a Tulsa hero (2026-12-10).
+    try:
+        from scraper.runner import _outside_tulsa_metro
+        if _outside_tulsa_metro(e):
+            return True
+    except Exception:
+        pass
     src   = (e.get("source")  or "").lower()
     name  = (e.get("name")    or "").lower()
     venue = (e.get("venue")   or "").lower()
