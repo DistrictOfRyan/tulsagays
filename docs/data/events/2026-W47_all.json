@@ -307,16 +307,18 @@
     {
       "name": "What Will I Become? Transgender Day of Remembrance and Resilience Screening",
       "date": "2026-11-20",
-      "time": "7:00 PM10:00 PM",
-      "venue": "Oklahoma City / Tulsa area",
-      "description": "This year for Transgender Day of Remembrance and Resilience Freedom Oklahoma and the Oklahoma Film Exchange are pleased to present, along with the Directors and Distributors, a screening ofWhat Will I Become?For more information and to register for the event clickhere!",
+      "time": "7:00 PM - 10:00 PM",
+      "venue": "Oklahoma Film Exchange, 701 West Sheridan Avenue, Oklahoma City, Oklahoma, 73102",
+      "description": "This year for Transgender Day of Remembrance and Resilience Freedom Oklahoma and the Oklahoma Film Exchange are pleased to present, along with the Directors and Distributors, a screening of What Will I Become ? For more information and to register for the event click here !",
       "url": "https://www.freedomoklahoma.org/events/what-will-i-become-transgender-day-of-remembrance-and-resilience-screening",
       "source_urls": [
         "https://www.freedomoklahoma.org/events/what-will-i-become-transgender-day-of-remembrance-and-resilience-screening"
       ],
       "priority": 1,
       "source": "freedom_oklahoma",
-      "lgbtq_relevant": true
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "never_feature_reason": "outside the Tulsa metro (Oklahoma City), 2026-12-10 fix"
     },
     {
       "name": "OKEQ Tulsa TTRPGs",
