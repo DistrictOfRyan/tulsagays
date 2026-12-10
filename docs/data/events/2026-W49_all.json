@@ -588,15 +588,17 @@
       "name": "Bracelet-making event",
       "date": "2026-12-01",
       "time": "",
-      "venue": "University of Tulsa (see @osq_and_a)",
-      "description": "OSQ&A is a queer student group in Tulsa. Details on Instagram @osq_and_a.",
+      "venue": "Oklahoma State University, Stillwater (see @osq_and_a)",
+      "description": "OSQ&A (Oklahoma State Queers and Allies) is Oklahoma State University's LGBTQ+ student group in Stillwater. Details on Instagram @osq_and_a.",
       "url": "https://www.instagram.com/p/Df3T3wAyMxT/",
       "source_urls": [
         "https://www.instagram.com/p/Df3T3wAyMxT/"
       ],
       "priority": 2,
       "source": "osq_and_a",
-      "lgbtq_relevant": true
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "never_feature_reason": "outside the Tulsa metro (Stillwater), 2026-12-10 fix"
     },
     {
       "name": "Taste of Jenks",
