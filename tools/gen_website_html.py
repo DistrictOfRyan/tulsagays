@@ -952,6 +952,19 @@ try:
           f"(authoritative card count for tools/export_feed.py)")
 except Exception as _erf:
     print(f"[warn] could not write rendered-event list: {_erf}")
+else:
+    # 2026-12-11: re-export docs/api/feed.json on EVERY homepage build. The feed
+    # was only exported by the site-discovery task, so the 12-10 rebuild left it
+    # on the 12-08 list: 38 events in the feed no longer on the page, 32 page
+    # events missing from it, while the homepage FAQPage and llms.txt send AI
+    # crawlers to that feed as "this week's events". Opt-in per city: only
+    # where a feed is already published (LexingtonGays has none).
+    if os.path.exists(os.path.join('docs', 'api', 'feed.json')):
+        try:
+            from tools.export_feed import run as _export_feed
+            _export_feed(os.environ.get('SOURCE_GROWTH_DATE'))
+        except Exception as _efe:
+            print(f"[warn] feed.json re-export failed, feed may be stale: {_efe}")
 
 # ── Scale + coverage line (2026-09-08) ────────────────────────────────────
 # The homepage claimed it listed "every" LGBTQ+ event in Tulsa, twice, while
@@ -1005,6 +1018,17 @@ for _ev in all_flat:
         _event_page = f"{SITE}/e/{_cid}.html"
     else:
         _event_page = f"{SITE}/#event-" + _slugify_js(f"{_ev.get('name','')}-{_d}-{_ev.get('time','')}")
+    _address = {"@type": "PostalAddress", "addressLocality": _SITE_CITY,
+                "addressRegion": _SITE_STATE, "addressCountry": "US"}
+    # 2026-12-11: streetAddress was thrown away. 62 of 162 W50 records carry
+    # one ("Venue, 3121 S Sheridan Rd, Tulsa, OK"), but only the part before the
+    # first comma reached the schema, so AI engines answering "where" got a
+    # venue name and a city. Keep the street when the source wrote one (the
+    # first or second comma part that starts with a house number); never guess.
+    _vparts = [p.strip() for p in (_ev.get('venue') or '').split(',') if p.strip()]
+    _street = next((p for p in _vparts[:2] if re.match(r'^\d+\s+\S', p)), '')
+    if _street:
+        _address["streetAddress"] = _street
     _obj = {
         "@type": "Event",
         "@id": _event_page,
@@ -1015,10 +1039,14 @@ for _ev in all_flat:
         "location": {
             "@type": "Place",
             "name": _venue or f"{_SITE_CITY}, {_SITE_STATE}",
-            "address": {"@type": "PostalAddress", "addressLocality": _SITE_CITY,
-                        "addressRegion": _SITE_STATE, "addressCountry": "US"},
+            "address": _address,
         },
-        "organizer": {"@type": "Organization", "name": _SITE_BRAND, "url": SITE},
+        # 2026-12-11: NO organizer. This used to stamp the site brand as the
+        # organizer of every event (162 of 162 in W50), which tells Google and
+        # AI engines that Tulsa Gays hosts Lambda Bowling, Tulsa Eagle's movie
+        # night, etc. It lists them; it does not host them. The source records
+        # carry no host field (`source` is the scraper id), so the honest value
+        # is none: organizer is recommended, not required, for Event.
         "image": SITE + "/images/og-event.png",
     }
     # endDate / performer ONLY when the source record has them (end_time, a
