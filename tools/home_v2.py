@@ -1,0 +1,587 @@
+"""The v2 homepage week (2026-12-11): the pvgays.com experience in Tulsa's own look.
+
+gen_website_html.py calls into this module only when docs/index.html opts in with
+<body class="tgv2">. Every other city page (index.html is NEVER_SYNC) keeps the old
+markup, so syncing tools/ to another city cannot change its homepage.
+
+What it writes, inside the generator's existing regions:
+  EVENTS region  day tiles, search, the day's three picks (the slide deck's own
+                 featured_by_day), every event in a time-blocked agenda that folds to
+                 the best eight, this week's slides, and the flamingo legend.
+  EOTW region    the event of the week as the cover slide's pink box.
+  STATS region   four counts, each computed from the week's data.
+
+Pipeline contracts it keeps (see tools/check_home_v2.py hooks): the day comments, one
+<div class="events-list"> per day (tools/inject_community_events.py writes into it),
+.event-card rows carrying id / data-date / data-time, .event-name, .event-time-col
+.event-time and .share-btn, the card ids the generator already assigned (so /e/<id>.html
+share pages and the Event JSON-LD still line up), and .day-section for deep links.
+"""
+import glob
+import json
+import os
+import re
+
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+SHORT = {d: d[:3].lower() for d in DAYS}
+LABELS = ["", "Mostly straight", "Gay-friendly", "LGBTQ-friendly", "Very LGBTQIA+", "Super gay"]
+BLOCKS = [("Morning", "Before noon"), ("Afternoon", "Noon to 5pm"), ("Evening", "5pm to 9pm"),
+          ("Late", "9pm and later"), ("All day", ""), ("Time not posted", "")]
+FOLD = 8  # a chosen day opens on its best eight, in time order
+
+# The drawn flamingo (never the emoji). One symbol, used by every score on the page.
+SYMBOL = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
+          '<symbol id="tgfl" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-linecap="round" '
+          'stroke-linejoin="round"><path d="M7.4 14.2C7.9 11.6 12.6 10.9 16.3 11.8c2.1.5 3.6 1.5 4.9 2.6-2.9.6-4.1 '
+          '3-8 3.5-3.6.4-6.1-1.4-5.8-3.7z" fill="currentColor" stroke="none"/><path d="M8.6 13.2C5.8 11 5.9 8.3 '
+          '8 6.8c2-1.4 3-2.9 1.7-4.2" stroke-width="1.7"/><circle cx="9.9" cy="2.6" r="1.45" fill="currentColor" '
+          'stroke="none"/><path d="M8.7 2.4 6.6 3.4 6.4 5.2" stroke-width="1.3"/><path d="M13.2 17.6V30.5" '
+          'stroke-width="1.3"/><path d="M13.6 18.2l3.1 3.6-3.3 1.6" stroke-width="1.2"/></symbol></svg>')
+
+LEGEND = [
+    (5, "Drag, a Pride party, a night that is queer by name, or anything at one of Tulsa's gay bars."),
+    (4, "Queer in the title, held at a queer-friendly venue, or put on by an LGBTQ+ group."),
+    (3, "The stage and its people: theater, choirs, ballet, cabaret, art crawls and affirming spaces."),
+    (2, "Music, art, comedy, karaoke and trivia, plus anything we can't place yet. You'll be fine."),
+    (1, "Car shows, cartoon characters and the like. Listed because they're big, not because they're ours."),
+]
+
+
+def flamingos(score, label=True):
+    n = max(1, min(5, int(score or 1)))
+    g = "".join(f'<svg class="{"on" if i < n else "off"}" aria-hidden="true"><use href="#tgfl"/></svg>' for i in range(5))
+    lab = f"<b>{LABELS[n]}</b>" if label else ""
+    return (f'<span class="fl s{n}" title="{n} of 5 flamingos: {LABELS[n]}" aria-label="{n} of 5 flamingos, '
+            f'{LABELS[n]}">{g}{lab}</span>')
+
+
+_SENT = re.compile(r"(?<!\s[A-Z]\.)(?<!^[A-Z]\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bMrs\.)(?<!\bAve\.)"
+                   r"(?<!\bJr\.)(?<!\bvs\.)(?<!\bNo\.)(?<!\bMt\.)(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
+
+
+def split_sentences(text):
+    return [x for x in _SENT.split(text or "") if x.strip()]
+
+
+def sentences(text, n):
+    """The first n sentences. Splits only where a sentence really ends, so a domain
+    like counciloak.org never breaks into 'counciloak. org' (the old banner did)."""
+    text = re.sub(r"\s+", " ", (text or "").strip())
+    if not text:
+        return ""
+    parts = split_sentences(text)
+    out = " ".join(parts[:n]).strip()
+    return out if re.search(r"[.!?]['\"]?$", out) else out + "."
+
+
+_KEEP_CAPS = {"LGBT", "LGBTQ", "LGBTQIA", "LGBTQIA+", "OKEQ", "TCC", "OSU", "OU", "TU", "UCC", "DJ", "DJS", "KJ", "AA", "NA",
+              "HIV", "PFLAG", "COMC", "YBR", "USA", "BOK", "PAC", "NYE", "RSVP", "BBQ", "OK", "CEO", "TV", "UK", "QPOC", "BIPOC", "TECHMAS",
+              "VFW", "TCC", "ACLU", "GLSEN", "TPAC", "OSU-Tulsa"}
+# proper nouns a SHOUTED blurb keeps capitalized when it comes down to sentence case
+_PROPER = {"tulsa", "oklahoma", "okc", "santa", "claus", "christmas", "december", "january", "route", "cherry", "street",
+           "brady", "greenwood", "hanukkah", "kwanzaa", "pride", "opera"}
+_SMALL = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with", "w", "de", "la", "el", "y"}
+_WORD = re.compile(r"[^\W\d_]+(?:[\u2019'][^\W\d_]+)?")
+
+
+def tidy_caps(name):
+    """A venue's SHOUTED title in the page's own case: 'HOLIDAY DISCO REMIX PARTY W/DJ MARKZ' reads as
+    'Holiday Disco Remix Party w/DJ Markz'. Only titles with two or more shouted words change, so 'DRAGNIFICENT!'
+    and acronyms (OKEQ, TCC, DJ) stay as the organizer wrote them. Display only: ids, search and data keep the raw name."""
+    name = name or ""
+    shout = [w for w in _WORD.findall(name) if len(w) >= 4 and w.isupper() and w not in _KEEP_CAPS]
+    if len(shout) < 2:
+        return name
+
+    def fix(m):
+        w = m.group(0)
+        if not w.isupper() or w in _KEEP_CAPS or len(w) < 2:
+            return w.lower() if w == "W" and m.start() > 0 else w
+        if m.start() > 0 and w.lower() in _SMALL:
+            return w.lower()
+        return w[0] + w[1:].lower()
+    return _WORD.sub(fix, name)
+
+
+_MON = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+
+
+def display_name(name):
+    """How a title reads on the page. 'Drag Brunch : dec. 12th - Christmas queens' -> 'Drag Brunch: Christmas Queens'
+    (the date is already on the row), and shouted titles come down to the page's case. Display only."""
+    n = re.sub(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+", "", (name or "")).strip()
+    n = re.sub(r"\s*[-\u2013\u2014|]\s*\d{1,2}/\d{1,2}(?:/\d{2,4})?\s*$", "", n)
+    n = re.sub(r"\s+:\s*", ": ", n.strip())
+    n = re.sub(r":\s*" + _MON + r"\s*\d{1,2}(?:st|nd|rd|th)?\s*[-\u2013\u2014]\s*", ": ", n, flags=re.I)
+    m = re.match(r"^(.+?:\s)([A-Za-z][^A-Z]*\s[^A-Z]+)$", n)
+    if m:  # an all-lowercase subtitle gets the title's case
+        n = m.group(1) + " ".join(w[:1].upper() + w[1:] if w.lower() not in _SMALL or i == 0 else w
+                                  for i, w in enumerate(m.group(2).split(" ")))
+    return re.sub(r"\b(Vfw|Okeq|Pflag|Lgbtq\+?|Ybr|Tcc|Hiv)\b", lambda m: m.group(1).upper(), tidy_caps(n))
+
+
+_MD = [(re.compile(r"\*\*\s*\[([^\]]+)\]\((?:https?://)?[^)]*\)\s*\*\*"), r"\1"),
+       (re.compile(r"\[([^\]]+)\]\((?:https?://)?[^)]*\)"), r"\1"),
+       (re.compile(r"\*\*([^*]+)\*\*"), r"\1"), (re.compile(r"(?<!\w)__([^_]+)__(?!\w)"), r"\1"),
+       (re.compile(r"(?m)^\s*#{1,6}\s+"), ""), (re.compile(r"\*{2,}|_{2,}"), "")]
+
+
+def clean_desc(text, common=frozenset()):
+    """Scraped markdown comes out, and a sentence the week repeats on four or more rows (a venue blurb, a stock
+    opener) is dropped, so each row says something about its own event or says nothing."""
+    t = text or ""
+    for rx, to in _MD:
+        t = rx.sub(to, t)
+    t = re.sub(r"\[\s*click here[^\]]*\]?|\bclick here\b[^.!?]*[.!?]?", "", t, flags=re.I)
+    t = _brackets(t)  # a bracket left open or closed by itself
+    t = re.sub(r"\s*It's an? \w+ thing(?:, (?:doors )?around [^,.]+)?(?:, over at (?:[^.]|\b(?:Jr|St|Dr|Ave|Mt|No|Blvd|Rd)\.)+)?(?<!\bJr)(?<!\bSt)(?<!\bDr)(?<!\bAve)(?<!\bMt)(?<!\bNo)\.", "", t)
+    t = re.sub(r"([a-z]{4,})(This|The|Join|Come|We|Our|It|Tickets|Doors|Free|Bring|Please|All|Each|Every)\b", r"\1 \2", t)
+    t = _uncamel(t)
+    letters = [ch for ch in t if ch.isalpha()]
+    loud = len(letters) > 30 and sum(ch.isupper() for ch in letters) / len(letters) > 0.5
+    t = "\n".join(_calm(x, force=loud) for x in t.split("\n"))
+    t = re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s+\\?\*\s+", " \u00b7 ", t)  # "* FUN! * FRIENDS!" bullets
+    t = re.sub(r"\\\*", "", t)  # a stray escaped asterisk
+    keep = [_calm(x) for x in split_sentences(t) if x.strip() not in common and not _LOGISTICS.search(x.strip())]
+    return " ".join(keep).strip()
+
+
+def _calm(sent, force=False):
+    """A SHOUTED sentence ('HOW DOES A STORY SLAM WORK?') in sentence case, proper nouns and acronyms kept."""
+    letters = [ch for ch in sent if ch.isalpha()]
+    if not letters or (not force and (len(letters) < 12 or sum(ch.isupper() for ch in letters) / len(letters) <= 0.6)):
+        return sent
+
+    def low(m):
+        w = m.group(0)
+        if w in _KEEP_CAPS or w == "I":
+            return w
+        return w.capitalize() if w.lower() in _PROPER else w.lower()
+    out = re.sub(r"\b[A-Z][A-Z']*\b", low, sent)
+    # capitals come back at a sentence start, after a bullet, and inside an opening bracket
+    return re.sub(r"(^[^A-Za-z]*|[.!?]\)?\s+|\u00b7\s+|\(\s*)([a-z])", lambda m: m.group(1) + m.group(2).upper(), out)
+
+
+_CAMEL_OK = {"YouTube", "TikTok", "LinkedIn", "PayPal", "WordPress", "GoFundMe", "EventBrite", "PrideFest", "SantaCon",
+             "OkEq", "McDonald", "McNellie", "MacArthur", "iPhone", "DeVille", "LaFortune", "McBirney"}
+
+
+def _uncamel(t):
+    """'Tulsa Artist FellowHong Hong, presented byCentral Standard' -> two words where a scrape glued them."""
+    def fix(m):
+        w = m.group(0)
+        return w if any(k in w for k in _CAMEL_OK) else m.group(1) + " " + m.group(2)
+    return re.sub(r"\b([a-z]{2,}|[A-Z][a-z]{2,})([A-Z][a-z]{2,})\b", fix, t)
+
+
+def _brackets(t):
+    out, depth = [], 0
+    for i, ch in enumerate(t):
+        if ch == "[":
+            if "]" in t[i + 1:]:
+                depth += 1
+                out.append(ch)
+        elif ch == "]":
+            if depth:
+                depth -= 1
+                out.append(ch)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+# "It's a Friday thing, around 7:00 PM, over at The Vanguard." repeats the row's own day, time and venue
+_LOGISTICS = re.compile(r"^(It's an? \w+ thing\b|Doors around\b|Around \d|Check[- ]in\b)|\bis the heartbeat of Tulsa\b|"
+                        r":\s*(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*,? (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d|"
+                        r"^Life genuinely gets better\b|\b20\d\d-\d\d-\d\d(?:T|\b)", re.I)
+
+
+def common_sentences(events, n=3):
+    c, names = {}, {}
+    for e in events:
+        t = clean_desc(e.get("website_description") or e.get("description") or "")
+        for x in set(split_sentences(t)):
+            x = x.strip()
+            if len(x.split()) >= 2:  # "Walk in." repeated on 18 rows is as much filler as a long blurb
+                c[x] = c.get(x, 0) + 1
+                names.setdefault(x, set()).add((e.get("name") or "").strip().lower())
+    return frozenset(x for x, k in c.items() if k >= n and len(names[x]) >= 2)
+
+
+def _off_tag(name):
+    """'Postponed Until January - Second Supper' -> ('Postponed until January', 'Second Supper')."""
+    m = re.match(r"^\(?\s*(postponed|cancell?ed)\b([^-\u2013\u2014:)]*)\)?\s*[-\u2013\u2014:]?\s*(.+)$", name or "", re.I)
+    if not m:
+        return "", name
+    return (m.group(1).capitalize() + re.sub(r"\b(Until|To|Till)\b", lambda x: x.group(1).lower(), m.group(2).rstrip())).strip(), m.group(3).strip()
+
+
+def _titled(name, esc):
+    name = display_name(name)
+    m = re.match(r"^(.{3,60}?):\s+(.{3,})$", name or "")
+    return f"{esc(m.group(1))}: <em>{esc(m.group(2))}</em>" if m else esc(name)
+
+
+def _minutes(t, parse):
+    m = parse(t or "")
+    if m >= 9998:
+        return m
+    return m + 1440 if m < 300 else m  # 12:30am belongs to the night before
+
+
+def _block(t, parse):
+    m = _minutes(t, parse)
+    if m >= 9998:
+        return "All day" if re.search(r"all\s*day", t or "", re.I) else "Time not posted"
+    if m < 720:
+        return "Morning"
+    if m < 1020:
+        return "Afternoon"
+    if m < 1260:
+        return "Evening"
+    return "Late"
+
+
+def _timebox(t, fmt, esc, cls="tm"):
+    hour, ampm = fmt(t or "")
+    if hour:
+        small = f'<small class="event-ampm">{esc(ampm)}</small>' if ampm else ""
+        return f'<div class="{cls} event-time-col"><b class="event-time">{esc(hour)}</b>{small}</div>'
+    word = "All day" if re.search(r"all\s*day", t or "", re.I) else "TBA"
+    return f'<div class="{cls}"><b class="w">{word}</b></div>'
+
+
+def _never_feature():
+    try:
+        from scraper.runner import _is_never_feature
+        return _is_never_feature
+    except Exception:
+        return lambda e: bool(e.get("never_feature"))
+
+
+_LISTING = re.compile(r"\b(season|closes|closing|exhibition|exhibit|on view|tba|tbd)\b", re.I)
+
+
+def _listing(e):
+    return not (e.get("time") or "").strip() and bool(_LISTING.search(e.get("name", "") or ""))
+
+
+def day_picks(ctx, day, rows):
+    """The day's three, straight from the deck (slide_manifest featured_by_day), each one
+    re-checked live, topped up from the day's highest scores if the deck's pick is gone."""
+    nf0 = _never_feature()
+    offs = ctx.get("off_links") or {}
+    nf = lambda e: nf0(e) or bool(_off_tag(e.get("name", ""))[0]) or (e.get("date", ""), _link(e)) in offs or _listing(e)
+    by_key = {(e.get("name", ""), e.get("date", "")): e for e in rows}
+    picks, seen = [], set()
+    for p in (ctx["featured_by_day"].get(day) or []):
+        e = by_key.get((p.get("name", ""), p.get("date", "")))
+        if e is not None and id(e) not in seen and not nf(e):
+            picks.append((e, p))
+            seen.add(id(e))
+    for e in sorted(rows, key=lambda x: (-ctx["score"](x), ctx["minutes"](x.get("time")))):
+        if len(picks) >= 3:
+            break
+        if id(e) not in seen and not nf(e) and ctx["score"](e) >= 3:
+            picks.append((e, {}))
+            seen.add(id(e))
+    return picks[:3]
+
+
+def unglue_venue(v):
+    """'Woody Guthrie Center102 E Reconciliation Way' -> ('Woody Guthrie Center', '102 E Reconciliation Way')."""
+    m = re.match(r"^(.*?[A-Za-z)])(\d{2,5}\s+[NSEW]?\.?\s*\S.*)$", v or "")
+    return (m.group(1).strip(), m.group(2).strip()) if m else (v or "", "")
+
+
+def share_text(ctx, e):
+    """'Name | at Venue | Friday, December 11 | 9:30 PM', exactly as the old cards built it."""
+    from datetime import datetime
+    parts = [e.get("name", "")]
+    v = ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or "")
+    v = unglue_venue(v)[0]
+    if v:
+        parts.append(f"at {v}")
+    try:
+        d = datetime.strptime(e.get("date", ""), "%Y-%m-%d")
+        parts.append(d.strftime("%A, %B ") + str(d.day))
+    except Exception:
+        pass
+    hour, ampm = ctx["format_time"](e.get("time") or "")
+    if hour:
+        parts.append(f"{hour} {ampm}".strip())
+    return " | ".join(parts)
+
+
+def _link(e):
+    return next((u for u in (e.get("source_urls") or []) if u), "") or (e.get("url") or "")
+
+
+def off_links(events):
+    """(date, link) -> 'Postponed until January' for every postponed or cancelled row, so its twin under another
+    name ('Second Supper Community Dinner @ OKEQ / Dec 2026') says the same thing and is never a pick."""
+    out = {}
+    for e in events:
+        off, _ = _off_tag(e.get("name", ""))
+        if off and _link(e):
+            out[(e.get("date", ""), _link(e))] = off
+    return out
+
+
+def _row(ctx, e, rank, is_eotw):
+    esc = ctx["esc"]
+    cid = ctx["card_id"](e)
+    t = (e.get("time") or "").strip()
+    name = e.get("name", "")
+    raw_v, glued = unglue_venue(ctx["clean_venue"](e.get("venue", "") or ""))
+    venue = esc(raw_v)
+    loc = e.get("location", "") or ""
+    loc_clean = esc(ctx["clean_venue"](loc))
+    venue_str = (f"{venue} &middot; {loc_clean}" if venue else loc_clean) if loc_clean and loc_clean.lower() not in venue.lower() else venue
+    addr = ctx["extract_address"](loc) or ctx["extract_address"](e.get("venue", "") or "")
+    if glued and not addr:
+        addr = glued
+    addr = esc(addr) if addr and addr.lower() not in venue_str.lower() else ""
+    desc = clean_desc(e.get("website_description") or e.get("description") or "", ctx.get("common", frozenset()))
+    off, shown = _off_tag(name)
+    if not off:
+        off = (ctx.get("off_links") or {}).get((e.get("date", ""), _link(e)), "")
+    url = next((u for u in (e.get("source_urls") or []) if u), "") or (e.get("url") or "")
+    href = esc(url) if url else f"/e/{cid}.html"
+    ext = ' target="_blank" rel="noopener"' if url else ""
+    score = ctx["score"](e)
+    q = " ".join([name, e.get("venue", "") or "", loc, desc]).lower()
+    share = share_text(ctx, e)
+    adr_html = f'<span class="adr event-address">{addr}</span>' if addr else ""
+    tag = ('<span class="pick">Event of the week</span>' if is_eotw else "") + (f'<span class="tag-off">{esc(off)}</span>' if off else "")
+    return (f'<li class="event-card ev{" featured" if is_eotw else ""}" id="{cid}" data-date="{e.get("date", "")}" '
+            f'data-time="{esc(t)}" data-s="{score}" data-r="{rank}" data-q="{esc(q)}">'
+            f'{_timebox(t, ctx["format_time"], esc)}'
+            f'<div class="bd">{tag}<a class="title event-name" href="{href}"{ext}>{esc(display_name(shown))}</a>'
+            + (f'<div class="at event-venue">{venue_str}{adr_html}</div>' if venue_str
+               else (f'<div class="at event-address">{addr}</div>' if addr else ""))
+            + (f'<p class="desc event-description">{esc(desc)}</p>' if desc else "")
+            + f'</div><div class="rt">{flamingos(score)}'
+            f'<button class="share-btn" type="button" onclick="shareEvent(this)" data-title="{esc(name[:80])}" '
+            f'data-text="{esc(share)}" aria-label="Share {esc(name[:60])}">Share</button></div></li>')
+
+
+def render_week(ctx):
+    esc, by_day, dates = ctx["esc"], ctx["events_by_day"], ctx["day_dates"]
+    eotw_keys = ctx["eotw_keys"]
+    # every night of the event of the week carries the tag, not only the one night the selector picked
+    eotw_names = {n.strip().lower() for n, _ in eotw_keys}
+    ctx["common"] = common_sentences([e for d in DAYS for e in by_day[d]])
+    ctx["off_links"] = off_links([e for d in DAYS for e in by_day[d]])
+    total = sum(len(by_day[d]) for d in DAYS)
+    first = ctx["days_ordered"][0]
+    out = [SYMBOL, '<section class="s wk" id="week" aria-labelledby="week-h"><div class="wrap">',
+           '<div class="shead"><span class="snum">The week</span>'
+           '<h2 class="h" id="week-h">Every queer thing in Tulsa, <em>day by day</em></h2>'
+           f'<p class="kicker">{total} events this week, sorted by day and time. Pick a day for our three and the '
+           'full list, or search the whole week at once.</p></div>']
+    # day tiles, Monday to Sunday; the page's script marks today and the days already gone
+    tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="false">'
+             f'<span class="dn">All</span><span class="dd">Week</span><span class="dct">{total} events</span></button>']
+    for d in DAYS:
+        iso = dates[d].isoformat()
+        n = len(by_day[d])
+        tiles.append(f'<button class="day-tab d-{SHORT[d]}{"" if n else " empty"}" role="tab" type="button" data-d="{iso}" '
+                     f'aria-selected="{"true" if d == first else "false"}"><span class="dn">{d[:3]}</span>'
+                     f'<span class="dd">{dates[d].day}</span><span class="dct">{n} {"event" if n == 1 else "events"}</span></button>')
+    out.append('<div class="days" id="days" role="tablist" aria-label="Pick a day">' + "".join(tiles) + "</div>")
+    out.append('<div class="tools"><label class="sr" for="wq">Search this week</label>'
+               '<input id="wq" class="search" type="search" autocomplete="off" '
+               'placeholder="Search the week: drag, karaoke, a bar\'s name">'
+               '<label class="sr" for="wmin">Minimum flamingo score</label><select id="wmin" class="select">'
+               '<option value="0">Any flamingo score</option><option value="3">3 flamingos and up</option>'
+               '<option value="4">4 flamingos and up</option><option value="5">Super gay only</option></select></div>'
+               '<p class="searching" id="wsearching" hidden></p>')
+    # the day's three picks
+    for d in DAYS:
+        rows = by_day[d]
+        picks = day_picks(ctx, d, rows)
+        if not picks:
+            continue
+        iso = dates[d].isoformat()
+        cards = []
+        for k, (e, p) in enumerate(picks):
+            # the deck's own copy for this pick (voice-passed for the slide), else the event's short line
+            common = ctx.get("common", frozenset())
+            desc = (clean_desc(p.get("slide_description") or p.get("description") or "", common)
+                    or clean_desc(sentences(e.get("website_description"), 2) or "", common)
+                    or clean_desc(e.get("description") or "", common))
+            v = esc(ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or ""))
+            cid = ctx["card_id"](e)
+            url = next((u for u in (e.get("source_urls") or []) if u), "") or (e.get("url") or "")
+            href, ext = (esc(url), ' target="_blank" rel="noopener"') if url else (f"/e/{cid}.html", "")
+            tag = '<span class="tag">Top pick</span>' if k == 0 else ""
+            cards.append(f'<article class="dpick{" top" if k == 0 else ""}">{tag}'
+                         f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{k + 1:02d}</span></div>'
+                         f'<h4><a href="{href}"{ext}>{_titled(e.get("name", ""), esc)}</a></h4>'
+                         + (f'<div class="at">{v}</div>' if v else "")
+                         + (f'<p>{esc(desc)}</p>' if desc else "")
+                         + f'<div class="bot">{flamingos(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
+        out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}"{"" if d == first else " hidden"}>'
+                   f'<div class="dp-head"><h3>{d} <small>{("our pick", "our two", "our three")[len(cards) - 1]}</small></h3>'
+                   f'<span class="sub">Picked from {len(rows)} events on {dates[d].strftime("%b")} {dates[d].day}</span></div>'
+                   + "".join(cards) + "</div>")
+    # the agenda: today first in the page itself, so a reader without scripts starts on now
+    out.append('<div class="agenda" id="agenda">')
+    past_label = False
+    for d in ctx["days_ordered"]:
+        rows = by_day[d]
+        iso = dates[d].isoformat()
+        if d in ctx["days_past"] and not past_label and any(by_day[x] for x in ctx["days_past"]):
+            out.append('<div class="earlier-this-week"><span>Earlier this week</span></div>')
+            past_label = True
+        pick_ids = {id(e) for e, _ in day_picks(ctx, d, rows)}
+        nf = _never_feature()
+
+        def strength(e):
+            # what a day opens on: the event of the week, the deck's picks, then real nights out
+            # before services (therapy, clinics, support groups score high but are not a night out)
+            key = (e.get("name", ""), e.get("date", ""))
+            return (0 if key in eotw_keys else 1, 0 if id(e) in pick_ids else 1, -ctx["score"](e), 1 if nf(e) else 0,
+                    0 if (e.get("website_description") or e.get("description")) else 1, ctx["minutes"](e.get("time")))
+        rank = {id(e): k for k, e in enumerate(sorted(rows, key=strength))}
+        out.append(f"<!-- {d.upper()} -->")
+        out.append(f'<section class="day-section agenda-day d-{SHORT[d]}" data-day="{iso}" style="--day-color:var(--day-{SHORT[d]})">'
+                   f'<h3>{d} <small>{dates[d].strftime("%B")} {dates[d].day}</small>'
+                   f'<span class="n">{len(rows)} {"event" if len(rows) == 1 else "events"}</span></h3>')
+        fomo = (ctx["fomo"].get(d) or "").strip()
+        if fomo:
+            out.append(f'<p class="day-fomo">{esc(fomo)}</p>')
+        out.append('<div class="events-list">')
+        if not rows:
+            out.append('<p class="empty">Nothing listed yet. Know of something? <a href="submit.html">Send it in</a>.</p>')
+        groups = {}
+        for e in rows:
+            groups.setdefault(_block(e.get("time"), ctx["parse_minutes"]), []).append(e)
+        for b, span in BLOCKS:
+            if b not in groups:
+                continue
+            lst = sorted(groups[b], key=lambda e: (ctx["minutes"](e.get("time")), rank[id(e)]))
+            span_html = f"<span>{span}</span>" if span else ""
+            out.append(f'<div class="blk" data-blk="{b}"><div class="block-h">{b}{span_html}</div>'
+                       '<ul class="evlist">'
+                       + "".join(_row(ctx, e, rank[id(e)], (e.get("name", "") or "").strip().lower() in eotw_names) for e in lst)
+                       + "</ul></div>")
+        out.append("</div>")
+        if rows:
+            out.append(f'<button class="blk-more" type="button" aria-expanded="false" data-n="{len(rows)}" data-day-name="{d}" hidden>'
+                       f'Show all {len(rows)} {d} events</button>'
+                       f'<button class="day-more" type="button" data-go="{iso}" hidden>All {len(rows)} {d} events</button>')
+        out.append("</section>")
+    out.append("</div>")
+    out.append('<p class="empty" id="wnone" hidden>Nothing matches. Try a shorter word or a lower flamingo score.</p>')
+    out.append('<p class="note">Every listing links to the page it came from. The flamingos score how queer an event is, '
+               'not how good it is (<a href="#score">how the score works</a>). Missing something? '
+               '<a href="submit.html">Submit an event</a>.</p>')
+    out.append("</div></section>")
+    out.append(render_gallery(ctx))
+    out.append('<section class="s" id="score" aria-labelledby="score-h"><div class="wrap"><div class="shead">'
+               '<span class="snum">The score</span><h2 class="h" id="score-h">Five <em>flamingos</em></h2>'
+               '<p class="kicker">Every event gets one to five for how queer it is. A five is drag, a gay bar or a party '
+               'built for us; a two is a good night out where you will be perfectly fine.</p></div><div class="legend">'
+               + "".join(f'<div class="tier">{flamingos(n, label=False)}<h3>{LABELS[n]}</h3><p>{t}</p></div>' for n, t in LEGEND)
+               + "</div></div></section>")
+    return "\n".join(out)
+
+
+def render_gallery(ctx):
+    wk, docs = ctx["week_key"], ctx["docs_dir"]
+    pngs = sorted(glob.glob(os.path.join(docs, "posts", wk, "all__[0-9][0-9].png")))
+    if not pngs:
+        return ""  # slides publish after the Monday build; the next build picks them up
+    n = len(pngs)
+    names = (["Cover", "Spotlight"] if n == 10 else ["Cover"]) + DAYS + ["The week ahead"]
+    if len(names) != n:
+        names = [f"Slide {i + 1}" for i in range(n)]
+    cards = []
+    for i, p in enumerate(pngs):
+        base = os.path.basename(p)
+        jpg = base.replace(".png", ".ig.jpg")
+        img = jpg if os.path.exists(os.path.join(docs, "posts", wk, jpg)) else base
+        cards.append(f'<a class="gcard" href="posts/{wk}/{base}" target="_blank" rel="noopener">'
+                     f'<img src="posts/{wk}/{img}" alt="This week\'s Tulsa Gays slide: {names[i]}" loading="lazy" width="1080" height="1080">'
+                     f'<span><b>{i + 1:02d}</b> {names[i]}</span></a>')
+    return ('<section class="cards-band" aria-labelledby="cards-h"><div class="wrap"><div class="shead">'
+            '<span class="snum">The slides</span><h2 class="h" id="cards-h">This week, <em>in ten slides</em></h2>'
+            '<p class="kicker">The same week as a deck, one slide a day. Tap one to open it full size, then save or share it.</p>'
+            '</div></div><div class="gallery">' + "".join(cards) + "</div></section>").replace(
+        "in ten slides", f"in {n} slides" if n != 10 else "in ten slides")
+
+
+def render_eotw(e, ctx):
+    esc = ctx["esc"]
+    name = e.get("name", "")
+    raw_venue = (e.get("venue") or "").strip() or (e.get("location") or "").strip()
+    venue = raw_venue.split(",")[0].strip() if raw_venue else ""
+    addr = ctx["extract_address"](raw_venue)
+    url = (e.get("url") or "").strip()
+    desc = sentences(e.get("website_description") or e.get("description"), 4)
+    from datetime import datetime
+    try:
+        dt = datetime.strptime(e.get("date", ""), "%Y-%m-%d")
+        dow, num, mon, long = dt.strftime("%a"), dt.day, dt.strftime("%b"), dt.strftime("%A, %B ") + str(dt.day)
+    except Exception:
+        dow = num = mon = ""
+        long = e.get("date", "")
+    hour, ampm = ctx["format_time"](e.get("time") or "")
+    when = f"{long} &middot; {esc(hour)} {esc(ampm)}".strip() if hour else long
+    where = esc(venue) if venue else ("Venue not listed by the organizer." if url else f"Venue not announced yet. {esc(ctx['city'])}.")
+    link = (f'<a class="go" href="{esc(url)}" target="_blank" rel="noopener">Tickets and details</a>' if url else "")
+    st = f'<span class="st">{esc(hour)} {esc(ampm)}</span>' if hour else ""
+    stub = (f'<div class="stub" aria-hidden="true"><span class="sd">{dow}</span><span class="sn">{num}</span>'
+            f'<span class="sm">{mon}</span>{st}</div>') if num else ""
+    addr_html = f'<span class="addr">{esc(addr)}</span>' if addr else ""
+    # a show that runs several nights lists them all; the page's script strikes the past ones and marks tonight
+    runs, key, night = [], (name or "").strip().lower(), {}
+    for lst in (ctx.get("events_by_day") or {}).values():
+        for x in lst:
+            if (x.get("name") or "").strip().lower() == key and x.get("date"):
+                runs.append(x["date"])
+                night.setdefault(x["date"], x)
+    runs = sorted(set(runs))
+    runs_html = ""
+    start_min = ctx["minutes"](e.get("time"))
+    copies = {}
+    for r in runs:  # a night whose copy names another night ("a Thursday crowd") shows only on that night
+        c = clean_desc(sentences(night[r].get("website_description") or night[r].get("description"), 4))
+        if c:
+            copies[r] = c
+    desc_html = f'<p class="d">{esc(clean_desc(desc))}</p>'
+    if len(set(copies.values())) > 1:
+        desc_html = "".join(f'<p class="d" data-date="{r}"{"" if r == e.get("date") else " hidden"}>{esc(c)}</p>' for r, c in copies.items())
+    if len(runs) > 1:
+        def lbl(iso):
+            d = datetime.strptime(iso, "%Y-%m-%d")
+            return f"{d.strftime('%a %b')} {d.day}"
+        runs_html = ('<p class="runs" aria-label="Every night of the run">'
+                     + "".join(f'<span data-date="{r}">{lbl(r)}</span>' for r in runs) + "</p>")
+        stub = stub.replace('<div class="stub"', f'<div class="stub" data-runs="{",".join(runs)}"'
+                            + (f' data-start="{start_min}"' if start_min < 9998 else ""), 1)
+        when = f"{len(runs)} nights" + (f" &middot; {esc(hour)} {esc(ampm)} each night" if hour else "")
+    return (f'\n        <div class="featured-banner"><div class="eotw-box"><span class="badge">Event of the week</span>'
+            f'<div class="l"><h3>{_titled(name, esc)}</h3><span class="at">{where}</span>'
+            f'<span class="when">{when}</span>{runs_html}{desc_html}'
+            f'<div class="foot">{flamingos(ctx["score"](e))}{link}</div></div>'
+            f'<div class="r">{stub}{addr_html}</div></div></div>\n        ')
+
+
+def render_stats(n_events, n_venues, n_five, n_sources):
+    stat = lambda n, l: f'<div class="stat"><b>{n}</b><span>{l}</span></div>'
+    cells = [stat(n_events, "events this week"), stat(n_venues, "venues this week"), stat(n_five, "super gay events")]
+    if n_sources:
+        cells.append(stat(n_sources, "sources we watch"))
+    return '<div class="band"><div class="wrap stats">' + "".join(cells) + "</div></div>"
+
+
+def manifest_picks(root, week_key):
+    try:
+        m = json.load(open(os.path.join(root, "data", "posts", week_key, "slide_manifest.json"), encoding="utf-8"))
+        return m.get("featured_by_day") or {}
+    except Exception:
+        return {}
