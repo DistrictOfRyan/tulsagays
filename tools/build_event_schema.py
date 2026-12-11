@@ -86,11 +86,8 @@ def build(events):
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
             "eventStatus": "https://schema.org/EventScheduled",
             "location": location,
-            "organizer": {
-                "@type": "Organization",
-                "name": "Tulsa Gays",
-                "url": SITE,
-            },
+            # No organizer (2026-12-11): Tulsa Gays lists these events, it does
+            # not host them, and the source data names no host.
             "url": ev.get("url") or event_page,
         }
         items.append({"@type": "ListItem", "position": i, "item": event})
