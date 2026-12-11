@@ -779,6 +779,29 @@ for day in DAYS_ORDERED:
 
 result = '\n'.join(lines)
 
+# v2 homepage (2026-12-11): the pvgays.com experience, opt-in per page. Only a
+# docs/index.html that carries <body class="tgv2"> gets it; every other city keeps the
+# markup above, so syncing tools/ cannot change another city's homepage. The loop above
+# still runs in both cases because it assigns the card ids the /e/ share pages and the
+# Event JSON-LD below depend on; v2 reuses those exact ids.
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(_ROOT_DIR, 'docs', 'index.html'), encoding='utf-8') as _f_v2:
+    _HV2 = 'class="tgv2"' in _f_v2.read()
+_hv2_ctx = None
+if _HV2:
+    from tools import home_v2 as _hv2
+    _hv2_ctx = {
+        'esc': esc, 'events_by_day': events_by_day, 'day_dates': day_dates, 'eotw_keys': eotw_keys or set(),
+        'days_ordered': DAYS_ORDERED, 'days_past': DAYS_PAST,
+        'featured_by_day': _hv2.manifest_picks(_ROOT_DIR, wk),
+        'score': _flamingo_score, 'parse_minutes': _parse_minutes,
+        'minutes': lambda _t: _hv2._minutes(_t, _parse_minutes),
+        'format_time': format_time, 'clean_venue': _clean_venue, 'extract_address': _extract_address,
+        'card_id': lambda _e: _card_id_by_event[id(_e)], 'fomo': _DAY_FOMO, 'week_key': wk,
+        'docs_dir': os.path.join(_ROOT_DIR, 'docs'), 'city': f'{_SITE_CITY}, {_SITE_STATE}',
+    }
+    result = _hv2.render_week(_hv2_ctx)
+
 # Optional weekly SPONSOR credit (monetization slot, 2026-06-15). Renders ONLY if
 # data/sponsor.json exists with a name — otherwise a no-op, so the default site is
 # unchanged until a sponsor is signed. Anonymity-safe: credits a sponsor OF the
@@ -892,9 +915,10 @@ if eotw:
         _ewhere_html = f'Venue not announced yet. {esc(_SITE_CITY)}, {esc(_SITE_STATE)}.'
 
     _edesc = (_e.get('website_description') or _e.get('description') or '').strip()
-    # Trim to ~3 sentences for the banner
-    _esents = [s.strip() for s in _edesc.replace('\n', ' ').split('.') if s.strip()]
-    _edesc_short = '. '.join(_esents[:4]) + '.' if _esents else ''
+    # Trim to 4 sentences for the banner. Split only where a sentence really ends: the
+    # old split('.') turned "counciloak.org/concerts" into "counciloak. org" (W50).
+    from tools.home_v2 import sentences as _sentences
+    _edesc_short = _sentences(_edesc, 4)
 
     _eurl = _e.get('url', '')
     _elink = f'<a href="{esc(_eurl)}" class="event-link" style="margin-top:12px;display:inline-block" target="_blank" rel="noopener">{esc(_ename)} &rarr;</a>' if _eurl else ''
@@ -911,6 +935,8 @@ if eotw:
             {_elink}
         </div>
         '''
+    if _HV2:
+        _eotw_html = _hv2.render_eotw(_e, _hv2_ctx)
     _html2 = re.sub(
         r'<!-- EOTW-START -->.*?<!-- EOTW-END -->',
         '<!-- EOTW-START -->' + _eotw_html + '<!-- EOTW-END -->',
@@ -976,6 +1002,21 @@ else:
 # dropped from the sentence rather than guessed or placeheld.
 # The region is opt-in per city: a page with no <!-- COVERAGE --> marker (e.g.
 # LexingtonGays, which has no api/feed.json or coverage report) is untouched.
+# Stats band (v2 pages): four counts, each re-derived from this run's data; a count
+# whose source file is unreadable is dropped, never guessed.
+if '<!-- STATS -->' in _html2 and _HV2:
+    _venues_n = len({_clean_venue(_e2.get('venue', '') or '').strip().lower() for _e2 in all_flat
+                     if _clean_venue(_e2.get('venue', '') or '').strip()})
+    _five_n = sum(1 for _e2 in all_flat if _flamingo_score(_e2) == 5)
+    try:
+        with open(os.path.join('docs', 'api', 'feed.json'), encoding='utf-8') as _sf2:
+            _srcs_n = int(json.load(_sf2).get('source_count') or 0) or None
+    except Exception:
+        _srcs_n = None
+    _html2 = re.sub(r'<!-- STATS -->.*?<!-- /STATS -->',
+                    lambda _m: '<!-- STATS -->' + _hv2.render_stats(len(all_flat), _venues_n, _five_n, _srcs_n) + '<!-- /STATS -->',
+                    _html2, flags=re.DOTALL)
+
 if '<!-- COVERAGE -->' in _html2:
     _bits = [f"We found {len(all_flat)} queer events in {_SITE_CITY} this week"]
     _src_n = None
@@ -1034,7 +1075,9 @@ for _ev in all_flat:
         "@id": _event_page,
         "name": _ev.get('name', '')[:110],
         "startDate": _iso_start(_d, _ev.get('time', '')),
-        "eventStatus": "https://schema.org/EventScheduled",
+        "eventStatus": ("https://schema.org/EventPostponed" if re.match(r"^\W*postponed\b", _ev.get('name', ''), re.I)
+                        else "https://schema.org/EventCancelled" if re.match(r"^\W*cancell?ed\b", _ev.get('name', ''), re.I)
+                        else "https://schema.org/EventScheduled"),
         "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
         "location": {
             "@type": "Place",

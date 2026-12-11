@@ -9,7 +9,7 @@
     "total": 36,
     "gaps": 0
   },
-  "source_count": 244,
+  "source_count": 235,
   "event_count": 162,
   "events_source": "data/events/2026-W50_rendered.json",
   "events": [
@@ -227,7 +227,7 @@
       "name": "Retro Trivia Night!",
       "date": "2026-12-09",
       "time": "7:00 PM",
-      "venue": "Shared by Pearl Beach Brew Pub- Tulsa",
+      "venue": "",
       "url": "https://www.facebook.com/events/1193370439928606/"
     },
     {
@@ -241,7 +241,7 @@
       "name": "A Christmas Carol",
       "date": "2026-12-09",
       "time": "7:30 PM",
-      "venue": "Shared by The Mabee Center",
+      "venue": "",
       "url": "https://www.facebook.com/events/1398815175517378/"
     },
     {
@@ -388,7 +388,7 @@
       "name": "Cruise Into Christmas Event",
       "date": "2026-12-10",
       "time": "5:30 PM",
-      "venue": "Shared by C3 Event Center",
+      "venue": "",
       "url": "https://www.facebook.com/events/1170437098829177/"
     },
     {
@@ -423,7 +423,7 @@
       "name": "The 2026 Irish Hooleys: A Celtic Christmas w/ \"On The Lash\"",
       "date": "2026-12-10",
       "time": "7:00 PM",
-      "venue": "Shared by Tulsa IrishFest",
+      "venue": "",
       "url": "https://www.facebook.com/events/1656793915470095/"
     },
     {
@@ -563,7 +563,7 @@
       "name": "December Second Friday - Art Crawl on 66",
       "date": "2026-12-11",
       "time": "6:00 PM",
-      "venue": "Shared by Art Crawl on 66",
+      "venue": "",
       "url": "https://www.facebook.com/events/1158005566611865/"
     },
     {
@@ -892,7 +892,7 @@
       "name": "Jingle & Mingle Christmas Program",
       "date": "2026-12-12",
       "time": "4:00 PM",
-      "venue": "Shared by Tulsa Metro Sound",
+      "venue": "",
       "url": "https://www.facebook.com/events/1482069160463461/"
     },
     {
@@ -948,14 +948,14 @@
       "name": "ICAO - The King's Gambit",
       "date": "2026-12-12",
       "time": "8:00 PM",
-      "venue": "Shared by The Imperial Court All Oklahoma, Inc.",
+      "venue": "",
       "url": "https://www.facebook.com/events/1404843638141025/"
     },
     {
       "name": "P4TH0G3N",
       "date": "2026-12-12",
       "time": "10:00 PM",
-      "venue": "Shared by Brandon Mull",
+      "venue": "",
       "url": "https://www.facebook.com/events/1902921071136962/"
     },
     {
@@ -1067,7 +1067,7 @@
       "name": "HOLIDAY HALF-OFF SALE",
       "date": "2026-12-13",
       "time": "11:00 AM",
-      "venue": "Shared by Linda Darrah Reynolds",
+      "venue": "",
       "url": "https://www.facebook.com/events/1634177257876365/"
     },
     {
