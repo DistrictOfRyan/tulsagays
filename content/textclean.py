@@ -53,11 +53,16 @@ JUNK_VENUE_EXACT = {
 }
 
 
+# Facebook event cards put the HOST line ("Shared by Art Crawl on 66") where
+# the venue should be; it is not a place (weekend carousel 2026-12-11).
+SHARED_BY_VENUE_RE = re.compile(r'^shared\s+by\b', re.I)
+
+
 def is_junk_venue(raw: Optional[str]) -> bool:
     v = (raw or "").strip().rstrip('.!')
     if not v:
         return False
-    return (bool(JUNK_VENUE_RE.match(v)) or v.lower() in JUNK_VENUE_EXACT
+    return (bool(SHARED_BY_VENUE_RE.match(v)) or bool(JUNK_VENUE_RE.match(v)) or v.lower() in JUNK_VENUE_EXACT
             or bool(ABS_DATE_VENUE_RE.match(v)))
 
 

@@ -348,6 +348,9 @@ def _flamingo_score(ev: dict) -> int:
         'drag ', 'drag show', 'drag brunch', 'drag king', 'drag queen',
         'pride ', 'pride night', 'pride event', 'pride party',
         'homo hotel', 'hhhh',
+        # The Imperial Court All Oklahoma is a drag court; its "ICAO - The
+        # King's Gambit" rated 1 flamingo, Mostly Straight (2026-12-11).
+        'imperial court', 'icao ',
     )
     if any(kw in name for kw in _IDENTITY_KW):
         return 5

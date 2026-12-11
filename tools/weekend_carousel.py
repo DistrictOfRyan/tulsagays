@@ -99,10 +99,15 @@ _NEVER_HEADLINE = (
     "support group", "aa meeting", "al-anon", "narcotics anonymous",
     "therapy", "counseling", "clinic", "testing", "legal aid", "fair housing",
     "name change", "gender marker", "fafsa", "board meeting", "committee",
-    "monthly meeting", "business meeting", "orientation", "rehearsal",
+    "monthly meeting", "business meeting", "congregational meeting",
+    "orientation", "rehearsal",
     "bowling league", "sunday service", "worship", "mass ",
     # Kids programming (a School of Rock trunk-or-treat headlined W44 Saturday).
     "trunk or treat", "trunk-or-treat",
+    # Competitions (cheer, livestock, horse shows). "10th Annual Pride
+    # Invitational" at Expo Square, no queer source behind it, nearly headlined
+    # Friday 2026-12-11 on the word "Pride" alone.
+    "invitational",
 )
 
 # Venue strings the scrapers sometimes leave as junk (relative-date leakage).
@@ -278,6 +283,14 @@ def _parse_hour(time_str: str) -> Optional[int]:
 def _blocked_from_headline(e: Dict) -> bool:
     if e.get("never_feature"):
         return True
+    # The scraper's LLM review flags private bookings (birthday parties,
+    # receptions) but keeps them for protected sources; never headline one.
+    # (DENISE'S 70TH BIRTHDAY PARTY nearly ran in the 2026-12-11 carousel.)
+    # Same for anything the LLM wanted dropped as unverifiable (a Facebook
+    # share with a person's name as the venue, "HOLIDAY HALF-OFF SALE").
+    if any(("private" in str(f).lower() or "wanted to drop" in str(f).lower())
+           for f in (e.get("sanity_flags") or [])):
+        return True
     # Recompute LIVE, never trust only the flag saved at scrape time (W28 rule).
     # This is what keeps an OKC event from heading the weekend (2026-12-10).
     try:
@@ -286,6 +299,12 @@ def _blocked_from_headline(e: Dict) -> bool:
             return True
     except Exception:
         pass
+    # No place AND no time = nothing a reader can act on, and usually a
+    # misparsed Facebook card (an Open House listed for Dec 13 whose venue
+    # field read "THU, DEC 31 AT 6 PM", 2026-12-11). Applies to the cleaned
+    # record select() passes in.
+    if not (e.get("venue") or "").strip() and not (e.get("time") or "").strip():
+        return True
     blob = f"{e.get('name','')} {e.get('venue','')}".lower()
     return any(sig in blob for sig in _NEVER_HEADLINE)
 
@@ -316,7 +335,8 @@ _QUEER_VENUES = (
 # "@upflykai") lost its slot to a kids' trunk-or-treat this way, 2026-W44.
 _QUEER_HOSTS_RE = re.compile(
     r"\b(klassic|upflykai|tcc_pride|tcc pride|goff_fest|pflagtulsa|pflag|"
-    r"hotmesssportstulsa|hotmess sports|okeq|oklahomans for equality)\b", re.I)
+    r"hotmesssportstulsa|hotmess sports|okeq|oklahomans for equality|"
+    r"imperial court|icao)\b", re.I)
 
 
 def _is_queer_draw(e: Dict) -> bool:
@@ -326,7 +346,8 @@ def _is_queer_draw(e: Dict) -> bool:
         return True
     if (e.get("source") or "").lower() in _QUEER_SOURCES:
         return True
-    host_blob = f"{blob} {e.get('description','')} {e.get('url','')}"
+    host_blob = (f"{blob} {e.get('_host','')} {e.get('description','')} "
+                 f"{e.get('url','')}")
     if _QUEER_HOSTS_RE.search(host_blob):
         return True
     venue = (e.get("venue") or "").lower()
@@ -505,6 +526,11 @@ def select(events: List[Dict],
         clean = {**e, "_score": score, "_novelty": label}
         clean["time"] = clean_time(e.get("time"))
         clean["venue"] = _clean_venue(e.get("venue"))
+        # "Shared by <org>" is the HOST, not a place. Keep it for queer-draw
+        # detection after the venue is cleared (ICAO King's Gambit, 2026-12-11).
+        _raw_v = (e.get("venue") or "").strip()
+        if _tc.SHARED_BY_VENUE_RE.match(_raw_v):
+            clean["_host"] = _tc.SHARED_BY_VENUE_RE.sub("", _raw_v).strip()
         # Enrich from the CLEANED record, never the raw one, or the junk venue
         # ("in 6 days") gets written straight into the generated pitch.
         clean["description"] = clean_pitch(e) or _fallback_pitch(clean)
@@ -952,7 +978,22 @@ def _selftest() -> int:
           "monthly meeting blocked from headline")
     check(_blocked_from_headline({"name": "X", "never_feature": True}),
           "never_feature respected")
-    check(not _blocked_from_headline({"name": "Drag Bingo"}), "drag bingo headline-eligible")
+    check(not _blocked_from_headline({"name": "Drag Bingo", "venue": "Club Majestic",
+                                      "time": "8:00 PM"}), "drag bingo headline-eligible")
+    # 2026-12-11 regressions
+    check(_blocked_from_headline({"name": "Open House", "venue": "", "time": ""}),
+          "no venue + no time blocked")
+    check(_blocked_from_headline({"name": "10th Annual Pride Invitational",
+                                  "venue": "Expo Square", "time": ""}),
+          "invitational (competition) blocked")
+    check(_blocked_from_headline({"name": "DENISE'S 70TH BIRTHDAY PARTY", "venue": "x",
+                                  "time": "4:00 PM", "sanity_flags": [
+                                      "LLM wanted to drop (protected source): Private birthday"]}),
+          "LLM-flagged private party blocked")
+    check(_tc.is_junk_venue("Shared by Art Crawl on 66"), "'Shared by' venue is junk")
+    check(_is_queer_draw({"name": "ICAO - The King's Gambit", "venue": "",
+                          "_host": "The Imperial Court All Oklahoma, Inc."}),
+          "Imperial Court host is a queer draw")
 
     # Junk venue scrub (the 'in 5 days' leakage seen in W31 data)
     check(_clean_venue("in 5 days") == "", "relative-date venue junk scrubbed")

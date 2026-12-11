@@ -32,6 +32,14 @@ if str(ROOT / "tools") not in sys.path:
 import config  # noqa: E402
 import weekend_carousel as wc  # noqa: E402
 
+# Captions carry emoji; a cp1252 console (scheduled runs) crashed on print() on
+# 2026-12-11. Force UTF-8 with replacement so output can never kill a publish.
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 
 def _results_path(week: str) -> Path:
     return Path(config.DATA_DIR) / "posts" / week / "weekend_post_results.json"
