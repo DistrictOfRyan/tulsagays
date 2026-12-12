@@ -115,6 +115,14 @@ def _parse_iso_datetime(raw: str):
         return "", ""
 
 
+def _wall_clock(raw: str) -> str:
+    """Drop the UTC offset from an ISO datetime whose site writes its LOCAL wall clock with a
+    false "+00:00" (tulsa.shambhala.org's event list: the 9:00 AM Second Saturday practice reads
+    2026-12-12T09:00:00+00:00 there, and -06:00 on its own event page). Read as UTC it shipped at
+    3:00 AM (2026-12-11 review). Only for a scraper that sets LISTING_CLOCK_IS_LOCAL."""
+    return re.sub(r"(T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(?:Z|[+-]00:?00)$", r"\1", (raw or "").strip())
+
+
 def _parse_timestamp_ms(ts) -> tuple:
     """Parse a millisecond or second Unix timestamp into (date_str, time_str)."""
     try:
@@ -1680,6 +1688,8 @@ class OKEQPlaywrightScraper(PlaywrightBaseScraper):
             date_str, time_str = "", ""
             if time_el:
                 raw = time_el.get("datetime", "")
+                if getattr(self, "LISTING_CLOCK_IS_LOCAL", False):
+                    raw = _wall_clock(raw)
                 date_str, time_str = _parse_iso_datetime(raw)
 
             events.append(self.make_event(
@@ -1767,6 +1777,9 @@ class ShambhalaTulsaScraper(_FlexibleVenueScraper):
     ]
     DEFAULT_VENUE = "Shambhala Meditation Center of Tulsa"
     PRIORITY = 2
+    # Its event list stamps local times "+00:00" (every Tuesday 6:30 PM sit reads 18:30:00+00:00);
+    # the event pages carry the true -06:00. Read the list's clock as local.
+    LISTING_CLOCK_IS_LOCAL = True
 
 
 class BeLoveYogaScraper(_FlexibleVenueScraper):

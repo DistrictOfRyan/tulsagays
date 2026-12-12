@@ -64,6 +64,26 @@ CACHE_TTL_H = 20
 FB_EVENT_RE = re.compile(r"facebook\.com/events/(\d+)")
 UNVERIFIABLE_HOSTS = ("instagram.com", "google.com", "goo.gl", "tiktok.com", "twitter.com", "x.com",
                       "linktr.ee", "slack.com", "meetup.com/find")
+
+
+def unverifiable_host(url: str) -> bool:
+    """True when the link's HOST is one we cannot read (or its host+path, for "meetup.com/find").
+    Matched on the host, never as a substring of the URL: "x.com" inside "thundertix.com" kept
+    every ThunderTix page out of the truth pass, so Rose Rock's It's a Wonderful Life shipped an
+    hour early on all three days of W50 (2026-12-11 review)."""
+    from urllib.parse import urlsplit
+    try:
+        parts = urlsplit((url or "").strip())
+    except ValueError:
+        return False
+    host = (parts.hostname or "").lower()
+    path = parts.path or ""
+    for h in UNVERIFIABLE_HOSTS:
+        hh, _, hp = h.partition("/")
+        if host == hh or host.endswith("." + hh):
+            if not hp or path.lstrip("/").startswith(hp):
+                return True
+    return False
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/128.0 Safari/537.36")
 _TIME_RX = re.compile(r"(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?\s*[Mm]\.?")
@@ -286,6 +306,27 @@ def verdict_from_source(ev: dict, html: str, url: str, metro: set) -> dict:
             except ValueError:
                 _ours_d = None
             if _ours_d is not None:
+                # A performance on our date (a ThunderTix subEvent) is checked before the run
+                # rule below: the parent event spans Dec 11..13, which said "ok" for a row an
+                # hour early on every day of the run (2026-12-11 review).
+                # name bar: 0.5, or the page's best match when every entry on it is the same show
+                # under the ticket seller's title ("It's A Wonderful Life: A Live Radio Play", 0.4)
+                _top = max(c[0] for c in cands)
+                _bar = 0.5 if _top >= 0.5 or len({c[3] for c in cands}) > 1 else max(_top, 0.25)
+                shows = [c for c in cands if c[1] == _ours_d and c[2] is not None and c[0] >= _bar
+                         and (c[4] is None or c[4] == c[1])]
+                if shows and ours_min is not None:
+                    _, d, mins, sname, _, _ = min(shows, key=lambda c: abs(c[2] - ours_min))
+                    out["src_date"] = ours_date
+                    out["src_time"] = _fmt_minutes(mins)
+                    if abs(mins - ours_min) >= 30:
+                        out["verdict"] = "time_mismatch"
+                        out["reason"] = (f"source lists '{sname}' at {_fmt_minutes(mins)} on {ours_date}, "
+                                         f"we published {_fmt_minutes(ours_min)} ('{ev.get('time')}')")
+                        return out
+                    out["verdict"] = "ok"
+                    out["reason"] = f"a performance on our date at {_fmt_minutes(mins)} agrees"
+                    return out
                 # Multi-day run (exhibition, gallery hours): our date inside the
                 # source's start..end range is correct by construction.
                 span = [c for c in cands if c[4] is not None and c[1] <= _ours_d <= c[4] and c[0] >= 0.5]
@@ -464,7 +505,7 @@ def audit(events: list, workers: int = 8, only: set | None = None) -> dict:
             continue
         if only is not None and (ev.get("name"), ev.get("date")) not in only:
             continue
-        if any(h in url for h in UNVERIFIABLE_HOSTS):
+        if unverifiable_host(url):
             # Recorded, never silently dropped: W38 featured four Instagram-
             # sourced drag nights that appeared in no report at all (2026-09-15).
             skipped += 1

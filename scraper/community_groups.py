@@ -333,7 +333,9 @@ class CommunityGroupsScraper(BaseScraper):
                     time="10:00 PM",
                     venue="Club Majestic",
                     description="Weekly Thursday drag show hosted by the legendary Shanel Sterling. High energy, great performances.",
-                    url="https://downtowntulsa.com/do/dragnificent-at-club-majestic-1",
+                    # The downtowntulsa.com listing now redirects to its generic calendar
+                    # (2026-12-11); Club Majestic posts the show on its own Instagram.
+                    url="https://www.instagram.com/clubmajestictulsa/",
                     priority=3,
                 ))
 
