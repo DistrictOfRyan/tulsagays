@@ -10,9 +10,16 @@
     "gaps": 0
   },
   "source_count": 235,
-  "event_count": 136,
+  "event_count": 137,
   "events_source": "data/events/2026-W50_rendered.json",
   "events": [
+    {
+      "name": "Monday Movie Night",
+      "date": "2026-12-07",
+      "time": "5:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.instagram.com/p/DgqBmuyBBc7/"
+    },
     {
       "name": "Lambda Bowling League",
       "date": "2026-12-07",
@@ -21,18 +28,11 @@
       "url": "https://okeq.org/event-calendar/"
     },
     {
-      "name": "Monday Movie Night",
-      "date": "2026-12-07",
-      "time": "7:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.instagram.com/tulsaeagle/"
-    },
-    {
       "name": "Gaymer Night",
       "date": "2026-12-07",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.instagram.com/tulsaeagle/"
+      "url": "https://www.instagram.com/p/DgqBmuyBBc7/"
     },
     {
       "name": "Queer (LGBTQIA+) Affinity Book Club",
@@ -110,13 +110,6 @@
       "time": "2:00 PM - 8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
-    },
-    {
-      "name": "OSU Tulsa Queer Support Group",
-      "date": "2026-12-08",
-      "time": "6:00 PM",
-      "venue": "OSU Tulsa Campus, 700 N Greenwood Ave",
-      "url": "https://events.tulsa.okstate.edu"
     },
     {
       "name": "Tulsa Area Prime Timers",
@@ -497,6 +490,13 @@
       "url": "https://www.signaturesymphony.org/event/christmas-in-tulsa/"
     },
     {
+      "name": "Wildcard Collective: December Goal-Setting Workshop",
+      "date": "2026-12-11",
+      "time": "11:30 AM - 1:30 PM",
+      "venue": "Williams Lodge at Gathering Place",
+      "url": "https://allevents.in/tulsa/wildcard-collective-december-goal-setting-workshop/100002005983606968"
+    },
+    {
       "name": "Marc Ford @ VFW Post 577",
       "date": "2026-12-11",
       "time": "6:00 PM",
@@ -609,13 +609,6 @@
       "url": "http://www.prekindle.com/event/61161-ellis-bullard-tulsa"
     },
     {
-      "name": "Wildcard Collective: December Goal-Setting Workshop",
-      "date": "2026-12-11",
-      "time": "",
-      "venue": "Williams Lodge at Gathering Place",
-      "url": "https://allevents.in/tulsa/wildcard-collective-december-goal-setting-workshop/100002005983606968"
-    },
-    {
       "name": "10th Annual Pride Invitational",
       "date": "2026-12-11",
       "time": "8:00 AM - 8:00 PM",
@@ -632,9 +625,9 @@
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
       "date": "2026-12-12",
-      "time": "5:00 PM",
-      "venue": "",
-      "url": "https://aaoklahoma.org/meetings/lambda-unity/"
+      "time": "5:00 PM - 6:00 PM",
+      "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
+      "url": "https://aaoklahoma.org/meetings/lambda-unity-3/"
     },
     {
       "name": "Shake It Up Saturday",
@@ -721,6 +714,13 @@
       "url": "https://www.facebook.com/LivingArtsofTulsa/events"
     },
     {
+      "name": "BRAVE: The Strength of Soft Masculinity",
+      "date": "2026-12-12",
+      "time": "12:00 PM - 5:00 PM",
+      "venue": "Positive Space Tulsa, 1324 E 3rd St",
+      "url": "https://www.eventbrite.com/e/brave-the-strength-of-soft-masculinity-pres-by-four-mothers-collective-tickets-2003554859519"
+    },
+    {
       "name": "Community Film Screening & Discussion: The Unburied Sounds of a Troubled Horizon",
       "date": "2026-12-12",
       "time": "1:00 PM",
@@ -740,6 +740,13 @@
       "time": "2:00 PM - 3:00 PM",
       "venue": "yogaQuest, Tulsa",
       "url": "https://www.tulsayogaquest.com/events/free-beginners-hot-yoga-1-bl4h6"
+    },
+    {
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-12",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
       "name": "White Christmas Sing-A-Long",
@@ -791,11 +798,11 @@
       "url": "https://bricktowntulsa-com.seatengine.com/shows/397096"
     },
     {
-      "name": "Silverada @ Cain's Ballroom",
+      "name": "Silverada, Vandoliers, Jason Scott & The High Heat",
       "date": "2026-12-12",
       "time": "7:30 PM",
       "venue": "Cain's Ballroom",
-      "url": "https://www.songkick.com/concerts/43517668-silverada-at-cains-ballroom?utm_medium=organic&utm_source=microformat"
+      "url": "https://www.cainsballroom.com/event/silverada-vandoliers-jason-scott-the-high-heat/cains-ballroom/tulsa--oklahoma/"
     },
     {
       "name": "Travis Kidd Band",
@@ -910,6 +917,13 @@
       "url": "https://www.meetup.com/tulsa-book-club-meetup/events/317590471/"
     },
     {
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-13",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
+    },
+    {
       "name": "Michael Loftus",
       "date": "2026-12-13",
       "time": "4:00 PM",
@@ -943,13 +957,6 @@
       "time": "7:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
       "url": "https://circlecinema.easy-ware-ticketing.com/events"
-    },
-    {
-      "name": "Free Photos with Santa!",
-      "date": "2026-12-13",
-      "time": "",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
       "name": "10th Annual Pride Invitational",

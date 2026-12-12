@@ -82,13 +82,17 @@ RECURRING = [
         "url": "https://aaoklahoma.org/meetings/lambda-unity/",
         "priority": 3,
     },
+    # AA Oklahoma's meeting guide data (read 2026-12-12, round 8): the Saturday meeting is "lambda-unity-3", 17:00 to
+    # 18:00, in person at Fellowship Congregational, 2900 S Harvard Ave, an open meeting ("Now in person at new
+    # location"). This entry had no place and linked the Tuesday Zoom meeting's page.
     {
         "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
         "day": "Saturday",
         "freq": "weekly",
-        "time": "5:00 PM",
-        "venue": "",
-        "url": "https://aaoklahoma.org/meetings/lambda-unity/",
+        "time": "5:00 PM - 6:00 PM",
+        "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
+        "description": "Open LGBTQ meeting, in person.",
+        "url": "https://aaoklahoma.org/meetings/lambda-unity-3/",
         "priority": 3,
     },
     {

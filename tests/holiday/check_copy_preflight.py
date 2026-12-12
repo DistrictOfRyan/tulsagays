@@ -15,7 +15,9 @@ lines = []
 for t in themes:
     for k in ("taglines", "footer_note", "closing_line", "caption_line"):
         v = t.get(k)
-        lines += [(t["key"], k, x) for x in (v if isinstance(v, list) else [v]) if x]
+        for x in (v if isinstance(v, list) else [v]):
+            # a conditional line ({"text", "needs", "otherwise"}) is checked in both of its forms (round 8)
+            lines += [(t["key"], k, y) for y in ((x.get("text"), x.get("otherwise")) if isinstance(x, dict) else (x,)) if y]
 
 bad = []
 for key, field, text in lines:

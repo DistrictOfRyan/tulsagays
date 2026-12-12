@@ -106,6 +106,11 @@ def build(wk, root=ROOT, out_dir=None):
     carry = old.get("carry_rows")
     if carry is None:
         carry = list(old.get("all_shown") or []) + [r for rows in (old.get("featured_by_day") or {}).values() for r in rows]
+    from tools import site_list as _sl
+    # the carried rows go through the same copy check as the picks: a model-written rule of the night the source never
+    # gave comes out (round 8: "reading is strictly optional" sat in two carried copies of the book club's row)
+    carry = [dict(r, **{f: _sl.supported_copy(r, r[f]) for f in ("description", "website_description", "slide_description") if r.get(f)})
+             if isinstance(r, dict) else r for r in (carry or [])]
 
     # featured_by_day is read as full event records by preflight_post, send_newsletter, final_deck_review and the
     # pipeline tests (time, venue, source, descriptions), so each page pick carries its own record from the week
@@ -160,6 +165,10 @@ def build(wk, root=ROOT, out_dir=None):
                                    "drawn": drawn.get(d, {}).get("drawn", []), "top": drawn.get(d, {}).get("top", ""),
                                    "page_count": deck[d]["count"]} for d in DAYS},
                 "layout_warnings": layout.get("warnings", []),
+                # the cover's seasonal lines as drawn, so a line that names a kind of event can be held to the week
+                # (round 8: the cover promised "NYE plans" on a week with none)
+                "cover_tagline": (im.LAST_COVER or {}).get("tagline", ""),
+                "cover_footer": (im.LAST_COVER or {}).get("footer", ""),
                 "carry_rows": carry}
     os.makedirs(os.path.dirname(man_path), exist_ok=True)
     json.dump(manifest, open(man_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

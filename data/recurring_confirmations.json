@@ -17,7 +17,9 @@
       "verified_venue": "OSU Tulsa Campus, 700 N Greenwood Ave",
       "verified_by": "seed-baseline",
       "verified_through": null,
-      "note": ""
+      "note": "Never confirmed by a check: only the 2026-07-06 seed-baseline stamp. Listed as unconfirmed, not as a dated row, until a source shows it meeting (round 8).",
+      "last_checked": "2026-12-12",
+      "last_check_result": "not found: events.tulsa.okstate.edu/api/2/events for 2026-12-07..13 lists 11 events (Library Bingo, Finals Week Study Sessions), none a queer support group; keyword search queer/lgbt/pride returns 0 for Nov-Jan. Its counseling groups (Queering Body Image Group, Wednesdays) ran in November only."
     },
     "gender outreach support group": {
       "status": "active",
@@ -29,11 +31,11 @@
     },
     "lambda unity group (lgbtq+ aa meeting)": {
       "status": "active",
-      "last_verified": "2026-07-06",
-      "verified_venue": "Fellowship Congregational Church, Tulsa",
-      "verified_by": "seed-baseline",
+      "last_verified": "2026-12-12",
+      "verified_venue": "Tuesday online on Zoom; Saturday Fellowship Congregational, 2900 S Harvard Ave",
+      "verified_by": "page-read:aaoklahoma.org meeting guide",
       "verified_through": null,
-      "note": ""
+      "note": "AA Oklahoma meeting guide data (aaoklahoma.org/wp-content/tsml-cache-*.json, read 2026-12-12): \"Lambda Unity\" Tue 19:00-20:00, online, types C/LGBTQ/ONL (/meetings/lambda-unity/); \"Lambda Unity\" Sat 17:00-18:00, in person at Fellowship Congregational, 2900 S Harvard Ave, types O/LGBTQ (/meetings/lambda-unity-3/)."
     },
     "dragnificent! drag show": {
       "status": "active",
@@ -81,7 +83,7 @@
       "verified_venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
       "verified_by": "seed-baseline",
       "verified_through": null,
-      "note": ""
+      "note": "Old single-row name; the table now emits \"All Souls: The Point Humanist Service\" and \"All Souls Unitarian Sunday Service\", tracked under those names since 2026-12-12."
     },
     "elote drag brunch": {
       "status": "active",
@@ -242,6 +244,22 @@
       "verified_by": "human:@t.o.poetic (organizer, IG DM 'Yes! Every Thursday!')",
       "verified_through": null,
       "note": "Added to recurring.py 2026-10-28 after the organizer confirmed weekly Thursdays 7-8:30 PM."
+    },
+    "all souls: the point humanist service": {
+      "status": "active",
+      "last_verified": "2026-12-12",
+      "verified_venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+      "verified_by": "page-read:allsoulschurch.org/visiting",
+      "verified_through": null,
+      "note": "allsoulschurch.org/visiting (read 2026-12-12): \"All Souls offers two services every Sunday ... 9:00AM The Point Humanist Service in Emerson Hall\"."
+    },
+    "all souls unitarian sunday service": {
+      "status": "active",
+      "last_verified": "2026-12-12",
+      "verified_venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+      "verified_by": "page-read:allsoulschurch.org/visiting",
+      "verified_through": null,
+      "note": "allsoulschurch.org/visiting (read 2026-12-12): \"All Souls offers two services every Sunday ... 11:00AM Sunday Service in the All Souls Sanctuary\"."
     }
   }
 }

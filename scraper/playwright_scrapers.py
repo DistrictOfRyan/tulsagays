@@ -181,6 +181,7 @@ class PlaywrightBaseScraper(BaseScraper):
         url: str,
         wait_for_selector: Optional[str] = None,
         timeout: int = 15000,
+        scroll_steps: int = 0,
     ) -> Optional[str]:
         """Fetch a URL using Playwright and return the rendered HTML.
 
@@ -223,6 +224,14 @@ class PlaywrightBaseScraper(BaseScraper):
                 except Exception:
                     pass  # networkidle timeout is not fatal
 
+            # a list that loads more cards as it scrolls (Eventbrite's LGBTQ category puts its tagged events below
+            # the fold: round 8 found "BRAVE: The Strength of Soft Masculinity" only after scrolling)
+            for _ in range(max(0, scroll_steps)):
+                try:
+                    page.mouse.wheel(0, 2500)
+                    page.wait_for_timeout(900)
+                except Exception:
+                    break
             html = page.content()
             page.close()
             context.close()
@@ -773,30 +782,20 @@ class EventbriteJSScraper(PlaywrightBaseScraper):
                     "[class*='eventCard']"
                 ),
                 timeout=20000,
+                scroll_steps=10,
             )
             if not html:
                 continue
 
             soup = BeautifulSoup(html, "html.parser")
             links_found = 0
-            for link in soup.find_all("a", href=True):
-                href = link["href"]
-                text = link.get_text(strip=True)
-                if (
-                    "eventbrite.com/e/" in href
-                    and text
-                    and len(text) > 8
-                    and text.lower() not in seen_names
-                ):
-                    seen_names.add(text.lower())
-                    event_stubs.append({
-                        "name": text,
-                        "url": href.split("?")[0],
-                    })
-                    links_found += 1
+            for link, name, url in self._card_links(soup):
+                if name.lower() in seen_names:
+                    continue
+                seen_names.add(name.lower())
+                event_stubs.append({"name": name, "url": url})
+                links_found += 1
             logger.info(f"[{self.source_name}] {search_url}: {links_found} event links found")
-            if len(event_stubs) >= 20:
-                break
 
         logger.info(f"[{self.source_name}] Phase 1: {len(event_stubs)} unique event links")
 
@@ -804,14 +803,21 @@ class EventbriteJSScraper(PlaywrightBaseScraper):
         all_events = []
         monday, sunday = _get_week_range()
 
-        for stub in event_stubs[:20]:
+        # the category's first screen is Eventbrite's general Tulsa list, so the tagged cards come later; the old cap
+        # of 20 links from the first page filled up before any of them (round 8)
+        for stub in event_stubs[:60]:
             ev_html = self.fetch_page_js(stub["url"], timeout=15000)
             if not ev_html:
                 continue
             soup = BeautifulSoup(ev_html, "html.parser")
             found = self._extract_json_ld_from_soup(soup, "Tulsa, OK", self.PRIORITY)
             if found:
+                # a series' occurrence page carries the series' URL in its JSON-LD, and that page opens on the series'
+                # first date (BRAVE's says Nov 7); the row links the occurrence it was read from (round 8)
                 for e in found:
+                    own = self._occurrence_url(stub["url"], soup, e.get("url") or "")
+                    if own != (e.get("url") or ""):
+                        e["url"], e["source_urls"] = own, [own]
                     if _is_in_current_week(e.get("date", "")):
                         all_events.append(e)
             else:
@@ -831,6 +837,44 @@ class EventbriteJSScraper(PlaywrightBaseScraper):
 
         logger.info(f"[{self.source_name}] Phase 2: {len(all_events)} events in current week with dates")
         return all_events
+
+    @staticmethod
+    def _occurrence_url(stub_url, soup, ld_url):
+        """The link for a row read off an occurrence page: the page's JSON-LD url when it names the occurrence, else
+        the page's canonical when that does, else the occurrence URL the card gave. A series' occurrence page carries
+        the series' URL (round 8: BRAVE's Dec 12 page names ...-2003554791315, the series, which opens on Nov 7)."""
+        occ = re.search(r"(\d{6,})/?(?:\?.*)?$", stub_url or "")
+        if not occ or occ.group(1) in (ld_url or ""):
+            return ld_url or stub_url
+        canon = soup.find("link", rel="canonical") if soup is not None else None
+        own = (canon.get("href") or "").split("?")[0] if canon else ""
+        return own if occ.group(1) in own else stub_url
+
+    @staticmethod
+    def _card_links(soup):
+        """(anchor, name, url) for each event card. The card's links carry the title only in aria-label ("View BRAVE:
+        ...") and its own occurrence in data-event-id: a series' URL answers with the series' first date (BRAVE's says
+        Nov 7), while /e/<data-event-id> is this week's occurrence (Sat Dec 12, 12:00 PM). Round 8."""
+        import re as _re
+        out, seen = [], set()
+        for link in soup.find_all("a", href=True):
+            href = link["href"]
+            if "eventbrite." not in href or "/e/" not in href:
+                continue
+            name = (link.get("aria-label") or "").strip()
+            name = _re.sub(r"^View\s+", "", name) or link.get_text(strip=True)
+            if not name or len(name) <= 8:
+                continue
+            url = href.split("?")[0]
+            occ = (link.get("data-event-id") or "").strip()
+            m = _re.search(r"-(\d{6,})/?$", url)
+            if occ.isdigit() and (not m or m.group(1) != occ):
+                url = f"https://www.eventbrite.com/e/{occ}"
+            if url in seen:
+                continue
+            seen.add(url)
+            out.append((link, name, url))
+        return out
 
     def _extract_eventbrite_cards(self, soup) -> List[Dict]:
         """Extract event data from Eventbrite's rendered JS event cards."""

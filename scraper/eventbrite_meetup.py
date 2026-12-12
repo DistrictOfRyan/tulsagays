@@ -391,7 +391,8 @@ class EventbriteScraper(BaseScraper):
                 data = json.loads(raw)
                 items = data if isinstance(data, list) else [data]
                 for item in items:
-                    if item.get("@type") != "Event":
+                    # schema.org's Event subtypes count: the Tulsa Page Turners' Dec 13 meeting is a "VisualArtsEvent"
+                    if not isinstance(item, dict) or not str(item.get("@type") or "").endswith("Event"):
                         continue
                     name = item.get("name", "")
                     if not name:
@@ -511,7 +512,8 @@ class MeetupScraper(BaseScraper):
                 data = json.loads(raw)
                 items = data if isinstance(data, list) else [data]
                 for item in items:
-                    if item.get("@type") != "Event":
+                    # schema.org's Event subtypes count: the Tulsa Page Turners' Dec 13 meeting is a "VisualArtsEvent"
+                    if not isinstance(item, dict) or not str(item.get("@type") or "").endswith("Event"):
                         continue
                     name = item.get("name", "")
                     if not name:
@@ -537,7 +539,7 @@ class MeetupScraper(BaseScraper):
                                           description=description, location=location):
                         logger.debug(f"[meetup] filtered non-Tulsa event: {name} ({url})")
                         continue
-                    events.append(self.make_event(
+                    ev = self.make_event(
                         name=name,
                         date=date_str,
                         time=time_str,
@@ -545,7 +547,13 @@ class MeetupScraper(BaseScraper):
                         description=description,
                         url=url,
                         priority=2,
-                    ))
+                    )
+                    # the group's own name ("Tulsa Page Turners"), not its URL slug ("tulsa-book-club-meetup"): a bare
+                    # "November Meeting" title is shown with it (round 8)
+                    org = item.get("organizer")
+                    if isinstance(org, dict) and (org.get("name") or "").strip():
+                        ev["group_name"] = org["name"].strip()
+                    events.append(ev)
             except (json.JSONDecodeError, TypeError):
                 continue
         return events

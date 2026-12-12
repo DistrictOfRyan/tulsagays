@@ -74,8 +74,17 @@ class TruthStatus:
             return False, "untracked"
 
     def ledger_fresh(self, e: dict) -> bool:
+        """A ledger entry confirmed by a real check. The install-time 'seed-baseline' stamp is an assumption, so it
+        never counts (round 8: the OSU Tulsa group stood as 'confirmed' on a July seed stamp)."""
         is_tracked, tier = self._tier(e)
-        return is_tracked and tier in ("fresh", "stale")
+        if not (is_tracked and tier in ("fresh", "stale")):
+            return False
+        try:
+            from scraper.recurring_verify import _key as _rk
+            entry = (self._ledger or {}).get("events", {}).get(_rk(e.get("name") or "")) or {}
+        except Exception:
+            entry = {}
+        return (entry.get("verified_by") or "seed-baseline") != "seed-baseline"
 
     def expired(self, e: dict) -> bool:
         is_tracked, tier = self._tier(e)

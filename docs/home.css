@@ -24,6 +24,11 @@ body.tgv2 a{text-decoration:none}
 body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-visible,body.tgv2 select:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:6px}
 .tgv2 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
 .tgv2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* skip link (round 8): the first Tab stop, off screen until focused, then over the header; it lands on the week's list */
+.tgv2 .skip{position:absolute;left:var(--s4);top:-80px;z-index:1000;padding:var(--s3) var(--s4);background:var(--pink-btn);color:var(--white);font:700 15px/1.2 var(--label);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.tgv2 .skip:focus{top:var(--s3)}
+.tgv2 .agenda:focus{outline:none}
+.tgv2 .side-note .nt{color:var(--soft);white-space:nowrap}
 .tgv2 main.container{max-width:none;padding:0;margin:0}
 
 /* header: the shared nav, with the slide wordmark */

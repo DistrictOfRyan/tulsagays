@@ -1857,9 +1857,14 @@ def test_round5_review_locks():
     # 7 rows that disagree with their source
     from scraper import recurring, aa_meetings
     lam = [r for r in recurring.RECURRING if r.get("name", "").startswith("Lambda Unity")]
-    check("R5-7 Lambda Unity is Tuesday 7:00 PM on Zoom, and Saturday 5:00 PM (the page said Wednesday at a church)",
-          sorted((r["day"], r["time"]) for r in lam) == [("Saturday", "5:00 PM"), ("Tuesday", "7:00 PM - 8:00 PM")]
-          and all("fellowship" not in (r.get("venue") or "").lower() for r in lam), lam)
+    # round 8: AA Oklahoma's meeting guide data (read 2026-12-12) puts the Saturday meeting ("lambda-unity-3") in person
+    # at Fellowship Congregational, 2900 S Harvard Ave, 17:00 to 18:00; the Tuesday one stays online. Round 5 had
+    # cleared the church along with the wrong Wednesday; the guide names it for Saturday.
+    check("R5-7 Lambda Unity is Tuesday 7:00 PM on Zoom, and Saturday 5:00 PM at Fellowship Congregational (the page said Wednesday at a church)",
+          sorted((r["day"], r["time"]) for r in lam) == [("Saturday", "5:00 PM - 6:00 PM"), ("Tuesday", "7:00 PM - 8:00 PM")]
+          and all(("fellowship" in (r.get("venue") or "").lower()) == (r["day"] == "Saturday") for r in lam)
+          and all(r["day"] != "Wednesday" for r in lam)
+          and [r["url"] for r in lam if r["day"] == "Saturday"] == ["https://aaoklahoma.org/meetings/lambda-unity-3/"], lam)
     aa = [m for m in aa_meetings.TULSA_LGBTQ_MEETINGS if m["name"].startswith("Lambda Unity")]
     check("R5-7 the AA scraper agrees", aa and aa[0]["day"] == "Tuesday" and aa[0]["time"] == "7:00 PM", aa)
     check("R5-7 two shows named by the source are both kept",

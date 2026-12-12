@@ -67,6 +67,16 @@ def _clock(t: str) -> str:
         return ""
     return f"{int(m.group(1))}:{m.group(2) or '00'} {m.group(3).upper()}M"
 
+
+def _clock24(t: str) -> str:
+    """'19:30' -> '7:30 PM' (a schema.org startDate's clock); '' otherwise."""
+    m = re.match(r"\s*([01]?\d|2[0-3]):([0-5]\d)\s*$", t or "")
+    if not m:
+        return ""
+    h = int(m.group(1))
+    return f"{h % 12 or 12}:{m.group(2)} {'AM' if h < 12 else 'PM'}"
+
+
 logger = logging.getLogger(__name__)
 
 SPECS_FILE = Path(__file__).resolve().parent.parent / "data" / "rendered_site_specs.json"
@@ -575,7 +585,7 @@ class RenderedSitesScraper(BaseScraper):
         # link to fall back to (round 7: Cain's answers 410 for past shows; only json_ld rows carried it before)
         for ev in evs or []:
             ev.setdefault("listing_page", spec.get("url"))
-        if spec.get("detail_time_re"):
+        if spec.get("detail_time_re") or spec.get("detail_doors_re"):
             self._detail_times(spec, evs)
         return evs
 
@@ -584,25 +594,34 @@ class RenderedSitesScraper(BaseScraper):
         an event in the next three weeks with no time reads it off its own page, with the spec's detail_time_re (one
         group for the start, an optional second for the end). Round 7: Sweets with Santa (10 a.m. - 1 p.m.) and Autumn
         Ragland ("Start Time 8:00 PM") listed with no time while each page gives one. A failed fetch leaves it blank."""
-        rx = re.compile(spec["detail_time_re"], re.I | re.S)
+        # Round 8: a venue page whose calendar prints only the date (Cain's Ballroom) gives the show's start in its own
+        # schema.org startDate ("2026-12-12T19:30:00-0600", read as text: tags go, script text stays) and the doors
+        # in words ("Doors: 6:30 pm"), so its row carries both and never needs a listings site's time.
+        rx = re.compile(spec["detail_time_re"], re.I | re.S) if spec.get("detail_time_re") else None
+        drx = re.compile(spec["detail_doors_re"], re.I | re.S) if spec.get("detail_doors_re") else None
         horizon = (datetime.now() + timedelta(days=21)).strftime("%Y-%m-%d")
         today = datetime.now().strftime("%Y-%m-%d")
         seen = {}
         for e in evs:
             u = e.get("url") or ""
-            if e.get("time") or not u or u.rstrip("/") == spec["url"].rstrip("/") or not (today <= e.get("date", "") <= horizon):
+            if (e.get("time") and not drx) or not u or u.rstrip("/") == spec["url"].rstrip("/") \
+                    or not (today <= e.get("date", "") <= horizon):
                 continue
             if u not in seen:
                 try:
                     r = self.session.get(u, timeout=20)
-                    txt = re.sub(r"<[^>]+>", " ", _html.unescape(r.text if r.status_code == 200 else ""))
-                    m = rx.search(re.sub(r"\s+", " ", txt))
-                    seen[u] = ([_clock(g) for g in m.groups() if g] if m else [])
+                    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _html.unescape(r.text if r.status_code == 200 else "")))
+                    m = rx.search(txt) if rx else None
+                    dm = drx.search(txt) if drx else None
+                    seen[u] = ([_clock(g) or _clock24(g) for g in m.groups() if g] if m else [],
+                               (_clock(dm.group(1)) if dm else ""))
                 except Exception:
-                    seen[u] = []
-            got = [t for t in seen[u] if t]
-            if got:
+                    seen[u] = ([], "")
+            got = [t for t in seen[u][0] if t]
+            if got and not e.get("time"):
                 e["time"] = got[0] if len(got) == 1 else f"{got[0]} - {got[1]}"
+            if seen[u][1]:
+                e["time_doors"] = seen[u][1]
 
     @staticmethod
     def _keep_for_production(spec: Dict, evs: List[Dict]) -> List[Dict]:

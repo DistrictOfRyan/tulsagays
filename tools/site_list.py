@@ -237,9 +237,32 @@ def same_event(a, b, clean_venue, parse_minutes, common=frozenset()) -> bool:
     return False
 
 
+# Listings sites that copy a venue's calendar. Round 8: Songkick's "Silverada @ Cain's Ballroom" beat Cain's own row
+# on description length, so the page showed one act of three and linked Songkick, not the venue that sells the show.
+AGGREGATORS = re.compile(r"(?:^|\.)(?:songkick\.com|bandsintown\.com|allevents\.in|eventbrite\.[a-z.]+|tulsago\.com|"
+                         r"qlist\.app|do918\.com|visittulsa\.com|downtowntulsa\.com|evvnt\.com|"
+                         r"thetulsaartsdistrict\.org|ticketmaster\.com|livenation\.com|seatgeek\.com)$", re.I)
+
+
+def own_record(e) -> int:
+    """2 for a row read from the venue's or organizer's own site, 1 from a social page, 0 from a listings site."""
+    from urllib.parse import urlparse
+    try:
+        host = (urlparse(e.get("url") or "").netloc or "").lower()
+    except Exception:
+        host = ""
+    host = host[4:] if host.startswith("www.") else host
+    if not host or AGGREGATORS.search(host):
+        return 0
+    if re.search(r"(?:^|\.)(?:facebook\.com|instagram\.com|fb\.me|meetup\.com)$", host):
+        return 1
+    return 2
+
+
 def _quality(e, score, clean_venue):
-    """Keep the row a reader can act on: a real start time, a place, the higher score."""
-    return (1 if has_clock(e.get("time")) else 0, 1 if place(e, clean_venue) else 0, score(e),
+    """Keep the row a reader can act on: a real start time, a place, the higher score. Before any of that, the record
+    from the venue's own site wins over a listings site's copy of it whenever both have a time or both lack one."""
+    return (1 if has_clock(e.get("time")) else 0, own_record(e), 1 if place(e, clean_venue) else 0, score(e),
             len((e.get("description") or "") + (e.get("website_description") or "")))
 
 
@@ -254,7 +277,7 @@ def merge_day(rows, score, clean_venue, parse_minutes, is_off=lambda e: "", comm
             kept.append(e)
             continue
         win, lose = (e, hit) if _quality(e, score, clean_venue) > _quality(hit, score, clean_venue) else (hit, e)
-        for f in ("time", "venue", "location", "description", "website_description", "url"):
+        for f in ("time", "venue", "location", "description", "website_description", "url", "time_doors"):
             if not (win.get(f) or "").strip() and (lose.get(f) or "").strip():
                 win[f] = lose[f]
         # a street address beats an area name ("En Fuego, 229 N Luther King Jr. Blvd" over "Tulsa Arts District")
@@ -629,6 +652,59 @@ _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augu
            "november", "december"]
 
 
+def note_time(e, format_time) -> str:
+    """'6:30 to 8:30 PM' for a note line: the range a calendar's own header gives for the row's date ('December 10,
+    2026 | 6:30 pm - 8:30 pm', OKEQ), else the row's own clock time, else ''. Round 8: the MAST note said OKEQ's
+    calendar gives the time and printed none."""
+    m = next((x for x in (_CAL_HEAD.match(str(e.get(f) or "")) for f in ("calendar_head", "description", "source_description"))
+              if x), None)
+    if m:
+        try:
+            d = datetime.strptime(re.sub(r"\s+", " ", m.group(0).split("|")[0].strip().rstrip(",")), "%B %d, %Y")
+            same = d.strftime("%Y-%m-%d") == (e.get("date") or "")
+        except ValueError:
+            same = False
+        rng = re.findall(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?", m.group(0).split("|", 1)[1], re.I)
+        if same and rng:
+            fmt = lambda h, mm: f"{int(h)}:{mm or '00'}"
+            if len(rng) == 2:
+                (h1, m1, a1), (h2, m2, a2) = rng
+                s1 = fmt(h1, m1) + ("" if a1.lower() == a2.lower() else f" {a1.upper()}M")
+                return f"{s1} to {fmt(h2, m2)} {a2.upper()}M"
+            h1, m1, a1 = rng[0]
+            return f"{fmt(h1, m1)} {a1.upper()}M"
+    t = (e.get("time") or "").strip()
+    hour, ampm = format_time(t) if t else ("", "")
+    if not hour:
+        return ""
+    end = re.search(r"(?:-|\u2013|\bto\b)\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)\s*$", t, re.I)
+    if end:
+        h2, a2 = format_time(end.group(1))
+        if h2:
+            return (f"{hour}" + ("" if ampm == a2 else f" {ampm}") + f" to {h2} {a2}").strip()
+    return f"{hour} {ampm}".strip()
+
+
+def month_note(name, iso, text="") -> str:
+    """'Meets Sun Dec 13 to discuss the November book' when a '<Month> meeting' title keeps a month that is not the
+    event's own because its source says so ('discuss our November book', round 8: the Tulsa Page Turners' Dec 13
+    meetup is titled 'November Meeting' on Meetup). '' otherwise."""
+    try:
+        d = datetime.strptime(iso or "", "%Y-%m-%d")
+    except ValueError:
+        return ""
+    m = re.search(r"\b(" + "|".join(_MONTHS) + r")\s+(meeting|meetup)\b", name or "", re.I)
+    if not m or _MONTHS.index(m.group(1).lower()) + 1 == d.month:
+        return ""
+    mon = m.group(1).capitalize()
+    when = f"{d.strftime('%a %b')} {d.day}"
+    if re.search(r"\b" + mon + r"\s+book\b", text or "", re.I):
+        return f"Meets {when} to discuss the {mon} book"
+    if re.search(r"\b" + mon + r"\b", text or "", re.I):
+        return f"The {mon} meeting, held {when}"
+    return ""
+
+
 def month_fixed_title(name, iso, text="") -> str:
     """'Tulsa Book Club: November Meeting' on Dec 13 -> 'Tulsa Book Club: December meeting'. Only a '<Month>
     meeting' whose month is not the event's own month changes; everything else is returned as is.
@@ -753,17 +829,85 @@ def doors_fix(e, parse_minutes):
     return "", ""
 
 
-def venue_in_title(name, venue) -> str:
+def _bare_venue(v):
+    """'Bob Dylan Center116 Reconciliation Way, Tulsa' -> 'Bob Dylan Center' (the place, without a glued address)."""
+    v = (v or "").split(",")[0]
+    m = re.match(r"^(.*?(?:[^\W\d_]|\)))(\d{2,5}\s+[NSEW]?\.?\s*\S.*)$", v)
+    return (m.group(1) if m else v).strip()
+
+
+def venue_in_title(name, venue, at_form=True) -> str:
     """'Emo Orchestra @ Tulsa Theater' over the venue 'Tulsa Theater' -> 'Emo Orchestra'. A listings site (Songkick)
     writes the venue into the title, and the row already says it on the next line (round 6: six rows). Only a tail
-    that names the row's own venue is cut; '' when nothing changes."""
+    that names the row's own venue is cut; '' when nothing changes.
+
+    Round 8: the Tulsa Arts District's calendar does the same with ' at ' ('... an outdoor installation at Tulsa
+    Artist Fellowship', 'Happy Hour at in the raw vū'), and a share text then read '... at Tulsa Artist Fellowship |
+    at Tulsa Artist Fellowship'. A ' at ' tail is cut only when it is the row's own venue, word for word."""
     m = re.match(r"^(.{3,}?)\s+@\s+(.+)$", name or "")
-    if not m:
+    if m:
+        tail, place = venue_key(m.group(2)), venue_key(venue)
+        if tail and place and (tail == place or tail in place or place in tail):
+            return m.group(1).strip()
         return ""
-    tail, place = venue_key(m.group(2)), venue_key(venue)
-    if tail and place and (tail == place or tail in place or place in tail):
+    bare = _bare_venue(venue)
+    if not at_form:  # a note line prints no venue of its own, so it keeps the title's ' at <venue>'
+        return ""
+    m = re.match(r"^(.{3,}?)\s+at\s+(.+?)[.!]?$", name or "", re.I)
+    if m and bare and len(bare) >= 4 and venue_key(m.group(2)) == venue_key(bare):
         return m.group(1).strip()
     return ""
+
+
+_DESCRIPTOR = re.compile(r"^([^a-z]{6,}?)\s+(an?)\s+([a-z][a-z ,'\-]{3,40})$")
+
+
+def title_descriptor(name) -> tuple:
+    """('ADAM DAVIS: BROTHERS IN LIFE & THE ARENA', 'Outdoor installation') for a capitalized title the calendar ran
+    into a lowercase description of the work ('... THE ARENA an outdoor installation', round 8). ('', '') else."""
+    m = _DESCRIPTOR.match((name or "").strip())
+    if not m:
+        return "", ""
+    return m.group(1).strip(), m.group(3).strip().capitalize()
+
+
+_QUOTED = re.compile(r"^[\u201c\"']\s*(.+?)\s*[\u201d\"']$")
+
+
+def exhibit_bundle(name, venue) -> str:
+    """'Permanent Exhibits and “Thin Wild Mercury: Dylan 1966” + “Face Value”' at the Bob Dylan Center -> 'Bob Dylan
+    Center: Thin Wild Mercury, Face Value and the permanent exhibits'. A calendar entry that strings several shows
+    into one title reads as one long name (round 8); the names stay, the venue leads. '' when it is not a bundle."""
+    n = (name or "").strip()
+    if "+" not in n:
+        return ""
+    parts = [x.strip() for x in re.split(r"\s+(?:\+|and)\s+", n) if x.strip()]
+    quoted = [_QUOTED.match(x) for x in parts]
+    names = [q.group(1).split(":")[0].strip() for q in quoted if q]
+    rest = [x for x, q in zip(parts, quoted) if not q]
+    bare = _bare_venue(venue)
+    if len(parts) < 3 or len(names) < 2 or not bare or any(not re.match(r"(?i)^(?:the\s+)?permanent\s+exhibits?$", x) for x in rest):
+        return ""
+    tail = ["the permanent exhibits"] if rest else []
+    items = names + tail
+    return f"{bare}: " + ", ".join(items[:-1]) + " and " + items[-1]
+
+
+_DEAL_HEAD = re.compile(r"^(happy hour|lunch specials?|bar specials?|drink specials?|brunch specials?)\s*:\s*(.{20,})$", re.I)
+
+
+def deal_parts(name, venue) -> tuple:
+    """('Happy Hour', '$1 off glass of wine & local beers, $4.50 mules and 1/2 price apps with any bar purchase') for a
+    standing deal whose calendar title is the whole offer, with its venue on the end (round 8: the note read 'Happy
+    Hour: $1 off ... AND 1/2 price apps with any bar…'). The title alone when there is no offer in it."""
+    n = venue_in_title(name, venue) or (name or "").strip()
+    m = _DEAL_HEAD.match(n)
+    if not m:
+        return n, ""
+    offer = re.sub(r"\s+[\u2013\u2014-]\s+", ", ", m.group(2)).rstrip("!. ")
+    # a shouted joining word inside an otherwise lowercase offer ("mules AND 1/2 price apps")
+    offer = re.sub(r"\b(AND|OR|WITH|THE|PLUS)\b", lambda x: x.group(1).lower(), offer)
+    return m.group(1).title() if m.group(1).islower() else m.group(1), offer
 
 
 _TITLE_NOTE = re.compile(r"^(.{6,}?)\s+(closes|closing|ends|opens)\s+(monday|tuesday|wednesday|thursday|friday|saturday|"
@@ -825,8 +969,10 @@ def venue_calendar(u) -> str:
 
 
 def is_dead(u, status=None) -> bool:
+    """A 404 or 410, or a domain that now serves a parking page (round 8: clubmajestic.com redirects to a
+    domain-for-sale lander, tools/link_check.page_is_parked)."""
     st = (status if status is not None else link_status()).get(u or "") or {}
-    return st.get("status") in DEAD
+    return st.get("status") in DEAD or st.get("parked") is True
 
 
 def page_cancelled(e, status=None) -> bool:
@@ -881,6 +1027,13 @@ _CAL_HEAD = re.compile(r"^\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)
 # that's where the best side chats happen" (round 7, the book club's copy; JKPC's page says nothing of the room)
 _SETTING = re.compile(r"\b(circle|seats?|seating|front row|back row|corner|patio|tables?|stage|lines?|parking|"
                       r"side chats?|booths?|bar stools?)\b", re.I)
+# the rules of the night, which a model states as fact when the source never did (round 8: "the only homework at this
+# book club is showing up, reading is strictly optional" and "less about finishing the book", while John Knox's page
+# says "Whether you've read every page or are just curious to listen, you are welcome"). A sentence with one of these
+# words comes out unless the source text uses the same word.
+_CLAIMS = re.compile(r"\b(optional|homework|required|mandatory|free|no cover|cover charge|rsvp|tickets?|all ages|"
+                     r"21\+|18\+|dress code|byob|reservations?|sign[- ]?ups?|cash only|"
+                     r"finish(?:ing|ed)? the book|crack(?:ed)? the spine|nobody'?s checking|no one'?s checking)\b", re.I)
 
 
 def supported_copy(e, text, source=None) -> str:
@@ -900,7 +1053,7 @@ def supported_copy(e, text, source=None) -> str:
         return t
     src = (source if source is not None else sd).lower()
     keep = [x for x in re.split(r"(?<=[.!?])\s+", t)
-            if not any(m.group(1).lower() not in src for m in _SETTING.finditer(x))]
+            if not any(m.group(1).lower() not in src for rx in (_SETTING, _CLAIMS) for m in rx.finditer(x))]
     return " ".join(keep).strip()
 
 
