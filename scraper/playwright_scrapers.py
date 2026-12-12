@@ -1260,11 +1260,16 @@ class CircleCinemaScraper(PlaywrightBaseScraper):
                 description = film["synopsis"][:400]
                 if len(times) > 1:
                     description = (description + " Showtimes: " + ", ".join(times)).strip()
-                all_events.append(self.make_event(
+                ev = self.make_event(
                     name=film["title"], date=date_str, time=times[0],
                     venue=self.DEFAULT_VENUE, description=description,
                     url=film["url"], priority=self.PRIORITY,
-                ))
+                )
+                # every showtime that day as a field the page reads, not only a line in the synopsis the copy pass
+                # rewrites (round 7: White Christmas Sing-A-Long Sat 2:30 PM and 6:00 PM listed only 2:30 PM)
+                if len(times) > 1:
+                    ev["shows"] = times
+                all_events.append(ev)
 
         logger.info(f"[{self.source_name}] {len(all_events)} events emitted")
         return all_events
@@ -2124,7 +2129,29 @@ class VanguardScraper(PlaywrightBaseScraper):
                 name=name, date=date, time="", venue=self.DEFAULT_VENUE,
                 description="", url=url, priority=2,
             ))
+        self._show_times(events)
         return events
+
+    def _show_times(self, events: List[Dict]) -> None:
+        """The cards print only the date; each show's own page prints "Doors: 9:00 pm Show: 9:00 pm". A show in the
+        next three weeks reads its Show time from there (round 7: RAVE ON MAIN, Dec 11, listed with no time). A
+        failed fetch leaves the time blank, as before."""
+        import re as _re
+        import requests
+        rx = _re.compile(r"\bShow:\s*(\d{1,2}:\d{2})\s*([ap])\.?m", _re.I)
+        today = datetime.now().strftime("%Y-%m-%d")
+        horizon = (datetime.now() + timedelta(days=21)).strftime("%Y-%m-%d")
+        for e in events:
+            if e.get("time") or not (today <= e.get("date", "") <= horizon) or "/shows/" not in (e.get("url") or ""):
+                continue
+            try:
+                r = requests.get(e["url"], timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+                text = _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", r.text)) if r.status_code == 200 else ""
+            except Exception:
+                continue
+            m = rx.search(text)
+            if m:
+                e["time"] = f"{int(m.group(1).split(':')[0])}:{m.group(1).split(':')[1]} {m.group(2).upper()}M"
 
 
 # ── Module-level entry point ───────────────────────────────────────────────────

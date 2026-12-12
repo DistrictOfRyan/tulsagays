@@ -117,7 +117,8 @@
       "name": "Zoo Nights",
       "date": "2026-06-12"
     },
-    "note": "2026-11-06: wait_until networkidle -> load (+4s settle). networkidle never fires here (the site keeps polling), so every run burned the 30s goto cap; 'load' returned the same event count in 7-21s. | Server-rendered event cards in .text-content (title h3, date in first h4). Some cards use month-only ('October 2026') or range dates which won't yield a single day and are skipped; well-formed 'Month DD, YYYY' cards extract cleanly. 4 dated events verified against saved HTML."
+    "note": "2026-11-06: wait_until networkidle -> load (+4s settle). networkidle never fires here (the site keeps polling), so every run burned the 30s goto cap; 'load' returned the same event count in 7-21s. | Server-rendered event cards in .text-content (title h3, date in first h4). Some cards use month-only ('October 2026') or range dates which won't yield a single day and are skipped; well-formed 'Month DD, YYYY' cards extract cleanly. 4 dated events verified against saved HTML. | 2026-12-12 (round 7): detail_time_re reads the hours off each event's own page ('Saturday, December 12, 2026 10 a.m. - 1 p.m.' on /santa); the index prints only the date.",
+    "detail_time_re": "\\b\\d{4}\\s+(\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?\\s*m\\.?)\\s*(?:-|to|–)\\s*(\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?\\s*m\\.?)"
   },
   {
     "name": "Gathering Place",
@@ -458,7 +459,8 @@
       "name": "Route 66 Centennial Exhibit by Urban Sketchers",
       "date": "2026-08-14"
     },
-    "note": "UPGRADED 2026-08-10 from strategy 'dom' (7 events, needed Playwright) to LiveWhale's native JSON API: 100 dated events per page, 323 total, no browser. Results are date-ascending from today so page 1 always covers the current week. Payload list is under 'data' (NOT 'events'); date_iso is a full ISO string the framework truncates to YYYY-MM-DD. Verified end-to-end through _scrape_spec: 100/100 dated. LGBTQ note: this is the INSTITUTIONAL calendar (FAFSA workshops, semester dates) and carried 0 LGBTQ keyword hits across all 323 events on 2026-08-10, so TCC Pride's own events do NOT appear here. The club posts only to Instagram, which is why source 'tcc_pride' exists in instagram_orgs.py. Keep lgbtq_only false so the runner relevance filter gates these."
+    "note": "UPGRADED 2026-08-10 from strategy 'dom' (7 events, needed Playwright) to LiveWhale's native JSON API: 100 dated events per page, 323 total, no browser. Results are date-ascending from today so page 1 always covers the current week. Payload list is under 'data' (NOT 'events'); date_iso is a full ISO string the framework truncates to YYYY-MM-DD. Verified end-to-end through _scrape_spec: 100/100 dated. LGBTQ note: this is the INSTITUTIONAL calendar (FAFSA workshops, semester dates) and carried 0 LGBTQ keyword hits across all 323 events on 2026-08-10, so TCC Pride's own events do NOT appear here. The club posts only to Instagram, which is why source 'tcc_pride' exists in instagram_orgs.py. Keep lgbtq_only false so the runner relevance filter gates these. | 2026-12-12 (round 7): rows carry the start time from date_iso (midnight = all day) and the entry's own url; is_canceled entries are skipped. The Musical Theatre Showcase (id 22936, 6:30 p.m. Dec 7) listed with no time and the calendar's front page.",
+    "json_link_key": "url"
   },
   {
     "name": "University of Tulsa",
@@ -785,7 +787,8 @@
       "name": "Blue Whale Comedy Presents: Native Showcase",
       "date": "2026-07-10"
     },
-    "note": "ADDED 2026-07-06: Squarespace events collection. ?format=json returns 'upcoming' (31 items) + 'past' (30). Framework json defaults map 1:1: title + startDate epoch-ms. Verified end-to-end through _scrape_spec (_extract_json, live fetch): 31/31 events dated. Jazz club - high volume, real dates. No Playwright needed. Named 'LowDown Tulsa' so the venue string matches the config trust keyword."
+    "note": "ADDED 2026-07-06: Squarespace events collection. ?format=json returns 'upcoming' (31 items) + 'past' (30). Framework json defaults map 1:1: title + startDate epoch-ms. Verified end-to-end through _scrape_spec (_extract_json, live fetch): 31/31 events dated. Jazz club - high volume, real dates. No Playwright needed. Named 'LowDown Tulsa' so the venue string matches the config trust keyword. | 2026-12-12 (round 7): rows now carry each show's start time (startDate epoch ms, read in Tulsa's zone) and its own page (fullUrl); 'A Holiday Jazz Affair' listed with no time and the /shows index as its link.",
+    "json_link_key": "fullUrl"
   },
   {
     "name": "Mercury Lounge",
@@ -800,7 +803,8 @@
       "name": "John Baumann Happy Hour!",
       "date": "2026-07-09"
     },
-    "note": "ADDED 2026-07-06: Prekindle-hosted static HTML with one ld+json block containing an array of MusicEvent objects (ISO startDate). Verified end-to-end through _scrape_spec (Playwright render + _extract_json_ld_from_soup): 14/14 events dated. Venue's own mercuryloungetulsa.com is a Wix shell - the Prekindle page is the live calendar."
+    "note": "ADDED 2026-07-06: Prekindle-hosted static HTML with one ld+json block containing an array of MusicEvent objects (ISO startDate). Verified end-to-end through _scrape_spec (Playwright render + _extract_json_ld_from_soup): 14/14 events dated. Venue's own mercuryloungetulsa.com is a Wix shell - the Prekindle page is the live calendar. | 2026-12-12 (round 7): detail_time_re reads 'Start Time 8:00 PM' off each Prekindle event page; the list's JSON-LD startDate is a bare date.",
+    "detail_time_re": "Start Time\\s+(\\d{1,2}:\\d{2}\\s*[AP]M)"
   },
   {
     "name": "Magic City Books",

@@ -206,6 +206,61 @@
       count.appendChild(document.createTextNode(active ? " of " + plural(TOTAL) + (q ? " for \u201c" + q + "\u201d" : "") : " events"));
     }
     if (clearBtn) clearBtn.hidden = !active;
+    didYouMean(q, shown);
+  }
+
+  // a search that finds nothing offers the nearest word the week's titles and venues actually use, one edit away
+  // for a short word and two for a longer one (round 7: "karoke" and "majestc" found nothing and said only that)
+  var vocab = null, wdym = document.getElementById("wdym");
+  function words() {
+    if (vocab) return vocab;
+    var seen = {};
+    $$(".event-card .event-name, .event-card .event-venue").forEach(function (el) {
+      (el.textContent || "").toLowerCase().split(/[^a-z']+/).forEach(function (w) {
+        w = w.replace(/^'+|'+$/g, "");
+        if (w.length >= 4) seen[w] = 1;
+      });
+    });
+    vocab = Object.keys(seen);
+    return vocab;
+  }
+  // edit distance with swaps counted as one edit, giving up past the cap
+  function edits(a, b, cap) {
+    if (Math.abs(a.length - b.length) > cap) return cap + 1;
+    var p2 = [], p1 = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) p1[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      var best = i;
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) cur[j] = Math.min(cur[j], p2[j - 2] + 1);
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > cap) return cap + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[b.length];
+  }
+  function didYouMean(q, shown) {
+    if (!wdym) return;
+    wdym.hidden = true;
+    wdym.textContent = "";
+    if (!q || shown || /\s/.test(q) || q.length < 4) return;
+    var cap = q.length <= 5 ? 1 : 2, best = "", bd = cap + 1;
+    words().forEach(function (w) {
+      var d = edits(q, w, cap);
+      if (d > 0 && (d < bd || (d === bd && w.length < best.length))) { bd = d; best = w; }
+    });
+    if (!best) return;
+    wdym.appendChild(document.createTextNode("Did you mean "));
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = best;
+    b.addEventListener("click", function () { wq.value = best; filter(); wq.focus(); });
+    wdym.appendChild(b);
+    wdym.appendChild(document.createTextNode("?"));
+    wdym.hidden = false;
   }
 
   function clearAll() {
@@ -261,8 +316,10 @@
   (function () {
     var m = now.getHours() * 60 + now.getMinutes();
     $$(".dpick[data-date]").forEach(function (p) {
-      var d = p.getAttribute("data-date"), st = p.getAttribute("data-start");
-      if (!(d < today || (d === today && st !== null && m > +st + 180))) return;
+      // over once its end has passed, or three hours after its LAST show starts (round 7: a pick with a 2:00 and a
+      // 7:00 show read Over at 5 PM)
+      var d = p.getAttribute("data-date"), st = p.getAttribute("data-start"), en = p.getAttribute("data-end");
+      if (!(d < today || (d === today && st !== null && (en !== null ? m > +en : m > +st + 180)))) return;
       p.classList.add("over");
       var tag = document.createElement("span");
       tag.className = "over-tag"; tag.textContent = "Over";
@@ -312,7 +369,8 @@
       box.classList.add("wrapped");
       after.hidden = false;
       var ahead = Array.prototype.filter.call(after.querySelectorAll(".nx"), function (p) {
-        return !gone(p.getAttribute("data-date"), startAt(p));
+        var en = p.getAttribute("data-end"), d = p.getAttribute("data-date");
+        return en !== null ? !(d < today || (d === today && mins > +en)) : !gone(d, startAt(p));
       })[0];
       if (ahead) {
         ahead.hidden = false;

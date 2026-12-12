@@ -554,6 +554,12 @@ def best_link(e) -> str:
     live = [u for u in cands if not is_dead(u)]
     if not live and e.get("listing_page") and not is_dead(e["listing_page"]):
         live = [e["listing_page"]]
+    # no calendar page recorded: the calendar the venue's own scraper reads, when the dead link is on that venue's site
+    # (round 7: Cain's Ballroom answers 410 for a past show, and two rows' share pages still sent readers there)
+    if not live:
+        cal = next((c for c in (venue_calendar(u) for u in cands) if c), "")
+        if cal and not is_dead(cal):
+            live = [cal]
     if not live:
         return ""
     return min(enumerate(live), key=lambda iu: (link_rank(iu[1]), iu[0]))[1]
@@ -793,9 +799,43 @@ def link_status(path=None) -> dict:
     return _LINK_STATUS
 
 
+_SPEC_PAGES = None
+
+
+def venue_calendar(u) -> str:
+    """The calendar page a venue's scraper reads (data/rendered_site_specs.json) when `u` is on that venue's site:
+    https://www.cainsballroom.com/event/modest-mouse/... -> https://cainsballroom.com/events/. '' when no spec matches."""
+    global _SPEC_PAGES
+    import json, os
+    from urllib.parse import urlparse
+    if _SPEC_PAGES is None:
+        _SPEC_PAGES = {}
+        try:
+            raw = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data",
+                                              "rendered_site_specs.json"), encoding="utf-8"))
+            specs = raw if isinstance(raw, list) else (raw.get("sites") or raw.get("specs") or [])
+            for sp in specs:
+                if isinstance(sp, dict) and (sp.get("url") or "").startswith("http"):
+                    _SPEC_PAGES.setdefault(re.sub(r"^www\.", "", urlparse(sp["url"]).netloc.lower()), sp["url"])
+        except Exception:
+            pass
+    host = re.sub(r"^www\.", "", urlparse(u or "").netloc.lower())
+    cal = _SPEC_PAGES.get(host, "")
+    return "" if not cal or cal.rstrip("/") == (u or "").rstrip("/") else cal
+
+
 def is_dead(u, status=None) -> bool:
     st = (status if status is not None else link_status()).get(u or "") or {}
     return st.get("status") in DEAD
+
+
+def page_cancelled(e, status=None) -> bool:
+    """True when the row's own event page says the event is cancelled (tools/link_check.py reads its schema.org
+    eventStatus). Such a row is not on the page at all: the canceled Meetup outing to the Christmas parade would
+    otherwise merge into the parade's own row and mark the parade itself called off (round 7)."""
+    st = status if status is not None else link_status()
+    own = [u for u in [e.get("url") or ""] + list(e.get("source_urls") or []) if u]
+    return bool(own) and (st.get(own[0]) or {}).get("cancelled") is True
 
 
 _UNPLACED = re.compile(r"^\s*location\s+(?:emailed|sent|shared|not posted|to be announced|tba)\b", re.I)
@@ -803,5 +843,78 @@ _UNPLACED = re.compile(r"^\s*location\s+(?:emailed|sent|shared|not posted|to be 
 
 def unplaced(e) -> bool:
     """True for a row whose source has not posted its place yet ("Location emailed after registration (earlier
-    sessions met in Oklahoma City)"). It is not an event in Tulsa this week and not one elsewhere either (round 6)."""
-    return bool(_UNPLACED.match(e.get("venue") or ""))
+    sessions met in Oklahoma City)"). It is not an event in Tulsa this week and not one elsewhere either (round 6).
+    Also a calendar entry that is a bare title and a time with no room (round 7: OKEQ's "MAST", Dec 10, which
+    tools/refresh_week_rows.py marks place_unposted)."""
+    return bool(e.get("place_unposted")) or bool(_UNPLACED.match(e.get("venue") or ""))
+
+
+def by_appointment(e, why: str = "") -> bool:
+    """True for a session booked one to one, not held at a place on a date ("(Off-site) Fair Housing: Legal Aid
+    Services of Oklahoma": "not held on site ... reach out to schedule a time"). It used to drop off the page; it is a
+    real service OKEQ lists, so it gets a note (round 7)."""
+    return (why or "").startswith("by appointment")
+
+
+_PHONE = re.compile(r"\(?\b(\d{3})\)?[\s.-]?(\d{3})-(\d{4})\b")
+
+
+def appointment_note(e) -> str:
+    """'By appointment, not held at the Equality Center. Call 918-238-1650 to book.' from the row's own source
+    words; each clause only when the source says it."""
+    sd = " ".join(str(e.get(f) or "") for f in ("source_description", "description"))
+    bits = ["By appointment"]
+    if re.search(r"not held on[- ]site at the (?:Dennis R\.? Neill )?Equality Center", sd, re.I):
+        bits[0] += ", not held at the Equality Center"
+    m = _PHONE.search(sd)
+    out = bits[0] + "."
+    if m:
+        out += f" Call {m.group(1)}-{m.group(2)}-{m.group(3)} to book."
+    return out
+
+
+# OKEQ's calendar puts its own header in front of an entry's text: "December 11, 2026 | 6:00 pm - 9:30 pm Event Center
+# ...". For Rose Rock's shows that header contradicts the theatre's own 7:00 PM, and it is metadata, not copy.
+_CAL_HEAD = re.compile(r"^\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},\s*\d{4}\s*\|\s*"
+                       r"\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?(?:\s*[-\u2013]\s*\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?)?\s*", re.I)
+# the room and the crowd, the details a model fills in when the source never gave them: "grab a seat near the circle,
+# that's where the best side chats happen" (round 7, the book club's copy; JKPC's page says nothing of the room)
+_SETTING = re.compile(r"\b(circle|seats?|seating|front row|back row|corner|patio|tables?|stage|lines?|parking|"
+                      r"side chats?|booths?|bar stools?)\b", re.I)
+
+
+def supported_copy(e, text, source=None) -> str:
+    """text with what its source does not support taken out, the voice left alone (round 7):
+
+    * a calendar's own header line in front of the copy ("December 11, 2026 | 6:00 pm - 9:30 pm Event Center"),
+      which states the calendar's time, not the row's;
+    * in model-written copy (voice_source "llm", or a `source` given), each sentence that describes the room or the
+      crowd in words the source text never uses.
+
+    `source` is the text the copy was written from; by default the row's source_description."""
+    t = (text or "").strip()
+    sd = (e.get("source_description") or "").strip()
+    if _CAL_HEAD.match(t):
+        t = t[t.find(sd[:60]):] if sd and sd[:60] in t else _CAL_HEAD.sub("", t)
+    if source is None and e.get("voice_source") != "llm":
+        return t
+    src = (source if source is not None else sd).lower()
+    keep = [x for x in re.split(r"(?<=[.!?])\s+", t)
+            if not any(m.group(1).lower() not in src for m in _SETTING.finditer(x))]
+    return " ".join(keep).strip()
+
+
+def first_timer_note(e) -> str:
+    """'First visit: an interview first; call 918-743-4297' when the group's own calendar entry says a first-time
+    interview comes before the first meeting (OKEQ's Gender, Non-binary, Trans Men's and Trans Women's groups;
+    round 7). '' otherwise. The phone and the 30-minutes-early line appear only when that entry gives them."""
+    sd = e.get("source_description") or e.get("description") or ""
+    if not re.search(r"first[- ]time interview", sd, re.I):
+        return ""
+    out = "First visit: an interview first"
+    if re.search(r"30 minutes (?:ahead|early|before)", sd, re.I):
+        out += ", come 30 minutes early"
+    m = re.search(r"(?:contact|call)\s+" + _PHONE.pattern, sd, re.I)
+    if m:
+        out += f"; call {m.group(1)}-{m.group(2)}-{m.group(3)}"
+    return out

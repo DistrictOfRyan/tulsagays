@@ -671,5 +671,17 @@
     "evidence_url": "https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/",
     "priority": 2,
     "source_note": "Added 2026-12-12 (round 6 review: missing). Read from the symphony's own event page (https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/): 'December 12, 2026 at 7:30 p.m.', $29-$65, featuring the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor. TCC's calendar (calendar.tulsacc.edu/live/json/events, id 23203) lists it at VanTrease PACE, 7:30 p.m."
+  },
+  {
+    "name": "Tulsa Christmas Parade",
+    "date": "2026-12-12",
+    "time": "11:00 AM",
+    "venue": "Downtown Tulsa",
+    "description": "The 100th Tulsa Christmas Parade, through downtown Tulsa. It runs about 90 minutes and it is free.",
+    "website_description": "The 100th Tulsa Christmas Parade, through downtown Tulsa. It runs about 90 minutes and it is free.",
+    "url": "https://tulsachristmasparade.org/",
+    "priority": 2,
+    "evidence_url": "https://tulsachristmasparade.org/faqs/",
+    "source_note": "CONFIRMED 2026-12-12: tulsachristmasparade.org home page reads 'Downtown, Tulsa, OK | 11 AM'; its FAQ: the parade is 'always the second Saturday in December' (Dec 12, 2026), 'about 90 minutes', free ('YES!'); its news item names this the 100th parade. Replaces a Meetup group's outing to the parade (10 AM, Chapman Green), which the group canceled."
   }
 ]

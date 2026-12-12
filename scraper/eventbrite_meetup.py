@@ -396,6 +396,12 @@ class EventbriteScraper(BaseScraper):
                     name = item.get("name", "")
                     if not name:
                         continue
+                    # an organizer's cancellation stays on the event page as its schema.org status; the event keeps
+                    # its date and URL, so without this a canceled listing showed as on (round 7: a Meetup outing to
+                    # the Christmas parade, "This event was canceled", listed Saturday at 10 AM)
+                    if re.search(r"Event(Cancelled|Postponed)", str(item.get("eventStatus") or ""), re.I):
+                        logger.debug(f"[{self.source_name}] skipped {name}: {item.get('eventStatus')}")
+                        continue
                     start = item.get("startDate", "")
                     date_str, time_str = iso_to_local(str(start or ""))
                     location = item.get("location", {})
@@ -509,6 +515,12 @@ class MeetupScraper(BaseScraper):
                         continue
                     name = item.get("name", "")
                     if not name:
+                        continue
+                    # an organizer's cancellation stays on the event page as its schema.org status; the event keeps
+                    # its date and URL, so without this a canceled listing showed as on (round 7: a Meetup outing to
+                    # the Christmas parade, "This event was canceled", listed Saturday at 10 AM)
+                    if re.search(r"Event(Cancelled|Postponed)", str(item.get("eventStatus") or ""), re.I):
+                        logger.debug(f"[{self.source_name}] skipped {name}: {item.get('eventStatus')}")
                         continue
                     start = item.get("startDate", "")
                     # Pull both date and time from the ISO timestamp.

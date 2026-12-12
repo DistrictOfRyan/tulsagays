@@ -131,11 +131,21 @@ def build(wk, root=ROOT, out_dir=None):
                      "url": r.get("url") or base.get("url") or "", "slide_description": r.get("line") or "",
                      "flamingo": r.get("score", base.get("flamingo"))})
         base.setdefault("source", "homepage")
+        # the title as the page shows it ("Bingo for a Benefit", not "BINGO FOR A BENEFIT"); `name` stays the raw title
+        # because home_v2.day_picks finds the pick again by it (round 7)
+        from tools.home_v2 import shown_title
+        base["shown_name"] = shown_title(base)
+        # only what the copy's source supports: OKEQ's calendar header with its own time, and model-written room
+        # details the source never gave, come out; the house voice stays (round 7, tools/site_list.supported_copy)
+        for f in ("description", "website_description"):
+            if base.get(f):
+                base[f] = _sl.supported_copy(base, base[f])
         return base
 
     def slim(e):
+        from tools.home_v2 import shown_title
         return {k: e.get(k, "") for k in ("name", "date", "time", "venue", "url", "description", "slide_description")} | {
-            "flamingo": im._flamingo_score(e), "source": "homepage"}
+            "flamingo": im._flamingo_score(e), "source": "homepage", "shown_name": shown_title(e)}
     picks = {d: [slim(e) for e, r in zip(events_by_day[d], deck[d]["rows"]) if r["pick"]] for d in DAYS}
     manifest = {"week_key": wk, "post_type": "all", "date_range": date_range,
                 "eotw": [slim(e) for e in eotw], "manual_eotw_keys": old.get("manual_eotw_keys") or [],

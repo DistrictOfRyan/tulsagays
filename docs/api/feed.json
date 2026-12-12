@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 235,
-  "event_count": 137,
+  "event_count": 136,
   "events_source": "data/events/2026-W50_rendered.json",
   "events": [
     {
@@ -44,9 +44,9 @@
     {
       "name": "TCC Musical Theatre Showcase",
       "date": "2026-12-07",
-      "time": "",
+      "time": "6:30 PM",
       "venue": "Tulsa Community College",
-      "url": "https://calendar.tulsacc.edu/"
+      "url": "https://calendar.tulsacc.edu/live/events/22936-tcc-musical-theatre-showcase"
     },
     {
       "name": "Chamber Studio Recital",
@@ -553,6 +553,13 @@
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
+      "name": "Agalisiga \"Chuj\" Mackey",
+      "date": "2026-12-11",
+      "time": "8:00 PM",
+      "venue": "LowDown Tulsa",
+      "url": "https://lowdowntulsa.com/shows/agalisiga-chuj-mackey"
+    },
+    {
       "name": "Spin Doctors @ The Cove, River Spirit Casino Resort",
       "date": "2026-12-11",
       "time": "8:00 PM",
@@ -565,6 +572,13 @@
       "time": "9:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Vanguard Boiler Club Presents RAVE ON MAIN (18+)",
+      "date": "2026-12-11",
+      "time": "9:00 PM",
+      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
+      "url": "https://www.thevanguardtulsa.com/shows/vanguard-boiler-club-presents-rave-on-main-18-11-dec"
     },
     {
       "name": "Arvest Winterfest (Downtown Ice Skating)",
@@ -588,25 +602,11 @@
       "url": "https://livingarts.org/calendar/december-ok-so-people-are-strange/"
     },
     {
-      "name": "Agalisiga \"Chuj\" Mackey",
-      "date": "2026-12-11",
-      "time": "",
-      "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows"
-    },
-    {
       "name": "Ellis Bullard",
       "date": "2026-12-11",
       "time": "",
       "venue": "Mercury Lounge",
       "url": "http://www.prekindle.com/event/61161-ellis-bullard-tulsa"
-    },
-    {
-      "name": "Vanguard Boiler Club Presents RAVE ON MAIN (18+)",
-      "date": "2026-12-11",
-      "time": "",
-      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
-      "url": "https://www.thevanguardtulsa.com/shows/vanguard-boiler-club-presents-rave-on-main-18-11-dec"
     },
     {
       "name": "Wildcard Collective: December Goal-Setting Workshop",
@@ -658,13 +658,6 @@
       "url": "https://roserocktheatrecompany.thundertix.com/events/273937"
     },
     {
-      "name": "ICAO - The King's Gambit",
-      "date": "2026-12-12",
-      "time": "8:00 PM",
-      "venue": "",
-      "url": "https://www.facebook.com/events/1404843638141025/"
-    },
-    {
       "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
       "date": "2026-12-12",
       "time": "8:00 PM",
@@ -686,18 +679,18 @@
       "url": "https://tulsa.shambhala.org/event/867642-second-saturday-half-day-practice/"
     },
     {
-      "name": "Tulsa Christmas Parade to 100 Years of Cheer!",
-      "date": "2026-12-12",
-      "time": "10:00 AM",
-      "venue": "Chapman Green",
-      "url": "https://www.meetup.com/connective_gatherings_tulsa/events/317540658/"
-    },
-    {
       "name": "Meditation at the Museum",
       "date": "2026-12-12",
       "time": "10:00 AM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
       "url": "https://www.philbrook.org/events/meditation-at-the-museum-37271"
+    },
+    {
+      "name": "Sweets with Santa",
+      "date": "2026-12-12",
+      "time": "10:00 AM - 1:00 PM",
+      "venue": "Tulsa Zoo",
+      "url": "https://www.tulsazoo.org/santa"
     },
     {
       "name": "Shut Up & Write!® at Foolish Things",
@@ -712,6 +705,13 @@
       "time": "11:00 AM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
       "url": "https://circlecinema.easy-ware-ticketing.com/events"
+    },
+    {
+      "name": "Tulsa Christmas Parade",
+      "date": "2026-12-12",
+      "time": "11:00 AM",
+      "venue": "Downtown Tulsa",
+      "url": "https://tulsachristmasparade.org/"
     },
     {
       "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka, Eternal Return & Art Market",
@@ -812,11 +812,18 @@
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Sweets with Santa",
+      "name": "A Holiday Jazz Affair with Cynthia Simmons",
       "date": "2026-12-12",
-      "time": "",
-      "venue": "Tulsa Zoo",
-      "url": "https://www.tulsazoo.org/santa"
+      "time": "8:00 PM",
+      "venue": "LowDown Tulsa",
+      "url": "https://lowdowntulsa.com/shows/cynthia-simmons-5"
+    },
+    {
+      "name": "Autumn Ragland",
+      "date": "2026-12-12",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge",
+      "url": "http://www.prekindle.com/event/43618-autumn-ragland-tulsa"
     },
     {
       "name": "Art Untamed Gallery Show",
@@ -831,20 +838,6 @@
       "time": "",
       "venue": "Discovery Lab",
       "url": "https://discoverylab.org/events/event/6641035"
-    },
-    {
-      "name": "A Holiday Jazz Affair with Cynthia Simmons",
-      "date": "2026-12-12",
-      "time": "",
-      "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows"
-    },
-    {
-      "name": "Autumn Ragland",
-      "date": "2026-12-12",
-      "time": "",
-      "venue": "Mercury Lounge",
-      "url": "http://www.prekindle.com/event/43618-autumn-ragland-tulsa"
     },
     {
       "name": "10th Annual Pride Invitational",

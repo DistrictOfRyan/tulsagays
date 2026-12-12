@@ -358,6 +358,27 @@ def _same_event_by_venue(ev_a: Dict, ev_b: Dict) -> bool:
     return len(_tokens(ev_a.get("name")) & _tokens(ev_b.get("name"))) >= 2
 
 
+def _merge_showtimes(a: Dict, b: Dict) -> List[str]:
+    """['7:00 PM', '9:45 PM'] when a and b are two showtimes of one show from one scraper (single clock starts at
+    least 30 minutes apart, or a show list already on either side), else []."""
+    if (a.get("source") or "") != (b.get("source") or "") or not a.get("source"):
+        return []
+    starts = {}
+    for e in (a, b):
+        for t in (e.get("shows") or [e.get("time") or ""]):
+            norm = _normalize_time_str(str(t)) if t else ""
+            if not norm or " - " in norm:
+                return []
+            hm = _parse_time_token(norm)
+            if hm is None:
+                return []
+            starts[hm[0] * 60 + hm[1]] = _fmt_12h(hm)
+    keys = sorted(starts)
+    if len(keys) < 2 or any(y - x < 30 for x, y in zip(keys, keys[1:])):
+        return []
+    return [starts[k] for k in keys]
+
+
 def deduplicate(events: List[Dict]) -> List[Dict]:
     """Remove duplicate events based on name + date similarity, or same
     venue + date + overlapping name words (the cross-source rename case)."""
@@ -430,6 +451,14 @@ def deduplicate(events: List[Dict]) -> List[Dict]:
                     winner["url"] = loser["url"]
                 if loser.get("time") and not winner.get("time"):
                     winner["time"] = loser["time"]
+                # Two showtimes of one show, from the same scraper, same day: keep both. The merge used to drop the
+                # second ("DC Young Fly" Sat 7:00 PM and 9:45 PM became 7:00 PM; Circle Cinema's White Christmas
+                # Sing-A-Long Sat 2:30 PM and 6:00 PM became 2:30 PM; round 7). Two sources that disagree on one
+                # show's time are NOT a show list, so this needs the same source on both sides.
+                _sh = _merge_showtimes(winner, loser)
+                if _sh:
+                    winner["shows"] = _sh
+                    winner["time"] = _sh[0]
                 if loser.get("lgbtq_relevant"):
                     winner["lgbtq_relevant"] = True
                 winner["source_urls"] = merged_urls
@@ -1557,6 +1586,11 @@ def main():
         from scraper.tz_guard import fix_tz_labeled_time as _fix_tz
     except Exception:
         _fix_tz = None
+    from content.textclean import split_sold_out as _split_sold_out
+    for ev in sorted_events:
+        _nm, _so = _split_sold_out(ev.get("name"))
+        if _so:
+            ev["name"], ev["sold_out"] = _nm, True
     for ev in sorted_events:
         raw_t = (ev.get("time") or "").strip()
         if not raw_t:

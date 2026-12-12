@@ -61,6 +61,14 @@ def _is_garbage(ev):
     # never_feature rows on purpose (services, support groups).
     if ev.get('hide_from_site') is True:
         return True
+    # the row's own event page says it was cancelled (tools/link_check.py, round 7: a canceled Meetup outing)
+    try:
+        import tools.site_list as _sl_pc
+        if _sl_pc.page_cancelled(ev):
+            print(f"[link_check] dropped {ev.get('name', '')[:50]}: its own page says the event was canceled")
+            return True
+    except Exception:
+        pass
     name = (ev.get('name') or '').strip()
     if not name or len(name) < 4:
         return True
@@ -107,6 +115,34 @@ for _e in events:
     for _f in ('description', 'website_description'):
         if _e.get(_f):
             _e[_f] = _tc_copy(_e[_f])
+
+# A Facebook event that posted no venue says nothing about where it is, so it read as a Tulsa night. Facebook's own
+# card names the city: the row takes it, and the out-of-town rule below routes it to the "Elsewhere in Oklahoma" note
+# (round 7: ICAO's "The King's Gambit" is at Ledo Lounge in Oklahoma City and was a Saturday pick). A card in another
+# state or country means the row is not an event in this region at all. TG_FB_CARD=0 reads the cache only.
+try:
+    from tools.fb_event_truth import card_city as _fb_card_city, FB_EVENT_RE as _FB_RE
+    _metro_l = {c.lower() for c in getattr(config, 'METRO_CITIES', [])}
+    for _e in events:
+        _fb_u = next((u for u in [_e.get('url') or ''] + list(_e.get('source_urls') or []) if _FB_RE.search(u or '')), '')
+        if not _fb_u or (_e.get('venue') or '').strip() or (_e.get('city') or '').strip():
+            continue
+        _og = _fb_card_city(_fb_u)
+        _cty = (_og.get('city') or '').strip()
+        if not _cty:
+            continue
+        _st = _og.get('state') or ''
+        _abroad = bool(_og.get('country')) and not re.search(r'estados unidos|united states', _og['country'], re.I)
+        if _abroad or (_st and _st != 'OK'):
+            _e['hide_from_site'] = True
+            _e['_truth_verdict'] = f"foreign_city: Facebook places this in {_cty}{', ' + _st if _st else ''}"
+            print(f"[fb-card] hid {_e.get('name', '')[:40]}: Facebook places it in {_cty} {_st}")
+            continue
+        _e['city'] = f"{_cty}, OK" if _cty.lower() not in _metro_l else _cty
+        print(f"[fb-card] {_e.get('name', '')[:40]}: no venue posted, Facebook's card says {_cty}")
+    events = [e for e in events if e.get('hide_from_site') is not True]
+except Exception as _fb_err:
+    print(f"[fb-card] skipped: {_fb_err}")
 
 # Show ALL events on the website — gay score distinguishes LGBTQ events from general ones.
 # All city-specific data (venues, source keys, anchor keywords) reads from config.py.
@@ -563,6 +599,15 @@ except Exception:
     _deck = []
 _carried = _sl.carry_forward_deck([], _all_rows_raw, _deck, week_monday, week_sunday,
                                   _clean_venue, _parse_minutes)
+# the carried rows' links get the same daily check as the week file's: the check above ran before they existed, so
+# Cain's 410 pages for Modest Mouse and Robert Earl Keen (both carried from the deck) were never asked (round 7)
+try:
+    _lc.check([_u for _e in _carried for _u in _lc.row_links(_e)])
+    _sl.link_status(_lc.STATUS_PATH)
+except Exception as _lc_err2:
+    print(f"[link_check] carried rows skipped: {_lc_err2}")
+# a carried row whose own page now says the event was canceled is not brought back (round 7)
+_carried = [_e for _e in _carried if not _sl.page_cancelled(_e)]
 for _e in _carried:
     try:
         from content.generator import strip_em_dashes as _sed_c
@@ -617,7 +662,7 @@ try:
     from scraper.runner import _outside_tulsa_metro as _out_metro
 except Exception:
     _out_metro = lambda _e: False
-site_notes = {'off': [], 'elsewhere': [], 'unplaced': [], 'excluded': [], 'standing': [], 'yielded': []}
+site_notes = {'off': [], 'elsewhere': [], 'unplaced': [], 'excluded': [], 'standing': [], 'yielded': [], 'appt': []}
 # who puts on a row whose place is not posted, when the source is the organizer's own feed (round 6: the Allies Zine
 # note named a city its page never gives; the honest line is the organizer and what its page says)
 _SOURCE_ORG = {'freedom_oklahoma': 'Freedom Oklahoma', 'okeq': 'Oklahomans for Equality', 'okeq_calendar': 'Oklahomans for Equality'}
@@ -626,7 +671,10 @@ for _d in DAYS:
     for _e in events_by_day[_d]:
         _why = _sl.exclusion(_e, _flamingo_score(_e), _clean_venue)
         _stand = '' if _why else _sl.standing(_e, _flamingo_score(_e))
-        if _why:
+        if _why and _sl.by_appointment(_e, _why):
+            # a one-to-one session a reader books (OKEQ's off-site Fair Housing hours): a note, never counted (round 7)
+            site_notes['appt'].append(_e)
+        elif _why:
             site_notes['excluded'].append((_e, _why))
         elif _stand:
             # standing deals and members' own meetings: on the page in a note, never counted (round 5)
@@ -1235,6 +1283,7 @@ try:
                        + [(_x, 'called off: ' + str(_x.get('_off'))) for _x in site_notes['off']]
                        + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]
                        + [(_x, 'place not posted yet') for _x in site_notes['unplaced']]
+                       + [(_x, 'by appointment') for _x in site_notes['appt']]
                        + [(_x, _y) for _x, _y in site_notes['standing']]
                        + [(_x, "the venue's own post for that night names " + str(_y.get('name', '')))
                           for _x, _y in site_notes['yielded']]):
@@ -1442,7 +1491,9 @@ def _render_event_page(p):
         _pev = p['ev']
         _sc = max(1, min(5, int(_flamingo_score(_pev) or 1)))
         _eyebrow = f"Tulsa Gays &middot; {_sc} of 5 flamingos: {_hv2.LABELS[_sc]}"
-        p = dict(p, desc=(_hv2_ctx.get('lines') or {}).get(id(_pev), '') or '', url=_sl.best_link(_pev) or p.get('url'))
+        # the row's best live link; never its dead one (round 7: Modest Mouse's share page linked Cain's 410)
+        p = dict(p, desc=(_hv2_ctx.get('lines') or {}).get(id(_pev), '') or '',
+                 url=_sl.best_link(_pev) or ('' if _sl.is_dead(p.get('url')) else p.get('url')))
         # the title and the place as the row shows them (round 6: the share page was headed 'November Meeting' and
         # 'Drag Brunch : dec. 12th - Christmas queens', four pages had no venue line, one read 'Restaurant (varies')
         _name = _hv2.shown_title(_pev)

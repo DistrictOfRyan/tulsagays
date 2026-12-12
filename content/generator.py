@@ -225,7 +225,9 @@ def _strip_em_dashes(text: str) -> str:
     if not text:
         return text
     import re as _re
-    text = _re.sub(r'(\w)\s*[–—]\s*(\d)', r'\1 to \2', text)  # "6pm – 9pm" -> "6pm to 9pm"
+    # a range has a number (or a clock word) on its left: "6pm – 9pm", "Dec 11 – 13". A title's subtitle dash does
+    # not: "Tulsa Christmas Parade — 100 Years of Cheer!" read "Parade to 100 Years" on the site (round 7)
+    text = _re.sub(r'(\d(?:\s*[ap]\.?m\.?)?|\bnoon|\bmidnight)\s*[–—]\s*(\d)', r'\1 to \2', text, flags=_re.I)
     text = text.replace(' — ', ', ').replace('—', ', ')       # em dash
     text = text.replace(' – ', ', ').replace('–', ', ')       # en dash
     return text
@@ -915,6 +917,17 @@ def voice_enrich(events: list[dict], budget_s: int = 240, batch: int = 6) -> dic
                 print(f"[voice_enrich] dropped wrong-weekday copy for "
                       f"{events[k].get('name', '')[:40]!r} (date={ev_date})")
                 got = {}
+            if got.get("S"):
+                # The model writes the room and the crowd when the source never described them ("grab a seat near
+                # the circle, that's where the best side chats happen"); those sentences come out against the text
+                # the copy was written from, which is kept as source_description (round 7).
+                try:
+                    from tools.site_list import supported_copy as _supported
+                    _src = events[k].get("source_description") or events[k].get("description") or ""
+                    events[k].setdefault("source_description", _src)
+                    got = {kk: (_supported(events[k], vv, source=_src) if kk in ("S", "L") else vv) for kk, vv in got.items()}
+                except Exception as _sc_err:
+                    print(f"[voice_enrich] support check skipped: {_sc_err}")
             if got.get("S"):
                 # Strip em dashes at the SOURCE so every downstream consumer
                 # (slides, newsletter, website, feeds) inherits clean copy.
