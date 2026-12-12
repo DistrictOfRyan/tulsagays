@@ -30,6 +30,9 @@ with open(f'data/events/{wk}_all.json', encoding='utf-8') as f:
     raw = json.load(f)
 
 events = raw if isinstance(raw, list) else raw.get('events', [])
+# Every row the week file holds, before any filter: the deck carry-forward below checks
+# against it, so a row the truth pass hid on purpose (hide_from_site) never comes back.
+_all_rows_raw = list(events)
 
 # Scraper artifacts and non-events — filter these out before display
 _GARBAGE_NAMES = {
@@ -83,6 +86,11 @@ for _e in events:
     if _e.get('time'):
         _e['time'] = _tc_time(_e['time'])
     if _e.get('venue') and _tc_junk_venue(_e['venue']):
+        # "Shared by The Imperial Court All Oklahoma, Inc." is not a venue, but it names who is
+        # behind the event; keep that as the host so the score can read it (2026-12-11)
+        _hm = re.match(r'(?i)^\s*(?:shared|posted|reposted|event)\s+by\s+(.+)$', _e['venue'])
+        if _hm and not _e.get('_host'):
+            _e['_host'] = _hm.group(1).strip()
         _e['venue'] = ''
     for _f in ('description', 'website_description'):
         if _e.get(_f):
@@ -108,7 +116,10 @@ _FIVE_FL_GENERIC = [
     'queer support group', 'lgbtq support group', 'gender outreach support',
     'queer women', 'sapphic social', 'queer social', 'trans support group',
     'queer support', 'pflag',
-    'bar crawl', 'pub crawl', 'pride crawl',
+    # 'bar crawl' and 'pub crawl' left this list 2026-12-11: the W50 "Tulsa Ugly
+    # Sweater Bar Crawl" is a mainstream PubCrawls.com crawl and rated Super gay. A crawl
+    # of queer bars still scores 5 by its venue, and a 'pride crawl' by its name.
+    'pride crawl',
 ]
 _FIVE_FL = _FIVE_FL_GENERIC + getattr(config, "FIVE_FL_KEYWORDS_CITY", [])
 
@@ -161,7 +172,15 @@ _NOT_GAY_GUARD = [
     'sesame street', 'paw patrol', 'disney on ice', 'bluey', 'princess party',
     'gymnastics', 'cheer competition', 'cheerleading', 'wrestling',
     'rock mineral society', 'gun show', 'home & garden show',
+    # a farm and equipment show and a college wrestling meet (W50 had both at 2, with nothing at 1 all week)
+    'farm show', 'livestock show', 'rodeo', 'bull riding', 'national duals', 'duals invitational',
 ]
+
+_PRIDE_NEEDS_SECOND = ('expo square', 'exposquare', 'bok center', 'central park hall', 'sagenet center')
+_QUEER_SUPPORT_RE = re.compile(
+    r'\b(lgbt\w*|queer|trans\w*|gender|non-?binary|bisexual|gay|lesbian)\b[^|]{0,40}\bsupport\s+(group|meeting|circle)\b'
+    r'|\bsupport\s+(group|meeting|circle)\b[^|]{0,30}\b(lgbt\w*|queer|trans\w*|gender|non-?binary)\b')
+
 
 def _flamingo_score(ev) -> int:
     name   = ev.get('name', '').lower()
@@ -172,10 +191,22 @@ def _flamingo_score(ev) -> int:
         name = _strip_pride(name)   # "Tulsa Pagan Pride Day" is not Pride (W40)
     except Exception:
         pass
-    content = f"{name} {venue}"
+    # A "Pride" at a livestock arena or a sports venue needs a second LGBTQ+ signal: W50's
+    # "10th Annual Pride Invitational" at Expo Square (Central Park Hall, 8 AM) read as
+    # Very LGBTQIA+ on three days and took a Sunday slide.
+    if 'pride' in name and any(v in venue for v in _PRIDE_NEEDS_SECOND) \
+            and not re.search(r'\b(lgbt\w*|queer|gay|lesbian|trans\w*|drag)\b', name):
+        name = name.replace('pride', ' ')
+    # who is behind it ("Shared by ..." on a Facebook event): read for keywords, never as a venue
+    host = (ev.get('_host') or '').lower()
+    content = f"{name} {venue} {host}".strip()
 
     if any(kw in content for kw in _NOT_GAY_GUARD):
         return 1
+    # An LGBTQ+, trans, gender or nonbinary support group is Super gay; any other support
+    # group stays at 4 below. The key said "support groups" under both (2026-12-11 review).
+    if _QUEER_SUPPORT_RE.search(content):
+        return 5
     if any(kw in content for kw in _FIVE_FL):
         return 5
     if any(bar in venue for bar in _GAY_BAR_VENUES):
@@ -349,6 +380,93 @@ def time_sort_key(e):
     t = (e.get('time') or '').strip()
     return _parse_minutes(t)
 
+_DOMAIN_LABELS = {
+    'eventbrite.com': 'Eventbrite',
+    'facebook.com': 'Facebook',
+    'fb.com': 'Facebook',
+    'meetup.com': 'Meetup',
+    'ticketmaster.com': 'Ticketmaster',
+    'axs.com': 'AXS',
+    'instagram.com': 'Instagram',
+    'tickets.com': 'Tickets',
+}
+
+def _url_label(url: str) -> str:
+    """Return a short display label for a URL based on its hostname."""
+    try:
+        from urllib.parse import urlparse
+        host = urlparse(url).hostname or ''
+        host = host.lower().lstrip('www.')
+        if host in _DOMAIN_LABELS:
+            return _DOMAIN_LABELS[host]
+        # Capitalize first segment before the first dot
+        return host.split('.')[0].capitalize() if host else 'Link'
+    except Exception:
+        return 'Link'
+
+_VENUE_JUNK = ('shared by ', 'posted by ', 'reposted by ', 'event by ')
+# Scraper button-text / truncation artifacts that are NOT venues (W28 slides
+# showed "@ Obtener entradas" and "@ mar"). Exact-match, lowercased.
+_VENUE_JUNK_EXACT = {
+    'obtener entradas', 'entradas', 'detalles', 'informacion', 'información',
+    'mas informacion', 'más información', 'get tickets', 'buy tickets',
+    'tickets', 'tickets & info', 'more info', 'more information', 'mar',
+    'tba', 'tbd', 'online', 'virtual',
+}
+# Address fragment → display name. City-specific via config.VENUE_NAME_MAP with safe
+# empty fallback for new-city scaffolds (until VENUE_FACTS / Phase 3 source discovery
+# populate it).
+_VENUE_NAME_MAP = getattr(config, "VENUE_NAME_MAP", {})
+
+def _clean_venue(raw: str) -> str:
+    """Return a display-ready venue name, stripping scraper artifacts and raw addresses."""
+    v = (raw or '').strip()
+    if not v:
+        return ''
+    low = v.lower()
+    if any(low.startswith(j) for j in _VENUE_JUNK):
+        return ''
+    if low.rstrip('.!') in _VENUE_JUNK_EXACT:
+        return ''
+    if _VENUE_JUNK_RE.match(low.rstrip('.!')):
+        return ''
+    # Map known address fragments to business names
+    for addr, name in _VENUE_NAME_MAP.items():
+        if addr in low:
+            return name
+    # "Business Name, Street Address, City, State" → keep only the business name
+    parts = [p.strip() for p in v.split(',')]
+    if len(parts) >= 2 and parts[0] and not parts[0][0].isdigit():
+        return parts[0]
+    # Pure street address — show just the street segment (without city/state)
+    if parts[0] and parts[0][0].isdigit():
+        return parts[0]
+    return v
+
+
+def _extract_address(raw: str) -> str:
+    """Extract a street address from a raw location string for a separate display line.
+
+    Examples:
+      "Tulsa Eagle, 1338 E 3rd St, Tulsa, OK"  → "1338 E 3rd St"
+      "1338 E 3rd St, Tulsa, OK"               → "1338 E 3rd St"
+      "Tulsa Eagle"                             → ""
+    """
+    v = (raw or '').strip()
+    if not v:
+        return ''
+    parts = [p.strip() for p in v.split(',')]
+    # "Venue Name, Street, City, State" — pick the street segment (part[1] if it starts with a digit)
+    if len(parts) >= 2 and parts[0] and not parts[0][0].isdigit():
+        if parts[1] and parts[1][0].isdigit():
+            return parts[1]
+        return ''
+    # "123 Street, City, State" — pick just the street
+    if parts[0] and parts[0][0].isdigit():
+        return parts[0]
+    return ''
+
+
 def _dedup_events(evs):
     """Collapse events with similar names on the same day. Keeps highest-priority source.
     Uses substring matching so 'Cindy Kaza' dedupes with 'Cindy Kaza @ The Loony Bin...'
@@ -369,9 +487,18 @@ def _dedup_events(evs):
             return n1 == n2
         return short in long
 
+    def _start(e):
+        m = _parse_minutes(e.get('time') or '')
+        return None if m is None or m >= 9000 else m
+
+    def _apart(a, b):
+        # two shows of one play on one day (Rose Rock: Sat 2:00 PM and 7:00 PM) are two cards
+        sa, sb = _start(a), _start(b)
+        return sa is not None and sb is not None and abs(sa - sb) > 60
+
     for ev in evs:
         n = _norm(ev.get('name', ''))
-        dup_idx = next((i for i, en in enumerate(norms) if _is_dup(n, en)), None)
+        dup_idx = next((i for i, en in enumerate(norms) if _is_dup(n, en) and not _apart(ev, result[i])), None)
         if dup_idx is None:
             norms.append(n)
             result.append(ev)
@@ -384,8 +511,141 @@ def _dedup_events(evs):
                 norms[dup_idx] = n
     return result
 
+# ── The list and the deck are one set; the count counts events (2026-12-11) ──
+# tools/site_list.py holds the rules and tests/test_pipeline.py pins them with W50 rows.
+from tools import site_list as _sl
+
+# 1. Deck rows the week file lost. The Wednesday re-scrape rewrote W50's file while
+#    Instagram was dark, and three of the deck's featured nights (Club Majestic's Bad
+#    Boys On The Block and Shake It Up Saturday, the Queer Affinity Book Club) fell off
+#    the homepage list while the same page showed them in its slides.
+try:
+    _man = json.load(open(os.path.join('data', 'posts', wk, 'slide_manifest.json'), encoding='utf-8'))
+    _deck = list(_man.get('all_shown') or [])
+    for _rows in (_man.get('featured_by_day') or {}).values():
+        _deck.extend(_rows)
+except Exception:
+    _deck = []
+_carried = _sl.carry_forward_deck([], _all_rows_raw, _deck, week_monday, week_sunday,
+                                  _clean_venue, _parse_minutes)
+for _e in _carried:
+    try:
+        from content.generator import strip_em_dashes as _sed_c
+        for _f in ('name', 'description', 'website_description', 'time', 'venue'):
+            if _e.get(_f):
+                _e[_f] = _sed_c(_e[_f])
+    except Exception:
+        pass
+    if _e.get('time'):
+        _e['time'] = _tc_time(_e['time'])
+    if _e.get('venue') and _tc_junk_venue(_e['venue']):
+        _e['venue'] = ''
+    if _is_garbage(_e):
+        continue
+    events_by_day[datetime.strptime(_e['date'], '%Y-%m-%d').strftime('%A')].append(_e)
+print(f"[site_list] carried {len(_carried)} deck row(s) the week file lost: "
+      + ", ".join(f"{_e.get('name','')[:40]} ({_e.get('date','')[5:]})" for _e in _carried[:12]))
+
+# Postponed / cancelled status, by name or by a twin row with the same link.
+from tools.home_v2 import _off_tag as _hv_off
+_off_twins = {}
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        _tag = _hv_off(_e.get('name', ''))[0]
+        _lk = next((u for u in (_e.get('source_urls') or []) if u), '') or (_e.get('url') or '')
+        if _tag and _lk:
+            _off_twins[(_e.get('date', ''), _lk)] = _tag
+
+
+def _off_of(e):
+    tag = e.get('_off') or _hv_off(e.get('name', ''))[0]
+    if tag:
+        return tag
+    lk = next((u for u in (e.get('source_urls') or []) if u), '') or (e.get('url') or '')
+    return _off_twins.get((e.get('date', ''), lk), '')
+
+
+# 2. The same night under two titles (merged first, so a row with no venue borrows its twin's).
+_merges_all = []
+_common_words = _sl.common_words([_e for _d in DAYS for _e in events_by_day[_d]])
+for day in DAYS:
+    events_by_day[day], _mg = _sl.merge_day(events_by_day[day], _flamingo_score, _clean_venue,
+                                            _parse_minutes, is_off=_off_of, common=_common_words)
+    _merges_all += _mg
+print(f"[site_list] merged {len(_merges_all)} same-event pair(s): "
+      + "; ".join(f"{a[:30]} <= {b[:30]}" for a, b in _merges_all))
+
+# 3. Rows that never list: private bookings, season announcements, mainstream rows with
+#    no place to go. Out-of-town rows and postponed/cancelled rows still show, as notes
+#    under the list, but never as counted events.
+try:
+    from scraper.runner import _outside_tulsa_metro as _out_metro
+except Exception:
+    _out_metro = lambda _e: False
+site_notes = {'off': [], 'elsewhere': [], 'excluded': []}
+for _d in DAYS:
+    _keep = []
+    for _e in events_by_day[_d]:
+        _why = _sl.exclusion(_e, _flamingo_score(_e), _clean_venue)
+        if _why:
+            site_notes['excluded'].append((_e, _why))
+        elif _out_metro(_e):
+            site_notes['elsewhere'].append(_e)
+        else:
+            _keep.append(_e)
+    events_by_day[_d] = _keep
+
+# 4. Postponed and cancelled rows leave the count (they stay on the page as a note).
+for _d in DAYS:
+    _keep = []
+    for _e in events_by_day[_d]:
+        if _off_of(_e):
+            _e['_off'] = _off_of(_e)
+            site_notes['off'].append(_e)
+        else:
+            _keep.append(_e)
+    events_by_day[_d] = _keep
+
 for day in DAYS:
     events_by_day[day] = _dedup_events(events_by_day[day])
+
+# 4a. A start between 1:00 and 6:00 AM is held, not listed under "Late": Shambhala's 9:00 AM
+#     practice arrived as 3:00 AM from a false UTC offset (2026-12-11 review). A bar or party
+#     can run that late, so those keep their time; anything else shows "Time not posted".
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        if _sl.odd_hour(_e, _parse_minutes):
+            print(f"[site_list] held odd start: {str(_e.get('name',''))[:45]} {_e.get('date','')[5:]} {_e.get('time')}")
+            _e['time_held'] = _e.get('time')
+            _e['time'] = ''
+
+# 4b. Open hours listed at their closing time take the hours their own line states, and the
+#     same listing on its other days (a deck copy can carry a shorter line) takes them too.
+_hours_by_name = {}
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        _hf = _sl.hours_fix(_e, _parse_minutes)
+        if _hf:
+            _hours_by_name[(_sl.norm_name(_e.get('name')), (_e.get('time') or '').strip())] = _hf
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        _hf = _hours_by_name.get((_sl.norm_name(_e.get('name')), (_e.get('time') or '').strip()))
+        if _hf:
+            print(f"[site_list] hours: {str(_e.get('name',''))[:40]} {_e.get('date','')[5:]} {_e.get('time')} -> {_hf}")
+            _e['time'] = _hf
+
+# 5. One card for a multi-day general-interest run (Farm Show, three days).
+_runs_removed = _sl.collapse_runs(events_by_day, DAYS, day_dates, today, _flamingo_score)
+print(f"[site_list] excluded {len(site_notes['excluded'])}, out of town {len(site_notes['elsewhere'])}, "
+      f"called off {len(site_notes['off'])}, run repeats folded {_runs_removed}")
+for _e, _why in site_notes['excluded']:
+    print(f"    - {_e.get('date','')[5:]} {str(_e.get('name',''))[:50]} | {_why}")
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        if _e.get('_run'):
+            print(f"    = run {str(_e.get('name',''))[:50]} | listed {_d}, {_e['_run']}")
+
+for day in DAYS:
     # Cool events on top (William 2026-07-06): rank each day by gay score first,
     # then time, so a drag show never sits below a rock-mineral show. The pink
     # TOP PICK box on slides has its own ranking; this orders the WEBSITE list.
@@ -514,92 +774,6 @@ _share_pages = []
 # id(event dict) -> the card id its /e/<id>.html share page is written under. The JSON-LD
 # @id must use THIS id (see the Event schema block below).
 _card_id_by_event = {}
-
-_DOMAIN_LABELS = {
-    'eventbrite.com': 'Eventbrite',
-    'facebook.com': 'Facebook',
-    'fb.com': 'Facebook',
-    'meetup.com': 'Meetup',
-    'ticketmaster.com': 'Ticketmaster',
-    'axs.com': 'AXS',
-    'instagram.com': 'Instagram',
-    'tickets.com': 'Tickets',
-}
-
-def _url_label(url: str) -> str:
-    """Return a short display label for a URL based on its hostname."""
-    try:
-        from urllib.parse import urlparse
-        host = urlparse(url).hostname or ''
-        host = host.lower().lstrip('www.')
-        if host in _DOMAIN_LABELS:
-            return _DOMAIN_LABELS[host]
-        # Capitalize first segment before the first dot
-        return host.split('.')[0].capitalize() if host else 'Link'
-    except Exception:
-        return 'Link'
-
-_VENUE_JUNK = ('shared by ', 'posted by ', 'reposted by ', 'event by ')
-# Scraper button-text / truncation artifacts that are NOT venues (W28 slides
-# showed "@ Obtener entradas" and "@ mar"). Exact-match, lowercased.
-_VENUE_JUNK_EXACT = {
-    'obtener entradas', 'entradas', 'detalles', 'informacion', 'información',
-    'mas informacion', 'más información', 'get tickets', 'buy tickets',
-    'tickets', 'tickets & info', 'more info', 'more information', 'mar',
-    'tba', 'tbd', 'online', 'virtual',
-}
-# Address fragment → display name. City-specific via config.VENUE_NAME_MAP with safe
-# empty fallback for new-city scaffolds (until VENUE_FACTS / Phase 3 source discovery
-# populate it).
-_VENUE_NAME_MAP = getattr(config, "VENUE_NAME_MAP", {})
-
-def _clean_venue(raw: str) -> str:
-    """Return a display-ready venue name, stripping scraper artifacts and raw addresses."""
-    v = (raw or '').strip()
-    if not v:
-        return ''
-    low = v.lower()
-    if any(low.startswith(j) for j in _VENUE_JUNK):
-        return ''
-    if low.rstrip('.!') in _VENUE_JUNK_EXACT:
-        return ''
-    if _VENUE_JUNK_RE.match(low.rstrip('.!')):
-        return ''
-    # Map known address fragments to business names
-    for addr, name in _VENUE_NAME_MAP.items():
-        if addr in low:
-            return name
-    # "Business Name, Street Address, City, State" → keep only the business name
-    parts = [p.strip() for p in v.split(',')]
-    if len(parts) >= 2 and parts[0] and not parts[0][0].isdigit():
-        return parts[0]
-    # Pure street address — show just the street segment (without city/state)
-    if parts[0] and parts[0][0].isdigit():
-        return parts[0]
-    return v
-
-
-def _extract_address(raw: str) -> str:
-    """Extract a street address from a raw location string for a separate display line.
-
-    Examples:
-      "Tulsa Eagle, 1338 E 3rd St, Tulsa, OK"  → "1338 E 3rd St"
-      "1338 E 3rd St, Tulsa, OK"               → "1338 E 3rd St"
-      "Tulsa Eagle"                             → ""
-    """
-    v = (raw or '').strip()
-    if not v:
-        return ''
-    parts = [p.strip() for p in v.split(',')]
-    # "Venue Name, Street, City, State" — pick the street segment (part[1] if it starts with a digit)
-    if len(parts) >= 2 and parts[0] and not parts[0][0].isdigit():
-        if parts[1] and parts[1][0].isdigit():
-            return parts[1]
-        return ''
-    # "123 Street, City, State" — pick just the street
-    if parts[0] and parts[0][0].isdigit():
-        return parts[0]
-    return ''
 
 def format_time(t):
     if not t:
@@ -799,6 +973,7 @@ if _HV2:
         'format_time': format_time, 'clean_venue': _clean_venue, 'extract_address': _extract_address,
         'card_id': lambda _e: _card_id_by_event[id(_e)], 'fomo': _DAY_FOMO, 'week_key': wk,
         'docs_dir': os.path.join(_ROOT_DIR, 'docs'), 'city': f'{_SITE_CITY}, {_SITE_STATE}',
+        'notes': site_notes,
     }
     result = _hv2.render_week(_hv2_ctx)
 
@@ -970,9 +1145,18 @@ from tools.schema_fields import iso_start as _iso_start, add_optional_event_fiel
 try:
     _rendered_path = os.path.join('data', 'events', f'{wk}_rendered.json')
     with open(_rendered_path, 'w', encoding='utf-8') as _rf:
+        # every row the page leaves out of the count, with the reason, so tools/check_home_v2.py can prove each
+        # deck pick is either on the list or accounted for (2026-12-11 review: three deck picks were missing)
+        _left_out = []
+        for _e, _w in ([(_x, _y) for _x, _y in site_notes['excluded']]
+                       + [(_x, 'called off: ' + str(_x.get('_off'))) for _x in site_notes['off']]
+                       + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]):
+            for _n in [_e.get('name', '')] + list(_e.get('_merged_from') or []):
+                _left_out.append({'name': _n, 'date': _e.get('date', ''), 'why': _w})
         json.dump({'week': wk,
                    'generated': datetime.now().strftime('%Y-%m-%d'),
                    'count': len(all_flat),
+                   'left_out': _left_out,
                    'events': all_flat}, _rf, ensure_ascii=False, indent=1)
     print(f"[rendered] wrote {_rendered_path}: {len(all_flat)} events "
           f"(authoritative card count for tools/export_feed.py)")
@@ -1018,7 +1202,11 @@ if '<!-- STATS -->' in _html2 and _HV2:
                     _html2, flags=re.DOTALL)
 
 if '<!-- COVERAGE -->' in _html2:
-    _bits = [f"We found {len(all_flat)} queer events in {_SITE_CITY} this week"]
+    # Said straight (2026-12-11 review): the line read "We found 162 queer events" while 101 of the 162 scored 2,
+    # which the page's own legend calls no queer angle. Now the total and the LGBTQ+ share (score 4 or 5: queer by
+    # name, venue or organizer) are both counted from the cards on this page.
+    _lgbtq_n = sum(1 for _e2 in all_flat if _flamingo_score(_e2) >= 4)
+    _bits = [f"{len(all_flat)} events in {_SITE_CITY} this week, {_lgbtq_n} of them LGBTQ+ by name, venue or organizer"]
     _src_n = None
     try:
         with open(os.path.join('docs', 'api', 'feed.json'), encoding='utf-8') as _sf:
@@ -1026,15 +1214,17 @@ if '<!-- COVERAGE -->' in _html2:
     except Exception:
         _src_n = None
     if _src_n:
-        _bits[0] += f" across the {_src_n} sources we watch"
+        _bits[0] += f", from the {_src_n} sources we watch"
     _bits[0] += "."
     try:
         with open(os.path.join('data', 'coverage_report.json'), encoding='utf-8') as _cf:
             _cov = json.load(_cf)
         _cvd, _tot = int(_cov.get('covered')), int(_cov.get('total'))
         if _tot > 0 and 0 <= _cvd <= _tot:
-            _bits.append(f"Of the {_tot} LGBTQ+ organizations we track here, "
-                         f"{_cvd} are covered. We do not claim to have all of it.")
+            # coverage_report: an org counts when we read it as a source or it produced an event in the window
+            _who = f"all {_tot}" if _cvd == _tot else f"{_cvd} of the {_tot}"
+            _bits.append(f"We read {_who} LGBTQ+ groups on our {_SITE_CITY} list, and we still do not "
+                         f"claim to have everything.")
     except Exception:
         pass
     _html2 = re.sub(r'<!-- COVERAGE -->.*?<!-- /COVERAGE -->',

@@ -412,6 +412,8 @@ _STRICT_RE = _re.compile(
 # slide and ranked as a gay event. Remove these phrases before keyword matching.
 NON_LGBTQ_PRIDE_PHRASES = (
     "pagan pride", "pride and prejudice", "pride & prejudice",
+    # A competition at Expo Square (W50, 8 AM, Central Park Hall), not Pride.
+    "pride invitational",
 )
 
 
