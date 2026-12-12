@@ -264,6 +264,16 @@ def port():
                       folds: document.querySelectorAll('.blk-more,.day-more,[aria-expanded=false]').length,
                       count: document.getElementById('wcount').textContent.trim()};
             }""")
+            # every event sits under exactly one type chip, and the chip counts add up to the week
+            chipsum = pg.evaluate("""() => {
+              const chips = [...document.querySelectorAll('#wtypes .chip')].filter(b => b.dataset.c);
+              const have = new Set(chips.map(b => b.dataset.c));
+              const c = [...document.querySelectorAll('.agenda-day .event-card')];
+              return {sum: chips.reduce((n, b) => n + +b.querySelector('.c').textContent, 0), orphans: c.filter(e => !have.has(e.dataset.c)).length};
+            }""")
+            st["chips"] = chipsum
+            if chipsum["sum"] != st["total"] or chipsum["orphans"]:
+                bad.append(f"2 {w}: type chips do not cover the week {chipsum}")
             r["default"] = st
             if not st["total"] or st["visible"] != st["total"] or st["hiddenAttr"] or st["sections"] != 7 or st["folds"]:
                 bad.append(f"1 {w}: default view hides rows {st}")
