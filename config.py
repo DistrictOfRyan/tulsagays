@@ -1522,6 +1522,8 @@ FIVE_FL_KEYWORDS_CITY = [
     "brad lee", "lesbian attachment",
     # Bears and friends monthly dinner (2026-12-11 review: it rated 2, "no queer angle").
     "green country bears",
+    # "a social organization for mature minded gay and bisexual men" (tulsaareaprimetimers.com); rated 4 (round 5)
+    "prime timers",
 ]
 
 # City-specific keywords added to the FOUR-flamingo (very queer) keyword list.

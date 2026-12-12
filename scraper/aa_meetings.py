@@ -24,11 +24,13 @@ WP_API_URL = "https://aaoklahoma.org/wp-json/wp/v2/posts?per_page=50"
 TSML_JSON_URL = "https://aaoklahoma.org/wp-json/tsml/v1/meetings?day=any&region=tulsa&type=LGBTQ"
 
 TULSA_LGBTQ_MEETINGS = [
+    # the meeting page says Tuesday 7:00 - 8:00 PM, Zoom only, and Saturday 5:00 pm (read 2026-12-11; see
+    # scraper/recurring.py). Wednesday 7:30 PM at Fellowship Congregational was not on it.
     {
         "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
-        "day": "Wednesday",
-        "time": "7:30 PM",
-        "venue": "Fellowship Congregational Church, 2900 S Harvard Ave, Tulsa",
+        "day": "Tuesday",
+        "time": "7:00 PM",
+        "venue": "Online, on Zoom",
         "url": "https://aaoklahoma.org/meetings/lambda-unity/",
     },
 ]

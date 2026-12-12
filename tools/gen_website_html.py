@@ -154,6 +154,21 @@ _THREE_FL_GENERIC = [
     'recital', 'repertory', 'philharmonic',
 ]
 _THREE_FL = _THREE_FL_GENERIC + getattr(config, "AFFIRMING_VENUE_KEYWORDS_CITY", [])
+# Concert halls whose names say "theater" (round 5: Postmodern Jukebox and Emo Orchestra at Tulsa Theater scored 3,
+# "the stage", off the hall's name). At a concert the venue's name never makes it stage, and neither does a band
+# calling itself an orchestra; the classical words in the event's own name still do.
+_CONCERT_HALLS = tuple(getattr(config, "CONCERT_HALLS", ("tulsa theater", "cain's ballroom", "cains ballroom",
+                                                         "the vanguard", "mercury lounge", "hard rock", "bok center",
+                                                         "the cove", "belafonte", "lowdown")))
+_CLASSICAL = ('ballet', 'symphony', 'choir', 'chorale', 'choral', 'recital', 'philharmonic', 'opera', 'cabaret')
+
+
+def _is_concert(ev) -> bool:
+    if any(isinstance(p, dict) and p.get('@type') == 'MusicGroup' for p in (ev.get('performer') or [])):
+        return True
+    return any(h in (ev.get('venue') or '').lower() for h in _CONCERT_HALLS)
+
+
 _TWO_FL = [
     'art', 'music', 'concert', 'gallery', 'theater', 'theatre', 'comedy',
     'poetry', 'film', 'cinema', 'festival', 'cabaret', 'dance', 'live music',
@@ -221,7 +236,10 @@ def _flamingo_score(ev) -> int:
     _community_subset = {s for s in _LGBTQ_COMMUNITY_SOURCES if s in ("recurring", "manual")}
     if source in _community_subset and any(kw in content for kw in _COMMUNITY_KW):
         return 3
-    if any(kw in content for kw in _THREE_FL):
+    if _is_concert(ev):
+        if any(kw in f"{name} {host}" for kw in _CLASSICAL):
+            return 3
+    elif any(kw in content for kw in _THREE_FL):
         return 3
     if any(kw in content for kw in _TWO_FL):
         return 2
@@ -521,9 +539,14 @@ from tools import site_list as _sl
 #    the homepage list while the same page showed them in its slides.
 try:
     _man = json.load(open(os.path.join('data', 'posts', wk, 'slide_manifest.json'), encoding='utf-8'))
-    _deck = list(_man.get('all_shown') or [])
-    for _rows in (_man.get('featured_by_day') or {}).values():
-        _deck.extend(_rows)
+    if _man.get('carry_rows') is not None:
+        # a deck redrawn from the page (tools/week_deck.py) keeps the original deck's rows here, so this pass
+        # still restores what the first deck showed and the week file lost
+        _deck = list(_man.get('carry_rows') or [])
+    else:
+        _deck = list(_man.get('all_shown') or [])
+        for _rows in (_man.get('featured_by_day') or {}).values():
+            _deck.extend(_rows)
 except Exception:
     _deck = []
 _carried = _sl.carry_forward_deck([], _all_rows_raw, _deck, week_monday, week_sunday,
@@ -582,13 +605,17 @@ try:
     from scraper.runner import _outside_tulsa_metro as _out_metro
 except Exception:
     _out_metro = lambda _e: False
-site_notes = {'off': [], 'elsewhere': [], 'excluded': []}
+site_notes = {'off': [], 'elsewhere': [], 'excluded': [], 'standing': [], 'yielded': []}
 for _d in DAYS:
     _keep = []
     for _e in events_by_day[_d]:
         _why = _sl.exclusion(_e, _flamingo_score(_e), _clean_venue)
+        _stand = '' if _why else _sl.standing(_e, _flamingo_score(_e))
         if _why:
             site_notes['excluded'].append((_e, _why))
+        elif _stand:
+            # standing deals and members' own meetings: on the page in a note, never counted (round 5)
+            site_notes['standing'].append((_e, _stand))
         elif _out_metro(_e):
             site_notes['elsewhere'].append(_e)
         else:
@@ -608,6 +635,28 @@ for _d in DAYS:
 
 for day in DAYS:
     events_by_day[day] = _dedup_events(events_by_day[day])
+
+# 4c. A weekly listing from our own config yields to the venue's own dated post for that night (round 5:
+#     the club posted "Merry Christmas Mommie Dearest" for Thursday 9:30 and 11 PM, and the page also listed the
+#     standing "DRAGNIFICENT!" at 10 PM in the same room).
+for _d in DAYS:
+    for _a, _b in _sl.yields_to_dated(events_by_day[_d], _clean_venue, _parse_minutes):
+        if _a in events_by_day[_d]:
+            events_by_day[_d].remove(_a)
+            site_notes['yielded'].append((_a, _b))
+            print(f"[site_list] {str(_a.get('name',''))[:40]} ({_a.get('date','')[5:]}) yields to the venue's own "
+                  f"post: {str(_b.get('name',''))[:40]}")
+
+# 4d. One row per event per day: a second showing that day goes on the row as a showtime.
+for _d in DAYS:
+    for _g in _sl.fold_showtimes(events_by_day[_d], _clean_venue, _parse_minutes):
+        print(f"[site_list] showtime folded: {str(_g.get('name',''))[:40]} {_g.get('date','')[5:]} {_g.get('time')}")
+    # and the second show a source names in its own words ("There are 2 Showtimes, at 9:30pm and 11pm")
+    for _e in events_by_day[_d]:
+        if len(_e.get('shows') or []) < 2:
+            _st = _sl.showtimes(' '.join(str(_e.get(_f) or '') for _f in ('description', 'website_description')))
+            if len(_st) >= 2:
+                _e['shows'] = _st
 
 # 4a. A start between 1:00 and 6:00 AM is held, not listed under "Late": Shambhala's 9:00 AM
 #     practice arrived as 3:00 AM from a false UTC offset (2026-12-11 review). A bar or party
@@ -644,6 +693,8 @@ for _d in DAYS:
     for _e in events_by_day[_d]:
         if _e.get('_run'):
             print(f"    = run {str(_e.get('name',''))[:50]} | listed {_d}, {_e['_run']}")
+
+site_notes['quiet'] = _sl.quiet_bars([_e for _d in DAYS for _e in events_by_day[_d]])
 
 for day in DAYS:
     # Cool events on top (William 2026-07-06): rank each day by gay score first,
@@ -901,8 +952,8 @@ for day in DAYS_ORDERED:
             # Now every card shows a single link. If we have an external
             # source, link straight to it; otherwise link to the event's own
             # /e/<id>.html detail page so no card is ever link-less.
-            source_urls = ev.get('source_urls') or []
-            best_url = next((u for u in source_urls if u), '') or url
+            # the most useful public link (a detail page before a calendar index or a login wall; round 5)
+            best_url = _sl.best_link(ev) or url
             if best_url:
                 link_lbl = (esc(ev_name[:50]) + '…' if len(ev_name) > 50 else esc(ev_name)) + ' &rarr;'
                 lines.append(f'                        <a href="{esc(best_url)}" class="event-link" target="_blank" rel="noopener">{link_lbl}</a>')
@@ -946,6 +997,7 @@ for day in DAYS_ORDERED:
                 'when': ' · '.join(_when_bits),
                 'venue': _clean_venue(ev.get('venue', '') or '') or _clean_venue(location),
                 'url': best_url,
+                'ev': ev,
             })
 
     lines.append(f'            </div>')
@@ -1112,6 +1164,7 @@ if eotw:
         '''
     if _HV2:
         _eotw_html = _hv2.render_eotw(_e, _hv2_ctx)
+        _hv2_ctx['eotw_events'] = [_e]
     _html2 = re.sub(
         r'<!-- EOTW-START -->.*?<!-- EOTW-END -->',
         '<!-- EOTW-START -->' + _eotw_html + '<!-- EOTW-END -->',
@@ -1150,13 +1203,25 @@ try:
         _left_out = []
         for _e, _w in ([(_x, _y) for _x, _y in site_notes['excluded']]
                        + [(_x, 'called off: ' + str(_x.get('_off'))) for _x in site_notes['off']]
-                       + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]):
+                       + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]
+                       + [(_x, _y) for _x, _y in site_notes['standing']]
+                       + [(_x, "the venue's own post for that night names " + str(_y.get('name', '')))
+                          for _x, _y in site_notes['yielded']]):
             for _n in [_e.get('name', '')] + list(_e.get('_merged_from') or []):
                 _left_out.append({'name': _n, 'date': _e.get('date', ''), 'why': _w})
         json.dump({'week': wk,
                    'generated': datetime.now().strftime('%Y-%m-%d'),
                    'count': len(all_flat),
                    'left_out': _left_out,
+                   # what the week's slides must say, read off the page (tools/week_deck.py draws from it)
+                   'deck': (_hv2_ctx or {}).get('deck'),
+                   'list_digest': (_hv2_ctx or {}).get('list_digest'),
+                   'eotw': [{'name': _hv2.display_name(_x.get('name', '')), 'raw_name': _x.get('name', ''),
+                             'date': _x.get('date', ''), 'time': _x.get('time', ''),
+                             'venue': _hv2.unglue_venue(_clean_venue(_x.get('venue', '') or ''))[0],
+                             'score': int(_flamingo_score(_x)),
+                             'line': (_hv2_ctx.get('lines') or {}).get(id(_x), '')}
+                            for _x in (_hv2_ctx or {}).get('eotw_events', [])] if _hv2_ctx else [],
                    'events': all_flat}, _rf, ensure_ascii=False, indent=1)
     print(f"[rendered] wrote {_rendered_path}: {len(all_flat)} events "
           f"(authoritative card count for tools/export_feed.py)")
@@ -1189,8 +1254,8 @@ else:
 # Stats band (v2 pages): four counts, each re-derived from this run's data; a count
 # whose source file is unreadable is dropped, never guessed.
 if '<!-- STATS -->' in _html2 and _HV2:
-    _venues_n = len({_clean_venue(_e2.get('venue', '') or '').strip().lower() for _e2 in all_flat
-                     if _clean_venue(_e2.get('venue', '') or '').strip()})
+    _venues_n = len({_k for _e2 in all_flat
+                     for _k in [_sl.venue_key(_hv2.unglue_venue(_clean_venue(_e2.get('venue', '') or ''))[0])] if _k})
     _five_n = sum(1 for _e2 in all_flat if _flamingo_score(_e2) == 5)
     try:
         with open(os.path.join('docs', 'api', 'feed.json'), encoding='utf-8') as _sf2:
@@ -1286,9 +1351,12 @@ for _ev in all_flat:
     # "7:00 PM - 9:00 PM" range in `time`, or a performer field); never inferred.
     _add_event_opt(_obj, _ev)
     _desc = (_ev.get('website_description') or _ev.get('description') or '').strip()
+    if _hv2_ctx is not None:
+        # v2: the same line the row shows, so the schema never carries copy the page itself refuses (round 5)
+        _desc = (_hv2_ctx.get('lines') or {}).get(id(_ev), '') or ''
     if _desc:
         _obj["description"] = ' '.join(_desc.split())[:300]
-    _u = (_ev.get('url') or '').strip()
+    _u = (_sl.best_link(_ev) if _hv2_ctx is not None else (_ev.get('url') or '')).strip()
     if _u.startswith('http'):
         _obj["url"] = _u
     else:
@@ -1336,6 +1404,14 @@ def _trunc(s, n):
 def _render_event_page(p):
     _id = p['id']
     _name = p['name']
+    _eyebrow = 'Tulsa Gays'
+    if _hv2_ctx is not None and p.get('ev') is not None:
+        # v2 (round 5): the page said "LGBTQ+ Event" over a farm show the homepage rates Mostly straight, and carried
+        # the generator's copy ("This one's got your name on it, sugar"). Now it says what the homepage says.
+        _pev = p['ev']
+        _sc = max(1, min(5, int(_flamingo_score(_pev) or 1)))
+        _eyebrow = f"Tulsa Gays &middot; {_sc} of 5 flamingos: {_hv2.LABELS[_sc]}"
+        p = dict(p, desc=(_hv2_ctx.get('lines') or {}).get(id(_pev), '') or '', url=_sl.best_link(_pev) or p.get('url'))
     _url = SITE + '/e/' + _id + '.html'
     _deep = SITE + '/?event=' + _id
     _img = SITE + '/images/og-event.png'
@@ -1344,7 +1420,8 @@ def _render_event_page(p):
     _og_desc = _trunc(_full, 300)
     _meta_desc = _trunc(_full, 160)
     _title = _trunc(_name, 90) + ' | Tulsa Gays'
-    _src_btn = (f'<a class="ev-btn" href="{esc(p["url"])}" target="_blank" rel="noopener">Get tickets / more info &rarr;</a>'
+    _src_btn = (f'<a class="ev-btn" href="{esc(p["url"])}" target="_blank" rel="noopener">Source: '
+                f'{esc(re.sub(r"^www[.]", "", (p["url"].split("//")[-1].split("/")[0])))} &rarr;</a>'
                 if p.get('url') else '')
     _when_html = f'<p class="ev-when">{esc(p["when"])}</p>' if p.get('when') else ''
     _venue_html = f'<p class="ev-venue">{esc(p["venue"])}</p>' if p.get('venue') else ''
@@ -1378,7 +1455,7 @@ def _render_event_page(p):
 <meta property="og:image" content="{_img}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tulsa Gays: LGBTQ+ Event Guide">
+<meta property="og:image:alt" content="Tulsa Gays, the week's events in Tulsa">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(_trunc(_name, 90))}">
 <meta name="twitter:description" content="{esc(_meta_desc)}">
@@ -1400,14 +1477,14 @@ def _render_event_page(p):
 </head>
 <body>
 <div class="ev-wrap">
-<div class="ev-eyebrow">Tulsa Gays · LGBTQ+ Event</div>
+<div class="ev-eyebrow">{_eyebrow}</div>
 <h1 class="ev-name">{esc(_name)}</h1>
 {_when_html}
 {_venue_html}
 {_desc_html}
 {_src_btn}
 <a class="ev-btn alt" href="{esc(_deep)}">See it on the full calendar &rarr;</a>
-<p class="ev-foot">Found via <a href="/">{_SITE_URL_CFG.split("//")[-1].replace("www.","")}</a>, every LGBTQ+ event in {_SITE_CITY}, every week. <a href="/newsletter.html">Get the newsletter &rarr;</a></p>
+<p class="ev-foot">Found via <a href="/">{_SITE_URL_CFG.split("//")[-1].replace("www.","")}</a>, the week's events in {_SITE_CITY}, each rated for how queer it is. <a href="/newsletter.html">Get the newsletter &rarr;</a></p>
 </div>
 </body>
 </html>

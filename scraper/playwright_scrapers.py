@@ -507,9 +507,12 @@ class FreedomOklahomaScraper(PlaywrightBaseScraper):
                               and self._series_key(p.get("title") or "") == key
                               and self._location(p)), None)
                 if prior:
-                    note = ("exact spot emailed after registration"
-                            if re.search(r"\bemail", text, re.I) else "exact spot not posted")
-                    venue = f"{self._location(prior)} ({note})"
+                    # Say what the source says: this session's place is not posted, and the earlier ones met in
+                    # that city. "Oklahoma City (exact spot emailed after registration)" read as if the page placed
+                    # this session there (round 5; its only Oklahoma City mention is the org's PO box).
+                    lead = ("Location emailed after registration" if re.search(r"\bemail", text, re.I)
+                            else "Location not posted")
+                    venue = f"{lead} (earlier sessions met in {self._location(prior)})"
             url = self.BASE_URL + item["fullUrl"] if item.get("fullUrl") else self.EVENTS_URL
             events.append(self.make_event(name=name, date=date_str, time=time_str, venue=venue,
                                           description=text[:700], url=url, priority=self.PRIORITY))

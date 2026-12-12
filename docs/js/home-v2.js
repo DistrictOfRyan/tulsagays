@@ -52,6 +52,8 @@
     return pa === pb ? (a.getAttribute("data-day") < b.getAttribute("data-day") ? -1 : 1) : (pa ? 1 : -1);
   }).forEach(function (s) {
     if (s.getAttribute("data-day") < today && !divider.parentNode) agenda.appendChild(divider);
+    // the days already gone keep every row, set lighter (home.css .agenda-day.past)
+    s.classList.toggle("past", s.getAttribute("data-day") < today);
     agenda.appendChild(s);
   });
   if (!divider.parentNode) divider.hidden = true;
@@ -201,34 +203,55 @@
     setTimeout(function () { c.classList.remove("event-highlight"); }, 2400);
   });
   filter();
+  // on a phone the tiles open on today, not on All, Mon, Tue, Wed with today off to the right (round 5); All
+  // stays selected, the strip only scrolls
+  (function () {
+    var t = days.querySelector('.day-tab[data-d="' + (pickDay || today) + '"]');
+    if (!t || days.scrollWidth <= days.clientWidth) return;
+    var left = t.offsetLeft - days.offsetLeft;
+    if (left + t.offsetWidth > days.clientWidth) days.scrollLeft = Math.max(0, left - 12);
+  })();
 
-  // event of the week over several nights: strike the nights gone, mark tonight, and let the date stub
-  // show the next night still to come
-  // tonight counts as gone three hours after the start time, so "tonight" never sits on a show that is over
-  var stub = document.querySelector(".eotw-box .stub[data-runs]");
-  if (stub) {
+  // event of the week: strike the nights gone, mark tonight, let the date stub show the next night still to come,
+  // and once the last night is over, retire the box (round 5: from late Friday through Sunday it showed "Closing night
+  // ... Last chance" beside "The run has ended"). Tonight counts as gone three hours after the start time.
+  var box = document.querySelector(".eotw-box[data-nights]");
+  if (box) {
     var nowD = new Date(), mins = nowD.getHours() * 60 + nowD.getMinutes();
-    var start = +(stub.getAttribute("data-start") || 1200);
-    var gone = function (d) { return d < today || (d === today && mins > start + 180); };
-    var all = stub.getAttribute("data-runs").split(",");
-    Array.prototype.forEach.call(document.querySelectorAll(".eotw-box .runs span[data-date]"), function (r) {
+    var startAt = function (el) { return +(el.getAttribute("data-start") || 1200); };
+    var gone = function (d, st) { return d < today || (d === today && mins > st + 180); };
+    var start = startAt(box);
+    var all = box.getAttribute("data-nights").split(",").filter(Boolean);
+    Array.prototype.forEach.call(box.querySelectorAll(".runs span[data-date]"), function (r) {
       var d = r.getAttribute("data-date");
-      if (gone(d)) r.classList.add("past");
+      if (gone(d, start)) r.classList.add("past");
       else if (d === today) r.classList.add("now");
     });
-    var next = all.filter(function (d) { return !gone(d); })[0];
+    var next = all.filter(function (d) { return !gone(d, start); })[0];
     var show = next || all[all.length - 1];
-    var dt = new Date(show + "T12:00:00");
-    stub.querySelector(".sd").textContent = dt.toLocaleDateString("en-US", { weekday: "short" });
-    stub.querySelector(".sn").textContent = String(dt.getDate());
-    stub.querySelector(".sm").textContent = dt.toLocaleDateString("en-US", { month: "short" });
-    var copies = document.querySelectorAll(".eotw-box .d[data-date]");
+    var stub = box.querySelector(".stub[data-runs]");
+    if (stub && show) {
+      var dt = new Date(show + "T12:00:00");
+      stub.querySelector(".sd").textContent = dt.toLocaleDateString("en-US", { weekday: "short" });
+      stub.querySelector(".sn").textContent = String(dt.getDate());
+      stub.querySelector(".sm").textContent = dt.toLocaleDateString("en-US", { month: "short" });
+    }
+    var copies = box.querySelectorAll(".d[data-date]");
     if (copies.length) Array.prototype.forEach.call(copies, function (c) { c.hidden = c.getAttribute("data-date") !== show; });
-    if (!copies.length || !document.querySelector('.eotw-box .d[data-date="' + show + '"]')) Array.prototype.forEach.call(copies, function (c, k) { c.hidden = k !== 0; });
-    if (!next) { // the run is over: say so, and stop selling tickets
-      stub.classList.add("ended");
-      var go = document.querySelector(".eotw-box .go");
-      if (go) { var sp = document.createElement("span"); sp.className = "go ended"; sp.textContent = "The run has ended"; go.replaceWith(sp); }
+    if (copies.length && !box.querySelector('.d[data-date="' + show + '"]')) Array.prototype.forEach.call(copies, function (c, k) { c.hidden = k !== 0; });
+    var after = box.querySelector(".eotw-next");
+    if (!next && after) { // the run is over: no last-chance copy, no ticket link, the next pick still ahead
+      box.classList.add("wrapped");
+      after.hidden = false;
+      var ahead = Array.prototype.filter.call(after.querySelectorAll(".nx"), function (p) {
+        return !gone(p.getAttribute("data-date"), startAt(p));
+      })[0];
+      if (ahead) {
+        ahead.hidden = false;
+        // already started tonight (a karaoke night, a brunch's first show): say it is on now, not still ahead
+        var lbl = ahead.querySelector(".nl");
+        if (lbl && ahead.getAttribute("data-date") === today && mins >= startAt(ahead)) lbl.textContent = "On now:";
+      }
     }
   }
 
@@ -272,7 +295,12 @@
       es.forEach(function (e) { inList = e.isIntersecting; });
       paint();
     }).observe(agenda);
-    $("button", bar).addEventListener("click", function () { tools.scrollIntoView({ block: "start" }); });
+    // back up to the day tiles, clear of the sticky header (round 5: scrolling to the tools block cut the tiles off)
+    $("button", bar).addEventListener("click", function () {
+      var head = document.querySelector(".site-header"), hh = 0;
+      if (head && /sticky|fixed/.test(getComputedStyle(head).position)) hh = head.getBoundingClientRect().height;
+      window.scrollTo({ top: Math.max(0, days.getBoundingClientRect().top + window.pageYOffset - hh - 12), behavior: "smooth" });
+    });
     [days, types, wq, wmin, clearBtn].forEach(function (el) {
       if (el) { el.addEventListener("click", function () { setTimeout(paint, 0); }); el.addEventListener("input", function () { setTimeout(paint, 0); }); el.addEventListener("change", function () { setTimeout(paint, 0); }); }
     });

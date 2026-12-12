@@ -238,7 +238,7 @@ NAMED_DESCRIPTIONS = {
         "been afraid to ask anywhere else. Be the family member that everyone deserves to have."
     ),
     "lambda unity": (
-        "Lambda Unity Group is an LGBTQ+ AA meeting at Fellowship Congregational Church, and the "
+        "Lambda Unity Group is an LGBTQ+ AA meeting, closed and on Zoom on Tuesdays, and the "
         "thing that makes it specifically valuable is that you walk in already understood. Recovery "
         "is hard enough without also having to explain yourself before someone will fully engage "
         "with your story, and this meeting is specifically for LGBTQ+ people in recovery, which "
