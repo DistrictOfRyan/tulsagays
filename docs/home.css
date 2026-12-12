@@ -366,3 +366,124 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
 .tgv2 .ev .tag-off{display:inline-block;margin-right:8px;font:700 10px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--rose);border-radius:4px;padding:4px 6px;vertical-align:2px}
 .tgv2 .eotw-box .stub.ended{opacity:.55}
 .tgv2 .eotw-box .go.ended{font:700 11px/1 var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:14px 0;background:none;box-shadow:none;border:0}
+
+/* ── 2026-12-11 review fixes ─────────────────────────────────────────────────────────────── */
+/* the logo: the drawn flamingo, never the emoji (its legs ran into the tagline at 390 and 1440) */
+.tgv2 .site-header .logo-text::before{content:"";display:inline-block;width:19px;height:26px;margin:0 10px 0 0;vertical-align:-2px;background:var(--pink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 14.2C7.9 11.6 12.6 10.9 16.3 11.8c2.1.5 3.6 1.5 4.9 2.6-2.9.6-4.1 3-8 3.5-3.6.4-6.1-1.4-5.8-3.7z' fill='black' stroke='none'/%3E%3Cpath d='M8.6 13.2C5.8 11 5.9 8.3 8 6.8c2-1.4 3-2.9 1.7-4.2' stroke-width='1.7'/%3E%3Ccircle cx='9.9' cy='2.6' r='1.45' fill='black' stroke='none'/%3E%3Cpath d='M8.7 2.4 6.6 3.4 6.4 5.2' stroke-width='1.3'/%3E%3Cpath d='M13.2 17.6V30.5' stroke-width='1.3'/%3E%3Cpath d='M13.6 18.2l3.1 3.6-3.3 1.6' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat center/contain;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 14.2C7.9 11.6 12.6 10.9 16.3 11.8c2.1.5 3.6 1.5 4.9 2.6-2.9.6-4.1 3-8 3.5-3.6.4-6.1-1.4-5.8-3.7z' fill='black' stroke='none'/%3E%3Cpath d='M8.6 13.2C5.8 11 5.9 8.3 8 6.8c2-1.4 3-2.9 1.7-4.2' stroke-width='1.7'/%3E%3Ccircle cx='9.9' cy='2.6' r='1.45' fill='black' stroke='none'/%3E%3Cpath d='M8.7 2.4 6.6 3.4 6.4 5.2' stroke-width='1.3'/%3E%3Cpath d='M13.2 17.6V30.5' stroke-width='1.3'/%3E%3Cpath d='M13.6 18.2l3.1 3.6-3.3 1.6' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat center/contain}
+.tgv2 .site-header .logo-tagline{padding-left:29px;margin-top:7px}
+
+/* row noise: no TONIGHT / TODAY / TOMORROW badge on every row (the day heading says it once), and
+   Share is a small icon beside the flamingos, never its own line */
+.tgv2 .ev .urgency-badge{display:none}
+.tgv2 .agenda-day>h3 .when{font:700 11px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:var(--dc,var(--white));border-radius:999px;padding:6px 10px 5px;align-self:center}
+.tgv2 .ev .share-btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%;color:var(--muted)}
+.tgv2 .ev .share-btn svg{display:block}
+.tgv2 .ev .rt{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+.tgv2 .ev .rt .th{flex-basis:100%;display:flex;justify-content:flex-end}
+.tgv2 .ev .tag-run{display:inline-block;margin-left:8px;font:700 10px/1 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line-2);border-radius:4px;padding:4px 6px 3px;vertical-align:1px}
+.tgv2 .ev .at.nov{color:var(--muted);font-weight:600}
+
+/* the day's picks: each card as tall as its own copy */
+.tgv2 .dpicks{align-items:start}
+.tgv2 .dp-head h3 small{font-size:19px}
+
+/* rows that are on the page but not in the count: called off, and out of town */
+.tgv2 .side-notes{margin:var(--s6) 0 0;padding:var(--s5) 0 0;border-top:1px solid var(--line-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s4) var(--s6)}
+.tgv2 .side-notes .sn-k{grid-column:1/-1;margin:0;font:700 11px/1 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.tgv2 .side-note h3{margin:0 0 8px;font:400 24px/1.1 var(--deco);color:var(--white)}
+.tgv2 .side-note ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tgv2 .side-note li{font:400 14.5px/1.5 var(--body);color:var(--soft)}
+.tgv2 .side-note li a{color:var(--white);border-bottom:1px solid var(--line-2)}
+.tgv2 .side-note li a:hover{color:var(--pink-hi);border-color:var(--pink)}
+.tgv2 .side-note .nd{font:700 11px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.tgv2 .side-note .nx{display:block;color:var(--muted);font-size:13.5px}
+
+/* the bar that stays with you down the list: the day, the count, and a way back to the filters */
+.tgv2 .wbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;
+  padding:8px 8px 8px 16px;border:1px solid var(--line-2);border-radius:999px;background:rgba(19,18,23,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.tgv2 .wbar .wb-d{font:700 11px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--pink-hi);white-space:nowrap}
+.tgv2 .wbar .wb-n{font:600 13px/1.2 var(--body);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tgv2 .wbar .wb-n b{color:var(--white)}
+.tgv2 .wbar button{flex:none;font:700 11px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:var(--pink-btn);border:0;border-radius:999px;padding:11px 14px 10px;cursor:pointer}
+.tgv2 .wbar button:hover{background:var(--pink-btn-hi)}
+
+@media (max-width:1024px){
+  .tgv2 .dpicks{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}.tgv2 .dpicks .dpick:last-child{grid-column:auto}
+  .tgv2 .dpick{padding:26px 18px 18px}.tgv2 .dpick h4{font-size:23px}
+  /* the event of the week keeps its date stub beside the copy on a tablet, not in a half-empty row under it */
+  .tgv2 .eotw-box{grid-template-columns:1.6fr 1fr}.tgv2 .eotw-box .r{border-top:0;border-left:1px solid var(--line);padding:36px 24px 30px}
+  .tgv2 .eotw-box .l{padding:44px 34px 32px}.tgv2 .eotw-box .stub .sn{font-size:80px}
+}
+@media (max-width:760px){
+  .tgv2 .tools{grid-template-columns:minmax(0,1fr)}
+  .tgv2 .flkey-wrap{min-width:0}
+  /* the key: five levels in one sideways strip, not five stacked rows */
+  .tgv2 .flkey{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1 * var(--gut));border-radius:0;border-left:0;border-right:0}
+  .tgv2 .flkey::-webkit-scrollbar{display:none}
+  .tgv2 .flk,.tgv2 .flk:first-child{flex:0 0 176px;display:flex;flex-direction:column;gap:5px;padding:11px 14px;border-top:0;border-left:1px solid var(--line);scroll-snap-align:start}
+  .tgv2 .flk:first-child{border-left:0;margin-left:var(--gut)}
+  .tgv2 .flk:last-child{margin-right:var(--gut)}
+  .tgv2 .flk .flm{font-size:12.5px;line-height:1.4}
+  /* the picks: three cards side by side, swiped */
+  .tgv2 .dpicks{grid-template-columns:repeat(3,82%);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1 * var(--gut)) var(--s7);padding:14px var(--gut) 4px;scroll-padding-inline:var(--gut)}
+  .tgv2 .dpicks::-webkit-scrollbar{display:none}
+  .tgv2 .dpick{scroll-snap-align:start}
+  .tgv2 .dp-head{position:sticky;left:var(--gut);width:calc(100vw - 2 * var(--gut));box-sizing:border-box;margin-bottom:var(--s2)}
+  .tgv2 .dp-head h3{font-size:34px}
+  /* the event of the week: the date stub repeats the line above it, so it goes (under 700px and a little more) */
+  .tgv2 .eotw-box{grid-template-columns:1fr}.tgv2 .eotw-box .r{border-left:0;border-top:1px solid var(--line)}
+  .tgv2 .eotw-box .stub{display:none}
+  .tgv2 .eotw-box .r{padding-top:18px!important;padding-bottom:20px!important}
+}
+@media (max-width:640px){
+  /* the nav in rows that fit, This Week and the two calls to action first; nothing scrolls or fades */
+  .tgv2 .site-header .header-inner{padding:12px var(--gut) 10px}
+  .tgv2 .site-header nav{overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0;padding:0}
+  .tgv2 .site-header nav ul{flex-wrap:wrap;width:auto;padding:2px 0 4px;gap:10px 14px}
+  .tgv2 .site-header nav li:nth-child(1){order:1}
+  .tgv2 .site-header nav li:nth-child(8){order:2}
+  .tgv2 .site-header nav li:nth-child(9){order:3}
+  .tgv2 .site-header nav li:nth-child(n+2):nth-child(-n+7){order:4}
+  .tgv2 .site-header nav ul::after{content:"";order:3;flex-basis:100%;height:0}
+  .tgv2 .site-header nav a{font-size:11px;letter-spacing:.06em}
+  .tgv2 .site-header nav a.submit-cta,.tgv2 .site-header nav a.newsletter-cta{padding:6px 11px;letter-spacing:.08em}
+  .tgv2 .site-header nav ul{gap:9px 12px}
+  .tgv2 .site-header .logo-text{font-size:26px}
+  /* the hero, shorter: the skyline and the long paragraph stay on wider screens */
+  .tgv2 .deco{height:48px}
+  .tgv2 .hero-inner{padding-top:var(--s4)}
+  .tgv2 h1.wordmark{margin-top:var(--s3)}
+  .tgv2 h1.wordmark .tw,.tgv2 h1.wordmark .gw{font-size:clamp(54px,16vw,72px)}
+  .tgv2 h1.wordmark .bar{margin-top:10px;height:3px}
+  .tgv2 .eyebrow{font-size:14px}
+  .tgv2 .hero .date-range{font-size:19px}
+  .tgv2 .hero .tagline{font-size:15.5px}
+  .tgv2 .hero .date-range{margin-top:12px}
+  .tgv2 .ctas{margin-top:var(--s4);gap:8px}
+  .tgv2 .ctas .btn[href="submit.html"]{display:none} /* the nav's Submit Event pill is right above */
+  .tgv2 .btn{padding:13px 16px;font-size:11px;letter-spacing:.12em}
+  .tgv2 .hero .answer-bluf{font-size:15px!important;margin-top:var(--s4)!important}
+  .tgv2 .hero .scale-note{font-size:14px!important}
+  .tgv2 .skyline{display:none}
+  .tgv2 .hero{padding-bottom:var(--s5)}
+  .tgv2 .stat{padding:16px 8px 14px}.tgv2 .stat b{font-size:36px}.tgv2 .stat span{margin-top:6px;font-size:10px}
+  .tgv2 section.s{padding-top:var(--s7)}
+  .tgv2 .featured-banner{margin-top:var(--s7)}
+  .tgv2 .shead{margin-bottom:var(--s4)}
+  .tgv2 h2.h{font-size:40px}
+  .tgv2 .kicker{font-size:15.5px}
+  .tgv2 .tools{gap:var(--s3);margin:var(--s4) 0}
+  .tgv2 .eotw-box .l{padding:34px 20px 20px}
+  .tgv2 .eotw-box h3{font-size:32px}
+  .tgv2 .eotw-box .d{margin-top:var(--s3);font-size:15px}
+  .tgv2 .ev .rt{grid-column:2;justify-content:flex-start}
+  .tgv2 .ev .rt .th{flex-basis:auto;order:-1}
+  .tgv2 .side-notes{grid-template-columns:1fr}
+  .tgv2 .wbar{bottom:10px;gap:10px;padding:7px 7px 7px 14px}
+}
+@media (max-width:360px){
+  .tgv2 .ctas .btn{flex:1 1 100%;justify-content:center}
+  .tgv2 .wbar .wb-d{display:none}
+}
