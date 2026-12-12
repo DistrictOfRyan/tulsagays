@@ -154,6 +154,19 @@ def hide(r, why, evidence_url):
     r["refresh"].update({"hidden": True, "why": why, "evidence_url": evidence_url})
 
 
+def okeq_add(f) -> bool:
+    """Whether a fresh OKEQ calendar row new to the week file is added. Every one is: a row the calendar describes
+    (eight words or more) lists like any other; a bare title with no description and no room is marked
+    place_unposted with the note below, so tools/site_list.unplaced puts it under "Place not posted yet" and the
+    page never guesses what or where it is (round 7: "MAST", Dec 10, 6:30 to 8:30 pm, was left out entirely)."""
+    if len((f.get("source_description") or "").split()) >= 8:
+        return True
+    if not (f.get("venue") or f.get("location") or "").strip():
+        f["place_unposted"] = True
+        f["place_note"] = "OKEQ's calendar gives this title and the time, with no description or room"
+    return True
+
+
 def okeq_rows(monday, sunday):
     from scraper.okeq_calendar import OKEQCalendarScraper
     out = [e for e in OKEQCalendarScraper().scrape() if _in_week(e, monday, sunday)]
@@ -249,10 +262,10 @@ def refresh(wk, offline=False):
               fields=("time", "venue", "url", "description", "website_description"),
               evidence=lambda e: e.get("evidence_url") or e.get("url") or "data/major_tulsa_events.json")
     if not offline:
-        # a new OKEQ row is added when the calendar says what it is (the women's support group); a bare title with
-        # no words and no room ("MAST", Dec 10) is logged and left out
+        # a new OKEQ row is added: one the calendar describes lists; a bare title with no words and no room ("MAST",
+        # Dec 10) is added marked place_unposted, so the page notes it instead of listing it (round 7)
         reconcile(rows, okeq_rows(monday, sunday), owns=same("okeq"), log=log,
-                  add=lambda f: len((f.get("source_description") or "").split()) >= 8,
+                  add=okeq_add,
                   fields=("time", "url", "source_urls", "listing_page", "source_description"),
                   evidence=lambda e: e.get("listing_page") or "https://okeq.org/event-calendar/")
         reconcile(rows, freedom_rows(monday, sunday), owns=same("freedom_oklahoma"), log=log, add=lambda f: False,

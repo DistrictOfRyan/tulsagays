@@ -2014,8 +2014,9 @@ def test_round6_review_locks():
     raw = {"name": "Drag Brunch : dec. 12th - Christmas queens", "date": "2026-12-12", "venue": "Elote Cafe & Catering"}
     check("the shown title drops the date stub and fixes the case",
           hv.shown_title(raw) == "Drag Brunch: Christmas Queens", hv.shown_title(raw))
+    # (round 7: the small word inside reads small; round 6 had pinned "Bingo for A Benefit")
     check("an all-caps title is shown in title case",
-          hv.shown_title({"name": "BINGO FOR A BENEFIT", "date": "2026-12-13"}) == "Bingo for A Benefit",
+          hv.shown_title({"name": "BINGO FOR A BENEFIT", "date": "2026-12-13"}) == "Bingo for a Benefit",
           hv.shown_title({"name": "BINGO FOR A BENEFIT", "date": "2026-12-13"}))
     # copy: what a source never wrote does not ship
     for phrase in ("Chill vibes, good food, friendly crowd.", "Gay men's chorus, carols, candlelight warmth.",

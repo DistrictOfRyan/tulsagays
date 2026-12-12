@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -39,15 +40,37 @@ def save(status, path=STATUS_PATH):
     json.dump(status, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
 
 
+# Version of what probe() records. An answer saved by an older probe is asked again (round 7 added "cancelled").
+PROBE_VERSION = 2
+_STATUS_RX = re.compile(r'"eventStatus"\s*:\s*"(?:https?://schema\.org/)?(\w+)"', re.I)
+
+
+def page_says_cancelled(html: str) -> bool:
+    """True when every schema.org eventStatus on the page is EventCancelled. A Meetup event its organizer called off
+    keeps its URL, answers 200 and still names its date, so only the page's own status says so (round 7: the "Tulsa
+    Christmas Parade, 100 Years of Cheer!" Meetup outing read "This event was canceled" and still listed at 10 AM). A
+    calendar page with many events, only some cancelled, says nothing about one row."""
+    sts = _STATUS_RX.findall(html or "")
+    return bool(sts) and all(x.lower() == "eventcancelled" for x in sts)
+
+
 def probe(url, timeout=12) -> dict:
     import requests
-    out = {"checked": int(time.time())}
+    out = {"checked": int(time.time()), "v": PROBE_VERSION}
     try:
         r = requests.get(url, headers={"User-Agent": UA, "Accept": "text/html,*/*"}, timeout=timeout,
                          allow_redirects=True, stream=True)
         out["status"] = r.status_code
         if r.url and r.url != url:
             out["final"] = r.url
+        if r.status_code == 200 and "html" in (r.headers.get("Content-Type") or "").lower():
+            body = b""
+            for chunk in r.iter_content(65536):
+                body += chunk
+                if len(body) > 1_500_000:
+                    break
+            if page_says_cancelled(body.decode(r.encoding or "utf-8", "replace")):
+                out["cancelled"] = True
         r.close()
     except Exception as ex:  # a timeout or a refused connection is not a dead page
         out["status"] = 0
@@ -60,7 +83,8 @@ def check(urls, status=None, max_age=MAX_AGE, workers=16, path=STATUS_PATH) -> d
     status = load(path) if status is None else status
     now = time.time()
     todo = sorted({u for u in urls if isinstance(u, str) and u.startswith("http")
-                   and now - (status.get(u) or {}).get("checked", 0) > max_age})
+                   and (now - (status.get(u) or {}).get("checked", 0) > max_age
+                        or (status.get(u) or {}).get("v", 1) < PROBE_VERSION)})
     if todo and os.environ.get("TG_LINK_CHECK", "1") != "0":
         with ThreadPoolExecutor(max_workers=workers) as ex:
             for u, res in zip(todo, ex.map(probe, todo)):
@@ -70,12 +94,25 @@ def check(urls, status=None, max_age=MAX_AGE, workers=16, path=STATUS_PATH) -> d
 
 
 def row_links(e) -> list:
-    return [u for u in list(e.get("source_urls") or []) + [e.get("url") or "", e.get("listing_page") or ""] if u]
+    own = [u for u in list(e.get("source_urls") or []) + [e.get("url") or "", e.get("listing_page") or ""] if u]
+    # and the venue calendar tools/site_list.best_link falls back to when every link of the row is dead (round 7)
+    try:
+        from tools.site_list import venue_calendar
+        own += [c for c in {venue_calendar(u) for u in own} if c and c not in own]
+    except Exception:
+        pass
+    return own
 
 
 def week_links(week_key) -> list:
     data = json.load(open(os.path.join(ROOT, "data", "events", f"{week_key}_all.json"), encoding="utf-8"))
     rows = data["events"] if isinstance(data, dict) else data
+    # and the rows the page carries forward from the first deck (round 7: two Cain's 410s came in that way)
+    try:
+        man = json.load(open(os.path.join(ROOT, "data", "posts", week_key, "slide_manifest.json"), encoding="utf-8"))
+        rows = list(rows) + list(man.get("carry_rows") or [])
+    except Exception:
+        pass
     return [u for e in rows if isinstance(e, dict) for u in row_links(e)]
 
 

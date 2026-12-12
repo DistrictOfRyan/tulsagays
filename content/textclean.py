@@ -141,6 +141,25 @@ _VOICE_SUBS = [
 ]
 
 
+# a marked prefix ("*SOLD OUT*", "[Sold Out]", "SOLD OUT:") or a marked tail ("(Sold Out)", "- SOLD OUT"); a title
+# that merely starts with the words ("Sold Out Sundays") is left alone
+_SOLD_OUT = re.compile(r"^\s*(?:[*\[(]+\s*sold[\s-]*out\s*[*\])]+|sold[\s-]*out\s*[:!|\u2013-]+)\s*"
+                       r"|\s*[(\[*]+\s*sold[\s-]*out\s*[)\]*]+\s*$|\s+[\u2013-]\s*sold[\s-]*out\s*$", re.I)
+
+
+# The Vanguard's cards lead with the words in capitals and nothing else: "SOLD OUT Hawthorne Heights - 20th ..."
+_SOLD_OUT_CAPS = re.compile(r"^\s*SOLD[\s-]?OUT\s+(?=\S)")
+
+
+def split_sold_out(name: Optional[str]) -> tuple:
+    """('A Holiday Jazz Affair with Cynthia Simmons', True) for '*SOLD OUT* A Holiday Jazz Affair with Cynthia
+    Simmons'. A venue that sells out writes it into the show's title; the page says it as a tag instead, so the title
+    stays clean and the row still tells a reader not to drive over (round 7: LowDown's 12/12 show)."""
+    n = name or ""
+    out = _SOLD_OUT_CAPS.sub("", _SOLD_OUT.sub("", n)).strip()
+    return (out, True) if out != n.strip() and out else (n, False)
+
+
 def scrub_voice(text: Optional[str]) -> str:
     """Swap AI-marketing filler for plain phrasing. Safe on empty input.
 

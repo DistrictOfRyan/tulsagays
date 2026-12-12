@@ -111,8 +111,12 @@ DATE_RE = re.compile(
 # "Evento en Tulsa, Estados Unidos de America de Grim House el ..."
 # "Evento de Deportes en Mobile, Estados Unidos de America de HotMess Sports ..."
 CITY_COUNTRY_RE = re.compile(
-    r"\b(?:en|in)\s+([^,]{2,40}),\s*(Estados Unidos de Am\w+rica|United States|"
+    r"\b(?:en|in)\s+([^,]{2,40}),\s*(?:([A-Z]{2}),\s*)?(Estados Unidos de Am\w+rica|United States|"
     r"M\w+xico|Mexico|Canad\w+|Canada)\b", re.IGNORECASE)
+# The English card puts the state between city and country: "Event in Oklahoma City, OK, United States by
+# The Imperial Court All Oklahoma, Inc. ... on Saturday, December 12 2026". Without the optional state group
+# above, that card gave no city at all, so ICAO's King's Gambit (an Oklahoma City show) read "ok" and listed
+# as a Tulsa Saturday pick (round 7, 2026-12-12). The Spanish card has no state and still matches.
 # "Evento en Puerto Vallarta de The Swedes Bar & Bistro el lunes, ..." (no country)
 CITY_BARE_RE = re.compile(r"\b(?:en|in)\s+([^,]{2,40}?)\s+(?:de|by)\s+", re.IGNORECASE)
 
@@ -141,7 +145,9 @@ def parse_og(desc: str) -> dict:
     m = CITY_COUNTRY_RE.search(desc)
     if m:
         out["city"] = m.group(1).strip()
-        out["country"] = m.group(2).strip()
+        if m.group(2):
+            out["state"] = m.group(2).upper()
+        out["country"] = m.group(3).strip()
     else:
         m = CITY_BARE_RE.search(desc)
         if m:
@@ -184,6 +190,31 @@ def fetch_og(url: str, timeout: int = 25) -> str:
     if last:
         raise RuntimeError(last)
     return ""
+
+
+def card_city(url: str, live: bool = True, timeout: int = 12) -> dict:
+    """Facebook's own card for one event link, parsed ({} when there is none): cached, else fetched once and cached.
+    The website build reads the city here for a Facebook row that posted no venue (round 7: ICAO's "The King's
+    Gambit" carried only "Shared by The Imperial Court All Oklahoma, Inc." and listed as a Tulsa night, while its card
+    says Oklahoma City). Fails open to {} on any error, like audit()."""
+    import time as _time
+    if not FB_EVENT_RE.search(url or ""):
+        return {}
+    key = "https://www.facebook.com/events/" + FB_EVENT_RE.search(url).group(1) + "/"
+    cache = _load_cache()
+    hit = cache.get(key) or cache.get(url)
+    if isinstance(hit, dict) and hit.get("desc") and (_time.time() - hit.get("ts", 0)) < CACHE_TTL_DAYS * 86400:
+        return parse_og(hit["desc"])
+    if not live or os.environ.get("TG_FB_CARD", "1") == "0":
+        return {}
+    try:
+        desc = fetch_og(key, timeout=timeout)
+    except Exception:
+        return {}
+    if desc:
+        cache[key] = {"ts": _time.time(), "desc": desc}
+        _save_cache(cache)
+    return parse_og(desc)
 
 
 def verdict_for(ev: dict, og: dict, metro: set) -> tuple:
@@ -343,6 +374,10 @@ def _selftest() -> int:
         ("Ve publicaciones, fotos y mucho mas en Facebook.", "2026-09-07", "unknown"),
         # English locale must behave identically.
         ("Event by YBR Pub on Saturday, September 9 2023", "2026-09-09", "stale_year"),
+        # the English card names the state between city and country (round 7: ICAO in Oklahoma City)
+        ("Event in Oklahoma City, OK, United States by The Imperial Court All Oklahoma, Inc. and 3 others "
+         "on Saturday, December 12 2026", "2026-12-12", "foreign_city"),
+        ("Event in Tulsa, OK, United States by Tulsa Eagle on Friday, December 11 2026", "2026-12-11", "ok"),
     ]
     metro = {"tulsa", "sand springs", "broken arrow", "jenks", "bixby", "owasso",
              "sapulpa", "catoosa", "claremore", "glenpool", "collinsville",

@@ -59,6 +59,14 @@ from urllib.parse import urljoin
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scraper.base import BaseScraper
 
+
+def _clock(t: str) -> str:
+    """'10 a.m.' -> '10:00 AM', '8:00 PM' -> '8:00 PM', '1 p.m.' -> '1:00 PM'; '' when it is not a clock time."""
+    m = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\.?", t or "", re.I)
+    if not m or not 1 <= int(m.group(1)) <= 12:
+        return ""
+    return f"{int(m.group(1))}:{m.group(2) or '00'} {m.group(3).upper()}M"
+
 logger = logging.getLogger(__name__)
 
 SPECS_FILE = Path(__file__).resolve().parent.parent / "data" / "rendered_site_specs.json"
@@ -395,13 +403,28 @@ class RenderedSitesScraper(BaseScraper):
             # WordPress / Tribe APIs return titles HTML-escaped ("Men&#8217;s
             # Soccer"). Unescape here or the entity ships to the slide + website.
             name = _html.unescape(str(it.get(tk, ""))).strip()
+            # a LiveWhale entry the college called off says so in its own field (round 7)
+            if it.get("is_canceled") or str(it.get("status") or "").lower() in ("cancelled", "canceled"):
+                continue
             rawd = it.get(dk, "")
             date_str = ""
+            time_str = ""
             try:
                 if dfmt == "epoch_ms" and rawd:
-                    date_str = datetime.fromtimestamp(int(rawd) / 1000).strftime("%Y-%m-%d")
+                    # the start TIME too, in Tulsa's zone: LowDown's feed gives every show's start in epoch ms and the
+                    # rows listed with none ("A Holiday Jazz Affair", 8:00 PM; round 7). Same guard as every ISO start.
+                    from datetime import timezone as _tz
+                    from scraper.tz_guard import iso_to_local
+                    iso = datetime.fromtimestamp(int(rawd) / 1000, _tz.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    date_str, time_str = iso_to_local(iso)
                 elif dfmt == "iso":
                     date_str = str(rawd)[:10]
+                    # a zoned start keeps its date and gains its time ("2026-12-07T18:30:00-06:00" is 6:30 PM; TCC's
+                    # Musical Theatre Showcase listed with no time). Midnight is LiveWhale's all-day placeholder.
+                    from scraper.tz_guard import iso_to_local
+                    d2, t2 = iso_to_local(str(rawd), midnight_utc_is_placeholder=True)
+                    if d2 == date_str and t2 and t2 != "00:00" and not it.get("is_all_day"):
+                        time_str = t2
                 else:
                     date_str = self._parse_date(str(rawd), dfmt)
             except (ValueError, OverflowError, OSError, TypeError):
@@ -419,7 +442,7 @@ class RenderedSitesScraper(BaseScraper):
                 if cand:
                     ev_url = urljoin(spec["url"],
                                      spec.get("json_link_prefix", "") + cand)
-            events.append(self.make_event(name=name, date=date_str, venue=ev_venue,
+            events.append(self.make_event(name=name, date=date_str, time=time_str, venue=ev_venue,
                                           url=ev_url, priority=priority))
         return events
 
@@ -547,7 +570,39 @@ class RenderedSitesScraper(BaseScraper):
         exclude_title_regex used to run in here too, so the health guard saw 0
         and escalated a working scraper as broken). `_keep_for_production`
         applies exclude_title_regex and require_lgbtq_match after this."""
-        return self._scrape_spec_raw(spec)
+        evs = self._scrape_spec_raw(spec)
+        # every row keeps the calendar it was read from, so a show page the venue takes down later still has a live
+        # link to fall back to (round 7: Cain's answers 410 for past shows; only json_ld rows carried it before)
+        for ev in evs or []:
+            ev.setdefault("listing_page", spec.get("url"))
+        if spec.get("detail_time_re"):
+            self._detail_times(spec, evs)
+        return evs
+
+    def _detail_times(self, spec: Dict, evs: List[Dict]) -> None:
+        """A calendar index that prints only the date (the Tulsa Zoo's events page, Prekindle's Mercury Lounge list):
+        an event in the next three weeks with no time reads it off its own page, with the spec's detail_time_re (one
+        group for the start, an optional second for the end). Round 7: Sweets with Santa (10 a.m. - 1 p.m.) and Autumn
+        Ragland ("Start Time 8:00 PM") listed with no time while each page gives one. A failed fetch leaves it blank."""
+        rx = re.compile(spec["detail_time_re"], re.I | re.S)
+        horizon = (datetime.now() + timedelta(days=21)).strftime("%Y-%m-%d")
+        today = datetime.now().strftime("%Y-%m-%d")
+        seen = {}
+        for e in evs:
+            u = e.get("url") or ""
+            if e.get("time") or not u or u.rstrip("/") == spec["url"].rstrip("/") or not (today <= e.get("date", "") <= horizon):
+                continue
+            if u not in seen:
+                try:
+                    r = self.session.get(u, timeout=20)
+                    txt = re.sub(r"<[^>]+>", " ", _html.unescape(r.text if r.status_code == 200 else ""))
+                    m = rx.search(re.sub(r"\s+", " ", txt))
+                    seen[u] = ([_clock(g) for g in m.groups() if g] if m else [])
+                except Exception:
+                    seen[u] = []
+            got = [t for t in seen[u] if t]
+            if got:
+                e["time"] = got[0] if len(got) == 1 else f"{got[0]} - {got[1]}"
 
     @staticmethod
     def _keep_for_production(spec: Dict, evs: List[Dict]) -> List[Dict]:

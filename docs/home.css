@@ -21,7 +21,7 @@ body.tgv2{
 body.tgv2 [hidden]{display:none!important}
 html:has(body.tgv2){scroll-behavior:smooth;scroll-padding-top:84px}
 body.tgv2 a{text-decoration:none}
-body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:6px}
+body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-visible,body.tgv2 select:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:6px}
 .tgv2 .wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
 .tgv2 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tgv2 main.container{max-width:none;padding:0;margin:0}
@@ -146,7 +146,10 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
 .tgv2 .d-mon{--dc:var(--sky)}.tgv2 .d-tue{--dc:var(--lav)}.tgv2 .d-wed{--dc:var(--rose)}.tgv2 .d-thu{--dc:var(--peri)}
 .tgv2 .d-fri{--dc:var(--pink)}.tgv2 .d-sat{--dc:var(--orchid)}.tgv2 .d-sun{--dc:var(--ice)}.tgv2 .d-all{--dc:var(--white)}
 /* filters that stack: search and score, the flamingo key right under the score, type chips, a live count */
-.tgv2 .tools{display:grid;gap:var(--s4);margin:var(--s5) 0 var(--s6)}
+.tgv2 .tools{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);margin:var(--s5) 0 var(--s6)}
+/* every part of the filter block fits the column it sits in; the flamingo key scrolls inside it, the page never does
+   (round 7: at 768px the key's 150px columns pushed the page to 784px wide) */
+.tgv2 .tools>*{min-width:0;max-width:100%}
 .tgv2 .trow{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
 .tgv2 .flkey-h{margin:0 0 8px;font:700 11px/1 var(--label);letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
 .tgv2 .flkey{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--panel)}
@@ -673,3 +676,9 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
   .tgv2 .agenda-day>h3 small{font-size:15px}
   .tgv2 .blk .block-h{padding:var(--s4) 0 0}
 }
+
+/* round 7: the four- and five-flamingo rows keep their start-time place in the band and carry this badge instead */
+.tgv2 .ev .tag-q{display:inline-block;margin-right:8px;font:700 10px/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--pink);border-radius:4px;padding:4px 6px;vertical-align:2px}
+.tgv2 .ev .tag-soldout{margin-left:8px;margin-right:0}
+.tgv2 .wdym{margin:0;font-size:14px;color:var(--soft)}
+.tgv2 .wdym button{font:inherit;color:var(--pink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}

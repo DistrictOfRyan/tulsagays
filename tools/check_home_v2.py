@@ -122,8 +122,10 @@ def hooks():
     bad += r5
     r6 = round6_markup(h, wk)
     bad += r6
+    r7 = round7_markup(h, wk)
+    bad += r7
     print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5),
-           "round6 problems": len(r6)})
+           "round6 problems": len(r6), "round7 problems": len(r7)})
     for b in bad:
         print("FAIL", b)
     return not bad
@@ -376,13 +378,16 @@ def round6_markup(h, wk):
             miss = [w for w in words if w not in c["q"]]
             if miss:
                 bad.append(f"R6-4: {c['id']} sits under {typ} but searching {miss} misses it")
-    lab = [c["id"] for c in cards if hv.TYPES.get(c["c"], "").lower() not in c["q"]]
+    # (round 7: the chip's first noun, "games" or "stage"; the activities a chip also lists, trivia or karaoke, are
+    # not the row's own words, and made the symphony answer to "bingo")
+    lab = [c["id"] for c in cards if c["c"] != "other"
+           and hv.TYPES.get(c["c"], "").lower().split(",")[0].split(" and ")[0].split()[0] not in c["q"].split()]
     if lab:
         bad.append(f"R6-4: {len(lab)} rows do not answer to their own type's name, e.g. {lab[:2]}")
     if 'href="#notes"' not in h or 'id="notes"' not in h:
         bad.append("R6-4: the empty search state does not point to the notes under the list")
     # 5 one title everywhere: the share text and the share page say what the row says
-    off = [c["id"] for c in cards if c["share"] is not None and c["share"] != c["title"][:80]]
+    off = [c["id"] for c in cards if c["share"] is not None and c["share"] != c["title"] and not _word_cut(c["share"], c["title"])]
     if off:
         bad.append(f"R6-5: {len(off)} Share buttons use another title than the row, e.g. {off[:2]}")
     pg_off = []
@@ -484,13 +489,16 @@ def round6_markup(h, wk):
                 bad.append(f"R6-12: {d} top pick on the page {tops}, on the slide {top!r}")
             if sorted(page) != sorted(a["name"] for a in arts):
                 bad.append(f"R6-12: {d} pick cards {[a['name'] for a in arts]} are not the deck's picks {page}")
-    # 13 within a time band, the four- and five-flamingo rows lead
+    # 13 within a time band, rows run by start time (round 7 replaced round 6's queer-first order, which read 5 PM,
+    # 8 PM, 8 PM, 6 PM); the four- and five-flamingo rows carry an LGBTQ+ badge instead, and only they do
     for blk in re.findall(r'<div class="blk"[^>]*>(.*?)</ul>', h, re.S):
-        ss = [int(x) for x in re.findall(r'<li class="event-card ev[^"]*"[^>]*data-s="(\d)"', blk)]
-        strong = [x >= 4 for x in ss]
-        if strong != sorted(strong, reverse=True):
-            bad.append(f"R6-13: a time band lists a 1 to 3 flamingo row before a 4 or 5: {ss}")
+        ts = [_band_minutes(_h.unescape(x)) for x in re.findall(r'<li class="event-card ev[^"]*"[^>]*data-time="([^"]*)"', blk)]
+        if ts != sorted(ts):
+            bad.append(f"R6-13: a time band runs out of clock order: {ts}")
             break
+    badge = [c["id"] for c in cards if (c["s"] >= 4) != ('class="tag-q"' in c["html"])]
+    if badge:
+        bad.append(f"R6-13: {len(badge)} rows carry the LGBTQ+ badge wrongly (4 and 5 only), e.g. {badge[:2]}")
     # 14 the stale-week banner is in the page, keyed to the week's Sunday, with the archive link
     stale = re.search(r'<p class="stale-week" id="stale" data-end="([\d-]+)" hidden[^>]*>(.*?)</p>', h, re.S)
     days_ = sorted(set(re.findall(r'class="day-tab[^"]*"[^>]*data-d="(\d{4}-\d\d-\d\d)"', h)))
@@ -502,6 +510,217 @@ def round6_markup(h, wk):
     picks = re.findall(r'<article class="dpick[^"]*"([^>]*)>', h)
     if not picks or any('data-date="' not in a for a in picks):
         bad.append("R6-15: pick cards carry no date for the 'Over' mark")
+    return bad
+
+
+def _word_cut(short, full):
+    """`short` is `full` cut at a word with an ellipsis: 'Adam Davis: ... installation at Tulsa…' (round 7)."""
+    if not short.endswith("\u2026"):
+        return False
+    head = short[:-1].rstrip()
+    return bool(head) and full.startswith(head) and len(full) > len(head) and not full[len(head)].isalnum()
+
+
+def _band_minutes(t):
+    """Minutes after midnight for a row's start, with 12 to 4:59 AM counted after 11 PM (a late-night row)."""
+    m = re.match(r"\s*(\d{1,2})(?::(\d{2}))?\s*([AP])\.?M", t or "", re.I)
+    if not m:
+        return 9999
+    v = (int(m.group(1)) % 12 + (12 if m.group(3).upper() == "P" else 0)) * 60 + int(m.group(2) or 0)
+    return v + 1440 if v < 300 else v
+
+
+def _side_note(h, nid):
+    import html as _h
+    m = re.search(r'<div class="side-note" id="%s">(.*?)</div>' % re.escape(nid), h, re.S)
+    return _h.unescape(re.sub(r"<[^>]+>", " ", m.group(1))) if m else ""
+
+
+def round7_markup(h, wk):
+    """Locks for the 2026-12-12 round-7 review (7.8), read off the built page and the rules behind it."""
+    import html as _h
+    sys.path.insert(0, ROOT)
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+    bad = []
+    cards = _cards(h)
+    w50 = wk == "2026-W50"
+    rows = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_all.json"), encoding="utf-8"))
+    rows = rows.get("events") if isinstance(rows, dict) else rows
+    # 1 a Facebook row with no posted place takes the city off Facebook's own card; out of town goes to Elsewhere
+    from tools.fb_event_truth import parse_og
+    og = parse_og("Event in Oklahoma City, OK, United States by The Imperial Court All Oklahoma, Inc. on Saturday, December 12 2026")
+    if (og.get("city") or "").lower() != "oklahoma city" or og.get("state") != "OK":
+        bad.append(f"R7-1: parse_og misses an English 'City, ST, United States' card: {og}")
+    gen = open(os.path.join(ROOT, "tools", "gen_website_html.py"), encoding="utf-8").read()
+    if "card_city(" not in gen:
+        bad.append("R7-1: the build no longer reads the Facebook card's city for a row with no place")
+    if w50:
+        if any(re.search(r"King.s Gambit", c["title"]) for c in cards):
+            bad.append("R7-1: ICAO's King's Gambit (Oklahoma City) is a counted Tulsa row")
+        if not re.search(r"King.s Gambit", _side_note(h, "elsewhere")):
+            bad.append("R7-1: ICAO's King's Gambit is not in the Elsewhere note")
+    # 2 an event page that says it was canceled supplies no row; the parade is one row from its own site
+    can = '<script type="application/ld+json">{"@type":"Event","eventStatus":"https://schema.org/EventCancelled"}</script>'
+    try:
+        from tools.link_check import page_says_cancelled
+        if not page_says_cancelled(can) or page_says_cancelled(can.replace("EventCancelled", "EventScheduled")):
+            bad.append("R7-2: link_check does not read a page's schema.org EventCancelled")
+        if not sl.page_cancelled({"url": "https://x.test/e"}, {"https://x.test/e": {"status": 200, "cancelled": True}}):
+            bad.append("R7-2: site_list.page_cancelled misses a canceled event page")
+    except Exception as e:
+        bad.append(f"R7-2: no canceled-page check ({type(e).__name__}: {e})")
+    from bs4 import BeautifulSoup
+    from scraper.eventbrite_meetup import MeetupScraper
+    item = {"@type": "Event", "name": "Tulsa Christmas Parade outing", "startDate": "2026-12-12T10:00:00-06:00",
+            "url": "https://www.meetup.com/tulsa-group/events/1/", "eventStatus": "https://schema.org/EventCancelled",
+            "location": {"@type": "Place", "name": "Downtown Tulsa", "address": {"addressLocality": "Tulsa", "addressRegion": "OK"}}}
+    stub = type("Stub", (), {"source_name": "meetup", "make_event": lambda self, **k: k})()
+    try:
+        got = MeetupScraper._extract_json_ld(stub, BeautifulSoup(
+            '<script type="application/ld+json">' + json.dumps(item) + "</script>", "html.parser"))
+    except Exception as e:
+        got = [f"{type(e).__name__}: {e}"]
+    if got:
+        bad.append(f"R7-2: the Meetup scraper keeps a canceled event: {got}")
+    from content.generator import strip_em_dashes
+    if strip_em_dashes("Tulsa Christmas Parade \u2014 100 Years of Cheer!") != "Tulsa Christmas Parade, 100 Years of Cheer!":
+        bad.append("R7-2: the dash stripper turns a subtitle dash into 'to'")
+    if w50:
+        par = [c for c in cards if c["title"].startswith("Tulsa Christmas Parade")]
+        if len(par) != 1 or par[0]["time"] != "11:00 AM" or "tulsachristmasparade.org" not in par[0]["html"]:
+            bad.append(f"R7-2: the parade is {[(c['title'], c['time']) for c in par]}, want one 11:00 AM row from its site")
+        if "317540658" in h:
+            bad.append("R7-2: the canceled Meetup outing is still linked")
+    # 3 'Over' keys on the last show or the end: picks carry data-start = the last start, data-end when the source
+    # gives one; the script reads data-end
+    try:
+        if (hv.over_times({"time": "11:00 AM", "shows": ["11:00 AM", "1:30 PM"]}, _band_minutes) != (810, None)
+                or hv.over_times({"time": "10:00 AM - 1:00 PM"}, _band_minutes) != (600, 780)):
+            bad.append("R7-3: over_times does not key on the last show and the end of a range")
+    except Exception as e:
+        bad.append(f"R7-3: no over_times rule ({type(e).__name__}: {e})")
+    js = open(os.path.join(DOCS, "js", "home-v2.js"), encoding="utf-8").read()
+    if 'getAttribute("data-end")' not in js:
+        bad.append("R7-3: the Over rule does not read a pick's end time")
+    for a in re.findall(r'<article class="dpick[^"]*"([^>]*)>', h):
+        st, en = re.search(r'data-start="(\d+)"', a), re.search(r'data-end="(\d+)"', a)
+        if en and (not st or int(en.group(1)) <= int(st.group(1))):
+            bad.append(f"R7-3: a pick ends before its last start: {a.strip()[:90]}")
+    if w50:
+        for d, nm, want in (("2026-12-12", "Drag Brunch", 810),):
+            m = re.search(r'<article class="dpick[^"]*" data-date="%s"([^>]*)>(?:(?!</article>).)*%s' % (d, nm), h, re.S)
+            if m and f'data-start="{want}"' not in m.group(1):
+                bad.append(f"R7-3: {nm}'s pick does not key 'Over' on its 1:30 PM show")
+    # 6 times from the venues' own pages; second shows kept; sold out said
+    try:
+        from scraper.runner import _merge_showtimes
+        a, b = {"source": "circle", "time": "7:00 PM"}, {"source": "circle", "time": "9:45 PM"}
+        if _merge_showtimes(a, b) != ["7:00 PM", "9:45 PM"] or _merge_showtimes(a, dict(b, source="other")):
+            bad.append("R7-6: dedup drops a same-source second show, or merges two sources' times")
+    except Exception as e:
+        bad.append(f"R7-6: dedup has no second-show rule ({type(e).__name__}: {e})")
+    try:
+        from content.textclean import split_sold_out
+        if split_sold_out("*SOLD OUT* Holiday Jazz Affair") != ("Holiday Jazz Affair", True) or split_sold_out("Sold Out Sundays Comedy Night")[1]:
+            bad.append("R7-6: split_sold_out misreads a sold-out mark")
+    except Exception as e:
+        bad.append(f"R7-6: no sold-out reader ({type(e).__name__}: {e})")
+    specs = json.load(open(os.path.join(ROOT, "data", "rendered_site_specs.json"), encoding="utf-8"))
+    specs = specs if isinstance(specs, list) else (specs.get("sites") or specs.get("specs") or [])
+    zoo = [x for x in specs if isinstance(x, dict) and "zoo" in (x.get("name") or "").lower()]
+    if not zoo or not zoo[0].get("detail_time_re") or not re.search(zoo[0]["detail_time_re"], "Saturday, December 12, 2026 10 a.m. - 1 p.m.", re.I):
+        bad.append("R7-6: the Tulsa Zoo spec does not read a time off the event page")
+    if w50:
+        want = [("Sweets with Santa", "2026-12-12", "10:00 AM - 1:00 PM"), ("Holiday Jazz Affair", "2026-12-12", "8:00 PM"),
+                ("Chuj\" Mackey", "2026-12-11", "8:00 PM"), ("Autumn Ragland", "2026-12-12", "8:00 PM"),
+                ("RAVE ON MAIN", "2026-12-11", "9:00 PM")]
+        for nm, d, t in want:
+            rs = [r for r in rows if nm.lower() in (r.get("name") or "").lower() and r.get("date") == d]
+            if not rs or not (rs[0].get("time") or "").startswith(t):
+                bad.append(f"R7-6: {nm} {d} reads {[r.get('time') for r in rs]}, its page says {t}")
+        jz = [c for c in cards if "Holiday Jazz" in c["title"]]
+        if not jz or "tag-soldout" not in jz[0]["html"]:
+            bad.append("R7-6: the Holiday Jazz Affair row does not say sold out")
+        for nm, shows in (("White Christmas", "Shows at 2:30 PM and 6:00 PM"), ("DC Young Fly", "Shows at 7:00 PM and 9:45 PM")):
+            cs = [c for c in cards if c["title"].startswith(nm) and c["date"] == "2026-12-12"]
+            if not cs or shows not in _h.unescape(re.sub(r"<[^>]+>", " ", cs[0]["html"])):
+                bad.append(f"R7-6: {nm} on Saturday does not list both shows ({shows})")
+    # 7 OKEQ: every calendar entry is listed or noted; the support groups say a first visit starts with an interview
+    if w50:
+        notes = " ".join(_side_note(h, n) for n in ("unplaced", "appt", "standing", "elsewhere", "called-off"))
+        listed = " ".join(c["title"] for c in cards)
+        for nm in ("MAST", "Fair Housing"):
+            if nm not in notes and nm not in listed:
+                bad.append(f"R7-7: OKEQ's {nm} entry is neither listed nor noted")
+        for nm in ("Gender Support Group", "Transgender Women", "Non-binary Support Group"):
+            cs = [c for c in cards if c["title"].startswith(nm)]
+            if cs and "tag-first" not in cs[0]["html"]:
+                bad.append(f"R7-7: {nm} does not say a first visit starts with an interview")
+    try:
+        if sl.first_timer_note({"source_description": "New members must complete a first-time interview. Please arrive 30 minutes early."}) \
+                != "First visit: an interview first, come 30 minutes early":
+            bad.append("R7-7: first_timer_note misreads the interview line")
+    except Exception as e:
+        bad.append(f"R7-7: no first-visit note ({type(e).__name__}: {e})")
+    # 8 search: a row answers to its own words, its type's own nouns and its venue's names, never the chip's
+    # activities; a search that finds nothing offers the nearest real word
+    for w in ("bingo", "karaoke", "trivia"):
+        wrong = [c["title"] for c in cards if w in c["q"].split()
+                 and w not in _h.unescape(re.sub(r'data-q="[^"]*"|<[^>]+>', " ", c["html"])).lower()]
+        if wrong:
+            bad.append(f"R7-8: '{w}' finds rows that never say it: {wrong[:3]}")
+    if 'id="wdym"' not in h or "Did you mean" not in js:
+        bad.append("R7-8: no did-you-mean for a search that finds nothing")
+    # 9 types: a sing-along is not a game; the symphony is music
+    for nm, typ in (("White Christmas Sing-A-Long", "games"), ("Signature Symphony", "games")):
+        if any(c["title"].startswith(nm) and c["c"] == typ for c in cards):
+            bad.append(f"R7-9: {nm} sits under {typ}")
+    if hv.event_type({"name": "White Christmas Sing-A-Long"}) == "games":
+        bad.append("R7-9: the type rules still read a sing-along as a game")
+    if w50:
+        t = [c for c in cards if c["title"].startswith("TCC Musical Theatre Showcase")]
+        if not t or "22936" not in t[0]["html"] or t[0]["time"] != "6:30 PM":
+            bad.append("R7-9: the TCC showcase is not the 6:30 PM row from TCC's own calendar entry")
+    # 10 titles a person wrote: no 'DJ |', no 'w/', nothing over 100 characters; shares cut at a word; no 'at Online'
+    for c in cards:
+        if re.search(r"\b(?:DJ|KJ|MC) \|", c["title"]) or re.search(r"(?<![\w/])w/(?!o\b)", c["title"], re.I):
+            bad.append(f"R7-10: a scraper title ships: {c['title']!r}")
+        if len(c["title"]) > 100:
+            bad.append(f"R7-10: a {len(c['title'])}-character title: {c['title'][:50]!r}")
+    if re.search(r'data-text="[^"]*\bat Online\b', h):
+        bad.append("R7-10: a Share text says 'at Online'")
+    if hv.display_name("Rock w/o Roll") != "Rock w/o Roll" or hv.display_name("DJ | Kelevra") != "DJ Kelevra":
+        bad.append("R7-10: tidy_title mangles 'w/o' or keeps 'DJ |'")
+    if hv.display_name("BINGO FOR A BENEFIT") != "Bingo for a Benefit":
+        bad.append(f"R7-10: a shouted title keeps a capital small word: {hv.display_name('BINGO FOR A BENEFIT')!r}")
+    # 11 the slide manifest's featured rows: the shown title, and only copy their sources support
+    man = os.path.join(ROOT, "data", "posts", wk, "slide_manifest.json")
+    if os.path.exists(man):
+        for d, recs in (json.load(open(man, encoding="utf-8")).get("featured_by_day") or {}).items():
+            for r in recs:
+                if r.get("shown_name") != hv.shown_title(r):
+                    bad.append(f"R7-11: {d} {r.get('name')!r} has shown_name {r.get('shown_name')!r}")
+                for f in ("description", "website_description"):
+                    txt = r.get(f) or ""
+                    if txt and getattr(sl, "supported_copy", lambda r, t: "")(r, txt) != txt:
+                        bad.append(f"R7-11: {d} {r.get('name')!r} {f} carries copy its source does not support")
+    if getattr(sl, "supported_copy", lambda *a, **k: "")({"voice_source": "llm", "source_description": "Queer book club. Reading optional."},
+                         "No pressure. Grab a seat near the circle, that's where the best side chats happen.") != "No pressure.":
+        bad.append("R7-11: supported_copy keeps a room detail the source never gave")
+    # 12 a show page the venue took down falls back to the venue's calendar (Cain's answers 410 once a show is past)
+    keep = sl._LINK_STATUS
+    try:
+        sl._LINK_STATUS = {"https://www.cainsballroom.com/event/x/": {"status": 410}, "https://cainsballroom.com/events/": {"status": 200}}
+        got = sl.best_link({"url": "https://www.cainsballroom.com/event/x/"})
+    finally:
+        sl._LINK_STATUS = keep
+    if got != "https://cainsballroom.com/events/":
+        bad.append(f"R7-12: a dead Cain's show page falls back to {got!r}, not the venue calendar")
+    # 14 the score select gets the same pink focus ring as the search box
+    css = open(os.path.join(DOCS, "home.css"), encoding="utf-8").read()
+    if not re.search(r"select:focus-visible[^{]*\{[^}]*outline:2px solid var\(--pink\)", css):
+        bad.append("R7-14: the score select has no pink focus ring")
     return bad
 
 
@@ -608,6 +827,7 @@ def browser():
             bad.append("deep link to the last card does not land on it")
         bad += round5_browser(b, url)
         bad += round6_browser(b, url)
+        bad += round7_browser(b, url)
         b.close()
     for x in bad:
         print("FAIL", x)
@@ -960,6 +1180,83 @@ def round6_browser(b, url):
         if any(x is None or x["top"] != 0 or x["bottom"] > 64 or x["under"] or not x["low"] for x in hits):
             bad.append(f"R6-pill {w}: the bar is not docked at the top {hits}")
     print({"round6": out})
+    return bad
+
+
+def round7_browser(b, url):
+    """Locks for the 2026-12-12 round-7 review (7.8) that need a browser."""
+    import datetime as _dt
+    bad, out = [], {}
+    # 5 no sideways scroll at any width from 320 to 1440
+    wide = []
+    for w in sorted(set(list(range(320, 1441, 16)) + [768, 1024, 1280, 1440])):
+        pg = b.new_page(viewport={"width": w, "height": 900})
+        pg.goto(url, wait_until="load")
+        sw = pg.evaluate("document.documentElement.scrollWidth")
+        if sw != w:
+            wide.append((w, sw))
+        pg.close()
+    out["too wide"] = wide
+    if wide:
+        bad.append(f"R7-5: the page scrolls sideways at {wide[:6]}")
+    # 4 a shared link at 768 to 1280 lands with the row's title below the docked filter bar
+    pg = b.new_page(viewport={"width": 1024, "height": 900})
+    pg.goto(url, wait_until="load")
+    ids = pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card[id]')].map(c => c.id)")
+    pg.close()
+    land = []
+    for w in (768, 1024, 1280):
+        for cid in (ids[len(ids) // 4], ids[len(ids) // 2], ids[-3]):
+            pg = b.new_page(viewport={"width": w, "height": 800})
+            pg.goto(url + "?event=" + cid, wait_until="load")
+            pg.wait_for_timeout(1400)
+            r = pg.evaluate("""(id) => {const t = document.getElementById(id).querySelector('.title'); const bar = document.getElementById('wbar');
+                const bb = bar && !bar.hidden && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null;
+                return {top: Math.round(t.getBoundingClientRect().top), bar: bb && bb.height ? Math.round(bb.bottom) : 0}}""", cid)
+            if r["top"] < r["bar"] + 4 or r["top"] > 400:
+                land.append((w, cid[:32], r))
+            pg.close()
+    if land:
+        bad.append(f"R7-4: a shared link lands with the title under the bar or off screen: {land[:3]}")
+    # 14 the score select's keyboard focus ring is the search box's pink ring
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(url, wait_until="load")
+    pg.focus("#wq")
+    q = pg.evaluate("getComputedStyle(document.getElementById('wq')).outlineColor")
+    pg.keyboard.press("Tab")
+    f = pg.evaluate("(() => {const a = document.activeElement, s = getComputedStyle(a); return {id: a.id, w: s.outlineWidth, st: s.outlineStyle, c: s.outlineColor}})()")
+    out["focus"] = f
+    if f["id"] != "wmin" or f["st"] != "solid" or f["w"] != "2px" or f["c"] != q:
+        bad.append(f"R7-14: the score select's focus ring is {f}, the search box's is {q}")
+    # 8 a misspelt search offers the word the week actually uses, and taking it finds rows
+    for typo, want in (("karoke", "karaoke"), ("majestc", "majestic")):
+        pg.fill("#wq", typo)
+        pg.dispatch_event("#wq", "input")
+        pg.wait_for_timeout(200)
+        txt = pg.evaluate("(() => {const d = document.getElementById('wdym'); return d && !d.hidden ? d.textContent : ''})()")
+        btn = pg.query_selector("#wdym button")
+        shown = 0
+        if btn:
+            btn.click()
+            pg.wait_for_timeout(200)
+            shown = pg.evaluate("document.querySelectorAll('.agenda-day .event-card:not([hidden])').length")
+        if want not in txt.lower() or not shown:
+            bad.append(f"R7-8: '{typo}' offers {txt!r} and taking it shows {shown} rows")
+    pg.close()
+    # 3 at 2:15 PM on Saturday the drag brunch's 1:30 show is on: its pick is not Over
+    days = _week_dates()
+    if "2026-12-12" in days:
+        ctx = b.new_context(viewport={"width": 1280, "height": 900}, timezone_id="America/Chicago")
+        pg = ctx.new_page()
+        pg.clock.install(time=_dt.datetime.fromisoformat("2026-12-12T14:15:00-06:00"))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(300)
+        r = pg.evaluate("[...document.querySelectorAll('.dpick[data-date=\"2026-12-12\"]')].map(p => [p.querySelector('h4').textContent, p.classList.contains('over')])")
+        ctx.close()
+        out["over 2:15"] = r
+        if any(o and ("Brunch" in t or "Wonderful" in t) for t, o in r):
+            bad.append(f"R7-3: at 2:15 PM a pick whose last show is later reads Over: {r}")
+    print({"round7": out})
     return bad
 
 

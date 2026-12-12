@@ -77,7 +77,7 @@ def build_email(week_key):
     if eotw.get("name"):
         parts.append('<div style="border:2px solid #e6007e;border-radius:10px;padding:16px;margin:16px 0">')
         parts.append('<div style="color:#e6007e;font-size:12px;letter-spacing:.1em;text-transform:uppercase">Event of the Week</div>')
-        parts.append(f'<h2 style="margin:6px 0">{_esc(eotw.get("name"))}</h2>')
+        parts.append(f'<h2 style="margin:6px 0">{_esc(eotw.get("shown_name") or eotw.get("name"))}</h2>')
         when = " · ".join(x for x in [eotw.get("date", ""), eotw.get("time", "")] if x)
         ven = (eotw.get("venue") or "").split(",")[0].strip()
         parts.append(f'<p style="color:#666;margin:2px 0">{_esc(when)}{" · " + _esc(ven) if ven else ""}</p>')
@@ -94,7 +94,8 @@ def build_email(week_key):
         for e in evs:
             when = " · ".join(x for x in [e.get("time", "")] if x)
             ven = (e.get("venue") or "").split(",")[0].strip()
-            line = f'<strong>{_esc(e.get("name",""))}</strong>'
+            # the title as the page shows it; the raw one ("SUNDAY SERENADE KARAOKE W/KJ THOMAS") is the match key
+            line = f'<strong>{_esc(e.get("shown_name") or e.get("name",""))}</strong>'
             meta = " · ".join(x for x in [when, ven] if x)
             if meta:
                 line += f' <span style="color:#888">· {_esc(meta)}</span>'

@@ -80,14 +80,17 @@ _TYPE_RULES = [  # read against the event's own name and line
     ("community", r"support (group|circle)|\baa\b|recovery|clinic|therapy|meeting|meetup|prime timers|senior|scout|"
                   r"bible study|zine|supper|book club|discussion|legal aid|housing|\bhiv\b|testing|mixer|meditation|"
                   r"sound bath|sunday services|worship"),
-    ("games", r"game night|gaymer|trivia|bingo|karaoke|canasta|board games?|ttrpg|tabletop|d&d|sing.?a.?long"),
+    # a sing-along is a film or a concert the crowd sings to, not a game (round 7: White Christmas Sing-A-Long and the
+    # Signature Symphony sat under "Games, trivia and karaoke"); it reads below as music or stage
+    ("games", r"game night|gaymer|trivia|bingo|karaoke|canasta|board games?|ttrpg|tabletop|d&d"),
     ("fitness", r"yoga|bowling|mobility|\brun\b|\b5k\b|hike|softball|volleyball|wrestling|gymnastics|cheerleading|"
                 r"sporting event"),
     ("bar", r"happy hour|bar crawl|pub crawl|tea party|brewpub|tavern|saloon"),
     ("party", r"\bdj\b|dance party|\brave\b|\bdisco\b|\bparty\b|dance night"),
     ("music", r"concert|live music|\bband\b|jazz|blues|orchestra|symphony|serenade|album|recording|world tour"),
     ("stage", r"theat(er|re)|\bfilms?\b|cinema|movie|screening|gallery|exhibit|art crawl|art show|open mic|"
-              r"story ?slam|storytell|\bstories\b|poetry|author|opera|ballet|choir|chorale|chorus|musical|docent|installation"),
+              r"story ?slam|storytell|\bstories\b|poetry|author|opera|ballet|choir|chorale|chorus|musical|docent|installation|"
+              r"sing.?a.?long"),
     ("market", r"market|\bsale\b|bazaar|craft fair"),
     ("classes", r"craft|workshop|\bclass(es)?\b|lessons?\b|training|\bwrite\b|writing|stained glass"),
     ("food", r"brunch|dinner|lunch|breakfast|tasting|comfort food"),
@@ -201,10 +204,11 @@ def tidy_caps(name):
 
     def fix(m):
         w = m.group(0)
-        if not w.isupper() or w in _KEEP_CAPS or len(w) < 2:
-            return w.lower() if w == "W" and m.start() > 0 else w
-        if m.start() > 0 and w.lower() in _SMALL:
+        # a small word inside the title reads small, one letter or more ('BINGO FOR A BENEFIT' -> 'Bingo for a Benefit')
+        if m.start() > 0 and w.isupper() and w not in _KEEP_CAPS and w.lower() in _SMALL:
             return w.lower()
+        if not w.isupper() or w in _KEEP_CAPS or len(w) < 2:
+            return w
         return w[0] + w[1:].lower()
     return _WORD.sub(fix, name)
 
@@ -223,7 +227,34 @@ def display_name(name):
     if m:  # an all-lowercase subtitle gets the title's case
         n = m.group(1) + " ".join(w[:1].upper() + w[1:] if w.lower() not in _SMALL or i == 0 else w
                                   for i, w in enumerate(m.group(2).split(" ")))
-    return re.sub(r"\b(Vfw|Okeq|Pflag|Lgbtq\+?|Ybr|Tcc|Hiv)\b", lambda m: m.group(1).upper(), tidy_caps(n))
+    n = re.sub(r"\b(Vfw|Okeq|Pflag|Lgbtq\+?|Ybr|Tcc|Hiv)\b", lambda m: m.group(1).upper(), tidy_caps(n))
+    return tidy_title(n)
+
+
+def tidy_title(n):
+    """Listing shorthand in words a reader says (round 7): 'DJ | Kelevra' -> 'DJ Kelevra', 'Party w/DJ Markz' ->
+    'Party with DJ Markz', and a title that strings three exhibitions together with '+' (191 characters for the Woody
+    Guthrie Center) keeps the first and says how many more."""
+    n = re.sub(r"^\s*(DJ|KJ|MC)\s*\|\s*", r"\1 ", n or "")
+    n = re.sub(r"(?i)(?<![\w/])w/(?!o\b)\s*", "with ", n)
+    parts = [x.strip() for x in re.split(r"\s+\+\s+", n)]
+    if len(n) > 100 and len(parts) > 1:
+        first = re.sub(r",(\u201d|\")?$", r"\1", parts[0].rstrip())
+        n = f"{first} plus {len(parts) - 1} more"
+    if len(n) > 100:
+        n = short_title(n, 100)
+    return n
+
+
+def short_title(t, limit):
+    """t cut to at most `limit` characters at a word, with an ellipsis, never mid-word (round 7: share titles were
+    cut at 80 characters mid-phrase)."""
+    t = (t or "").strip()
+    if len(t) <= limit:
+        return t
+    cut = t[:limit - 1]
+    cut = cut[:cut.rfind(" ")] if " " in cut else cut
+    return cut.rstrip(" ,;:-\u2013\u2014&+") + "\u2026"
 
 
 _MD = [(re.compile(r"\*\*\s*\[([^\]]+)\]\((?:https?://)?[^)]*\)\s*\*\*"), r"\1"),
@@ -594,6 +625,22 @@ def venue_line(ctx, e):
     return f"Venue not posted. Hosted by {host}" if host else "Venue not posted, see the listing"
 
 
+def over_times(e, minutes):
+    """(last start, end) in page minutes for the Over rule: the latest of the row's showtimes (its shows, or the two a
+    source names in its own words), and the end of a time range when the row has one, else None."""
+    from tools.site_list import showtimes
+    shows = [x for x in (e.get("shows") or []) if x]
+    if len(shows) < 2:
+        shows = showtimes(" ".join(str(e.get(f) or "") for f in ("source_description", "description"))) or shows
+    starts = [m for m in (minutes(x) for x in shows) if m < 9998] or [minutes(e.get("time"))]
+    last = max(starts)
+    m = re.search(r"(?:-|\u2013|\bto\b)\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)\s*$", e.get("time") or "", re.I)
+    end = minutes(m.group(1)) if m else None
+    if end is not None and (end >= 9998 or end <= last):
+        end = None
+    return last, end
+
+
 def _titled(name, esc):
     name = display_name(name)
     m = re.match(r"^(.{3,60}?):\s+(.{3,})$", name or "")
@@ -696,7 +743,10 @@ def share_text(ctx, e):
     parts = [shown_title(e)]
     v = ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or "")
     v = unglue_venue(v)[0]
-    if v:
+    if re.match(r"^\s*(online|virtual|zoom)\b", v or "", re.I):
+        # "Online, on Zoom" is not a place to be at (round 7: Lambda Unity shared as "at Online")
+        parts.append("on Zoom" if re.search(r"zoom", v, re.I) else "online")
+    elif v:
         parts.append(f"at {v}")
     try:
         d = datetime.strptime(e.get("date", ""), "%Y-%m-%d")
@@ -732,20 +782,26 @@ SHARE_ICON = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true
 
 # Words a reader types that the row's own text may not hold (round 6: "trans" found none of the Trans chip's three
 # rows, "drag" one of the Drag chip's two). Each type adds its label and these; a bar adds what people call it.
-_TYPE_WORDS = {"trans": "trans transgender nonbinary non-binary gender", "women": "women lesbian sapphic queer women",
-               "drag": "drag queens kings drag show", "bar": "bar bars", "party": "dance party dj",
-               "music": "music concert live music", "comedy": "comedy stand-up comedian", "fitness": "sports fitness",
-               "community": "community support group", "games": "games trivia karaoke bingo"}
+# what a type is called, never the other activities that share its chip: "karaoke" found the symphony and Gaymer
+# Night, and "bingo" found ten rows, because every games row carried "games trivia karaoke bingo" (round 7)
+# What a reader calls each type: the chip's own nouns and their plain synonyms, never the activities inside it
+# ("Games, trivia and karaoke" made the symphony and Gaymer Night answer to "bingo"; round 7).
+_TYPE_WORDS = {"trans": "trans transgender nonbinary non-binary", "women": "women lesbian sapphic",
+               "drag": "drag queens", "bar": "bar bars", "party": "party dance party",
+               "music": "music live music", "comedy": "comedy", "fitness": "sports fitness",
+               "community": "community", "games": "games", "stage": "stage", "classes": "classes class",
+               "food": "food", "market": "market markets", "holiday": "holiday", "charity": "fundraiser fundraisers"}
 _VENUE_WORDS = [(r"yellow brick", "ybr"), (r"club majestic|124 n boston", "majestic club majestic"),
                 (r"tulsa eagle|1338 e 3rd", "tulsa eagle eagle"), (r"equality center|621 e 4th", "okeq equality center"),
                 (r"elote", "elote"), (r"\bdvl\b", "dvl")]
 
 
 def search_terms(e, typ, score, line, venue_bits):
-    """What a row answers to in the search box: what it shows, plus its type's label and words, its flamingo label,
-    its host and what people call its venue."""
+    """What a row answers to in the search box: what it shows, plus what its type is called, its flamingo label,
+    its host and what people call its venue. Not the type chip's label: "Games, trivia and karaoke" made every games
+    row answer to "karaoke" (round 7)."""
     place = " ".join(venue_bits).lower()
-    extra = [TYPES.get(typ, ""), _TYPE_WORDS.get(typ, ""), LABELS[max(1, min(5, int(score or 1)))],
+    extra = [_TYPE_WORDS.get(typ, typ if typ != "other" else ""), LABELS[max(1, min(5, int(score or 1)))],
              (e.get("_host") or "")] + [w for rx, w in _VENUE_WORDS if re.search(rx, place + " " + (e.get("name") or "").lower())]
     if score >= 4:
         extra.append("lgbtq queer gay")
@@ -788,12 +844,20 @@ def _row(ctx, e, rank, is_eotw):
     note = title_note(e.get("name") or "")[1]
     if note and not e.get("_run"):  # 'closes Thursday' came off the title; the run tag says it when there is one
         run += f'<span class="tag-run">{esc(note)}</span>'
+    from tools.site_list import first_timer_note
+    ft = first_timer_note(e)
+    if ft:  # OKEQ's support groups ask first-timers for an interview first, and say how (round 7)
+        run += f'<span class="tag-run tag-first">{esc(ft)}</span>'
+    if e.get("sold_out"):  # the venue says so in its listing (round 7: LowDown's Holiday Jazz Affair)
+        run += '<span class="tag-off tag-soldout">Sold out</span>'
     if e.get("time_doors"):  # the start is the show; the doors time the source gives goes on a tag (round 6)
         run += f'<span class="tag-run tag-doors">Doors {esc(e["time_doors"])}</span>'
     shows = [x for x in (e.get("shows") or []) if x]
     if len(shows) > 1:  # "Shows at 9:30 PM and 11:00 PM": the club posted two (round 5)
         run += f'<span class="tag-run tag-shows">Shows at {esc(", ".join(shows[:-1]))} and {esc(shows[-1])}</span>'
-    tag = ('<span class="pick">Event of the week</span>' if is_eotw else "") + (f'<span class="tag-off">{esc(off)}</span>' if off else "")
+    tag = (('<span class="pick">Event of the week</span>' if is_eotw else "")
+           + ('<span class="tag-q" title="Four or five flamingos">LGBTQ+</span>' if score >= 4 else "")
+           + (f'<span class="tag-off">{esc(off)}</span>' if off else ""))
     img = event_image(e, ctx.get("docs_dir", ""))
     # the flyer sits in a fixed 72px box with its size in the markup, so nothing moves when it loads
     th = (f'<a class="th" href="{esc(img)}" target="_blank" rel="noopener"><img src="{esc(img)}" '
@@ -818,7 +882,7 @@ def _row(ctx, e, rank, is_eotw):
             + at
             + (f'<p class="ln event-description">{esc(line)}</p>' if line else "")
             + f'</div><div class="rt">{th}{flamingos(score)}'
-            f'<button class="share-btn sh" type="button" onclick="shareEvent(this)" data-title="{esc(shown_title(e)[:80])}" '
+            f'<button class="share-btn sh" type="button" onclick="shareEvent(this)" data-title="{esc(short_title(shown_title(e), 80))}" '
             f'data-text="{esc(share)}" aria-label="Share {esc(display_name(shown)[:60])}" title="Share">{SHARE_ICON}</button></div></li>')
 
 
@@ -878,6 +942,7 @@ def render_week(ctx):
                f'<ol class="flkey" id="flkey" aria-labelledby="flkey-h">{key}</ol></div>'
                '<div class="chips" id="wtypes" role="group" aria-label="Type of event">' + "".join(chips) + "</div>"
                f'<div class="wstat"><p class="wcount" id="wcount" role="status" aria-live="polite">Showing all <b>{total}</b> events</p>'
+               '<p class="wdym" id="wdym" hidden></p>'
                '<button class="clear" id="wclear" type="button" hidden>Clear all filters</button></div>'
                '</div>')
     # the day's three picks
@@ -907,10 +972,11 @@ def render_week(ctx):
             # say why the top pick leads when it is not simply the highest score: the event of the week leads its night
             lead = "Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick"
             tag = f'<span class="tag">{lead}</span>' if k == 0 else ""
-            st = ctx["minutes"](e.get("time"))
-            # the page's script marks a pick "Over" three hours after its start, the event-of-the-week box's rule
+            # the page's script marks a pick "Over" once its end has passed, or three hours after its LAST start
+            # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
+            st, en = over_times(e, ctx["minutes"])
             cards.append(f'<article class="dpick{" top" if k == 0 else ""}" data-date="{e.get("date", "")}"'
-                         + (f' data-start="{st}"' if st < 9998 else "") + f'>{tag}'
+                         + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f'>{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
                          f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
                          + (f'<div class="at">{v}</div>' if v else "")
@@ -956,9 +1022,9 @@ def render_week(ctx):
         for b, span in BLOCKS:
             if b not in groups:
                 continue
-            # within a band, the four- and five-flamingo rows lead, then the rest, each in time order (round 6: today's
-            # first four rows were a gymnastics meet, a meditation, a wrestling tournament and a farm show)
-            lst = sorted(groups[b], key=lambda e: (0 if ctx["score"](e) >= 4 else 1, ctx["minutes"](e.get("time")), rank[id(e)]))
+            # a band reads in start-time order; the four- and five-flamingo rows carry an LGBTQ+ badge instead of
+            # jumping the queue (round 7: an 11 AM row sat above the 8 AM ones; round 6 had sorted them to the top)
+            lst = sorted(groups[b], key=lambda e: (ctx["minutes"](e.get("time")), rank[id(e)]))
             span_html = f"<span>{span}</span>" if span else ""
             out.append(f'<div class="blk" data-blk="{b}"><div class="block-h">{b}{span_html}</div>'
                        '<ul class="evlist">'
@@ -1051,14 +1117,21 @@ def _notes(ctx):
     if far:
         # the place as the source gives it, parenthetical and all ("location emailed after registration")
         out.append('<div class="side-note" id="elsewhere"><h3>Elsewhere in Oklahoma</h3><ul>'
-                   + "".join(item(e, (e.get("venue") or e.get("location") or "").strip()) for e in far)
+                   + "".join(item(e, (e.get("venue") or e.get("location") or e.get("city") or "").strip()) for e in far)
                    + "</ul></div>")
     unplaced = sorted(notes.get("unplaced") or [], key=lambda e: e.get("date", ""))
     if unplaced:
         # round 6: Freedom Oklahoma's zine session sat under "Elsewhere in Oklahoma" though its page names no city
         out.append('<div class="side-note" id="unplaced"><h3>Place not posted yet</h3><ul>'
-                   + "".join(item(e, ". ".join(x for x in ((e.get("_host") or "").strip(), (e.get("venue") or "").strip()) if x))
+                   + "".join(item(e, ". ".join(x for x in ((e.get("_host") or "").strip(), (e.get("venue") or "").strip(),
+                                                           (e.get("place_note") or "").strip()) if x))
                              for e in unplaced) + "</ul></div>")
+    appt = sorted(notes.get("appt") or [], key=lambda e: e.get("date", ""))
+    if appt:
+        # round 7: OKEQ's off-site Fair Housing hours with Legal Aid were dropped as "not held at a place"
+        from tools.site_list import appointment_note
+        out.append('<div class="side-note" id="appt"><h3>By appointment</h3><ul>'
+                   + "".join(item(e, appointment_note(e)) for e in appt) + "</ul></div>")
     stand = sorted(notes.get("standing") or [], key=lambda ew: ew[0].get("date", ""))
     if stand:
         out.append('<div class="side-note" id="standing"><h3>Standing deals and members\' meetings</h3><ul>'
@@ -1200,8 +1273,9 @@ def _next_item(p, iso, ctx):
     dt = datetime.strptime(iso, "%Y-%m-%d")
     v = unglue_venue(ctx["clean_venue"](p.get("venue", "") or ""))[0]
     bits = [f"{dt.strftime('%a %b')} {dt.day}"] + ([f"{hour} {ampm}".strip()] if hour else []) + ([v] if v else [])
-    sm = ctx["minutes"](p.get("time"))
-    return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{sm}"' if sm < 9998 else "") + ' hidden>'
+    sm, en = over_times(p, ctx["minutes"])
+    return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{sm}"' if sm < 9998 else "")
+            + (f' data-end="{en}"' if en else "") + ' hidden>'
             f'<span class="nl">Still ahead this week:</span> <a href="#{cid}" data-jump="{cid}">{esc(display_name(row_title(p)))}</a> '
             f'<span>{esc(" &middot; ".join(bits)).replace("&amp;middot;", "&middot;")}</span></p>')
 
