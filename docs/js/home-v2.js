@@ -232,12 +232,49 @@
     }
   }
 
-  // the page's own script adds Tonight / Today / Tomorrow badges as the card's first child;
-  // in a row they belong on the title line
-  document.addEventListener("DOMContentLoaded", function () {
-    $$(".ev > .urgency-badge").forEach(function (b) {
-      var bd = $(".bd", b.parentNode);
-      if (bd) bd.insertBefore(b, bd.firstChild);
-    });
+  // the page's own script adds a Tonight / Today / Tomorrow badge to every card; under a heading that
+  // already names the day that was 38 badges on one Friday (2026-12-11 review). The day heading says it once.
+  var tmr = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  var tomorrow = tmr.getFullYear() + "-" + pad(tmr.getMonth() + 1) + "-" + pad(tmr.getDate());
+  secs.forEach(function (sec) {
+    var d = sec.getAttribute("data-day"), h = $("h3", sec);
+    if (!h || (d !== today && d !== tomorrow)) return;
+    var w = document.createElement("span");
+    w.className = "when"; w.textContent = d === today ? "Today" : "Tomorrow";
+    h.insertBefore(w, $(".n", h));
   });
+  document.addEventListener("DOMContentLoaded", function () {
+    $$(".ev .urgency-badge").forEach(function (b) { b.parentNode.removeChild(b); });
+  });
+
+  // a small bar that stays on screen once the filters scroll away: the day, the live count, and a
+  // button back up to the filters (on a phone the filters were 4,000px behind by Sunday)
+  var tools = document.getElementById("wtools");
+  if (tools && count && "IntersectionObserver" in window) {
+    var bar = document.createElement("div");
+    bar.className = "wbar"; bar.id = "wbar"; bar.hidden = true;
+    bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Filters");
+    bar.innerHTML = '<span class="wb-d"></span><span class="wb-n"></span><button type="button">Filters</button>';
+    document.body.appendChild(bar);
+    var past = false, inList = false;
+    var paint = function () {
+      var t = wDay ? $('.day-tab[data-d="' + wDay + '"] .dn', days) : null;
+      $(".wb-d", bar).textContent = t ? t.textContent : "This week";
+      var m = (count.textContent.match(/(\d+)/) || [])[1] || "0";
+      $(".wb-n", bar).innerHTML = "<b>" + m + "</b> of " + TOTAL + " events";
+      bar.hidden = !(past && inList);
+    };
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { past = !e.isIntersecting && e.boundingClientRect.top < 0; });
+      paint();
+    }).observe(tools);
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) { inList = e.isIntersecting; });
+      paint();
+    }).observe(agenda);
+    $("button", bar).addEventListener("click", function () { tools.scrollIntoView({ block: "start" }); });
+    [days, types, wq, wmin, clearBtn].forEach(function (el) {
+      if (el) { el.addEventListener("click", function () { setTimeout(paint, 0); }); el.addEventListener("input", function () { setTimeout(paint, 0); }); el.addEventListener("change", function () { setTimeout(paint, 0); }); }
+    });
+  }
 })();
