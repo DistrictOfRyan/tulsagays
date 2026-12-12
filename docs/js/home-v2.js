@@ -1,5 +1,6 @@
-/* Tulsa Gays homepage, v2 (2026-12-11): day tiles, search, the day's three picks and
-   an agenda that opens on each day's best eight. The same experience as pvgays.com.
+/* Tulsa Gays homepage, v2 (2026-12-11): day tiles, search, type chips and a flamingo
+   score that stack, the day's three picks, and every event of the week in full (no
+   fold, no "show more"). The same experience as pvgays.com, in Tulsa's look.
    Loaded right before the page's own inline script, which still does the Tonight /
    Tomorrow badges, card ids, ?event= deep links and the Share button. Without this
    file the page still lists every event, today first. */
@@ -12,12 +13,16 @@
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var now = new Date();
   var today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
-  var FOLD = 8;
   var tiles = $$(".day-tab", days);
   var isos = tiles.map(function (t) { return t.getAttribute("data-d"); }).filter(Boolean);
   var agenda = document.getElementById("agenda");
   var wq = document.getElementById("wq"), wmin = document.getElementById("wmin");
-  var open = {};
+  var types = document.getElementById("wtypes");
+  var chips = types ? $$(".chip", types) : [];
+  var count = document.getElementById("wcount"), clearBtn = document.getElementById("wclear");
+  // the filters: a day ("" is the whole week), a type ("" is every type), a minimum score and a search.
+  // They combine with AND; the whole week, every type, is where the page starts.
+  var wDay = "", wType = "";
 
   // today and the days already gone, from the reader's clock (the page is built once a week)
   tiles.forEach(function (t) {
@@ -30,7 +35,8 @@
       t.insertBefore(s, t.firstChild);
     }
   });
-  var wDay = isos.indexOf(today) >= 0 ? today : isos[0];
+  // the picks the page opens on: today's, else the next day still to come (none once the week is over)
+  var pickDay = isos.indexOf(today) >= 0 ? today : (isos.filter(function (d) { return d > today; })[0] || "");
 
   // the whole-week order: today onward, then the days already gone
   var secs = $$(".agenda-day", agenda);
@@ -50,31 +56,30 @@
   });
   if (!divider.parentNode) divider.hidden = true;
 
-  // a card added later by the community-submission injector carries none of the ranking data
-  $$(".agenda-day .event-card").forEach(function (c) {
+  // a card added later by the community-submission injector carries none of the filter data
+  var cards = $$(".agenda-day .event-card");
+  cards.forEach(function (c) {
     if (!c.hasAttribute("data-r")) c.setAttribute("data-r", "0");
     if (!c.hasAttribute("data-s")) c.setAttribute("data-s", "4");
+    if (!c.hasAttribute("data-c")) c.setAttribute("data-c", "community");
     if (!c.hasAttribute("data-q")) c.setAttribute("data-q", c.textContent.toLowerCase());
   });
+  var TOTAL = cards.length;
 
   // on a phone the tiles scroll sideways: keep the chosen day in view without moving the page
-  var daysRow = document.getElementById("days");
   function roveTiles() {
-    Array.prototype.forEach.call(document.querySelectorAll("#days .day-tab"), function (b) {
-      b.setAttribute("tabindex", b.getAttribute("aria-selected") === "true" ? "0" : "-1");
-    });
-    if (!document.querySelector('#days .day-tab[tabindex="0"]')) { var f = document.querySelector("#days .day-tab"); if (f) f.setAttribute("tabindex", "0"); }
+    tiles.forEach(function (b) { b.setAttribute("tabindex", b.getAttribute("aria-selected") === "true" ? "0" : "-1"); });
   }
   function showTile() {
-    if (!daysRow || daysRow.scrollWidth <= daysRow.clientWidth) return;
-    var t = daysRow.querySelector('.day-tab[aria-selected="true"]');
+    if (days.scrollWidth <= days.clientWidth) return;
+    var t = days.querySelector('.day-tab[aria-selected="true"]');
     if (!t) return;
-    var left = t.offsetLeft - daysRow.offsetLeft, pad = 18;
-    if (left - pad < daysRow.scrollLeft || left + t.offsetWidth + pad > daysRow.scrollLeft + daysRow.clientWidth)
-      daysRow.scrollLeft = Math.max(0, left - (daysRow.clientWidth - t.offsetWidth) / 2);
+    var left = t.offsetLeft - days.offsetLeft, gap = 18;
+    if (left - gap < days.scrollLeft || left + t.offsetWidth + gap > days.scrollLeft + days.clientWidth)
+      days.scrollLeft = Math.max(0, left - (days.clientWidth - t.offsetWidth) / 2);
   }
   // arrow keys move along the tiles, like any tab list
-  if (daysRow) daysRow.addEventListener("keydown", function (ev) {
+  days.addEventListener("keydown", function (ev) {
     var k = ev.key, i = tiles.indexOf(document.activeElement);
     if (i < 0 || ["ArrowLeft", "ArrowRight", "Home", "End"].indexOf(k) < 0) return;
     ev.preventDefault();
@@ -83,108 +88,114 @@
     tiles[j].click();
   });
 
+  var plural = function (n) { return n + (n === 1 ? " event" : " events"); };
+
   function filter() {
     var q = wq.value.trim().toLowerCase(), min = +wmin.value || 0;
-    var day = q ? "" : wDay;
-    var narrow = !!(q || min);
-    var allWeek = !day && !narrow;
+    var narrow = !!(q || min || wType); // anything beyond the day
+    var passRest = function (c) { // every filter but the day
+      return +(c.getAttribute("data-s") || 0) >= min && (!wType || c.getAttribute("data-c") === wType) &&
+        (!q || (c.getAttribute("data-q") || "").indexOf(q) >= 0);
+    };
+    var perDay = {}, perType = {}, allRest = 0;
+    cards.forEach(function (c) {
+      var d = c.getAttribute("data-date"), rest = passRest(c);
+      if (rest) { perDay[d] = (perDay[d] || 0) + 1; allRest++; }
+      // the type counts follow the day, the score and the search, but not the type itself
+      if ((!wDay || d === wDay) && +(c.getAttribute("data-s") || 0) >= min && (!q || (c.getAttribute("data-q") || "").indexOf(q) >= 0)) {
+        var k = c.getAttribute("data-c") || "other";
+        perType[k] = (perType[k] || 0) + 1;
+        perType[""] = (perType[""] || 0) + 1;
+      }
+      c.hidden = !(rest && (!wDay || d === wDay));
+    });
+    // tiles: which is chosen, and how many events each day has under the other filters
     tiles.forEach(function (t) {
-      t.setAttribute("aria-selected", !q && t.getAttribute("data-d") === wDay ? "true" : "false");
+      var d = t.getAttribute("data-d"), n = d ? (perDay[d] || 0) : allRest;
+      t.setAttribute("aria-selected", d === wDay ? "true" : "false");
+      var ct = $(".dct", t);
+      if (ct) ct.textContent = plural(n);
+      t.classList.toggle("zero", !n && d !== wDay);
+    });
+    chips.forEach(function (b) {
+      var k = b.getAttribute("data-c"), n = perType[k] || 0, on = k === wType;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      var ct = $(".c", b);
+      if (ct) ct.textContent = String(n);
+      b.classList.toggle("zero", !n && !on);
+    });
+    // the flamingo key dims the scores the minimum leaves out
+    Array.prototype.forEach.call(document.querySelectorAll("#flkey .flk"), function (li) {
+      var m = li.className.match(/\bs(\d)\b/);
+      li.classList.toggle("dim", !!m && +m[1] < min);
     });
     showTile();
     roveTiles();
-    var any = 0, pastShown = false;
+    var shown = 0, pastShown = false;
     $$(".agenda-day", agenda).forEach(function (sec) {
       var d = sec.getAttribute("data-day");
-      var cards = $$(".event-card", sec);
-      var hits = cards.filter(function (c) {
-        return (!day || d === day) && +(c.getAttribute("data-s") || 0) >= min &&
-          (!q || (c.getAttribute("data-q") || "").indexOf(q) >= 0);
-      });
-      var keep;
-      if (allWeek) keep = hits.filter(function (c) { return +c.getAttribute("data-r") < 3; });
-      else if (narrow || open[d] || hits.length <= FOLD + 2) keep = hits;
-      else keep = hits.filter(function (c) { return +c.getAttribute("data-r") < FOLD; });
-      cards.forEach(function (c) { c.hidden = keep.indexOf(c) < 0; });
+      var vis = $$(".event-card", sec).filter(function (c) { return !c.hidden; }).length;
+      var tot = $$(".event-card", sec).length;
       $$(".blk", sec).forEach(function (b) {
         b.hidden = !$$(".event-card", b).some(function (c) { return !c.hidden; });
       });
-      var more = $(".blk-more", sec);
-      if (more) {
-        var can = !narrow && !allWeek && d === day && hits.length > FOLD + 2;
-        more.hidden = !can;
-        if (can) {
-          more.setAttribute("aria-expanded", open[d] ? "true" : "false");
-          more.textContent = open[d] ? "Show fewer" : "Show all " + hits.length + " " + more.getAttribute("data-day-name") + " events";
-        }
-      }
-      var go = $(".day-more", sec);
-      if (go) go.hidden = !allWeek;
-      sec.hidden = !(keep.length || (d === day && !narrow));
+      var n = $("h3 .n", sec);
+      if (n) n.textContent = narrow && tot ? vis + " of " + plural(tot) : plural(tot);
+      // the chosen day always shows, saying so when nothing on it matches; other days drop out when empty
+      sec.hidden = wDay ? d !== wDay : (narrow && !vis);
+      var none = $(".day-none", sec);
+      if (none) none.hidden = !(d === wDay && tot && !vis);
       if (!sec.hidden && d < today) pastShown = true;
-      any += allWeek ? hits.length : keep.length;
+      shown += vis;
     });
-    divider.hidden = !(pastShown && !day);
-    agenda.classList.toggle("one-day", !!day && !narrow); // the tile already says which day it is
-    $$(".dpicks").forEach(function (p) { p.hidden = !(day && !narrow && p.getAttribute("data-day") === day); });
-    document.getElementById("wnone").hidden = any > 0;
-    var s = document.getElementById("wsearching");
-    s.hidden = !q;
-    if (q) {
-      s.innerHTML = "";
-      s.appendChild(document.createTextNode(any + (any === 1 ? " match" : " matches") + " for “" + q + "” across the whole week"));
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "clear"; b.id = "wclear"; b.textContent = "Clear search";
-      s.appendChild(b);
+    divider.hidden = !(pastShown && !wDay);
+    agenda.classList.toggle("one-day", !!wDay); // the tile already says which day it is
+    var picks = wDay || pickDay;
+    $$(".dpicks").forEach(function (p) { p.hidden = !(picks && !narrow && p.getAttribute("data-day") === picks); });
+    document.getElementById("wnone").hidden = shown > 0;
+    var active = !!(wDay || narrow);
+    if (count) {
+      count.innerHTML = "";
+      count.appendChild(document.createTextNode(active ? "Showing " : "Showing all "));
+      var b = document.createElement("b");
+      b.textContent = String(shown);
+      count.appendChild(b);
+      count.appendChild(document.createTextNode(active ? " of " + plural(TOTAL) + (q ? " for \u201c" + q + "\u201d" : "") : " events"));
     }
+    if (clearBtn) clearBtn.hidden = !active;
   }
 
-  // land a shared link (?event= or #id) on its card: open its day, unfolded
-  var m = location.search.match(/[?&]event=([^&]+)/);
-  var target = document.getElementById(m ? decodeURIComponent(m[1]) : location.hash.slice(1));
-  if (target && target.classList.contains("event-card")) {
-    var sec = target.closest(".agenda-day");
-    if (sec) { wDay = sec.getAttribute("data-day"); open[wDay] = true; }
+  function clearAll() {
+    wDay = ""; wType = ""; wq.value = ""; wmin.value = "0";
+    filter();
   }
 
   days.addEventListener("click", function (ev) {
     var t = ev.target.closest(".day-tab");
     if (!t) return;
     wDay = t.getAttribute("data-d");
-    wq.value = "";
+    filter();
+  });
+  if (types) types.addEventListener("click", function (ev) {
+    var b = ev.target.closest(".chip");
+    if (!b) return;
+    var k = b.getAttribute("data-c");
+    wType = k === wType ? "" : k; // a second tap on a chosen type lets it go
     filter();
   });
   wq.addEventListener("input", filter);
   wmin.addEventListener("change", filter);
-  document.getElementById("wsearching").addEventListener("click", function (ev) {
-    if (!ev.target.closest("#wclear")) return;
-    wq.value = ""; filter(); wq.focus();
-  });
-  agenda.addEventListener("click", function (ev) {
-    var go = ev.target.closest(".day-more");
-    if (go) { wDay = go.getAttribute("data-go"); filter(); document.getElementById("week").scrollIntoView({ block: "start" }); return; }
-    var more = ev.target.closest(".blk-more");
-    if (more) {
-      var sec = more.closest(".agenda-day"), d = sec.getAttribute("data-day");
-      open[d] = !open[d];
-      filter();
-      if (!open[d]) sec.scrollIntoView({ block: "start" });
-      return;
-    }
-    // tap a row to read its whole description
-    var row = ev.target.closest(".ev");
-    if (row && !ev.target.closest("a,button")) row.classList.toggle("open");
-  });
-  // "On the list" under a pick: open the day and go to that row
+  if (clearBtn) clearBtn.addEventListener("click", function () { clearAll(); wq.focus(); });
   document.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-clear]")) { clearAll(); return; }
+    // "On the list" under a pick: go to that row, clearing any filter that hides it
     var a = ev.target.closest("[data-jump]");
     if (!a) return;
     var c = document.getElementById(a.getAttribute("data-jump"));
     if (!c) return;
     ev.preventDefault();
-    var sec = c.closest(".agenda-day");
-    if (sec) open[sec.getAttribute("data-day")] = true;
-    filter();
+    if (c.hidden || (c.closest(".agenda-day") || {}).hidden) clearAll();
     c.scrollIntoView({ block: "center" });
     c.classList.add("event-highlight");
     setTimeout(function () { c.classList.remove("event-highlight"); }, 2400);
