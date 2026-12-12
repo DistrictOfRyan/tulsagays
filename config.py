@@ -1520,12 +1520,17 @@ FIVE_FL_KEYWORDS_CITY = [
     "lambda bowling", "lambda unity",
     "gabbin with gabbi", "pride nation entertainment",
     "brad lee", "lesbian attachment",
+    # Bears and friends monthly dinner (2026-12-11 review: it rated 2, "no queer angle").
+    "green country bears",
 ]
 
 # City-specific keywords added to the FOUR-flamingo (very queer) keyword list.
 FOUR_FL_KEYWORDS_CITY = [
     "equality center", "okeq", "pflag", "sonic ray", "council oak", "hrc",
     "queer collective", "queer crafters",
+    # The Imperial Court of All Oklahoma, the state's LGBTQ+ charity court; its Facebook events carry it as the
+    # host ("Shared by The Imperial Court All Oklahoma, Inc.") and no venue (2026-12-11).
+    "imperial court",
 ]
 
 

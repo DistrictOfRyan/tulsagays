@@ -32,6 +32,27 @@ def _week():
     return config.current_week_key()
 
 
+def deck_misses(rendered, featured_by_day):
+    """Deck picks that are neither a card (by name, a merged twin's name, or a folded run's day) nor in the
+    build's left_out list with a reason."""
+    # the page writes a range dash as "to" ("2026 - 2027" -> "2026 to 2027"), so compare without either
+    nn = lambda x: re.sub(r"[^a-z0-9]+", "", re.sub(r"\bto\b", " ", (x or "").lower()))
+    on = set()
+    for e in rendered.get("events", []):
+        for n in [e.get("name", "")] + list(e.get("_merged_from") or []):
+            on.add((nn(n), e.get("date", "")))
+            for d in e.get("_run_dates") or []:
+                on.add((nn(n), d))
+    out = {(nn(x.get("name")), x.get("date", "")) for x in rendered.get("left_out", [])}
+    miss = []
+    for picks in featured_by_day.values():
+        for p in picks or []:
+            k = (nn(p.get("name")), p.get("date", ""))
+            if k not in on and k not in out:
+                miss.append(f"{p.get('date', '')} {p.get('name', '')[:40]}")
+    return miss
+
+
 def hooks():
     h = open(INDEX, encoding="utf-8").read()
     bad = []
@@ -86,6 +107,15 @@ def hooks():
             bad.append(f"missing image {src}")
     if "\U0001F9A9" in h:
         bad.append("emoji flamingo still on the page")
+    # every event the week's slide deck features is on the list, or the build says why it is not (2026-12-11
+    # review: Bad Boys On The Block, Shake It Up Saturday and the Queer Affinity Book Club were on the slides and
+    # missing from a list that promised every event)
+    man = os.path.join(ROOT, "data", "posts", wk, "slide_manifest.json")
+    if os.path.exists(man):
+        rj = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_rendered.json"), encoding="utf-8"))
+        miss = deck_misses(rj, json.load(open(man, encoding="utf-8")).get("featured_by_day") or {})
+        if miss:
+            bad.append(f"{len(miss)} deck pick(s) neither listed nor accounted for: {miss[:4]}")
     if re.search(r"\b[a-z0-9]+\. (org|com|net)\b", h):
         bad.append("a domain split by the sentence splitter: " + re.search(r".{30}\b[a-z0-9]+\. (org|com|net)\b", h).group(0))
     print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides)})

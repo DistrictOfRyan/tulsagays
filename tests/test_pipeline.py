@@ -1537,6 +1537,210 @@ def test_no_invented_default_venue():
           e and e.get("venue"))
 
 
+# ── 2026-12-11 homepage review: the list, the scores and the truth pass ──────
+
+def _site_scorer():
+    """tools/gen_website_html.py is a build script (importing it rebuilds the site), so its homepage scorer is
+    lifted out of the source: from the keyword lists to the end of _flamingo_score."""
+    import re as _re
+    src = open(os.path.join(ROOT, "tools", "gen_website_html.py"), encoding="utf-8").read()
+    a, b = src.index("_FIVE_FL_GENERIC = ["), src.index("_FL_LABELS = [")
+    ns = {"config": config, "re": _re, "os": os, "sys": sys}
+    exec(compile(src[a:b], "gen_website_html_scorer", "exec"), ns)
+    return ns["_flamingo_score"]
+
+
+def _strict(start):
+    # these checks also fail under pytest, which ignores the FAILS list
+    assert len(FAILS) == start, FAILS[start:]
+
+
+def test_w50_site_list_rules():
+    """Locks for the 2026-12-11 review of the W50 homepage (score 6.3): duplicates, non-events, impossible
+    times and open hours listed at closing time."""
+    print("W50 site list rules:")
+    start = len(FAILS)
+    import re as _re
+    from datetime import date
+    from tools import site_list as sl
+
+    def clean(v):
+        return _re.sub(r",.*$", "", v or "").strip()
+
+    def mins(t):
+        m = _re.match(r"\s*(\d{1,2}):(\d\d)\s*([AP]M)", (t or "").upper())
+        if not m:
+            return 9999
+        h = int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)
+        return h * 60 + int(m.group(2))
+
+    def row(name, time="", venue="", source="x", url="", **kw):
+        return {"name": name, "time": time, "venue": venue, "source": source, "url": url, "date": "2026-12-12", **kw}
+
+    same = lambda a, b, common=frozenset(): sl.same_event(a, b, clean, mins, common)
+    check("Silverada bill and 'Silverada @ Cain's Ballroom' are one event",
+          same(row("Silverada, Vandoliers, Jason Scott & The High Heat", "7:30 PM", "Cain's Ballroom", "cains"),
+               row("Silverada @ Cain's Ballroom", "7:30 PM", "", "tulsa_world")))
+    check("'Happy Hour at En Fuego' and 'En Fuego Happy Hour' are one event (glue words do not count)",
+          same(row("Happy Hour at En Fuego", "3:00 PM", "En Fuego, 229 N Luther King Jr. Blvd", "tad"),
+               row("En Fuego Happy Hour", "3:00 PM", "Tulsa Arts District", "tad")))
+    check("two Second Supper rows with one link are one event",
+          same(row("Second Supper Community Dinner @ OKEQ / Dec 2026", "6:00 PM", "Equality Center", "a",
+                   "https://okeq.org/second-supper"),
+               row("Postponed Until January - Second Supper", "", "", "b", "https://okeq.org/second-supper/")))
+    check("OKEQ Health Clinic 9 AM and OKEQ Senior's 10 AM (one source) stay two",
+          not same(row("OKEQ Health Clinic", "9:00 AM", "Dennis R. Neill Equality Center", "okeq"),
+                   row("OKEQ Senior's Group", "10:00 AM", "Dennis R. Neill Equality Center", "okeq")))
+    groups = [row(n + " Support Group", "7:00 PM", "Dennis R. Neill Equality Center", "okeq")
+              for n in ("Gender", "Non-binary", "Transgender Men's")]
+    common = sl.common_words(groups)
+    check("three support groups at one place and hour stay three", not same(groups[0], groups[1], common)
+          and not same(groups[1], groups[2], common))
+    check("a 2 PM and a 7 PM show of one play stay two",
+          not same(row("It's a Wonderful Life", "2:00 PM", "Lynn Riggs Theatre", "rr"),
+                   row("It's a Wonderful Life", "7:00 PM", "Lynn Riggs Theatre", "rr")))
+    check("Sunday services and a congregational meeting at All Souls stay two",
+          not same(row("All Souls Unitarian Sunday Services", "10:00 AM and 11:15 AM",
+                       "All Souls Unitarian Church, 2952 S Peoria Ave", "recurring"),
+                   row("All Souls December Congregational Meeting", "10:00 AM",
+                       "All Souls Unitarian Church, 2952 S Peoria Ave", "all_souls")))
+    kept, merges = sl.merge_day([row("Happy Hour at En Fuego", "3:00 PM", "En Fuego, 229 N Luther King Jr. Blvd"),
+                                 row("En Fuego Happy Hour", "3:00 PM", "Tulsa Arts District", description="longer " * 9)],
+                                lambda e: 2, clean, mins)
+    check("the merged row keeps the street address, not the district", len(kept) == 1
+          and "229 N Luther King" in kept[0]["venue"], kept)
+
+    ex = lambda e, s=2: sl.exclusion(e, s, clean)
+    check("a season announcement never lists ('2026 to 2027 Season')",
+          ex(row("Tulsa Community College Theatre 2026 to 2027 Season", "", "TCC")) == "season announcement")
+    check("a season announcement never lists ('2026 - 2027 Season')",
+          ex(row("Tulsa Community College Theatre 2026 - 2027 Season", "", "TCC")) == "season announcement")
+    check("a private birthday booking never lists",
+          ex(row("DENISE'S 70TH BIRTHDAY PARTY !", "4:00 PM", "Tulsa Eagle", sanity_flags=["private birthday party"]), 5)
+          == "private booking")
+    check("an off-site by-appointment legal clinic never lists",
+          ex(row("(Off-site) Fair Housing: Legal Aid Services of Oklahoma", "5:30 PM", "", "okeq",
+                 "https://okeq.org/x"), 4).startswith("by appointment"))
+    check("a mainstream row with no place never lists", ex(row("A Christmas Carol", "7:30 PM", "", "x", "https://a.b/c"))
+          == "no place to go")
+    check("a row with a place lists", ex(row("A Christmas Carol", "7:30 PM", "Tulsa PAC", "x")) == "")
+
+    check("'starting Wed 11/25' on a Dec 9 showing is stale",
+          sl.stale_date_in("Bitter Christmas comes to the Circle starting Wed 11/25.", "2026-12-09"))
+    check("a line naming a later date is not stale", not sl.stale_date_in("Runs through 12/20.", "2026-12-09"))
+    gh = row("Gallery Hours: Eternal Return", "4:00 PM", "Living Arts of Tulsa",
+             description="Living Arts of Tulsa is open for viewing Tuesday - Saturday from 12:00 - 4:00 PM.")
+    check("open hours listed at their closing time take the stated hours",
+          sl.hours_fix(gh, mins) == "12:00 PM - 4:00 PM", sl.hours_fix(gh, mins))
+    check("a 3:00 AM meditation is held as an impossible time",
+          sl.odd_hour(row("Second Saturday Half Day Practice", "3:00 AM", "Shambhala Meditation Center"), mins))
+    check("a 2:00 AM party at a bar keeps its time",
+          not sl.odd_hour(row("Afterhours Dance Party", "2:00 AM", "Club Majestic"), mins))
+
+    days = ["Thursday", "Friday", "Saturday"]
+    dd = {"Thursday": date(2026, 12, 10), "Friday": date(2026, 12, 11), "Saturday": date(2026, 12, 12)}
+    fs = lambda d, t: {"name": "Tulsa Farm Show", "time": t, "venue": "SageNet Center", "date": dd[d].isoformat()}
+    by_day = {"Thursday": [fs("Thursday", "")], "Friday": [fs("Friday", "9:00 AM - 5:00 PM")],
+              "Saturday": [fs("Saturday", "9:00 AM - 5:00 PM")]}
+    removed = sl.collapse_runs(by_day, days, dd, date(2026, 12, 11), lambda e: 2)
+    one = by_day["Friday"][0] if by_day["Friday"] else {}
+    check("a three-day farm show lists once, on today, with its run", removed == 2 and not by_day["Thursday"]
+          and not by_day["Saturday"] and one.get("_run") == "Thu Dec 10 to Sat Dec 12"
+          and one.get("_run_dates") == ["2026-12-10", "2026-12-11", "2026-12-12"], by_day)
+    _strict(start)
+
+
+def test_w50_site_scores():
+    """The homepage flamingo score, as the 2026-12-11 review found it wrong."""
+    print("W50 homepage scores:")
+    start = len(FAILS)
+    sc = _site_scorer()
+    s = lambda name, venue="", **kw: sc({"name": name, "venue": venue, "source": kw.get("source", "x"), **kw})
+    check("a mainstream bar crawl is general interest (2), not Super gay",
+          s("Tulsa Ugly Sweater Bar Crawl 2026", "NEFF Brewing") == 2, s("Tulsa Ugly Sweater Bar Crawl 2026", "NEFF Brewing"))
+    check("'Pride Invitational' at Expo Square is not LGBTQ+",
+          s("10th Annual Pride Invitational", "Central Park Hall, Expo Square") <= 2)
+    check("a real Pride party still scores 5", s("Pride Night Dance Party", "Club Majestic") == 5)
+    check("Green Country Bears is Super gay", s("Green Country Bears Monthly Meetup", "Ti Amo") == 5)
+    check("a gender support group is Super gay",
+          s("Gender Support Group", "Dennis R. Neill Equality Center") == 5)
+    check("a farm show is mostly straight (1)", s("Tulsa Farm Show", "SageNet Center, Expo Square") == 1)
+    check("a college wrestling duals meet is mostly straight (1)", s("National Duals Invitational", "BOK Center") == 1)
+    _strict(start)
+
+
+def test_truth_pass_hosts_and_shows():
+    """verify_week_truth: 'x.com' no longer blocks thundertix.com, and a ticket page's own show times beat a
+    one-hour-off listing (Rose Rock's It's a Wonderful Life, W50)."""
+    print("truth pass hosts and shows:")
+    start = len(FAILS)
+    from tools import verify_week_truth as vt
+    check("a thundertix ticket page is verifiable",
+          not vt.unverifiable_host("https://roserocktheatrecompany.thundertix.com/events/273937"))
+    check("x.com is still unverifiable", vt.unverifiable_host("https://x.com/somebody/status/1"))
+    check("instagram is still unverifiable", vt.unverifiable_host("https://www.instagram.com/p/abc/"))
+    ld = json.dumps([{"@context": "https://schema.org", "@type": "Event", "name": "It's a Wonderful Life",
+                      "startDate": d} for d in ("2026-12-11T19:00:00-06:00", "2026-12-12T14:00:00-06:00",
+                                                "2026-12-12T19:00:00-06:00", "2026-12-13T14:00:00-06:00")])
+    html = f'<html><script type="application/ld+json">{ld}</script></html>'
+    r = vt.verdict_from_source({"name": "Rose Rock Theatre Co presents It's a Wonderful Life", "date": "2026-12-11",
+                                "time": "6:00 PM"}, html, "https://roserocktheatrecompany.thundertix.com/events/273937",
+                               set())
+    check("a listing an hour off the ticket page's show is a time mismatch", r.get("verdict") == "time_mismatch", r)
+    r = vt.verdict_from_source({"name": "Rose Rock Theatre Co presents It's a Wonderful Life", "date": "2026-12-12",
+                                "time": "2:00 PM"}, html, "https://roserocktheatrecompany.thundertix.com/events/273937",
+                               set())
+    check("a listing on one of the page's shows is ok", r.get("verdict") == "ok", r)
+    _strict(start)
+
+
+def test_listing_clocks_and_rendered_times():
+    """Shambhala's list page writes its local clock with a false +00:00 (9:00 AM became 3:00 AM); Expo Square's
+    cards carry a time and a hall the spec now reads."""
+    print("listing clocks and rendered times:")
+    start = len(FAILS)
+    from scraper import playwright_scrapers as ps
+    check("a false UTC offset is stripped to the wall clock",
+          ps._wall_clock("2026-12-12T09:00:00+00:00") == "2026-12-12T09:00:00", ps._wall_clock("2026-12-12T09:00:00+00:00"))
+    check("a Z suffix is stripped too", ps._wall_clock("2026-12-12T09:00:00Z") == "2026-12-12T09:00:00")
+    check("a real offset is left alone", ps._wall_clock("2026-12-12T09:00:00-06:00") == "2026-12-12T09:00:00-06:00")
+    check("Shambhala reads its listing clock as local", getattr(ps.ShambhalaTulsaScraper, "LISTING_CLOCK_IS_LOCAL", False))
+    from scraper.rendered_sites import RenderedSitesScraper
+    specs = json.load(open(os.path.join(ROOT, "data", "rendered_site_specs.json"), encoding="utf-8"))
+    specs = specs if isinstance(specs, list) else (specs.get("sites") or specs.get("specs") or [])
+    spec = next(x for x in specs if x.get("name") == "Expo Square")
+    block = ('<div class="galleryItem"><span class="expandedViewEventName"><a href="https://www.exposquare.com/events/'
+             '2026/10th-annual-pride-invitational-2026-12">10th Annual Pride Invitational</a></span><div class="'
+             'dateDisplayBar expandedViewEventDateBox"><span class="eventMonth">Dec</span><span class="eventDayNumber">'
+             '11</span><span class="eventDayOfWeek">Fri</span></div><span class="expandedViewEventTime">8:00 AM</span>'
+             '<div class="expandedViewEventLocation"><span>Central Park Hall</span></div></div>')
+    rows = RenderedSitesScraper()._extract_dom(f"<html><body>{block}</body></html>", spec)
+    r0 = rows[0] if rows else {}
+    check("Expo Square rows carry their time, hall and own link", r0.get("time", "").startswith("8:00")
+          and r0.get("venue") == "Central Park Hall, Expo Square" and r0.get("url", "").endswith("-2026-12"), r0)
+    _strict(start)
+
+
+def test_deck_picks_are_on_the_list():
+    """check_home_v2 hooks fails when a slide-deck pick is neither a card nor accounted for (W50 shipped three)."""
+    print("deck picks on the list:")
+    start = len(FAILS)
+    from tools.check_home_v2 import deck_misses
+    rendered = {"events": [{"name": "Bad Boys On The Block", "date": "2026-12-11"},
+                           {"name": "Tulsa Farm Show", "date": "2026-12-11", "_run_dates": ["2026-12-10", "2026-12-11"]},
+                           {"name": "Silverada @ Cain's Ballroom", "date": "2026-12-12",
+                            "_merged_from": ["Silverada, Vandoliers"]}],
+                "left_out": [{"name": "TCC Theatre 2026 to 2027 Season", "date": "2026-12-09", "why": "season"}]}
+    fb = {"Friday": [{"name": "Bad Boys On The Block", "date": "2026-12-11"}],
+          "Thursday": [{"name": "Tulsa Farm Show", "date": "2026-12-10"}],
+          "Saturday": [{"name": "Silverada, Vandoliers", "date": "2026-12-12"}],
+          "Wednesday": [{"name": "TCC Theatre 2026 - 2027 Season", "date": "2026-12-09"}]}
+    check("listed, folded, merged and left-out picks all count", deck_misses(rendered, fb) == [], deck_misses(rendered, fb))
+    fb["Saturday"].append({"name": "Shake It Up Saturday", "date": "2026-12-12"})
+    check("a deck pick missing from the list is caught", deck_misses(rendered, fb) == ["2026-12-12 Shake It Up Saturday"])
+    _strict(start)
+
+
 def main():
     print("=== TulsaGays pipeline regression suite ===")
     test_classifier()
@@ -1567,6 +1771,11 @@ def main():
     test_topic_page_events()
     test_event_schema_end_dates()
     test_directory_schema_contacts()
+    test_w50_site_list_rules()
+    test_w50_site_scores()
+    test_truth_pass_hosts_and_shows()
+    test_listing_clocks_and_rendered_times()
+    test_deck_picks_are_on_the_list()
     # Defined below the __main__ guard until 2026-09-15, so main() never ran it.
     print("html entities in event names:")
     try:
