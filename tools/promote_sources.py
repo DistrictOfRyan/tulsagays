@@ -62,7 +62,30 @@ def _events_tab(url: str) -> str:
     return u
 
 
+def _permanently_retired(data, cand) -> bool:
+    """A retired entry flagged ``permanent`` is never re-promoted.
+
+    2026-12-12 (daily-lifeline): the retired bucket was never consulted here, so a
+    re-found candidate came straight back ("magic city books", "community hope ucc"
+    were live again after retirement). Ordinary "never produced" retirements may
+    still come back if re-found; ``permanent`` is for structurally wrong sources
+    (wrong city, repurposed spam domain, not a queer source, already covered elsewhere).
+    """
+    for e in data.get("retired", []):
+        if not e.get("permanent"):
+            continue
+        if cand.get("url") and e.get("url") and \
+                registry._norm_url(e["url"]) == registry._norm_url(cand["url"]):
+            return True
+        if cand.get("kw") and e.get("kw") and \
+                registry._norm_kw(e["kw"]) == registry._norm_kw(cand["kw"]):
+            return True
+    return False
+
+
 def _already_in_dynamic(data, cand) -> bool:
+    if _permanently_retired(data, cand):
+        return True
     t = cand["type"]
     if t == "fb_page":
         return any(registry._norm_url(e.get("url", "")) == registry._norm_url(cand["url"])
