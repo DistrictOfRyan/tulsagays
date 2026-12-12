@@ -13,6 +13,7 @@
   var pad = function (n) { return (n < 10 ? "0" : "") + n; };
   var now = new Date();
   var today = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  var plural = function (n) { return n + (n === 1 ? " event" : " events"); };
   var tiles = $$(".day-tab", days);
   var isos = tiles.map(function (t) { return t.getAttribute("data-d"); }).filter(Boolean);
   var agenda = document.getElementById("agenda");
@@ -58,6 +59,45 @@
   });
   if (!divider.parentNode) divider.hidden = true;
 
+  // On a phone the days already gone sit behind one button at the end of the list (round 6: on a Saturday they were
+  // 12,700px, 44 percent of the page). Every row stays in the page: the button says how many, one tap shows them all,
+  // and any filter, day tile, "On the list" link or deep link opens the group for good. Wider screens, a reader with
+  // JavaScript off, a week already over and a deep link all get every day in full.
+  var pastSecs = secs.filter(function (s) { return s.getAttribute("data-day") < today; });
+  var pastRows = pastSecs.reduce(function (n, s) { return n + $$(".event-card", s).length; }, 0);
+  var aheadDays = secs.length - pastSecs.length;
+  var phone = window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+  var deep = /[?&]event=|^#event-/.test(location.search + " " + location.hash) || /^#event-/.test(location.hash);
+  var pastBtn = null;
+  function openPast() {
+    if (!pastBtn) return;
+    agenda.classList.remove("past-closed");
+    pastBtn.setAttribute("aria-expanded", "true");
+  }
+  if (phone && phone.matches && pastRows && aheadDays && !deep && divider.parentNode) {
+    var first = new Date(pastSecs[0].getAttribute("data-day") + "T12:00:00");
+    var last = new Date(pastSecs[pastSecs.length - 1].getAttribute("data-day") + "T12:00:00");
+    var wk = function (d) { return d.toLocaleDateString("en-US", { weekday: "short" }); };
+    pastBtn = document.createElement("button");
+    pastBtn.type = "button";
+    pastBtn.className = "past-toggle";
+    pastBtn.setAttribute("aria-expanded", "false");
+    pastBtn.innerHTML = '<span class="pt-t">Earlier this week</span><span class="pt-c"></span>' +
+      '<svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 1.5l5 5 5-5"/></svg>';
+    $(".pt-c", pastBtn).textContent = plural(pastRows) + " \u00b7 " + (pastSecs.length > 1 ? wk(first) + " to " + wk(last) : wk(first));
+    divider.classList.add("has-toggle");
+    divider.appendChild(pastBtn);
+    agenda.classList.add("past-closed");
+    pastBtn.addEventListener("click", function () {
+      var open = pastBtn.getAttribute("aria-expanded") === "true";
+      agenda.classList.toggle("past-closed", open);
+      pastBtn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    // a phone turned sideways past 640px gets the full list, as every wider screen does
+    var wide = function () { if (!phone.matches) openPast(); };
+    if (phone.addEventListener) phone.addEventListener("change", wide); else if (phone.addListener) phone.addListener(wide);
+  }
+
   // a card added later by the community-submission injector carries none of the filter data
   var cards = $$(".agenda-day .event-card");
   cards.forEach(function (c) {
@@ -90,11 +130,11 @@
     tiles[j].click();
   });
 
-  var plural = function (n) { return n + (n === 1 ? " event" : " events"); };
 
   function filter() {
     var q = wq.value.trim().toLowerCase(), min = +wmin.value || 0;
     var narrow = !!(q || min || wType); // anything beyond the day
+    if (narrow || wDay) openPast(); // a filter shows its matches on every day, the days gone included
     var passRest = function (c) { // every filter but the day
       return +(c.getAttribute("data-s") || 0) >= min && (!wType || c.getAttribute("data-c") === wType) &&
         (!q || (c.getAttribute("data-q") || "").indexOf(q) >= 0);
@@ -198,6 +238,7 @@
     if (!c) return;
     ev.preventDefault();
     if (c.hidden || (c.closest(".agenda-day") || {}).hidden) clearAll();
+    if (c.closest(".agenda-day.past")) openPast();
     c.scrollIntoView({ block: "center" });
     c.classList.add("event-highlight");
     setTimeout(function () { c.classList.remove("event-highlight"); }, 2400);
@@ -210,6 +251,33 @@
     if (!t || days.scrollWidth <= days.clientWidth) return;
     var left = t.offsetLeft - days.offsetLeft;
     if (left + t.offsetWidth > days.clientWidth) days.scrollLeft = Math.max(0, left - 12);
+  })();
+
+  // the search hint, short enough for a phone (round 6: 'Search the' was all that showed at 390)
+  if (window.matchMedia && window.matchMedia("(max-width: 440px)").matches) wq.setAttribute("placeholder", "Search: drag, karaoke, a bar");
+
+  // a pick whose start was more than three hours ago says so, the event-of-the-week box's rule (round 6: at 9:30 PM the
+  // day's picks still offered a brunch and a matinee that had ended)
+  (function () {
+    var m = now.getHours() * 60 + now.getMinutes();
+    $$(".dpick[data-date]").forEach(function (p) {
+      var d = p.getAttribute("data-date"), st = p.getAttribute("data-start");
+      if (!(d < today || (d === today && st !== null && m > +st + 180))) return;
+      p.classList.add("over");
+      var tag = document.createElement("span");
+      tag.className = "over-tag"; tag.textContent = "Over";
+      var hd = $(".hd", p);
+      if (hd) hd.insertBefore(tag, $(".n", hd));
+    });
+  })();
+
+  // a build that is late on Monday leaves last week up: say so at the top, with the way to the archive
+  (function () {
+    var st = document.getElementById("stale"), end = st && st.getAttribute("data-end");
+    if (!st || !end || today <= end) return;
+    var hero = document.querySelector(".hero");
+    if (hero && hero.parentNode) hero.parentNode.insertBefore(st, hero);
+    st.hidden = false;
   })();
 
   // event of the week: strike the nights gone, mark tonight, let the date stub show the next night still to come,
@@ -281,20 +349,25 @@
     document.body.appendChild(bar);
     var past = false, inList = false;
     var paint = function () {
+      // read the places afresh: a jump (a deep link, "On the list", the past-days button) can carry the filters from
+      // below the screen to above it without ever crossing it, and an observer only reports a crossing (round 6)
+      var tr = tools.getBoundingClientRect(), ar = agenda.getBoundingClientRect();
+      past = tr.bottom < 0;
+      inList = ar.top < window.innerHeight && ar.bottom > 0;
       var t = wDay ? $('.day-tab[data-d="' + wDay + '"] .dn', days) : null;
       $(".wb-d", bar).textContent = t ? t.textContent : "This week";
       var m = (count.textContent.match(/(\d+)/) || [])[1] || "0";
       $(".wb-n", bar).innerHTML = "<b>" + m + "</b> of " + TOTAL + " events";
       bar.hidden = !(past && inList);
     };
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) { past = !e.isIntersecting && e.boundingClientRect.top < 0; });
-      paint();
-    }).observe(tools);
-    new IntersectionObserver(function (es) {
-      es.forEach(function (e) { inList = e.isIntersecting; });
-      paint();
-    }).observe(agenda);
+    new IntersectionObserver(paint).observe(tools);
+    new IntersectionObserver(paint).observe(agenda);
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () { ticking = false; paint(); });
+    }, { passive: true });
     // back up to the day tiles, clear of the sticky header (round 5: scrolling to the tools block cut the tiles off)
     $("button", bar).addEventListener("click", function () {
       var head = document.querySelector(".site-header"), hh = 0;

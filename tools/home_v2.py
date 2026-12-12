@@ -73,7 +73,8 @@ TYPES = {"drag": "Drag", "bar": "Bar nights", "party": "Dance parties", "music":
 _TYPE_RULES = [  # read against the event's own name and line
     ("women", r"lesbian|sapphic|queer women|women'?s night|girls'? night"),
     ("trans", r"\btrans(gender)?\b|non-?binary|gender (support|outreach|correction)"),
-    ("drag", r"\bdrag\b|dragnificent|\bqueens\b"),
+    # the Imperial Court system's nights are drag and pageant shows (round 6: ICAO's "The King's Gambit" sat under Other)
+    ("drag", r"\bdrag\b|dragnificent|\bqueens\b|imperial court|\bicao\b"),
     ("charity", r"fundrais|\bbenefit\b|toy drive|toys for tots|donat|charity|clothing drive"),
     ("comedy", r"comedy|comedian|stand.?up|improv\b"),
     ("community", r"support (group|circle)|\baa\b|recovery|clinic|therapy|meeting|meetup|prime timers|senior|scout|"
@@ -92,6 +93,21 @@ _TYPE_RULES = [  # read against the event's own name and line
     ("food", r"brunch|dinner|lunch|breakfast|tasting|comfort food"),
     ("holiday", r"christmas|holiday|santa|winterfest|\blights\b|yule|jingle|hanukkah|kwanzaa|new year"),
 ]
+# A title that is only an act's or a promotion's name says nothing a keyword can read, so its kind comes from a page
+# that says it (round 6: a comedian, an MMA card and a concert sat under Other). Each line names its source.
+_SOURCED_TYPES = [
+    ("comedy", r"\bjoey diaz\b"),  # pabsttheatergroup.com/events/detail/joey-diaz-2026: "stand-up comedy", same tour
+    ("fitness", r"^\s*xfn\s*\d+\b|xtreme fight night"),  # newson6.com: XFN is an "MMA and kickboxing promotion"
+]
+
+
+def _is_concert(e):
+    """A Songkick concert page or a performer the source types as a MusicGroup (Marc Ford @ VFW Post 577)."""
+    if re.search(r"songkick\.com/concerts/", " ".join([e.get("url") or ""] + list(e.get("source_urls") or [])), re.I):
+        return True
+    return any(isinstance(p, dict) and re.search(r"music", str(p.get("@type") or ""), re.I) for p in (e.get("performer") or []))
+
+
 _VENUE_TYPES = [  # then, when the name says nothing, a venue that only does one thing
     ("comedy", r"comedy club|loony bin"),
     ("bar", r"tulsa eagle|club majestic|yellow brick|1338 e 3rd|124 n boston"),
@@ -120,6 +136,8 @@ def event_type(e, line=""):
         if re.search(rx, venue):
             return pick(" ".join([own, (e.get("description") or "").lower()]))
     return (next((k for k, rx in _TYPE_RULES if re.search(rx, own)), None)
+            or next((k for k, rx in _SOURCED_TYPES if re.search(rx, own)), None)
+            or ("music" if _is_concert(e) else None)
             or next((k for k, rx in _VENUE_TYPES if re.search(rx, venue)), "other"))
 
 
@@ -222,6 +240,11 @@ def clean_desc(text, common=frozenset()):
         t = rx.sub(to, t)
     t = re.sub(r"\[\s*click here[^\]]*\]?|\bclick here\b[^.!?]*[.!?]?", "", t, flags=re.I)
     t = _brackets(t)  # a bracket left open or closed by itself
+    # OKEQ's calendar puts its cost field in front of the text: "Free The program is providing support ..." (round 6)
+    t = re.sub(r"^\s*(Free|By donation|Donations? welcome)\s+(?=[A-Z][a-z])", r"\1. ", t)
+    # a host's announcement wrapper around the fact: "We are thrilled to share the news that AFFIRM ... is now available"
+    t = re.sub(r"^\s*We(?: are|'re) (?:thrilled|excited|happy|pleased|proud) to (?:share|announce)(?: the news)? that\s+",
+               "", t, flags=re.I)
     t = re.sub(r"\s*It's an? \w+ thing(?:, (?:doors )?around [^,.]+)?(?:, over at (?:[^.]|\b(?:Jr|St|Dr|Ave|Mt|No|Blvd|Rd)\.)+)?(?<!\bJr)(?<!\bSt)(?<!\bDr)(?<!\bAve)(?<!\bMt)(?<!\bNo)\.", "", t)
     t = re.sub(r"([a-z]{4,})(This|The|Join|Come|We|Our|It|Tickets|Doors|Free|Bring|Please|All|Each|Every)\b", r"\1 \2", t)
     t = _uncamel(t)
@@ -487,7 +510,8 @@ def _performers(e):
     return out
 
 
-def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("description", "website_description"), strict=False):
+def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("source_description", "description", "website_description"),
+               strict=False):
     """One line: what the event is and why you'd go, from its own short description (then the longer site copy
     if the short one held nothing real). Template filler, scraped junk and a line that repeats the title are
     dropped sentence by sentence. Nothing usable means no line at all, never a stand-in."""
@@ -540,8 +564,34 @@ def row_title(e):
         grp = re.sub(r"(?:^|-)meetup(?:-|$)", "-", m.group(1)).replace("-", " ").strip().title() if m else ""
         if grp:
             n = f"{grp}: {n}"
-    from tools.site_list import month_fixed_title
-    return month_fixed_title(n, e.get("date"))
+    from tools.site_list import month_fixed_title, venue_in_title, title_note
+    n = month_fixed_title(n, e.get("date"), " ".join(str(e.get(f) or "") for f in ("source_description", "description")))
+    # 'Emo Orchestra @ Tulsa Theater' over 'Tulsa Theater', and 'UTulsa Alumni Exhibition closes Thursday' (round 6)
+    n = venue_in_title(n, e.get("venue") or e.get("location") or "") or n
+    return title_note(n)[0] or n
+
+
+def shown_title(e):
+    """The title exactly as the row shows it: the share text, the /e/ page and the slides use this one too (round 6:
+    the top pick shared as 'Drag Brunch : dec. 12th - Christmas queens' and the Eagle's nights in capitals)."""
+    return display_name(_off_tag(row_title(e))[1])
+
+
+def venue_line(ctx, e):
+    """The row's place line as plain text, the same words the row shows, 'Venue not posted, see the listing'
+    included, for the /e/ page (round 6: four share pages had no venue line and one read 'Restaurant (varies')."""
+    raw_v, glued = unglue_venue(ctx["clean_venue"](e.get("venue", "") or ""))
+    loc = ctx["clean_venue"](e.get("location", "") or "")
+    v = (f"{raw_v} \u00b7 {loc}" if raw_v else loc) if loc and loc.lower() not in raw_v.lower() else raw_v
+    addr = ctx["extract_address"](e.get("location", "") or "") or ctx["extract_address"](e.get("venue", "") or "") or glued
+    if addr and addr.lower() in v.lower():
+        addr = ""
+    host = (e.get("_host") or "").strip()
+    if v:
+        return ", ".join(x for x in (v, addr) if x) + (f". Hosted by {host}" if host else "")
+    if addr:
+        return addr
+    return f"Venue not posted. Hosted by {host}" if host else "Venue not posted, see the listing"
 
 
 def _titled(name, esc):
@@ -643,7 +693,7 @@ def unglue_venue(v):
 def share_text(ctx, e):
     """'Name | at Venue | Friday, December 11 | 9:30 PM', exactly as the old cards built it."""
     from datetime import datetime
-    parts = [e.get("name", "")]
+    parts = [shown_title(e)]
     v = ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or "")
     v = unglue_venue(v)[0]
     if v:
@@ -680,6 +730,28 @@ SHARE_ICON = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true
               '1h14a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/></svg>')
 
 
+# Words a reader types that the row's own text may not hold (round 6: "trans" found none of the Trans chip's three
+# rows, "drag" one of the Drag chip's two). Each type adds its label and these; a bar adds what people call it.
+_TYPE_WORDS = {"trans": "trans transgender nonbinary non-binary gender", "women": "women lesbian sapphic queer women",
+               "drag": "drag queens kings drag show", "bar": "bar bars", "party": "dance party dj",
+               "music": "music concert live music", "comedy": "comedy stand-up comedian", "fitness": "sports fitness",
+               "community": "community support group", "games": "games trivia karaoke bingo"}
+_VENUE_WORDS = [(r"yellow brick", "ybr"), (r"club majestic|124 n boston", "majestic club majestic"),
+                (r"tulsa eagle|1338 e 3rd", "tulsa eagle eagle"), (r"equality center|621 e 4th", "okeq equality center"),
+                (r"elote", "elote"), (r"\bdvl\b", "dvl")]
+
+
+def search_terms(e, typ, score, line, venue_bits):
+    """What a row answers to in the search box: what it shows, plus its type's label and words, its flamingo label,
+    its host and what people call its venue."""
+    place = " ".join(venue_bits).lower()
+    extra = [TYPES.get(typ, ""), _TYPE_WORDS.get(typ, ""), LABELS[max(1, min(5, int(score or 1)))],
+             (e.get("_host") or "")] + [w for rx, w in _VENUE_WORDS if re.search(rx, place + " " + (e.get("name") or "").lower())]
+    if score >= 4:
+        extra.append("lgbtq queer gay")
+    return " ".join([shown_title(e)] + list(venue_bits) + [line] + extra).lower()
+
+
 def _row(ctx, e, rank, is_eotw):
     esc = ctx["esc"]
     cid = ctx["card_id"](e)
@@ -708,10 +780,16 @@ def _row(ctx, e, rank, is_eotw):
     score = ctx["score"](e)
     # search reads what the row shows: the mapped venue name ("Tulsa Eagle"), not only the raw address the scraper
     # kept ("1338 E 3rd St"), which is why "eagle" found 5 of the 10 Eagle rows (2026-12-11 review)
-    q = " ".join([display_name(shown), raw_v, ctx["clean_venue"](loc), addr_txt, line]).lower()
+    q = search_terms(e, typ, score, line, [raw_v, ctx["clean_venue"](loc), addr_txt])
     share = share_text(ctx, e)
     adr_html = f'<span class="adr event-address">{addr}</span>' if addr else ""
     run = f'<span class="tag-run">{esc(e["_run"])}</span>' if e.get("_run") else ""
+    from tools.site_list import title_note
+    note = title_note(e.get("name") or "")[1]
+    if note and not e.get("_run"):  # 'closes Thursday' came off the title; the run tag says it when there is one
+        run += f'<span class="tag-run">{esc(note)}</span>'
+    if e.get("time_doors"):  # the start is the show; the doors time the source gives goes on a tag (round 6)
+        run += f'<span class="tag-run tag-doors">Doors {esc(e["time_doors"])}</span>'
     shows = [x for x in (e.get("shows") or []) if x]
     if len(shows) > 1:  # "Shows at 9:30 PM and 11:00 PM": the club posted two (round 5)
         run += f'<span class="tag-run tag-shows">Shows at {esc(", ".join(shows[:-1]))} and {esc(shows[-1])}</span>'
@@ -740,7 +818,7 @@ def _row(ctx, e, rank, is_eotw):
             + at
             + (f'<p class="ln event-description">{esc(line)}</p>' if line else "")
             + f'</div><div class="rt">{th}{flamingos(score)}'
-            f'<button class="share-btn sh" type="button" onclick="shareEvent(this)" data-title="{esc(name[:80])}" '
+            f'<button class="share-btn sh" type="button" onclick="shareEvent(this)" data-title="{esc(shown_title(e)[:80])}" '
             f'data-text="{esc(share)}" aria-label="Share {esc(display_name(shown)[:60])}" title="Share">{SHARE_ICON}</button></div></li>')
 
 
@@ -762,7 +840,13 @@ def render_week(ctx):
            '<div class="shead"><span class="snum">The week</span>'
            '<h2 class="h" id="week-h">The week in Tulsa, <em>day by day</em></h2>'
            f'<p class="kicker">All {total} events, {lgbtq} of them LGBTQ+ by name, venue or organizer (four flamingos and '
-           'up), today first. Pick a day, a type or a score: the filters stack.</p></div>']
+           'up). The days still ahead come first, and the filters stack.</p></div>']
+    # a build that is late on Monday leaves last week's list up: the page's script shows this once the week is over
+    # (round 6: at Mon 10:00 every day read as past and the kicker still said "today first")
+    sun = dates[DAYS[-1]]
+    out.append(f'<p class="stale-week" id="stale" data-end="{sun.isoformat()}" hidden role="status">This is last week\'s '
+               f'list, {dates[DAYS[0]].strftime("%B")} {dates[DAYS[0]].day} to {sun.strftime("%B")} {sun.day}. This week\'s list '
+               'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'
@@ -804,7 +888,11 @@ def render_week(ctx):
             continue
         iso = dates[d].isoformat()
         cards = []
-        for k, (e, p) in enumerate(picks):
+        # the picks read in time order, like the day's slide; the strongest keeps the Top pick tag wherever it falls
+        # (round 6: the slides drew the picks as a timeline and the page in strength order, so they disagreed)
+        order = sorted(range(len(picks)), key=lambda k: (ctx["minutes"](picks[k][0].get("time")), k))
+        for pos, k in enumerate(order):
+            e, p = picks[k]
             # the deck's own copy for this pick (voice-passed for the slide) when it is about the event, else the
             # event's own line; template copy never stands in for either
             # the event's own line, never the deck's voice copy: W50's top pick read "a cozy Christmas play with the
@@ -819,8 +907,11 @@ def render_week(ctx):
             # say why the top pick leads when it is not simply the highest score: the event of the week leads its night
             lead = "Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick"
             tag = f'<span class="tag">{lead}</span>' if k == 0 else ""
-            cards.append(f'<article class="dpick{" top" if k == 0 else ""}">{tag}'
-                         f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{k + 1:02d}</span></div>'
+            st = ctx["minutes"](e.get("time"))
+            # the page's script marks a pick "Over" three hours after its start, the event-of-the-week box's rule
+            cards.append(f'<article class="dpick{" top" if k == 0 else ""}" data-date="{e.get("date", "")}"'
+                         + (f' data-start="{st}"' if st < 9998 else "") + f'>{tag}'
+                         f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
                          f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
                          + (f'<div class="at">{v}</div>' if v else "")
                          + (f'<p>{esc(desc)}</p>' if desc else "")
@@ -865,7 +956,9 @@ def render_week(ctx):
         for b, span in BLOCKS:
             if b not in groups:
                 continue
-            lst = sorted(groups[b], key=lambda e: (ctx["minutes"](e.get("time")), rank[id(e)]))
+            # within a band, the four- and five-flamingo rows lead, then the rest, each in time order (round 6: today's
+            # first four rows were a gymnastics meet, a meditation, a wrestling tournament and a farm show)
+            lst = sorted(groups[b], key=lambda e: (0 if ctx["score"](e) >= 4 else 1, ctx["minutes"](e.get("time")), rank[id(e)]))
             span_html = f"<span>{span}</span>" if span else ""
             out.append(f'<div class="blk" data-blk="{b}"><div class="block-h">{b}{span_html}</div>'
                        '<ul class="evlist">'
@@ -877,7 +970,9 @@ def render_week(ctx):
     out.append("</div>")
     out.append(_notes(ctx))
     out.append('<p class="empty" id="wnone" hidden>Nothing matches. Try a shorter word, another type or a lower flamingo '
-               'score, or <button class="linkish" type="button" data-clear>clear all filters</button>.</p>')
+               'score, or <button class="linkish" type="button" data-clear>clear all filters</button>.'
+               + (' Some places had nothing dated this week, and some rows sit outside the count: see '
+                  '<a href="#notes">the notes under the list</a>.' if 'class="side-notes"' in out[-1] else "") + '</p>')
     out.append('<p class="note">Every listing links to the page it came from. The flamingos score how queer an event is, '
                'not how good it is (<a href="#score">how the score works</a>). Missing something? '
                '<a href="submit.html">Submit an event</a>.</p>')
@@ -958,6 +1053,12 @@ def _notes(ctx):
         out.append('<div class="side-note" id="elsewhere"><h3>Elsewhere in Oklahoma</h3><ul>'
                    + "".join(item(e, (e.get("venue") or e.get("location") or "").strip()) for e in far)
                    + "</ul></div>")
+    unplaced = sorted(notes.get("unplaced") or [], key=lambda e: e.get("date", ""))
+    if unplaced:
+        # round 6: Freedom Oklahoma's zine session sat under "Elsewhere in Oklahoma" though its page names no city
+        out.append('<div class="side-note" id="unplaced"><h3>Place not posted yet</h3><ul>'
+                   + "".join(item(e, ". ".join(x for x in ((e.get("_host") or "").strip(), (e.get("venue") or "").strip()) if x))
+                             for e in unplaced) + "</ul></div>")
     stand = sorted(notes.get("standing") or [], key=lambda ew: ew[0].get("date", ""))
     if stand:
         out.append('<div class="side-note" id="standing"><h3>Standing deals and members\' meetings</h3><ul>'
@@ -966,7 +1067,7 @@ def _notes(ctx):
     if quiet:
         out.append('<div class="side-note" id="quiet"><h3>Nothing posted this week</h3><ul>'
                    + "".join(f'<li>{esc(q)}</li>' for q in quiet) + "</ul></div>")
-    return ('<div class="side-notes"><p class="sn-k">Not in the count above</p>' + "".join(out) + "</div>") if out else ""
+    return ('<div class="side-notes" id="notes"><p class="sn-k">Not in the count above</p>' + "".join(out) + "</div>") if out else ""
 
 
 def deck_digest(root, week_key):
@@ -989,7 +1090,9 @@ def render_gallery(ctx):
               f"tools/week_deck.py redraws them")
         return ""
     n = len(pngs)
-    names = (["Cover", "Spotlight"] if n == 10 else ["Cover"]) + DAYS + ["The week ahead"]
+    # the last slide asks for events by DM (content/image_maker.make_closing_slide); round 6 found it labeled
+    # "The week ahead"
+    names = (["Cover", "Spotlight"] if n == 10 else ["Cover"]) + DAYS + ["Send us an event"]
     if len(names) != n:
         names = [f"Slide {i + 1}" for i in range(n)]
     cards = []

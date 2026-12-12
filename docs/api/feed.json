@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 235,
-  "event_count": 134,
+  "event_count": 137,
   "events_source": "data/events/2026-W50_rendered.json",
   "events": [
     {
@@ -18,7 +18,7 @@
       "date": "2026-12-07",
       "time": "7:00 PM",
       "venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK",
-      "url": "https://www.facebook.com/groups/4177858394"
+      "url": "https://okeq.org/event-calendar/"
     },
     {
       "name": "Monday Movie Night",
@@ -82,13 +82,6 @@
       "time": "6:45 PM",
       "venue": "Cain's Ballroom",
       "url": "https://www.cainsballroom.com/event/modest-mouse/cains-ballroom/tulsa--oklahoma/"
-    },
-    {
-      "name": "Yuletide Market",
-      "date": "2026-12-07",
-      "time": "",
-      "venue": "Tulsa Farmers' Market",
-      "url": "https://www.tulsafarmersmarket.org/upcoming-events/upcoming-events/yuletide-market"
     },
     {
       "name": "UTulsa Alumni Exhibition closes Thursday",
@@ -200,10 +193,17 @@
       "date": "2026-12-09",
       "time": "7:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.facebook.com/OklahomansforEquality/events"
+      "url": "https://okeq.org/event-calendar/"
     },
     {
       "name": "Non-binary Support Group",
+      "date": "2026-12-09",
+      "time": "7:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "url": "https://okeq.org/event-calendar/"
+    },
+    {
+      "name": "Transgender Women's Support Group",
       "date": "2026-12-09",
       "time": "7:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
@@ -233,7 +233,7 @@
     {
       "name": "They Have Five Dreams",
       "date": "2026-12-09",
-      "time": "7:00 PM",
+      "time": "7:30 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://okeq.org/event-calendar/"
     },
@@ -297,7 +297,7 @@
       "name": "Green Country Bears Monthly Meetup",
       "date": "2026-12-10",
       "time": "7:00 PM",
-      "venue": "Restaurant (varies, check website)",
+      "venue": "A local restaurant (see the club's calendar)",
       "url": "https://greencountrybears.com/"
     },
     {
@@ -326,7 +326,7 @@
       "date": "2026-12-10",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.facebook.com/OklahomansforEquality/events"
+      "url": "https://okeq.org/event-calendar/"
     },
     {
       "name": "Council Oak Men's Chorale: Comfort & Joy",
@@ -427,17 +427,17 @@
       "url": "https://www.facebook.com/events/1017510564053487/"
     },
     {
+      "name": "EBA Exchange",
+      "date": "2026-12-11",
+      "time": "9:00 AM",
+      "venue": "",
+      "url": "https://okeq.org/event-calendar/"
+    },
+    {
       "name": "Free Drop-In Therapy Sessions",
       "date": "2026-12-11",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
-    },
-    {
-      "name": "EBA Exchange",
-      "date": "2026-12-11",
-      "time": "9:30 AM",
-      "venue": "",
       "url": "https://okeq.org/event-calendar/"
     },
     {
@@ -459,7 +459,7 @@
       "date": "2026-12-11",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.facebook.com/OklahomansforEquality/events"
+      "url": "https://okeq.org/event-calendar/"
     },
     {
       "name": "Positively Grateful",
@@ -488,6 +488,13 @@
       "time": "8:00 PM",
       "venue": "Elote Cafe & Catering",
       "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-xhbfy-lzbjd-9l27b"
+    },
+    {
+      "name": "Signature Symphony: Christmas in Tulsa",
+      "date": "2026-12-11",
+      "time": "7:30 PM",
+      "venue": "VanTrease PACE (Tulsa Community College)",
+      "url": "https://www.signaturesymphony.org/event/christmas-in-tulsa/"
     },
     {
       "name": "Marc Ford @ VFW Post 577",
@@ -663,6 +670,13 @@
       "time": "8:00 PM",
       "venue": "Elote Cafe & Catering",
       "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-xhbfy-lzbjd-9l27b"
+    },
+    {
+      "name": "Signature Symphony: Christmas in Tulsa",
+      "date": "2026-12-12",
+      "time": "7:30 PM",
+      "venue": "VanTrease PACE (Tulsa Community College)",
+      "url": "https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/"
     },
     {
       "name": "Second Saturday Half Day Practice",
@@ -868,11 +882,18 @@
       "url": "https://www.facebook.com/events/2623233871448174/"
     },
     {
-      "name": "All Souls Unitarian Sunday Services",
+      "name": "All Souls: The Point Humanist Service",
       "date": "2026-12-13",
-      "time": "10:00 AM - 11:15 AM",
+      "time": "9:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
-      "url": "https://allsoulschurch.org"
+      "url": "https://allsoulschurch.org/visiting"
+    },
+    {
+      "name": "All Souls Unitarian Sunday Service",
+      "date": "2026-12-13",
+      "time": "11:00 AM",
+      "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+      "url": "https://allsoulschurch.org/visiting"
     },
     {
       "name": "Rose Rock Theatre Co presents It's a Wonderful Life",

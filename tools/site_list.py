@@ -171,6 +171,29 @@ def _all_words(name) -> set:
     return {w for w in re.findall(r"[a-z0-9]+", (name or "").lower()) if len(w) >= 2 and w not in _GLUE}
 
 
+# Words that name WHO a gathering is for. Two titles that differ by one of these are two events, not one spelled
+# two ways: OKEQ's calendar lists "Transgender Men's Support Group (Private Group)" and "Transgender Women's Support
+# Group" on the same Wednesday at the same hour, and both the scrape's 0.85 name ratio (scraper/runner._are_similar)
+# and this module's same_event (a shared distinctive word, the same room) folded the women's group into the men's,
+# so it vanished from the week (2026-12-12 review, round 6).
+_AUDIENCE_PAIRS = [
+    ("men", "women"), ("man", "woman"), ("male", "female"), ("boys", "girls"), ("boy", "girl"),
+    ("gay", "lesbian"), ("youth", "adult"), ("youth", "adults"), ("teen", "adult"), ("teens", "adults"),
+    ("junior", "senior"), ("juniors", "seniors"), ("kids", "adults"),
+]
+
+
+def _audience_words(n) -> set:
+    return set(re.findall(r"[a-z]+", re.sub(r"[\u2019']s\b", "", (n or "").lower())))
+
+
+def opposed_audience(name_a, name_b) -> bool:
+    """True when one title names one audience and the other its opposite ('Men's' vs 'Women's')."""
+    wa, wb = _audience_words(name_a), _audience_words(name_b)
+    return any((x in wa and y in wb and y not in wa and x not in wb) or (y in wa and x in wb and x not in wa and y not in wb)
+               for x, y in _AUDIENCE_PAIRS)
+
+
 def same_event(a, b, clean_venue, parse_minutes, common=frozenset()) -> bool:
     """Two rows on the same date that are one event: the W50 pairs, and nothing else.
 
@@ -182,6 +205,8 @@ def same_event(a, b, clean_venue, parse_minutes, common=frozenset()) -> bool:
     * a vague untimed listing whose title is just its venue ("Philbrook Festival (Holiday Lights)") and a timed row
       at that venue.
     Two timed rows more than an hour apart are never one event."""
+    if opposed_audience(a.get("name"), b.get("name")):
+        return False
     ta, tb = _start(a, parse_minutes), _start(b, parse_minutes)
     if ta is not None and tb is not None and abs(ta - tb) > 60:
         return False
@@ -444,6 +469,10 @@ STOCK = (
     "bring your person", "hug you back", "got away from you", "holding it down", "people-watch", "easy win",
     "not every good night", "you won't regret", "thank yourself", "that is the whole assignment",
     "take up space", "let the room come to you", "the only ticket this town",
+    # round 6: copy no source wrote ("Chill vibes, good food, friendly crowd", "carols, candlelight warmth",
+    # "Last chance to hear Council Oak sing the season home", "room for every question and every doubt")
+    "chill vibes", "candlelight warmth", "sing the season home", "feels like home", "every question and every doubt",
+    "last chance to",
 )
 _YOU = re.compile(r"\b(?:you|your|yours|yourself|y'all|ya)\b", re.I)
 # an organizer writes as "we" ("Join us for a magical Holiday Market where you'll find..."); the model is told never to
@@ -520,9 +549,14 @@ def best_link(e) -> str:
     """The most useful of a row's links: a public detail page before a calendar index, a login wall or a bare
     profile. Ties keep the scraper's order (source_urls first, then url)."""
     cands = [u for u in list(e.get("source_urls") or []) + [e.get("url") or ""] if u]
-    if not cands:
+    # a link its own site answers 404 or 410 to is the last resort, after the calendar page the row was read from
+    # (data/link_status.json, written by tools/link_check.py at build time; round 6)
+    live = [u for u in cands if not is_dead(u)]
+    if not live and e.get("listing_page") and not is_dead(e["listing_page"]):
+        live = [e["listing_page"]]
+    if not live:
         return ""
-    return min(enumerate(cands), key=lambda iu: (link_rank(iu[1]), iu[0]))[1]
+    return min(enumerate(live), key=lambda iu: (link_rank(iu[1]), iu[0]))[1]
 
 
 # Venue names a reader can act on (round 5): "Restaurant (varies" lost its closing bracket to a comma split,
@@ -589,15 +623,21 @@ _MONTHS = ["january", "february", "march", "april", "may", "june", "july", "augu
            "november", "december"]
 
 
-def month_fixed_title(name, iso) -> str:
+def month_fixed_title(name, iso, text="") -> str:
     """'Tulsa Book Club: November Meeting' on Dec 13 -> 'Tulsa Book Club: December meeting'. Only a '<Month>
-    meeting' whose month is not the event's own month changes; everything else is returned as is."""
+    meeting' whose month is not the event's own month changes; everything else is returned as is.
+
+    The source's month stays when the row's own words name it (`text`, its description): the book club's Dec 13
+    meeting "discuss[es] our November book", so "December Meeting" over that line contradicted it and the share page
+    still said "November Meeting" (round 6). The source's title is the one to keep."""
     try:
         mon = datetime.strptime(iso or "", "%Y-%m-%d").month
     except ValueError:
         return name or ""
     m = re.search(r"\b(" + "|".join(_MONTHS) + r")\s+(meeting|meetup)\b", name or "", re.I)
     if not m or _MONTHS.index(m.group(1).lower()) + 1 == mon:
+        return name or ""
+    if re.search(r"\b" + m.group(1) + r"\b", text or "", re.I):
         return name or ""
     return (name[:m.start()] + _MONTHS[mon - 1].capitalize() + " " + m.group(2).lower() + name[m.end():]).strip()
 
@@ -642,7 +682,9 @@ def fold_showtimes(rows, clean_venue, parse_minutes):
 QUEER_BARS = [("Yellow Brick Road", r"yellow brick|\bybr\b|2630 e\.? 15th"),
               ("Club Majestic", r"club majestic|majestic tulsa|124 n\.? boston"),
               ("Tulsa Eagle", r"tulsa eagle|133[08] e\.? 3rd"),
-              ("Pump Bar", r"pump bar|602 s(?:outh|\.)? lewis")]
+              ("Pump Bar", r"pump bar|602 s(?:outh|\.)? lewis"),
+              # named in the flamingo key's four-flamingo rule, so a week without it is said too (round 6)
+              ("DVL Club & Lounge", r"\bdvl\b")]
 
 
 def quiet_bars(rows) -> list:
@@ -673,3 +715,93 @@ def showtimes(text) -> list:
         mm = rest[:2] if rest else "00"
         out.append(f"{int(re.sub(r'[ap]m', '', hh))}:{mm} {'AM' if t.endswith('am') else 'PM'}")
     return out
+
+
+# ── round 6 (2026-12-12 review) ──────────────────────────────────────────────
+
+_T = r"(\d{1,2})(?::(\d{2}))?\s*(?:([ap])\.?\s*m\.?)?"
+_DOORS = re.compile(r"\bdoors?\s+(?:open\s+)?(?:at\s+)?" + _T + r"[^.!?]{0,40}?\bshow(?:\s+(?:starts?|begins?|time))?\s+"
+                    r"(?:at\s+|is\s+at\s+)?" + _T, re.I)
+
+
+def doors_fix(e, parse_minutes):
+    """('7:30 PM', '7:00 PM') when a row lists its doors time as its start and its own source says when the show
+    begins, else ('', ''). OKEQ's calendar gives They Have Five Dreams 7:00 pm, and its entry says "Doors open at 7
+    and show at 7:30" (round 6: the page listed 7 PM). The row's start becomes the show; the doors time goes on a
+    tag. Read from the source's own words (source_description) before our copy of them."""
+    t = (e.get("time") or "").strip()
+    if not has_clock(t) or re.search(r"\d\s*(?:-|\u2013|to)\s*\d", t):
+        return "", ""
+    start = parse_minutes(t)
+    if start is None or start >= 9998:
+        return "", ""
+    for f in ("source_description", "description", "website_description"):
+        m = _DOORS.search(e.get(f) or "")
+        if not m:
+            continue
+        ap = (m.group(3) or m.group(6) or ("p" if start >= 720 else "a")).lower()
+        doors = _mins(m.group(1), m.group(2), m.group(3) or ap)
+        show = _mins(m.group(4), m.group(5), m.group(6) or ap)
+        if doors == start and 0 < show - doors <= 180:
+            return _fmt(show), _fmt(doors)
+    return "", ""
+
+
+def venue_in_title(name, venue) -> str:
+    """'Emo Orchestra @ Tulsa Theater' over the venue 'Tulsa Theater' -> 'Emo Orchestra'. A listings site (Songkick)
+    writes the venue into the title, and the row already says it on the next line (round 6: six rows). Only a tail
+    that names the row's own venue is cut; '' when nothing changes."""
+    m = re.match(r"^(.{3,}?)\s+@\s+(.+)$", name or "")
+    if not m:
+        return ""
+    tail, place = venue_key(m.group(2)), venue_key(venue)
+    if tail and place and (tail == place or tail in place or place in tail):
+        return m.group(1).strip()
+    return ""
+
+
+_TITLE_NOTE = re.compile(r"^(.{6,}?)\s+(closes|closing|ends|opens)\s+(monday|tuesday|wednesday|thursday|friday|saturday|"
+                         r"sunday|today|tonight|tomorrow)$", re.I)
+
+
+def title_note(name) -> tuple:
+    """('UTulsa Alumni Exhibition', 'Closes Thursday') for a calendar title that carries a news line ('UTulsa Alumni
+    Exhibition closes Thursday', round 6: a detail used as a title). ('', '') when the title is only a title."""
+    m = _TITLE_NOTE.match((name or "").strip())
+    if not m:
+        return "", ""
+    return m.group(1).strip(), f"{m.group(2).capitalize()} {m.group(3).capitalize()}"
+
+
+# A build-time link check (tools/link_check.py) writes data/link_status.json: {url: {"status": 404, "checked": ...}}.
+# A link the source page itself answers 404 or 410 to is never the row's link while another one is left (round 6:
+# Prime Timers and Yuletide Market linked 404 pages, three Cain's Ballroom rows 410s). Any other answer, a 403 from
+# a bot wall included, says nothing about the page and leaves the link alone.
+_LINK_STATUS = None
+DEAD = (404, 410)
+
+
+def link_status(path=None) -> dict:
+    global _LINK_STATUS
+    if path is not None or _LINK_STATUS is None:
+        import json, os
+        p = path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "link_status.json")
+        try:
+            _LINK_STATUS = json.load(open(p, encoding="utf-8"))
+        except Exception:
+            _LINK_STATUS = {}
+    return _LINK_STATUS
+
+
+def is_dead(u, status=None) -> bool:
+    st = (status if status is not None else link_status()).get(u or "") or {}
+    return st.get("status") in DEAD
+
+
+_UNPLACED = re.compile(r"^\s*location\s+(?:emailed|sent|shared|not posted|to be announced|tba)\b", re.I)
+
+
+def unplaced(e) -> bool:
+    """True for a row whose source has not posted its place yet ("Location emailed after registration (earlier
+    sessions met in Oklahoma City)"). It is not an event in Tulsa this week and not one elsewhere either (round 6)."""
+    return bool(_UNPLACED.match(e.get("venue") or ""))

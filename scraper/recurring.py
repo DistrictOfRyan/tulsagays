@@ -60,14 +60,13 @@ RECURRING = [
         # Hill Presbyterian?", answered "Yes! Every Thursday!". Also sent to us by Skye
         # Arnold on 2026-08-12 and by @t.o.poetic in August (tip029). Their flyer says to
         # text 918-405-7399 before a first visit.
-        "description": ("A queer Bible study and support group at College Hill Presbyterian that reads "
-                        "scripture from a progressive point of view, with room for every question and "
-                        "every doubt. No church membership needed."),
+        # Round 6: "with room for every question and every doubt" and "No church membership needed" were our
+        # words, not the group's; the copy keeps what the organizer and the flyer say.
+        "description": ("A queer study and support group that meets Thursdays at College Hill Presbyterian. "
+                        "The organizer's flyer asks first-timers to text 918-405-7399 before a first visit."),
         "website_description": ("Rainbow Reconstruction is a queer study and support group at College Hill "
-                                "Presbyterian that reads the Bible from a progressive point of view, with "
-                                "room for every question and every doubt. No church membership needed. "
-                                "Thursdays 7 to 8:30 PM at 712 S Columbia Ave. Text 918-405-7399 before "
-                                "your first visit to confirm it's on."),
+                                "Presbyterian, Thursdays 7 to 8:30 PM at 712 S Columbia Ave. The organizer's "
+                                "flyer asks first-timers to text 918-405-7399 before a first visit."),
     },
     # aaoklahoma.org/meetings/lambda-unity/ (read 2026-12-11): "Tuesday 7:00 PM - 8:00 PM CST ... Closed ... LGBTQ
     # ... Online ... Zoom Meeting Only", and the group's other meeting "Saturday 5:00 pm". This rule said Wednesday,
@@ -224,14 +223,29 @@ RECURRING = [
         "url": "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808",
         "priority": 1,
     },
+    # allsoulschurch.org/visiting (read 2026-12-12): "All Souls offers two services every Sunday ... 9:00AM The Point
+    # Humanist Service in Emerson Hall ... 11:00AM Sunday Service in the All Souls Sanctuary". This rule said one row
+    # at "10:00 AM and 11:15 AM", so on Dec 13 the page sent readers to the church at 10, the hour of the members'
+    # bylaws vote (allsoulschurch.org/congregationalmeetingdec: "Sunday, December 13, 2026 ... 10-11 AM") (round 6).
     {
-        "name": "All Souls Unitarian Sunday Services",
+        "name": "All Souls: The Point Humanist Service",
         "day": "Sunday",
         "freq": "weekly",
-        "time": "10:00 AM and 11:15 AM",
+        "time": "9:00 AM",
         "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
-        "url": "https://allsoulschurch.org",
+        "url": "https://allsoulschurch.org/visiting",
         "priority": 2,
+        "description": "The Point, All Souls' humanist service, in Emerson Hall. ASL interpretation is provided.",
+    },
+    {
+        "name": "All Souls Unitarian Sunday Service",
+        "day": "Sunday",
+        "freq": "weekly",
+        "time": "11:00 AM",
+        "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+        "url": "https://allsoulschurch.org/visiting",
+        "priority": 2,
+        "description": "All Souls' 11:00 Sunday service in the sanctuary.",
     },
     # 1st occurrence of the month
     {
@@ -282,7 +296,8 @@ RECURRING = [
         "freq": "2nd",
         "time": "7:00 PM",
         "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-        "url": "https://okeq.org",
+        # the group's own site, which OKEQ's calendar links for the Dec 8 meeting (round 6)
+        "url": "http://www.tulsaareaprimetimers.com/",
         "priority": 2,
     },
     {

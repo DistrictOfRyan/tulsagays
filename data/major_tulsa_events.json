@@ -477,8 +477,8 @@
     "date": "2026-11-24",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
@@ -501,7 +501,7 @@
     "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
     "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
     "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
-    "url": "https://philbrook.org/visit/fundraising/festival/",
+    "url": "https://www.philbrook.org/festival",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Thanksgiving week -> early Jan, select nights). Re-verify the night list on philbrook.org. | built 2026-06-05 via build_major_events.py"
   },
@@ -510,8 +510,8 @@
     "date": "2026-12-01",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
@@ -534,7 +534,7 @@
     "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
     "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
     "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
-    "url": "https://philbrook.org/visit/fundraising/festival/",
+    "url": "https://www.philbrook.org/festival",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Thanksgiving week -> early Jan, select nights). Re-verify the night list on philbrook.org. | built 2026-06-05 via build_major_events.py"
   },
@@ -543,8 +543,8 @@
     "date": "2026-12-08",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
@@ -567,7 +567,7 @@
     "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
     "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
     "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
-    "url": "https://philbrook.org/visit/fundraising/festival/",
+    "url": "https://www.philbrook.org/festival",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Thanksgiving week -> early Jan, select nights). Re-verify the night list on philbrook.org. | built 2026-06-05 via build_major_events.py"
   },
@@ -576,8 +576,8 @@
     "date": "2026-12-15",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
@@ -600,7 +600,7 @@
     "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
     "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
     "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
-    "url": "https://philbrook.org/visit/fundraising/festival/",
+    "url": "https://www.philbrook.org/festival",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Thanksgiving week -> early Jan, select nights). Re-verify the night list on philbrook.org. | built 2026-06-05 via build_major_events.py"
   },
@@ -609,8 +609,8 @@
     "date": "2026-12-22",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
@@ -633,7 +633,7 @@
     "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
     "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
     "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
-    "url": "https://philbrook.org/visit/fundraising/festival/",
+    "url": "https://www.philbrook.org/festival",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Thanksgiving week -> early Jan, select nights). Re-verify the night list on philbrook.org. | built 2026-06-05 via build_major_events.py"
   },
@@ -642,10 +642,34 @@
     "date": "2026-12-29",
     "time": "5:30 PM - 11:30 PM",
     "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-    "description": "Millions of synchronized lights, train rides, and cocoa light up 110 acres in Broken Arrow, free every night.",
-    "website_description": "Rhema Christmas Lights blankets 110 acres in Broken Arrow with millions of synchronized LED lights set to music, plus train rides and holiday treats, free every night from late November through New Year's Day. A jaw-dropping, kid-pleasing holiday must.",
+    "description": "Countless LED lights across Rhema's 110-acre campus in Broken Arrow, with a synchronized musical display, Rhema Express train rides and hot chocolate. Admission is free.",
+    "website_description": "Rhema Christmas Lights fills the 110-acre Rhema campus in Broken Arrow with countless LED lights, a 50-figure nativity scene and a synchronized musical display of trees and dancing snowflakes. It runs nightly 5:30 to 11:30 PM through January 1, and admission is free.",
     "url": "https://www.rhemalights.org/",
     "priority": 3,
     "source_note": "ESTIMATED: Dates ESTIMATED (Tue before Thanksgiving -> Jan 1). Re-verify on rhemalights.org. | built 2026-06-05 via build_major_events.py"
+  },
+  {
+    "name": "Signature Symphony: Christmas in Tulsa",
+    "date": "2026-12-11",
+    "time": "7:30 PM",
+    "venue": "VanTrease PACE (Tulsa Community College)",
+    "description": "Night one of Signature Symphony at TCC's annual holiday concert, with cherished carols and a sing-along. Tickets are $29 to $65. With the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor, the 2026 Tulsa Sings winner.",
+    "website_description": "Night one of Signature Symphony at TCC's annual holiday concert, with cherished carols and a sing-along. Tickets are $29 to $65. With the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor, the 2026 Tulsa Sings winner.",
+    "url": "https://www.signaturesymphony.org/event/christmas-in-tulsa/",
+    "evidence_url": "https://www.signaturesymphony.org/event/christmas-in-tulsa/",
+    "priority": 2,
+    "source_note": "Added 2026-12-12 (round 6 review: missing). Read from the symphony's own event page (https://www.signaturesymphony.org/event/christmas-in-tulsa/): 'December 11, 2026 at 7:30 p.m.', $29-$65, featuring the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor. TCC's calendar (calendar.tulsacc.edu/live/json/events, id 23203) lists it at VanTrease PACE, 7:30 p.m."
+  },
+  {
+    "name": "Signature Symphony: Christmas in Tulsa",
+    "date": "2026-12-12",
+    "time": "7:30 PM",
+    "venue": "VanTrease PACE (Tulsa Community College)",
+    "description": "Night two of Signature Symphony at TCC's annual holiday concert, with cherished carols and a sing-along. Tickets are $29 to $65. With the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor, the 2026 Tulsa Sings winner.",
+    "website_description": "Night two of Signature Symphony at TCC's annual holiday concert, with cherished carols and a sing-along. Tickets are $29 to $65. With the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor, the 2026 Tulsa Sings winner.",
+    "url": "https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/",
+    "evidence_url": "https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/",
+    "priority": 2,
+    "source_note": "Added 2026-12-12 (round 6 review: missing). Read from the symphony's own event page (https://www.signaturesymphony.org/event/christmas-in-tulsa-night-two/): 'December 12, 2026 at 7:30 p.m.', $29-$65, featuring the Tulsa Opera Signature Chorale, Tulsa Youth Opera and Natalie Grace Taylor. TCC's calendar (calendar.tulsacc.edu/live/json/events, id 23203) lists it at VanTrease PACE, 7:30 p.m."
   }
 ]

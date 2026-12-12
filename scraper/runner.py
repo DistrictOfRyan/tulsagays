@@ -227,6 +227,14 @@ def clean_html_artifacts(events: List[Dict]) -> List[Dict]:
     return events
 
 
+def _opposed_audience(name_a: str, name_b: str) -> bool:
+    """'Transgender Men's Support Group' and 'Transgender Women's Support Group' are two events, not one title
+    spelled two ways (round 6: the 0.85 name ratio merged the women's group into the men's). The rule and its word
+    pairs live in tools/site_list.opposed_audience, which the homepage's own same-event merge also asks."""
+    from tools.site_list import opposed_audience
+    return opposed_audience(name_a, name_b)
+
+
 def _are_similar(name_a: str, name_b: str) -> bool:
     a = _normalize(name_a)
     b = _normalize(name_b)
@@ -234,6 +242,8 @@ def _are_similar(name_a: str, name_b: str) -> bool:
         return False
     if a == b:
         return True
+    if _opposed_audience(name_a, name_b):
+        return False
     return SequenceMatcher(None, a, b).ratio() >= SIMILARITY_THRESHOLD
 
 

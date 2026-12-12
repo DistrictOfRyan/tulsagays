@@ -34,6 +34,18 @@ events = raw if isinstance(raw, list) else raw.get('events', [])
 # against it, so a row the truth pass hid on purpose (hide_from_site) never comes back.
 _all_rows_raw = list(events)
 
+# Every link a row can show is checked once a day (tools/link_check.py): tools/site_list.best_link then never picks a
+# link its own site answers 404 or 410 to while the row has another (round 6: a pick card linked a 404).
+# TG_LINK_CHECK=0 skips the network and uses the answers already saved in data/link_status.json.
+try:
+    import tools.link_check as _lc
+    import tools.site_list as _sl_lc
+    _lc_status = _lc.check([_u for _e in events if isinstance(_e, dict) for _u in _lc.row_links(_e)])
+    _sl_lc.link_status(_lc.STATUS_PATH)
+    print(f"[link_check] {sum(1 for _v in _lc_status.values() if _v.get('status') in (404, 410))} dead link(s) on file")
+except Exception as _lc_err:
+    print(f"[link_check] skipped: {_lc_err}")
+
 # Scraper artifacts and non-events — filter these out before display
 _GARBAGE_NAMES = {
     '(map)', 'stay connected!', 'our partners', 'event application',
@@ -605,7 +617,10 @@ try:
     from scraper.runner import _outside_tulsa_metro as _out_metro
 except Exception:
     _out_metro = lambda _e: False
-site_notes = {'off': [], 'elsewhere': [], 'excluded': [], 'standing': [], 'yielded': []}
+site_notes = {'off': [], 'elsewhere': [], 'unplaced': [], 'excluded': [], 'standing': [], 'yielded': []}
+# who puts on a row whose place is not posted, when the source is the organizer's own feed (round 6: the Allies Zine
+# note named a city its page never gives; the honest line is the organizer and what its page says)
+_SOURCE_ORG = {'freedom_oklahoma': 'Freedom Oklahoma', 'okeq': 'Oklahomans for Equality', 'okeq_calendar': 'Oklahomans for Equality'}
 for _d in DAYS:
     _keep = []
     for _e in events_by_day[_d]:
@@ -616,6 +631,11 @@ for _d in DAYS:
         elif _stand:
             # standing deals and members' own meetings: on the page in a note, never counted (round 5)
             site_notes['standing'].append((_e, _stand))
+        elif _sl.unplaced(_e):
+            # "Location emailed after registration": no place to list and no city to call it elsewhere
+            if not _e.get('_host') and _SOURCE_ORG.get(_e.get('source')):
+                _e['_host'] = _SOURCE_ORG[_e['source']]
+            site_notes['unplaced'].append(_e)
         elif _out_metro(_e):
             site_notes['elsewhere'].append(_e)
         else:
@@ -682,6 +702,16 @@ for _d in DAYS:
         if _hf:
             print(f"[site_list] hours: {str(_e.get('name',''))[:40]} {_e.get('date','')[5:]} {_e.get('time')} -> {_hf}")
             _e['time'] = _hf
+
+# 4e. A doors time listed as the start takes the show time the source gives, and keeps the doors time on a tag
+#     (round 6: OKEQ's They Have Five Dreams entry says "Doors open at 7 and show at 7:30"; the page listed 7 PM).
+for _d in DAYS:
+    for _e in events_by_day[_d]:
+        _show, _doors = _sl.doors_fix(_e, _parse_minutes)
+        if _show:
+            print(f"[site_list] doors: {str(_e.get('name',''))[:40]} {_e.get('date','')[5:]} {_e.get('time')} -> show {_show}")
+            _e['time_doors'] = _doors
+            _e['time'] = _show
 
 # 5. One card for a multi-day general-interest run (Farm Show, three days).
 _runs_removed = _sl.collapse_runs(events_by_day, DAYS, day_dates, today, _flamingo_score)
@@ -1204,6 +1234,7 @@ try:
         for _e, _w in ([(_x, _y) for _x, _y in site_notes['excluded']]
                        + [(_x, 'called off: ' + str(_x.get('_off'))) for _x in site_notes['off']]
                        + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]
+                       + [(_x, 'place not posted yet') for _x in site_notes['unplaced']]
                        + [(_x, _y) for _x, _y in site_notes['standing']]
                        + [(_x, "the venue's own post for that night names " + str(_y.get('name', '')))
                           for _x, _y in site_notes['yielded']]):
@@ -1328,7 +1359,7 @@ for _ev in all_flat:
     _obj = {
         "@type": "Event",
         "@id": _event_page,
-        "name": _ev.get('name', '')[:110],
+        "name": (_hv2.shown_title(_ev) if _hv2_ctx is not None else _ev.get('name', ''))[:110],
         "startDate": _iso_start(_d, _ev.get('time', '')),
         "eventStatus": ("https://schema.org/EventPostponed" if re.match(r"^\W*postponed\b", _ev.get('name', ''), re.I)
                         else "https://schema.org/EventCancelled" if re.match(r"^\W*cancell?ed\b", _ev.get('name', ''), re.I)
@@ -1412,6 +1443,12 @@ def _render_event_page(p):
         _sc = max(1, min(5, int(_flamingo_score(_pev) or 1)))
         _eyebrow = f"Tulsa Gays &middot; {_sc} of 5 flamingos: {_hv2.LABELS[_sc]}"
         p = dict(p, desc=(_hv2_ctx.get('lines') or {}).get(id(_pev), '') or '', url=_sl.best_link(_pev) or p.get('url'))
+        # the title and the place as the row shows them (round 6: the share page was headed 'November Meeting' and
+        # 'Drag Brunch : dec. 12th - Christmas queens', four pages had no venue line, one read 'Restaurant (varies')
+        _name = _hv2.shown_title(_pev)
+        p['venue'] = _hv2.venue_line(_hv2_ctx, _pev)
+        if _pev.get('time_doors'):
+            p['when'] = (p.get('when') or '') + f" (doors {_pev['time_doors']})"
     _url = SITE + '/e/' + _id + '.html'
     _deep = SITE + '/?event=' + _id
     _img = SITE + '/images/og-event.png'

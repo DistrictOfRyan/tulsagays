@@ -603,3 +603,73 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
   .tgv2 .site-header nav a.submit-cta,.tgv2 .site-header nav a.newsletter-cta{padding:6px 6px}
   .tgv2 .site-header nav li.nav-more button{width:28px}
 }
+
+/* 2026-12-12 round 6 */
+/* the days already gone, on a phone: one button at the end of the list, every row still in the page */
+.tgv2 .earlier-this-week.has-toggle{display:block;margin:0 0 var(--s5)}
+.tgv2 .earlier-this-week.has-toggle::after,.tgv2 .earlier-this-week.has-toggle > span{display:none}
+.tgv2 .past-toggle{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;box-sizing:border-box;padding:16px 18px;
+  border:1px solid var(--line-2);border-radius:14px;background:var(--panel);color:var(--white);font:700 12px/1.35 var(--label);letter-spacing:.14em;
+  text-transform:uppercase;text-align:left;cursor:pointer}
+.tgv2 .past-toggle .pt-t{grid-column:1;grid-row:1;min-width:0}
+.tgv2 .past-toggle .pt-c{grid-column:1;grid-row:2;min-width:0;color:var(--muted);letter-spacing:.08em}
+.tgv2 .past-toggle svg{grid-column:2;grid-row:1/3;transition:transform .2s}
+.tgv2 .past-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.tgv2 .past-toggle:hover,.tgv2 .past-toggle:focus-visible{border-color:var(--pink)}
+@media (max-width:640px){
+  .tgv2 #agenda.past-closed .agenda-day.past{display:none}
+}
+/* a pick that is over: set back, and saying so */
+.tgv2 .dpick.over{opacity:.55}
+.tgv2 .dpick.over:hover{opacity:.8}
+.tgv2 .dpick .over-tag{align-self:flex-start;margin-left:auto;margin-right:10px;font:700 10.5px/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--soft);
+  border:1px solid var(--line-2);border-radius:999px;padding:6px 9px 5px}
+/* a week that is already over, at the top of the page */
+.tgv2 .stale-week{margin:0;padding:14px var(--gut);background:var(--pink-btn);color:#fff;font:600 15px/1.45 var(--body);text-align:center}
+.tgv2 .stale-week a{color:#fff;text-decoration:underline;font-weight:700}
+.tgv2 .stale-week[hidden]{display:none}
+/* the doors time beside the show's start */
+.tgv2 .tag-doors{text-transform:none}
+/* phones under 440px: search and score each take the full row, so neither is cut off */
+@media (max-width:440px){
+  .tgv2 .trow{flex-wrap:wrap}
+  .tgv2 .search,.tgv2 .select{flex:1 1 100%;max-width:none;width:100%;box-sizing:border-box}
+}
+/* the flamingo key strip on a phone: the cut-off card fades and the heading says to swipe */
+@media (max-width:760px){
+  .tgv2 .flkey-wrap{position:relative}
+  .tgv2 .flkey-wrap::after{content:"";position:absolute;right:calc(-1 * var(--gut));bottom:0;width:44px;height:calc(100% - 19px);pointer-events:none;
+    background:linear-gradient(to right,rgba(10,10,12,0),var(--ink) 85%)}
+  .tgv2 .flkey-h::after{content:" \00b7  swipe for all five\00a0\2192";letter-spacing:.12em;color:var(--muted)}
+}
+/* tablets and laptops (641 to 1419px): the bar docks across the top of the screen once the filters scroll away, so it
+   never sits over the score and Share column of the rows a reader is looking at (round 6, 1024px) */
+@media (min-width:641px) and (max-width:1419px){
+  .tgv2 .wbar{top:0;bottom:auto;left:0;right:0;transform:none;max-width:none;width:100%;border-radius:0;border-width:0 0 1px;justify-content:center;padding:8px 16px}
+  .tgv2 .agenda-day .event-card{scroll-margin-top:72px}
+}
+/* phones up to 400px: the picks, the wrapped event of the week and the day heading, tighter, so the list comes sooner */
+@media (max-width:400px){
+  .tgv2 .flkey-h::after{content:" \00b7\00a0swipe\00a0\2192"}
+  .tgv2 .hero .tagline{margin-top:var(--s2)}
+  .tgv2 .hero .answer-bluf{font-size:13.5px!important;margin-top:var(--s3)!important}
+  .tgv2 .eotw-next{padding:22px 16px 16px}
+  .tgv2 .eotw-next .wr{font-size:22px}
+  .tgv2 .eotw-next .nx{font-size:15px;margin-top:8px}
+  .tgv2 #week h2.h{font-size:28px}
+  .tgv2 .dp-head h3{font-size:26px}
+  .tgv2 .dpicks{padding-top:10px;margin-bottom:var(--s4)}
+  .tgv2 .dpick{padding:22px 16px 14px;gap:7px}
+  .tgv2 .dpick .n{font-size:32px}
+  .tgv2 .dpick h4{font-size:21px}
+  .tgv2 .dpick .at{font-size:14px}
+  .tgv2 .dpick p{font-size:14px;line-height:1.5}
+  .tgv2 .dpick .bot{padding-top:10px}
+}
+@media (max-width:400px){
+  .tgv2 .deco{height:36px}
+  .tgv2 .hero .date-range{font-size:15.5px;letter-spacing:.06em;margin-top:10px}
+  .tgv2 .agenda-day>h3{font-size:34px;gap:6px 10px;padding-bottom:var(--s3)}
+  .tgv2 .agenda-day>h3 small{font-size:15px}
+  .tgv2 .blk .block-h{padding:var(--s4) 0 0}
+}

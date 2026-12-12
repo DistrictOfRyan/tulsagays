@@ -238,6 +238,13 @@ class OKEQCalendarScraper(BaseScraper):
         # the page the row was read from, kept apart from its own link: a "Postponed Until January" title is said
         # on this calendar, not on the ticket page the title links to
         ev["listing_page"] = listing_page
+        # the calendar's own words, kept apart from `description`: content/generator.py rewrites every OKEQ row's
+        # description from a template (_FORCE_REWRITE_SOURCES), so without this the page never had OKEQ's sentence
+        # ("Doors open at 7 and show at 7:30", "A first-time interview is required") to read (round 6)
+        # Only the event's own description counts: with none, `desc` is the date-and-time header ("December 10,
+        # 2026 | 6:30 pm - 8:30 pm"), which says nothing about the event (OKEQ's bare "MAST" row)
+        if desc_el and body:
+            ev["source_description"] = body[:600]
         return ev
 
 
