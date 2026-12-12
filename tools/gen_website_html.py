@@ -302,6 +302,14 @@ def _flamingo_html(score: int) -> str:
     return (f'<span class="flamingo-score">{filled}{empty}</span>'
             f'<span class="flamingo-label">{label}</span>')
 
+# A calendar's own date-and-time header ("December 10, 2026 | 6:30 pm - 8:30 pm", OKEQ) is kept before the copy pass
+# replaces the description, so a note can print the time the source gives (round 8: the MAST note said OKEQ's
+# calendar gives the time and printed none, because the header had been rewritten away)
+from tools.site_list import _CAL_HEAD as _CAL_HEAD_RX
+for _e in events:
+    _ch = _CAL_HEAD_RX.match(str(_e.get('description') or ''))
+    if _ch and not _e.get('calendar_head'):
+        _e['calendar_head'] = _ch.group(0).strip()
 # Enrich events with sassy descriptions before rendering
 try:
     from content.generator import _rule_based_enrich_all
@@ -597,6 +605,10 @@ try:
             _deck.extend(_rows)
 except Exception:
     _deck = []
+# a carried row's copy passes the same source check as any other (round 8: the first deck's book club copy said
+# "reading is strictly optional", which no source says)
+_deck = [dict(_r, **{_f: _sl.supported_copy(_r, _r[_f]) for _f in ('description', 'website_description', 'slide_description') if _r.get(_f)})
+         if isinstance(_r, dict) else _r for _r in _deck]
 _carried = _sl.carry_forward_deck([], _all_rows_raw, _deck, week_monday, week_sunday,
                                   _clean_venue, _parse_minutes)
 # the carried rows' links get the same daily check as the week file's: the check above ran before they existed, so
@@ -662,13 +674,28 @@ try:
     from scraper.runner import _outside_tulsa_metro as _out_metro
 except Exception:
     _out_metro = lambda _e: False
-site_notes = {'off': [], 'elsewhere': [], 'unplaced': [], 'excluded': [], 'standing': [], 'yielded': [], 'appt': []}
+site_notes = {'off': [], 'elsewhere': [], 'unplaced': [], 'excluded': [], 'standing': [], 'yielded': [], 'appt': [],
+              'unconfirmed': []}
+# A row from our own recurring table lists as a dated event only when something checked it this week: a live scrape
+# matched it, or the ledger holds a real, fresh confirmation (round 8: the OSU Tulsa Queer Support Group listed as a
+# 5-flamingo Tuesday row on a July 'seed-baseline' stamp, and OSU Tulsa's calendar showed no such group). The rest go
+# in a note that says the date is not confirmed.
+try:
+    from scraper.recurring_verify import load_ledger as _rv_load, row_confirmed as _rv_ok
+    _RV_LEDGER, _RV_TODAY = _rv_load(), datetime.now().date().isoformat()
+    _recurring_ok = lambda _e: _rv_ok(_e, _RV_TODAY, _RV_LEDGER)
+except Exception as _rv_err:
+    print(f"[site_list] recurring ledger unavailable ({_rv_err}); every recurring row counts as unconfirmed")
+    _recurring_ok = lambda _e: False
 # who puts on a row whose place is not posted, when the source is the organizer's own feed (round 6: the Allies Zine
 # note named a city its page never gives; the honest line is the organizer and what its page says)
 _SOURCE_ORG = {'freedom_oklahoma': 'Freedom Oklahoma', 'okeq': 'Oklahomans for Equality', 'okeq_calendar': 'Oklahomans for Equality'}
 for _d in DAYS:
     _keep = []
     for _e in events_by_day[_d]:
+        if _e.get('source') == 'recurring' and not _recurring_ok(_e):
+            site_notes['unconfirmed'].append(_e)
+            continue
         _why = _sl.exclusion(_e, _flamingo_score(_e), _clean_venue)
         _stand = '' if _why else _sl.standing(_e, _flamingo_score(_e))
         if _why and _sl.by_appointment(_e, _why):
@@ -1284,6 +1311,7 @@ try:
                        + [(_x, 'outside the Tulsa metro') for _x in site_notes['elsewhere']]
                        + [(_x, 'place not posted yet') for _x in site_notes['unplaced']]
                        + [(_x, 'by appointment') for _x in site_notes['appt']]
+                       + [(_x, 'recurring, not confirmed for this week') for _x in site_notes['unconfirmed']]
                        + [(_x, _y) for _x, _y in site_notes['standing']]
                        + [(_x, "the venue's own post for that night names " + str(_y.get('name', '')))
                           for _x, _y in site_notes['yielded']]):
@@ -1295,6 +1323,8 @@ try:
                    'left_out': _left_out,
                    # what the week's slides must say, read off the page (tools/week_deck.py draws from it)
                    'deck': (_hv2_ctx or {}).get('deck'),
+                   # why a day has fewer than three picks, or keeps one a reader cannot check (round 8)
+                   'pick_notes': (_hv2_ctx or {}).get('pick_notes') or {},
                    'list_digest': (_hv2_ctx or {}).get('list_digest'),
                    'eotw': [{'name': _hv2.display_name(_x.get('name', '')), 'raw_name': _x.get('name', ''),
                              'date': _x.get('date', ''), 'time': _x.get('time', ''),

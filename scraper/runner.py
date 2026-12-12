@@ -379,6 +379,13 @@ def _merge_showtimes(a: Dict, b: Dict) -> List[str]:
     return [starts[k] for k in keys]
 
 
+def _distinct_places(venue_a: str, venue_b: str) -> bool:
+    """True when both venues name a place and they are clearly two buildings: each has a distinctive token and they
+    share none ('Tulsa Zoo' and 'Gathering Place'). A blank or generic venue on either side says nothing."""
+    ta, tb = _venue_place_tokens(venue_a or ""), _venue_place_tokens(venue_b or "")
+    return bool(ta and tb and not (ta & tb))
+
+
 def deduplicate(events: List[Dict]) -> List[Dict]:
     """Remove duplicate events based on name + date similarity, or same
     venue + date + overlapping name words (the cross-source rename case)."""
@@ -389,6 +396,13 @@ def deduplicate(events: List[Dict]) -> List[Dict]:
     for event in events:
         is_dup = False
         for i, existing in enumerate(unique):
+            # Two differently named rows at two different buildings are two events, however alike the titles read:
+            # the fuzzy name match folded Gathering Place's "Free Photos with Santa!" (Sat 2:00 PM) into the Tulsa
+            # Zoo's "Sweets with Santa", so Saturday's free photos vanished and the Zoo row carried the park's link
+            # (round 8). Same title or same place still merges as before.
+            if _normalize(event["name"]) != _normalize(existing["name"]) \
+                    and _distinct_places(event.get("venue"), existing.get("venue")):
+                continue
             if (_are_similar(event["name"], existing["name"]) and _same_date(event["date"], existing["date"])) \
                     or _same_event_by_venue(event, existing):
                 is_dup = True
@@ -597,6 +611,9 @@ _NEVER_FEATURE_SIGNALS = (
     "girl scout", "shut up & write", "raise your spiritual iq", "mix and mingle",
     "ttrpg", "free testing", "guiding right", "okeq senior", "okeq health",
     "sunday service", "sunday services", "open meditation", "drop-in",
+    # a worship service under another name is still a service (round 8: "All Souls: The Point Humanist Service" became
+    # a Sunday pick once confirmed-first picks put checkable rows ahead)
+    "humanist service", "worship service", "church service",
     # Services are not events (William 2026-07-06: W28 boxed "Fair Housing:
     # Legal Aid Services" + "Name & Gender Correction Clinic" as day heroes).
     "(cancelled", "cancelled)",  # cancelled events stay listed, never featured

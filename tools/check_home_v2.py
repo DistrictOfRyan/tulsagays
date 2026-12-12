@@ -124,8 +124,10 @@ def hooks():
     bad += r6
     r7 = round7_markup(h, wk)
     bad += r7
+    r8 = round8_markup(h, wk)
+    bad += r8
     print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5),
-           "round6 problems": len(r6), "round7 problems": len(r7)})
+           "round6 problems": len(r6), "round7 problems": len(r7), "round8 problems": len(r8)})
     for b in bad:
         print("FAIL", b)
     return not bad
@@ -724,6 +726,341 @@ def round7_markup(h, wk):
     return bad
 
 
+def _mins(t):
+    """'7:00 PM' -> page minutes (12:30 AM is minute 1470 of the night before), 9999 with no clock time. A stand-in for
+    the build's parser (tools/gen_website_html is a build script: importing it rebuilds docs/)."""
+    m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m", t or "", re.I)
+    if not m:
+        return 9999
+    v = (int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) * 60 + int(m.group(2) or 0)
+    return v + 1440 if v < 300 else v
+
+
+def _fmt(t):
+    m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m", t or "", re.I)
+    return (f"{m.group(1)}:{m.group(2) or '00'}", m.group(3).upper() + "M") if m else ("", "")
+
+
+def round8_markup(h, wk):
+    """Locks for the 2026-12-12 round-8 review (8.2). Each finding's rule is called directly, so undoing a fix fails
+    here before any rebuild; the W50 lines then check the built page, the rendered list and the slide manifest."""
+    import html as _h
+    import inspect
+    from datetime import datetime, timedelta
+    sys.path.insert(0, ROOT)
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+    bad = []
+    cards = _cards(h)
+    w50 = wk == "2026-W50"
+    rj = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_rendered.json"), encoding="utf-8"))
+    man_p = os.path.join(ROOT, "data", "posts", wk, "slide_manifest.json")
+    man = json.load(open(man_p, encoding="utf-8")) if os.path.exists(man_p) else {}
+    gen = open(os.path.join(ROOT, "tools", "gen_website_html.py"), encoding="utf-8").read()
+    txt = lambda s: _h.unescape(re.sub(r"<[^>]+>", " ", s or ""))
+    card = lambda rx, d: [c for c in cards if re.search(rx, c["title"]) and c["date"] == d]
+    ctx = {"minutes": _mins, "format_time": _fmt}
+
+    # 1 the event-of-the-week box gives every show still ahead its own line: Rose Rock's 7:00 PM after the matinee
+    got = hv.next_items({"name": "Rose Rock", "time": "2:00 PM", "shows": ["2:00 PM", "7:00 PM"]}, "2026-12-12", ctx)
+    if [w for _, _, w in got] != ["2:00 PM", "7:00 PM"] or got[0][:2] != (840, 840):
+        bad.append(f"R8-1: a two-show pick gives the box {got}, not one line per show")
+    if w50:
+        nx = re.findall(r'<p class="nx" data-date="2026-12-12" data-start="(\d+)"[^>]*>(.*?)</p>', h, re.S)
+        if not any(st == "1140" and "Wonderful Life" in txt(b) and "7:00 PM" in txt(b) for st, b in nx):
+            bad.append("R8-1: the event-of-the-week box has no line for Rose Rock's 7:00 PM show on Saturday")
+
+    # 2 a venue's own record wins a merge over a listings site; Cain's own page gives the start and the doors
+    a = {"name": "Silverada @ Cain's Ballroom", "date": "2026-12-12", "time": "8:00 PM", "venue": "Cain's Ballroom",
+         "url": "https://www.songkick.com/concerts/1-silverada", "source": "songkick", "description": "x" * 400}
+    b = {"name": "Silverada, Vandoliers, Jason Scott & The High Heat", "date": "2026-12-12", "time": "7:30 PM",
+         "time_doors": "6:30 PM", "venue": "Cain's Ballroom", "url": "https://www.cainsballroom.com/event/silverada/",
+         "source": "rendered_sites"}
+    kept, _ = sl.merge_day([dict(a), dict(b)], lambda e: 2, lambda v: v or "", _mins)
+    if len(kept) != 1 or "cainsballroom" not in (kept[0].get("url") or "") or kept[0].get("time") != "7:30 PM" \
+            or kept[0].get("time_doors") != "6:30 PM" or "Vandoliers" not in kept[0].get("name", ""):
+        bad.append(f"R8-2: a listings site's record beats the venue's own in a merge: "
+                   f"{[(k.get('name'), k.get('time'), k.get('time_doors'), k.get('url')) for k in kept]}")
+    from scraper.rendered_sites import RenderedSitesScraper
+    spec = next((s for s in json.load(open(os.path.join(ROOT, "data", "rendered_site_specs.json"), encoding="utf-8"))
+                 if "cainsballroom" in (s.get("url") or "")), {})
+    rs = object.__new__(RenderedSitesScraper)
+    page = ('<script type="application/ld+json">{"@type":"MusicEvent","startDate":"2026-12-12T19:30:00-0600"}</script>'
+            "<div><p>Doors: 6:30 pm</p></div>")
+    rs.session = type("S", (), {"get": lambda self, u, timeout=20: type("R", (), {"status_code": 200, "text": page})()})()
+    evs = [{"url": "https://www.cainsballroom.com/event/x/", "date": datetime.now().strftime("%Y-%m-%d"), "time": ""}]
+    try:
+        rs._detail_times(spec, evs)
+    except Exception as e:
+        evs[0]["err"] = str(e)
+    if evs[0].get("time") != "7:30 PM" or evs[0].get("time_doors") != "6:30 PM":
+        bad.append(f"R8-2: Cain's spec reads {evs[0]} off a show page that says 19:30 and 'Doors: 6:30 pm'")
+    if w50:
+        s = card(r"^Silverada", "2026-12-12")
+        if len(s) != 1 or not re.search(r"Vandoliers.*Jason Scott", s[0]["title"]) or s[0]["time"] != "7:30 PM" \
+                or "Doors 6:30 PM" not in txt(s[0]["html"]) or "cainsballroom.com" not in s[0]["html"]:
+            bad.append(f"R8-2: the Silverada row is {[(c['title'], c['time'], c['at']) for c in s]}")
+
+    # 3 a hand-kept recurring listing is confirmed by the ledger (a seed stamp is not a confirmation) or it moves to a
+    # 'Not confirmed for this week' note; the OSU group was re-checked against OSU's own calendar feed
+    from scraper.recurring_verify import listing_confirmed, load_ledger
+    led = load_ledger()
+    if listing_confirmed({"status": "active", "last_verified": "2026-12-01", "verified_by": "seed-baseline"}, "2026-12-12", led):
+        bad.append("R8-3: a seed-baseline stamp counts as confirming a recurring listing")
+    if not listing_confirmed({"status": "active", "last_verified": "2026-12-01", "verified_by": "live-scrape:x"}, "2026-12-12", led):
+        bad.append("R8-3: a fresh live confirmation does not confirm a recurring listing")
+    if not re.search(r"row_confirmed as (\w+)", gen) or not re.search(r"source'\) == 'recurring' and not _recurring_ok\(_e\):\s*"
+                                                                       r"site_notes\['unconfirmed'\]\.append", gen):
+        bad.append("R8-3: the build no longer moves unconfirmed recurring rows to their note")
+    if w50:
+        if [c for c in cards if c["title"].startswith("OSU Tulsa Queer Support Group")]:
+            bad.append("R8-3: the OSU Tulsa Queer Support Group is a listed row")
+        if "OSU Tulsa Queer Support Group" not in _side_note(h, "unconfirmed"):
+            bad.append("R8-3: the OSU group is not in the 'Not confirmed for this week' note")
+        if not (led["events"].get("osu tulsa queer support group") or {}).get("last_checked"):
+            bad.append("R8-3: the ledger has no dated re-check of the OSU group")
+
+    # 4 two Santa events at two places stay two rows; AllEvents rows read their time off the event's own page
+    from scraper.runner import deduplicate
+    z = {"name": "Sweets with Santa", "date": "2026-12-12", "time": "10:00 AM - 1:00 PM", "venue": "Tulsa Zoo",
+         "url": "https://www.tulsazoo.org/santa", "source": "rendered_sites", "priority": 2}
+    g = {"name": "Free Photos with Santa!", "date": "2026-12-12", "time": "2:00 PM", "venue": "Gathering Place",
+         "url": "https://www.gatheringplace.org/parkcalendar/", "source": "rendered_sites", "priority": 2}
+    if len(deduplicate([dict(z), dict(g)])) != 2:
+        bad.append("R8-4: the Tulsa Zoo's and the Gathering Place's Santa events merge into one row")
+    from bs4 import BeautifulSoup
+    from scraper.community_calendars import CommunityCalendarScraper
+    cc = object.__new__(CommunityCalendarScraper)
+    d1 = datetime.now() + timedelta(days=1)
+    line = f"<p>{d1:%a}, {d1.day} {d1:%b}, {d1.year} at 11:30 am to 01:30 pm</p>"
+    cc.fetch_page = lambda u, *a, **k: BeautifulSoup(line, "html.parser")
+    cc._random_delay = lambda *a, **k: None
+    ae = [{"name": "Wildcard", "date": d1.strftime("%Y-%m-%d"), "time": "", "url": "https://allevents.in/tulsa/x/1"}]
+    try:
+        cc._allevents_times(ae)
+    except Exception as e:
+        ae[0]["err"] = str(e)
+    if ae[0].get("time") != "11:30 AM - 1:30 PM":
+        bad.append(f"R8-4: an AllEvents row whose page says '11:30 am to 01:30 pm' gets {ae[0].get('time')!r}")
+    if "_allevents_times(" not in inspect.getsource(CommunityCalendarScraper._scrape_allevents):
+        bad.append("R8-4: the AllEvents reader no longer reads untimed rows' times off their own pages")
+    if w50:
+        for d in ("2026-12-12", "2026-12-13"):
+            if [c["time"] for c in card(r"Photos with Santa", d)] != ["2:00 PM"]:
+                bad.append(f"R8-4: the Gathering Place's Santa photos on {d}: {[(c['title'], c['time']) for c in card(r'Santa', d)]}")
+        if [c["time"] for c in card(r"^Wildcard Collective", "2026-12-11")] != ["11:30 AM - 1:30 PM"]:
+            bad.append("R8-4: the Wildcard Collective workshop has no time")
+
+    # 5 a later activity the source posts (a dance competition at 12:30 AM) is when the pick is over, not the show's end
+    bb = {"time": "9:30 PM - 10:30 PM", "description": "Showtime 9:30pm to 10:30pm. Dance, Party, and enter our dance "
+                                                          "competition after the show. Competition at 12:30am."}
+    if hv.over_times(bb, _mins) != (1470, None) or hv.over_times({"time": "7:00 PM - 9:00 PM", "description": "Doors 6:30 pm."}, _mins) != (1140, 1260):
+        bad.append(f"R8-5: Bad Boys On The Block's Over rule gives {hv.over_times(bb, _mins)}, not the 12:30 AM competition")
+    if w50 and not re.search(r'<article class="dpick[^"]*"[^>]*data-date="2026-12-11"[^>]*data-start="1470"[^>]*>\s*'
+                             r'(?:(?!</article>).)*Bad Boys', h, re.S):
+        bad.append("R8-5: Bad Boys On The Block's pick card does not run to its 12:30 AM competition")
+
+    # 6 and 11 picks are confirmed first; a login-walled or bare-profile pick stays only when no checkable row can take
+    # its place, and a day short of three says why. Never padded with a service, a support meeting or a deal.
+    fb = lambda n, i: {"name": n, "date": "2026-12-13", "time": "6:00 PM", "venue": "Tulsa Eagle", "s": 5,
+                       "url": f"https://www.facebook.com/events/11{i}2233445566/"}
+    web = lambda n, u: {"name": n, "date": "2026-12-13", "time": "7:00 PM", "venue": "Lynn Riggs Theatre", "s": 4, "url": u}
+    pc = {"off_links": {}, "eotw_keys": set(), "featured_by_day": {"Sunday": [{"name": "Bingo Night", "date": "2026-12-13"}]},
+          "score": lambda e: e["s"], "minutes": _mins}
+    p = hv.day_picks(pc, "Sunday", [fb("Bingo Night", 1), fb("Karaoke Night", 2),
+                                    web("Play One", "https://roserocktheatrecompany.thundertix.com/events/273937"),
+                                    web("Concert Two", "https://www.counciloak.org/concerts")])
+    note = (pc.get("pick_notes") or {}).get("Sunday", "")
+    if sorted(e["name"] for e, _ in p) != ["Bingo Night", "Concert Two", "Play One"] or not note.startswith("no checkable alternative: Bingo Night"):
+        bad.append(f"R8-6: a Facebook pick holds a slot a checkable row could take: {[e['name'] for e, _ in p]}, note {note!r}")
+    pc["featured_by_day"] = {}
+    p = hv.day_picks(pc, "Wednesday", [web("Play One", "https://roserocktheatrecompany.thundertix.com/events/273937"),
+                                       dict(web("x", "https://okeq.org/x"), name="Gender Support Group", s=5),
+                                       dict(web("y", "https://allsoulschurch.org/visiting"), name="All Souls: The Point Humanist Service", s=5)])
+    note = (pc.get("pick_notes") or {}).get("Wednesday", "")
+    if [e["name"] for e, _ in p] != ["Play One"] or not note.startswith("1 of 3: only 1 Wednesday row"):
+        bad.append(f"R8-11: a short day is padded or gives no reason: {[e['name'] for e, _ in p]}, note {note!r}")
+    if w50:
+        for day, v in (rj.get("deck") or {}).items():
+            picks = [r for r in v["rows"] if r.get("pick")]
+            why = (rj.get("pick_notes") or {}).get(day) or ""
+            if any(sl.link_rank(r.get("url") or "") not in (0, 1, 2) for r in picks) and "no checkable alternative" not in why:
+                bad.append(f"R8-6: {day} has a pick resting on a page a reader cannot check, with no reason recorded")
+            if len(picks) < 3 and not re.search(r"\b%d of 3\b" % len(picks), why):
+                bad.append(f"R8-11: {day} has {len(picks)} pick(s) and no recorded reason")
+        g8 = card(r"^Gaymer Night", "2026-12-07")
+        mm = card(r"^Monday Movie Night", "2026-12-07")
+        if not g8 or "instagram.com/p/DgqBmuyBBc7" not in g8[0]["html"] or not mm or mm[0]["time"] != "5:00 PM":
+            bad.append("R8-6: Gaymer Night and Monday Movie Night do not rest on the Eagle's Dec 7 post (double feature @5)")
+
+    # 7 a note that says the source gives the time prints it (OKEQ's calendar header survives the copy pass)
+    if sl.note_time({"calendar_head": "December 10, 2026 | 6:30 pm - 8:30 pm", "date": "2026-12-10", "time": "6:30 PM",
+                     "description": "This space is the heartbeat of Tulsa's LGBTQIA+ community."}, _fmt) != "6:30 to 8:30 PM" \
+            or not re.search(r"\['calendar_head'\]\s*=", gen):
+        bad.append("R8-7: a calendar's own time header is lost before the note prints it")
+    if w50 and not re.search(r"MAST\s*,\s*6:30 to 8:30 PM", re.sub(r"\s+", " ", _side_note(h, "unplaced"))):
+        bad.append(f"R8-7: the MAST note prints no time: {_side_note(h, 'unplaced')[:160]!r}")
+
+    # 8 titles a reader can read: the venue tail and lowercase description off a work's title, a bundle of shows led by
+    # its venue, a deal's offer in plain case, a bare month-meeting placed in its month, 'at a local restaurant'
+    adam = {"name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
+            "venue": "Tulsa Artist Fellowship109 N ML King Blvd, Tulsa, OK, United States"}
+    dyl = {"name": "Permanent Exhibits and \u201cThin Wild Mercury: Dylan 1966\u201d + \u201cFace Value\u201d at Bob Dylan Center",
+           "venue": "Bob Dylan Center116 Reconciliation Way, Tulsa, OK, United States"}
+    chow = ("Happy Hour: $1 off glass of wine & local beers \u2013 $4.50 mules AND 1/2 price apps with any bar purchase! at The Chowhouse",
+            "The Chowhouse18 E Reconciliation Way, Tulsa, OK, United States")
+    sc = {"clean_venue": lambda v: v or "", "format_time": _fmt}
+    checks = [("Adam Davis title", hv.row_title(adam), "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA"),
+              ("its tag", sl.title_descriptor("ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation")[1], "Outdoor installation"),
+              ("Dylan Center bundle", hv.row_title(dyl), "Bob Dylan Center: Thin Wild Mercury, Face Value and the permanent exhibits"),
+              ("Chowhouse offer", sl.deal_parts(*chow)[1], "$1 off glass of wine & local beers, $4.50 mules and 1/2 price apps with any bar purchase"),
+              ("book club month", sl.month_note("November Meeting", "2026-12-13", "Let's meet and discuss our November book"),
+               "Meets Sun Dec 13 to discuss the November book"),
+              ("Bears share text", hv.share_text(sc, {"name": "Green Country Bears Monthly Meetup", "date": "2026-12-10", "time": "7:00 PM",
+                                                     "venue": "A local restaurant (see the club's calendar)"}).split(" | ")[1],
+               "at a local restaurant (see the club's calendar)")]
+    for what, have, want in checks:
+        if have != want:
+            bad.append(f"R8-8: {what} reads {have!r}, not {want!r}")
+    if w50:
+        pages = [h] + [open(f, encoding="utf-8").read() for f in glob.glob(os.path.join(DOCS, "e", "*.html"))]
+        for rx in (r"an outdoor installation at Tulsa Artist Fellowship", r"AND 1/2 price", r"Happy Hour at in the raw",
+                   r"\bat A local\b", r"Permanent Exhibits and .{0,8}Thin Wild Mercury"):
+            if any(re.search(rx, _h.unescape(x)) for x in pages):
+                bad.append(f"R8-8: the page or a share page still reads /{rx}/")
+        bc = [c for c in cards if "November Meeting" in c["title"] and c["date"] == "2026-12-13"]
+        if not bc or "the November book" not in txt(bc[0]["html"]) or not bc[0]["title"].startswith("Tulsa Page Turners"):
+            bad.append("R8-8: the Dec 13 book club row is not placed in its month or named for its group")
+
+    # 9 the cover line fits the week (no NYE line with no New Year's event); the slide row gives every show; carried
+    # slide copy keeps only what its source supports
+    from content import holiday_theme as ht
+    th = ht.theme_for(datetime(2026, 12, 10).date())
+    plain = ht.pick_line(th, "footer_note", events=[{"name": "Drag Brunch"}]) or ""
+    nye = ht.pick_line(th, "footer_note", events=[{"name": "NYE Bash at the Eagle"}]) or ""
+    if re.search(r"\bNYE\b", plain) or not re.search(r"\bNYE\b", nye):
+        bad.append(f"R8-9: the December cover footer ignores the week's events: {plain!r} / {nye!r}")
+    inv = "Sugar, the only homework at this book club is showing up, reading is strictly optional."
+    if re.search(r"optional|homework", sl.supported_copy({"voice_source": "llm", "source_description": "Queer book club."}, inv)):
+        bad.append("R8-9: supported_copy keeps a reading-is-optional claim its source never made")
+    wd = open(os.path.join(ROOT, "tools", "week_deck.py"), encoding="utf-8").read()
+    if not re.search(r'carry = \[dict\(r, \*\*\{f: _sl\.supported_copy\(r, r\[f\]\) for f in \("description", "website_description", "slide_description"\)', wd) \
+            or "for _f in ('description', 'website_description', 'slide_description')" not in gen:
+        bad.append("R8-9: carried deck rows skip the copy check on slide_description")
+    if '" & ".join(' not in inspect.getsource(hv.week_deck_spec):
+        bad.append("R8-9: the slide row no longer lists every show")
+    if w50:
+        cov = (man.get("cover_tagline") or "") + " | " + (man.get("cover_footer") or "")
+        has_nye = any(re.search(r"new year|\bnye\b", r["name"], re.I) for v in (rj.get("deck") or {}).values() for r in v["rows"])
+        if not man.get("cover_tagline") or not man.get("cover_footer") or (re.search(r"\bNYE\b|New Year", cov) and not has_nye):
+            bad.append(f"R8-9: the cover reads {cov!r}")
+        sat = [r for r in (man.get("slide_picks") or {}).get("Saturday", []) if r.get("name", "").startswith("Rose Rock")]
+        if not sat or "7:00 PM" not in sat[0].get("time", ""):
+            bad.append(f"R8-9: the Saturday Rose Rock slide row gives {[r.get('time') for r in sat]}")
+        if re.search(r"strictly optional|only homework", json.dumps(man, ensure_ascii=False)):
+            bad.append("R8-9: the slide manifest carries the book club's invented copy")
+
+    # 12 Eventbrite's LGBTQ category: cards read by aria-label, each at its own occurrence, scrolled until the tagged
+    # cards load; a domain that now serves a for-sale page is a dead link
+    from scraper.playwright_scrapers import EventbriteJSScraper as EJ
+    frag = ('<a href="https://www.eventbrite.com/e/brave-the-strength-tickets-2003554791315?aff=ebdssbdestsearch" '
+            'aria-label="View BRAVE: THE STRENGTH OF SOFT MASCULINITY" data-event-id="2003554859519"><h3></h3></a>')
+    cl = [(n, u) for _, n, u in EJ._card_links(BeautifulSoup(frag, "html.parser"))]
+    canon = BeautifulSoup('<link rel="canonical" href="https://www.eventbrite.com/e/brave-tickets-2003554791315">', "html.parser")
+    occ = EJ._occurrence_url("https://www.eventbrite.com/e/2003554859519", canon, "https://www.eventbrite.com/e/brave-tickets-2003554791315")
+    if cl != [("BRAVE: THE STRENGTH OF SOFT MASCULINITY", "https://www.eventbrite.com/e/2003554859519")] or not occ.endswith("2003554859519"):
+        bad.append(f"R8-12: the Eventbrite reader takes the series for the Dec 12 occurrence: {cl} / {occ}")
+    if "scroll_steps=" not in inspect.getsource(EJ):
+        bad.append("R8-12: the Eventbrite reader no longer scrolls the category list")
+    from tools.link_check import page_is_parked
+    if not page_is_parked('<script>window.location.href="/lander"</script>', "https://clubmajestic.com/") \
+            or page_is_parked("<html><title>Cain's Ballroom</title></html>", "https://www.cainsballroom.com/") \
+            or not sl.is_dead("https://clubmajestic.com/", {"https://clubmajestic.com/": {"status": 200, "parked": True}}):
+        bad.append("R8-12: a domain-for-sale page counts as a live link")
+    hits = [f for f in glob.glob(os.path.join(DOCS, "**", "*.html"), recursive=True)
+            if "clubmajestic.com" in open(f, encoding="utf-8", errors="ignore").read().lower()]
+    if hits or "clubmajestic.com" in open(os.path.join(ROOT, "content", "image_maker.py"), encoding="utf-8").read():
+        bad.append(f"R8-12: a link still points at clubmajestic.com: {hits[:3]}")
+    if w50:
+        br = card(r"^BRAVE", "2026-12-12")
+        if len(br) != 1 or not br[0]["time"].startswith("12:00 PM") or "Positive Space" not in br[0]["at"] \
+                or "2003554859519" not in br[0]["html"]:
+            bad.append(f"R8-12: the BRAVE row is {[(c['title'], c['time'], c['at']) for c in br]}")
+
+    # 13 a skip link, the first thing a keyboard reaches, jumps to the list
+    body = h[h.find('<body class="tgv2">'):]
+    first = re.search(r"<a\b[^>]*>", body)
+    css = open(os.path.join(DOCS, "home.css"), encoding="utf-8").read()
+    if not first or 'class="skip"' not in first.group(0) or 'href="#agenda"' not in first.group(0) \
+            or not re.search(r'id="agenda"[^>]*tabindex="-1"', h) or not re.search(r"\.skip:focus\{[^}]*top:var\(--s3\)", css):
+        bad.append("R8-13: no skip link to the list as the page's first link")
+    return bad
+
+
+def round8_browser(b, url):
+    """Locks for the 2026-12-12 round-8 review (8.2) that need a browser and a clock."""
+    import datetime as _dt
+    bad, out = [], {}
+    days = _week_dates()
+
+    def at(iso, w=1280):
+        ctx = b.new_context(viewport={"width": w, "height": 900}, timezone_id="America/Chicago")
+        pg = ctx.new_page()
+        pg.clock.install(time=_dt.datetime.fromisoformat(iso))
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(300)
+        return ctx, pg
+
+    if "2026-12-12" in days:
+        # 1 at 6:30 PM Saturday, and 4:45 PM, the box names Rose Rock's 7:00 PM show, not its 2:00 PM matinee
+        for iso, want in (("2026-12-12T18:30:00-06:00", r"Wonderful Life.*7:00 PM"), ("2026-12-12T16:45:00-06:00", r"Wonderful Life.*7:00 PM")):
+            ctx, pg = at(iso)
+            t = pg.evaluate("(() => {const n = [...document.querySelectorAll('.eotw-box .nx')].find(x => !x.hidden); return n ? n.textContent : ''})()")
+            ctx.close()
+            out[iso[11:16]] = t
+            if not re.search(want, t):
+                bad.append(f"R8-1: at {iso[11:16]} Saturday the box says {t!r}")
+        # 5 at 11:15 PM Friday and 12:45 AM Saturday the dance competition (12:30 AM) is on: Bad Boys is not Over
+        for iso in ("2026-12-11T23:15:00-06:00", "2026-12-12T00:45:00-06:00"):
+            ctx, pg = at(iso)
+            r = pg.evaluate("[...document.querySelectorAll('.dpick[data-date=\"2026-12-11\"]')].map(p => [p.querySelector('h4').textContent, p.classList.contains('over')])")
+            ctx.close()
+            out["bad boys " + iso[11:16]] = r
+            if not any("Bad Boys" in t for t, _ in r) or any(o and "Bad Boys" in t for t, o in r):
+                bad.append(f"R8-5: at {iso[:16]} Bad Boys On The Block's pick reads {r}")
+    # 10 the search hint fits its box at every width from 320 to 1440
+    cut = []
+    for w in sorted(set(list(range(320, 1441, 16)) + [360, 375, 390, 414, 768, 1024, 1440])):
+        pg = b.new_page(viewport={"width": w, "height": 900})
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(60)
+        r = pg.evaluate("""(() => {const i = document.getElementById('wq'); const c = document.createElement('canvas').getContext('2d');
+            const s = getComputedStyle(i); c.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+            return {need: Math.ceil(c.measureText(i.placeholder).width),
+                    have: Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), ph: i.placeholder}})()""")
+        if r["need"] > r["have"]:
+            cut.append((w, r["ph"], r["need"], r["have"]))
+        pg.close()
+    out["hint cut"] = cut
+    if cut:
+        bad.append(f"R8-10: the search hint is cut off at {cut[:4]}")
+    # 13 the first Tab reaches a visible skip link; taking it, the next Tab is in the first event row
+    pg = b.new_page(viewport={"width": 1280, "height": 900})
+    pg.goto(url, wait_until="load")
+    pg.keyboard.press("Tab")
+    first = pg.evaluate("(() => {const a = document.activeElement, r = a.getBoundingClientRect(); return {t: a.textContent.trim(), href: a.getAttribute('href'), vis: r.width > 1 && r.height > 1 && r.top >= 0}})()")
+    pg.keyboard.press("Enter")
+    pg.wait_for_timeout(300)
+    pg.keyboard.press("Tab")
+    nxt = pg.evaluate("(() => {const c = document.activeElement.closest('.event-card'); return c ? c.id : document.activeElement.tagName})()")
+    pg.close()
+    out["skip"] = [first, nxt]
+    if first.get("href") != "#agenda" or not first.get("vis") or "skip" not in first.get("t", "").lower() or not str(nxt).startswith("event-"):
+        bad.append(f"R8-13: the first Tab stop is {first} and the next after it is {nxt!r}")
+    print({"round8": out})
+    return bad
+
+
 def _pick_cards(h, iso):
     """The pick cards of one day, in page order: title, and whether it is the Top pick."""
     import html as _h
@@ -828,6 +1165,7 @@ def browser():
         bad += round5_browser(b, url)
         bad += round6_browser(b, url)
         bad += round7_browser(b, url)
+        bad += round8_browser(b, url)
         b.close()
     for x in bad:
         print("FAIL", x)

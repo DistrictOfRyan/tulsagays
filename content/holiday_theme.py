@@ -28,6 +28,7 @@ Nov 30 - Dec 6 deck is a December deck; the week holding 12/31 is New Year's.
 """
 
 import json
+import re
 import math
 import os
 from datetime import date, datetime, timedelta
@@ -109,8 +110,24 @@ def theme_for(ref=None) -> Optional[Dict]:
     return None
 
 
-def pick_line(theme: Optional[Dict], key: str, fallback: Optional[str] = None) -> Optional[str]:
-    """Theme copy for `key`; list values rotate by ISO week so weeks differ."""
+def line_text(val, events=None):
+    """A theme line as printed. A conditional line, {"text": ..., "needs": <regex>, "otherwise": ...}, prints `text`
+    only when one of the week's events (its name or description) matches `needs`, else `otherwise` (round 8: the
+    December footer promised 'NYE plans' on the cover of a week with no New Year's Eve event). With no events given,
+    a conditional line prints `otherwise`, so a caller that cannot check never makes the claim."""
+    if not isinstance(val, dict):
+        return val
+    rx = val.get("needs")
+    if rx:
+        hay = " ".join(f"{e.get('name', '')} {e.get('description', '')}" for e in (events or []) if isinstance(e, dict))
+        if not (hay and re.search(rx, hay, re.I)):
+            return val.get("otherwise")
+    return val.get("text")
+
+
+def pick_line(theme: Optional[Dict], key: str, fallback: Optional[str] = None, events=None) -> Optional[str]:
+    """Theme copy for `key`; list values rotate by ISO week so weeks differ. A conditional line is checked against
+    the week's `events` (line_text)."""
     if not theme:
         return fallback
     val = theme.get(key)
@@ -118,8 +135,8 @@ def pick_line(theme: Optional[Dict], key: str, fallback: Optional[str] = None) -
         if not val:
             return fallback
         wk = datetime.strptime(theme["_ref"], "%Y-%m-%d").isocalendar()[1]
-        return val[wk % len(val)]
-    return val or fallback
+        val = val[wk % len(val)]
+    return line_text(val, events) or fallback
 
 
 # ── The holiday's own day ────────────────────────────────────────────────────

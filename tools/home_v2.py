@@ -586,19 +586,28 @@ def _off_tag(name):
 _BARE_MEETING = re.compile(r"^" + _MON + r"\s+(?:meeting|meetup|gathering|session)s?$", re.I)
 
 
-def row_title(e):
+def row_title(e, keep_place=False):
     """'November Meeting' on Dec 13 reads wrong on its own (2026-12-11 review): a bare month-meeting title carries its
-    Meetup group's name from the event link, 'Tulsa Book Club: November Meeting'. Display only."""
+    group's name, 'Tulsa Page Turners: November Meeting' (round 8: the group's own name from its event page, not the
+    URL slug 'tulsa-book-club-meetup'). Display only. keep_place keeps a title's ' at <venue>' for a note line, which
+    prints no venue of its own."""
     n = (e.get("name") or "").strip()
     if _BARE_MEETING.match(n):
-        m = re.search(r"meetup\.com/([a-z0-9-]+)/", (e.get("url") or "").lower())
-        grp = re.sub(r"(?:^|-)meetup(?:-|$)", "-", m.group(1)).replace("-", " ").strip().title() if m else ""
+        grp = (e.get("group_name") or "").strip()
+        if not grp:
+            m = re.search(r"meetup\.com/([a-z0-9-]+)/", (e.get("url") or "").lower())
+            grp = re.sub(r"(?:^|-)meetup(?:-|$)", "-", m.group(1)).replace("-", " ").strip().title() if m else ""
         if grp:
             n = f"{grp}: {n}"
-    from tools.site_list import month_fixed_title, venue_in_title, title_note
+    from tools.site_list import month_fixed_title, venue_in_title, title_note, exhibit_bundle, title_descriptor
     n = month_fixed_title(n, e.get("date"), " ".join(str(e.get(f) or "") for f in ("source_description", "description")))
-    # 'Emo Orchestra @ Tulsa Theater' over 'Tulsa Theater', and 'UTulsa Alumni Exhibition closes Thursday' (round 6)
-    n = venue_in_title(n, e.get("venue") or e.get("location") or "") or n
+    # 'Emo Orchestra @ Tulsa Theater' over 'Tulsa Theater', and 'UTulsa Alumni Exhibition closes Thursday' (round 6);
+    # '... an outdoor installation at Tulsa Artist Fellowship' over that venue (round 8)
+    v = e.get("venue") or e.get("location") or ""
+    n = venue_in_title(n, v, at_form=not keep_place) or n
+    # round 8: three shows strung into one title lead with their venue; a work's lowercase description goes on a tag
+    n = exhibit_bundle(n, v) or n
+    n = title_descriptor(n)[0] or n
     return title_note(n)[0] or n
 
 
@@ -625,19 +634,50 @@ def venue_line(ctx, e):
     return f"Venue not posted. Hosted by {host}" if host else "Venue not posted, see the listing"
 
 
-def over_times(e, minutes):
-    """(last start, end) in page minutes for the Over rule: the latest of the row's showtimes (its shows, or the two a
-    source names in its own words), and the end of a time range when the row has one, else None."""
+def show_list(e, minutes):
+    """[(start, '2:00 PM'), (start, '7:00 PM')] in page minutes for every show of the row (its shows, or the two a
+    source names in its own words), in order; the row's one start when it has one; [] with no clock time."""
     from tools.site_list import showtimes
     shows = [x for x in (e.get("shows") or []) if x]
     if len(shows) < 2:
         shows = showtimes(" ".join(str(e.get(f) or "") for f in ("source_description", "description"))) or shows
-    starts = [m for m in (minutes(x) for x in shows) if m < 9998] or [minutes(e.get("time"))]
+    out = sorted({(m, x) for x in shows for m in [minutes(x)] if m < 9998})
+    if not out:
+        m = minutes(e.get("time"))
+        out = [(m, (e.get("time") or "").strip())] if m < 9998 else []
+    return out
+
+
+_CLOCK = re.compile(r"\b(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)(?![a-z])", re.I)
+
+
+def later_activity(e, minutes, after):
+    """The latest clock time the row's own source posts after `after` and within eight hours of its first start, in
+    page minutes (12:30 AM is minute 1470 of the night before), else None. Round 8: Bad Boys On The Block listed
+    '9:30 PM - 10:30 PM' and read Over at 10:45 PM while its post says 'enter our dance competition after the show
+    ... Competition at 12:30am'."""
+    first = minutes(e.get("time"))
+    if first >= 9998:
+        return None
+    text = " ".join(str(e.get(f) or "") for f in ("source_description", "description"))
+    later = [x for x in (minutes(t) for t in _CLOCK.findall(text)) if x < 9998 and after < x <= first + 480]
+    return max(later) if later else None
+
+
+def over_times(e, minutes):
+    """(last start, end) in page minutes for the Over rule: the latest of the row's showtimes, and the end of a time
+    range when the row has one, else None. A later activity its source posts (a competition after the show) moves
+    the last start to it and drops the range's end (round 8)."""
+    starts = [m for m, _ in show_list(e, minutes)] or [minutes(e.get("time"))]
     last = max(starts)
     m = re.search(r"(?:-|\u2013|\bto\b)\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)\s*$", e.get("time") or "", re.I)
     end = minutes(m.group(1)) if m else None
     if end is not None and (end >= 9998 or end <= last):
         end = None
+    if last < 9998:
+        later = later_activity(e, minutes, max(last, end or 0))
+        if later is not None:
+            return later, None
     return last, end
 
 
@@ -716,14 +756,34 @@ def day_picks(ctx, day, rows):
     # top-ups: one-off nights before the weekly regulars, then by score, then by time
     weekly = lambda x: 1 if (x.get("source") == "recurring" or re.search(r"\b(weekly|every week)\b", (x.get("description") or "").lower())) else 0
     for e in sorted(rows, key=lambda x: (weekly(x), -ctx["score"](x), ctx["minutes"](x.get("time")))):
-        if len(picks) >= 3:
-            break
         if id(e) not in seen and not nf(e) and ctx["score"](e) >= 3:
             picks.append((e, {}))
             seen.add(id(e))
+    # confirmed first (round 8): a pick is the page's recommendation, so a row whose link a reader can open and check
+    # (the event's own page, a dated post, the organizer's site) goes before one resting on a login-walled Facebook
+    # event or a bare Instagram profile that names no date. The latter is kept only when the day has no checkable row
+    # to take its place, and the build records why (ctx["pick_notes"], written to the rendered list).
+    from tools.site_list import link_rank
+    checkable = lambda e: link_rank(_link(e) or "") in (0, 1, 2)
+    lead = [ep for ep in picks if is_eotw(ep[0])]
+    rest = [ep for ep in picks if not is_eotw(ep[0])]
+    picks = (lead + [ep for ep in rest if checkable(ep[0])] + [ep for ep in rest if not checkable(ep[0])])[:3]
+    why = []
+    unchk = [ep[0] for ep in picks if not checkable(ep[0])]
+    if unchk:
+        kind = {3: "a Facebook event, which asks a reader to log in", 4: "the venue's Instagram profile, which names no date"}
+        why.append("no checkable alternative: " + "; ".join(
+            f"{display_name(row_title(e))} links only {kind.get(link_rank(_link(e) or ''), 'no page a reader can open')}"
+            for e in unchk) + f", and no other {day} row that qualifies has a page a reader can check")
+    if len(picks) < 3:
+        n = sum(1 for e in rows if not nf(e) and ctx["score"](e) >= 3)
+        one = n == 1
+        why.append(f"{len(picks)} of 3: only {n} {day} row{'' if one else 's'} score{'s' if one else ''} 3 flamingos or more "
+                   f"and {'is' if one else 'are'} a night out, not a service, a support meeting, a standing deal or an "
+                   "unconfirmed listing")
+    ctx.setdefault("pick_notes", {})[day] = ". ".join(why)
     # the top pick is the strongest of the three: the event of the week first, then the deck's own picks before
     # top-ups, then by score, then by time
-    picks = picks[:3]
     picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, -ctx["score"](ep[0]), ctx["minutes"](ep[0].get("time")),
                                0 if ep[1] else 1))
     return picks
@@ -747,7 +807,8 @@ def share_text(ctx, e):
         # "Online, on Zoom" is not a place to be at (round 7: Lambda Unity shared as "at Online")
         parts.append("on Zoom" if re.search(r"zoom", v, re.I) else "online")
     elif v:
-        parts.append(f"at {v}")
+        # 'A local restaurant (see the club's calendar)' is a description, not a name: 'at a local restaurant' (round 8)
+        parts.append("at " + re.sub(r"^(A|An|The)\s+(?=[a-z])", lambda m: m.group(1).lower() + " ", v))
     try:
         d = datetime.strptime(e.get("date", ""), "%Y-%m-%d")
         parts.append(d.strftime("%A, %B ") + str(d.day))
@@ -844,6 +905,13 @@ def _row(ctx, e, rank, is_eotw):
     note = title_note(e.get("name") or "")[1]
     if note and not e.get("_run"):  # 'closes Thursday' came off the title; the run tag says it when there is one
         run += f'<span class="tag-run">{esc(note)}</span>'
+    from tools.site_list import title_descriptor, venue_in_title, month_note
+    work = title_descriptor(venue_in_title(name, e.get("venue") or e.get("location") or "") or name)[1]
+    if work:  # 'an outdoor installation' came off the title (round 8)
+        run += f'<span class="tag-run">{esc(work)}</span>'
+    mn = month_note(name, e.get("date"), " ".join(str(e.get(f) or "") for f in ("source_description", "description")))
+    if mn:  # the source titles the Dec 13 meeting 'November Meeting' and says why: it discusses the November book
+        run += f'<span class="tag-run tag-month">{esc(mn)}</span>'
     from tools.site_list import first_timer_note
     ft = first_timer_note(e)
     if ft:  # OKEQ's support groups ask first-timers for an interview first, and say how (round 7)
@@ -989,7 +1057,8 @@ def render_week(ctx):
     ctx["deck"], ctx["list_digest"] = week_deck_spec(ctx)
     # the agenda: today first in the page itself, so a reader without scripts starts on now; every row of every day
     # is in the page and none is folded away
-    out.append('<div class="agenda" id="agenda">')
+    # the skip link at the top of the page lands here, so the next Tab is the first event row (round 8: 39 tab stops)
+    out.append('<div class="agenda" id="agenda" tabindex="-1">')
     past_label = False
     for d in ctx["days_ordered"]:
         rows = by_day[d]
@@ -1069,9 +1138,13 @@ def week_deck_spec(ctx):
 
         def item(e, pick):
             hour, ampm = ctx["format_time"](e.get("time") or "")
+            shown = f"{hour} {ampm}".strip() if hour else ""
+            shows = show_list(e, ctx["minutes"])
+            if len(shows) > 1:  # every show the row lists (round 8: Saturday's slide gave Rose Rock's 2:00 PM only)
+                shown = " & ".join(" ".join(x for x in ctx["format_time"](lab) if x) for _, lab in shows)
             return {"name": display_name(row_title(e)), "raw_name": e.get("name", ""), "date": e.get("date", ""),
                     "time": (e.get("time") or "").strip(),
-                    "shown_time": f"{hour} {ampm}".strip() if hour else "", "venue": unglue_venue(ctx["clean_venue"](e.get("venue", "") or "")
+                    "shown_time": shown, "venue": unglue_venue(ctx["clean_venue"](e.get("venue", "") or "")
                                                                                    or ctx["clean_venue"](e.get("location", "") or ""))[0],
                     "url": _link(e), "score": int(ctx["score"](e)), "pick": pick, "card": ctx["card_id"](e),
                     "line": event_line(e, ctx["common"], strict=True) if pick else ctx["lines"].get(id(e), "")}
@@ -1097,11 +1170,28 @@ def _notes(ctx):
         except Exception:
             return ""
 
-    def item(e, extra, url=None):
+    from tools.site_list import note_time, deal_parts, _bare_venue
+
+    def item(e, extra, url=None, name=None, timed=True):
         url = _link(e) if url is None else url
-        nm = esc(display_name(_off_tag(row_title(e))[1]))
+        # a note line prints no venue of its own, so its title keeps ' at <venue>' (round 8)
+        nm = esc(display_name(name or _off_tag(row_title(e, keep_place=True))[1]))
         title = f'<a href="{esc(url)}" target="_blank" rel="noopener">{nm}</a>' if url else nm
-        return f'<li><span class="nd">{when(e)}</span> {title}<span class="nx">{esc(extra)}</span></li>'
+        # the time the source gives, printed (round 8: the MAST note said OKEQ's calendar gives the time and showed none)
+        tm = note_time(e, ctx["format_time"]) if timed else ""
+        tm_html = f'<span class="nt">, {esc(tm)}</span>' if tm else ""
+        return f'<li><span class="nd">{when(e)}</span> {title}{tm_html}<span class="nx">{esc(extra)}</span></li>'
+
+    def deal(e, why):
+        """'Happy Hour at The Chowhouse' with the offer beside it, for a standing deal whose calendar title is the whole
+        offer and its venue (round 8: 'Happy Hour: $1 off ... AND 1/2 price apps with any bar...', 'Happy Hour at in
+        the raw vu'). A venue styled in lowercase follows a colon, so the line never reads 'at in the raw'."""
+        v = _bare_venue(e.get("venue") or e.get("location") or "")
+        head, offer = deal_parts(e.get("name") or "", v)
+        if not v or head == (e.get("name") or "").strip():
+            return item(e, why)
+        name = f"{head}: {v}" if v[:1].islower() else f"{head} at {v}"
+        return item(e, f"{offer}; {why}" if offer else why, name=name)
     out = []
     off = sorted(notes.get("off") or [], key=lambda e: e.get("date", ""))
     def off_url(e):
@@ -1112,7 +1202,7 @@ def _notes(ctx):
         return _link(e)
     if off:
         out.append('<div class="side-note" id="called-off"><h3>Called off this week</h3><ul>'
-                   + "".join(item(e, e.get("_off") or _off_tag(e.get("name", ""))[0], off_url(e)) for e in off) + "</ul></div>")
+                   + "".join(item(e, e.get("_off") or _off_tag(e.get("name", ""))[0], off_url(e), timed=False) for e in off) + "</ul></div>")
     far = sorted(notes.get("elsewhere") or [], key=lambda e: e.get("date", ""))
     if far:
         # the place as the source gives it, parenthetical and all ("location emailed after registration")
@@ -1132,10 +1222,17 @@ def _notes(ctx):
         from tools.site_list import appointment_note
         out.append('<div class="side-note" id="appt"><h3>By appointment</h3><ul>'
                    + "".join(item(e, appointment_note(e)) for e in appt) + "</ul></div>")
+    unconf = sorted(notes.get("unconfirmed") or [], key=lambda e: (e.get("date", ""), e.get("name", "")))
+    if unconf:
+        # round 8: a weekly listing from our own table that nothing checked this week (the OSU Tulsa group listed on a
+        # July seed stamp while OSU Tulsa's calendar showed no such group) is never a dated row
+        out.append('<div class="side-note" id="unconfirmed"><h3>Not confirmed for this week</h3><ul>'
+                   + "".join(item(e, "a recurring listing we could not confirm for this date")
+                             for e in unconf) + "</ul></div>")
     stand = sorted(notes.get("standing") or [], key=lambda ew: ew[0].get("date", ""))
     if stand:
         out.append('<div class="side-note" id="standing"><h3>Standing deals and members\' meetings</h3><ul>'
-                   + "".join(item(e, why) for e, why in stand) + "</ul></div>")
+                   + "".join(deal(e, why) if why == "a standing deal" else item(e, why) for e, why in stand) + "</ul></div>")
     quiet = notes.get("quiet") or []
     if quiet:
         out.append('<div class="side-note" id="quiet"><h3>Nothing posted this week</h3><ul>'
@@ -1257,27 +1354,53 @@ def eotw_next(e, nights, ctx):
             continue
         # every pick of the day, in time order: the script shows the first one not yet over, so Sunday evening still
         # names Sunday's last pick rather than nothing
-        picks = sorted((ep[0] for ep in day_picks(ctx, d, ctx["events_by_day"].get(d) or [])),
-                       key=lambda x: ctx["minutes"](x.get("time")))
-        for p in picks:
-            items.append(_next_item(p, iso, ctx))
+        # one line per show, every show of the day's picks in time order (round 8)
+        picks = [ep[0] for ep in day_picks(ctx, d, ctx["events_by_day"].get(d) or [])]
+        lines = sorted(((9999 if st is None else st, k, p, st, en, when) for k, p in enumerate(picks)
+                        for st, en, when in next_items(p, iso, ctx)), key=lambda x: (x[0], x[1]))
+        for _, _, p, st, en, when in lines:
+            items.append(_next_line(p, iso, ctx, st, en, when))
     return (f'<div class="eotw-next" hidden><p class="wr">{esc(display_name(e.get("name", "")))} has wrapped for this '
             f'week.</p>{"".join(items)}</div>')
 
 
-def _next_item(p, iso, ctx):
+def next_items(p, iso, ctx):
+    """[(start, end or None, time text)] for the box's 'Still ahead' lines, one per show (round 8: at Sat 6:30 PM the
+    box named Rose Rock's 2:00 PM matinee while its 7:00 PM show was still to come, because the line printed the first
+    show's time over the last show's start). A show with a later one after it is ahead until it starts; the last
+    one, or a single start, keeps the pick card's rule: its end, three hours after a later activity its source
+    posts, or three hours after it starts."""
+    mins = ctx["minutes"]
+    shows = show_list(p, mins)
+    last, end = over_times(p, mins)
+    if not shows:
+        return [(None, None, "")]
+    out = []
+    for k, (m, label) in enumerate(shows):
+        hour, ampm = ctx["format_time"](label)
+        txt = f"{hour} {ampm}".strip() if hour else ""
+        if k < len(shows) - 1:
+            out.append((m, m, txt))
+        else:
+            out.append((m, end if end else (last + 180 if last > m else None), txt))
+    return out
+
+
+def _next_line(p, iso, ctx, st, en, when):
     from datetime import datetime
     esc = ctx["esc"]
     cid = ctx["card_id"](p)
-    hour, ampm = ctx["format_time"](p.get("time") or "")
     dt = datetime.strptime(iso, "%Y-%m-%d")
     v = unglue_venue(ctx["clean_venue"](p.get("venue", "") or ""))[0]
-    bits = [f"{dt.strftime('%a %b')} {dt.day}"] + ([f"{hour} {ampm}".strip()] if hour else []) + ([v] if v else [])
-    sm, en = over_times(p, ctx["minutes"])
-    return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{sm}"' if sm < 9998 else "")
+    bits = [f"{dt.strftime('%a %b')} {dt.day}"] + ([when] if when else []) + ([v] if v else [])
+    return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{st}"' if st is not None else "")
             + (f' data-end="{en}"' if en else "") + ' hidden>'
             f'<span class="nl">Still ahead this week:</span> <a href="#{cid}" data-jump="{cid}">{esc(display_name(row_title(p)))}</a> '
             f'<span>{esc(" &middot; ".join(bits)).replace("&amp;middot;", "&middot;")}</span></p>')
+
+
+def _next_item(p, iso, ctx):
+    return "".join(_next_line(p, iso, ctx, st, en, when) for st, en, when in next_items(p, iso, ctx))
 
 
 def render_stats(n_events, n_venues, n_five, n_sources):

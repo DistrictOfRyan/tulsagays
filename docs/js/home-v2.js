@@ -308,8 +308,34 @@
     if (left + t.offsetWidth > days.clientWidth) days.scrollLeft = Math.max(0, left - 12);
   })();
 
-  // the search hint, short enough for a phone (round 6: 'Search the' was all that showed at 390)
-  if (window.matchMedia && window.matchMedia("(max-width: 440px)").matches) wq.setAttribute("placeholder", "Search: drag, karaoke, a bar");
+  // the search hint, the longest one that fits the box as drawn (round 6: 'Search the' was all that showed at 390;
+  // round 8: a width rule left "...a bar's nam" cut off from 448 to 768). Measured, so it holds at every width.
+  (function () {
+    var hints = [wq.getAttribute("placeholder") || "Search the week: drag, karaoke, a bar's name",
+                 "Search: drag, karaoke, a bar's name", "Search: drag, karaoke, a bar", "Search: drag, karaoke", "Search"];
+    var cv = document.createElement("canvas").getContext("2d");
+    var fit = function () {
+      var st = getComputedStyle(wq);
+      var room = wq.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+      if (!cv || !(room > 0)) return;
+      cv.font = st.fontStyle + " " + st.fontWeight + " " + st.fontSize + " " + st.fontFamily;
+      for (var k = 0; k < hints.length; k++) {
+        if (cv.measureText(hints[k]).width <= room || k === hints.length - 1) { wq.setAttribute("placeholder", hints[k]); return; }
+      }
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
+
+  // minutes into a row's own date: a 12:30 AM competition after a Friday show is minute 1470 of Friday, so at 12:45 AM
+  // Saturday the Friday pick is still on (round 8: Bad Boys On The Block read Over at 10:45 PM)
+  var dayMin = function (d, mm) {
+    if (d === today) return mm;
+    var y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (d === y.getFullYear() + "-" + pad(y.getMonth() + 1) + "-" + pad(y.getDate())) return mm + 1440;
+    return d < today ? Infinity : -Infinity;
+  };
 
   // a pick whose start was more than three hours ago says so, the event-of-the-week box's rule (round 6: at 9:30 PM the
   // day's picks still offered a brunch and a matinee that had ended)
@@ -319,7 +345,8 @@
       // over once its end has passed, or three hours after its LAST show starts (round 7: a pick with a 2:00 and a
       // 7:00 show read Over at 5 PM)
       var d = p.getAttribute("data-date"), st = p.getAttribute("data-start"), en = p.getAttribute("data-end");
-      if (!(d < today || (d === today && st !== null && (en !== null ? m > +en : m > +st + 180)))) return;
+      var x = dayMin(d, m);
+      if (!(st === null ? d < today : x > (en !== null ? +en : +st + 180))) return;
       p.classList.add("over");
       var tag = document.createElement("span");
       tag.className = "over-tag"; tag.textContent = "Over";
@@ -344,7 +371,7 @@
   if (box) {
     var nowD = new Date(), mins = nowD.getHours() * 60 + nowD.getMinutes();
     var startAt = function (el) { return +(el.getAttribute("data-start") || 1200); };
-    var gone = function (d, st) { return d < today || (d === today && mins > st + 180); };
+    var gone = function (d, st) { return dayMin(d, mins) > st + 180; };
     var start = startAt(box);
     var all = box.getAttribute("data-nights").split(",").filter(Boolean);
     Array.prototype.forEach.call(box.querySelectorAll(".runs span[data-date]"), function (r) {
@@ -370,13 +397,13 @@
       after.hidden = false;
       var ahead = Array.prototype.filter.call(after.querySelectorAll(".nx"), function (p) {
         var en = p.getAttribute("data-end"), d = p.getAttribute("data-date");
-        return en !== null ? !(d < today || (d === today && mins > +en)) : !gone(d, startAt(p));
+        return en !== null ? dayMin(d, mins) <= +en : !gone(d, startAt(p));
       })[0];
       if (ahead) {
         ahead.hidden = false;
         // already started tonight (a karaoke night, a brunch's first show): say it is on now, not still ahead
-        var lbl = ahead.querySelector(".nl");
-        if (lbl && ahead.getAttribute("data-date") === today && mins >= startAt(ahead)) lbl.textContent = "On now:";
+        var lbl = ahead.querySelector(".nl"), at = dayMin(ahead.getAttribute("data-date"), mins);
+        if (lbl && at !== Infinity && at >= startAt(ahead)) lbl.textContent = "On now:";
       }
     }
   }

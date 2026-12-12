@@ -147,6 +147,26 @@ def tier_for(entry, today_str, ledger):
     return ("fresh", days)
 
 
+def listing_confirmed(entry, today_str, ledger):
+    """True when the ledger holds a real confirmation for this week: an active entry, checked within the stale window,
+    by something other than the install-time 'seed-baseline' stamp, which is an assumption and not a check (round 8:
+    the OSU Tulsa Queer Support Group listed as a dated 5-flamingo Tuesday row on a July seed-baseline stamp, while
+    OSU Tulsa's own calendar had no such group that week)."""
+    if not entry or entry.get("status", "active") != "active":
+        return False
+    if (entry.get("verified_by") or "seed-baseline") == "seed-baseline":
+        return False
+    return tier_for(entry, today_str, ledger)[0] == "fresh"
+
+
+def row_confirmed(ev, today_str, ledger):
+    """A recurring-table row may be a dated row this week only when a live scrape matched it this week or the ledger
+    holds a real, fresh confirmation for its name. Anything else is listed as unconfirmed, never as a dated event."""
+    if ev.get("recurring_confirmed_live"):
+        return True
+    return listing_confirmed((ledger or {}).get("events", {}).get(_key(ev.get("name"))), today_str, ledger or {})
+
+
 def lookup_tier(name, today_str, ledger):
     """For preflight: (is_tracked, tier, days, entry). Untracked names (not in
     the ledger, i.e. not recurring) return is_tracked=False."""
@@ -318,6 +338,12 @@ def _selftest():
     # DRAGNIFICENT not corroborated -> seeded, not falsely confirmed.
     de = ledger["events"][_key("DRAGNIFICENT! Drag Show")]
     assert de["verified_by"] == "seed-baseline", de
+
+    # Listing: a live confirmation lists, a seed-baseline stamp never does (round 8)
+    assert listing_confirmed(ledger["events"][_key("Gaymer Night at YBR")], today, ledger)
+    assert not listing_confirmed(de, today, ledger), "a seed-baseline stamp is not a confirmation"
+    assert not row_confirmed({"name": "DRAGNIFICENT! Drag Show"}, today, ledger)
+    assert row_confirmed({"name": "Anything", "recurring_confirmed_live": True}, today, ledger)
 
     # Tier transitions
     ge = ledger["events"][_key("Gaymer Night at YBR")]

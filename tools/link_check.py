@@ -54,6 +54,21 @@ def page_says_cancelled(html: str) -> bool:
     return bool(sts) and all(x.lower() == "eventcancelled" for x in sts)
 
 
+_PARKED_HOST = re.compile(r"(?:^|\.)(?:forsale\.godaddy\.com|afternic\.com|sedo\.com|dan\.com|hugedomains\.com|"
+                          r"parkingcrew\.net|bodis\.com|sedoparking\.com)$", re.I)
+_PARKED_BODY = re.compile(r"window\.location\.href\s*=\s*[\"']/lander[\"']|\bthis domain (?:name )?(?:is|may be) for sale\b|"
+                          r"\bbuy this domain\b|utm_medium=parkedpages", re.I)
+
+
+def page_is_parked(body, final_url="") -> bool:
+    """True for a domain that now serves a parking or for-sale page (round 8: clubmajestic.com answers 200 with only
+    'window.location.href="/lander"', which lands on GoDaddy's 'clubmajestic.com is for sale' page). A club that let
+    its domain lapse is linked from its own social page instead (tools/site_list.is_dead)."""
+    from urllib.parse import urlparse
+    host = (urlparse(final_url or "").hostname or "") if final_url else ""
+    return bool(_PARKED_HOST.search(host) or _PARKED_BODY.search(body or ""))
+
+
 def probe(url, timeout=12) -> dict:
     import requests
     out = {"checked": int(time.time()), "v": PROBE_VERSION}
@@ -63,14 +78,19 @@ def probe(url, timeout=12) -> dict:
         out["status"] = r.status_code
         if r.url and r.url != url:
             out["final"] = r.url
+        if page_is_parked("", r.url or ""):
+            out["parked"] = True
         if r.status_code == 200 and "html" in (r.headers.get("Content-Type") or "").lower():
             body = b""
             for chunk in r.iter_content(65536):
                 body += chunk
                 if len(body) > 1_500_000:
                     break
-            if page_says_cancelled(body.decode(r.encoding or "utf-8", "replace")):
+            txt = body.decode(r.encoding or "utf-8", "replace")
+            if page_says_cancelled(txt):
                 out["cancelled"] = True
+            if page_is_parked(txt, r.url or ""):
+                out["parked"] = True
         r.close()
     except Exception as ex:  # a timeout or a refused connection is not a dead page
         out["status"] = 0

@@ -135,7 +135,7 @@
         "Deck the halls, then get out of the house. Tulsa is sparkling.",
         "’Tis the season to be seen. Tulsa is dressed for it."
       ],
-      "footer_note": "Holiday parties, drag brunches and NYE plans · see the full list",
+      "footer_note": {"text": "Holiday parties, drag brunches and NYE plans · see the full list", "needs": "\\b(new year|nye)\\b", "otherwise": "Holiday parties, drag brunches and more · see the full list"},
       "closing_line": "Holiday parties all over Tulsa this week.",
       "caption_line": "🎄 Holiday season in Tulsa. Glitter required."
     }

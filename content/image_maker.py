@@ -645,6 +645,9 @@ def _parse_event_time(time_str: str) -> int:
 
 # ── Slide Generators ──────────────────────────────────────────────────────
 
+LAST_COVER: Dict = {}
+
+
 def make_cover_slide(post_type: str, date_range: str,
                      featured_event: Optional[Dict] = None,
                      tagline: Optional[str] = None,
@@ -652,7 +655,8 @@ def make_cover_slide(post_type: str, date_range: str,
                      featured_events: Optional[List[Dict]] = None,
                      headline: Optional[str] = None,
                      feature_label: Optional[str] = None,
-                     footer_note: Optional[str] = None) -> Image.Image:
+                     footer_note: Optional[str] = None,
+                     week_events: Optional[List[Dict]] = None) -> Image.Image:
     """Slide 1: Cover + Event of the Week.
     Top ~half: TULSA GAYS branding + date.
     Bottom half: featured event of the week with name, time, venue, pitch.
@@ -673,7 +677,7 @@ def make_cover_slide(post_type: str, date_range: str,
             # A memorial leads the cover: no sass, no season (2026-W47 led with TDoR).
             tagline = "This week we show up for each other."
         else:
-            tagline = (_ht.pick_line(_theme, "taglines")
+            tagline = (_ht.pick_line(_theme, "taglines", events=week_events)
                        or COVER_TAGLINES[week_num % len(COVER_TAGLINES)])
 
     f_week_label    = _font("segoe-semi", 44)
@@ -916,10 +920,13 @@ def make_cover_slide(post_type: str, date_range: str,
     _pink_bar(draw, H - 100, height=2)
     _draw_centered(draw, "TULSAGAYS.COM", H - 88, f_footer, WHITE)
     f_footer_cta = _font("segoe", 17)
-    _draw_centered(draw,
-                   footer_note or _ht.pick_line(_theme, "footer_note")
-                   or "Hundreds of fabulous events this week \u00b7 visit to see the full list",
-                   H - 48, f_footer_cta, LIGHT_GRAY)
+    # a seasonal line that names a kind of event prints only when the week has one (round 8: "NYE plans" on a week
+    # with no New Year's Eve event); LAST_COVER keeps what was drawn for the slide manifest
+    _foot = (footer_note or _ht.pick_line(_theme, "footer_note", events=week_events)
+             or "Hundreds of fabulous events this week \u00b7 visit to see the full list")
+    LAST_COVER.clear()
+    LAST_COVER.update({"tagline": tagline or "", "footer": _foot})
+    _draw_centered(draw, _foot, H - 48, f_footer_cta, LIGHT_GRAY)
     _pink_bar(draw, H - 10, height=3)
     _ht.finish(img)  # full-card holiday decoration, background pixels only
     _watermark(draw)
@@ -1598,7 +1605,8 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
     # (William's "both on the home page"), so no separate featured slides.
     slides.append(make_cover_slide(post_type, date_range, featured_event=eotw,
                                    upcoming_event=upcoming_event,
-                                   featured_events=_promote))
+                                   featured_events=_promote,
+                                   week_events=[e for _d in (events_by_day or {}).values() for e in (_d or [])] or None))
 
     # Slide 2 (only some weeks): an org spotlight styled after that org's own flyer.
     # William 2026-12-02: "We do this every time Council Oak has something that
@@ -1841,7 +1849,7 @@ if __name__ == "__main__":
             {"name": "DRAGNIFICENT! Drag Show", "time": "Doors 9 PM, Show 10 PM",
              "venue": "Club Majestic, 124 N Boston Ave",
              "description": "Tulsa's weekly Thursday drag institution hosted by Shanel Sterling. Rotating performers who come to slay. 18+ ($8/$4 cover).",
-             "url": "clubmajestic.com",
+             "url": "instagram.com/clubmajestictulsa",
              "date": "2026-04-09"},
             {"name": "Mamma Mia! (Thursday)", "time": "7:30 PM",
              "venue": "Chapman Music Hall, Tulsa PAC",
@@ -1897,7 +1905,7 @@ if __name__ == "__main__":
             {"name": "Sunday Showdown Open Talent Night", "time": "Doors 9 PM, Show 11 PM",
              "venue": "Club Majestic, 124 N Boston Ave",
              "description": "Hosted by Shanel Sterling. Come watch or come perform. 18+. Sunday nights at Majestic are always a moment.",
-             "url": "clubmajestic.com",
+             "url": "instagram.com/clubmajestictulsa",
              "date": "2026-04-12"},
             {"name": "All Souls Unitarian Sunday Services", "time": "10:00 AM + 11:15 AM",
              "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",

@@ -20,6 +20,7 @@ import json
 import re
 import logging
 import time
+from datetime import datetime, timedelta
 from typing import List, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -286,7 +287,7 @@ class CommunityCalendarScraper(BaseScraper):
         events = self._extract_json_ld(soup, "Tulsa", priority=2)
         if events:
             self._random_delay()
-            return events
+            return self._allevents_times(events)
 
         containers = (
             soup.select(".event-item")
@@ -301,6 +302,40 @@ class CommunityCalendarScraper(BaseScraper):
                 events.append(event)
 
         self._random_delay()
+        return events
+
+    _AE_WHEN = re.compile(r"\b(\d{1,2})\s+([A-Z][a-z]{2}),?\s+(\d{4})\s+at\s+(\d{1,2}:\d{2}\s*[ap]m)"
+                          r"(?:\s+to\s+(\d{1,2}:\d{2}\s*[ap]m))?", re.I)
+
+    def _allevents_times(self, events: List[Dict], cap: int = 25) -> List[Dict]:
+        """AllEvents' listing JSON-LD gives a date only ("startDate": "2026-12-11"), so every row read from it had no
+        time. Each event's own page says it in words ("Fri, 11 Dec, 2026 at 11:30 am to 01:30 pm"); read it there
+        for the next three weeks' untimed rows, only when that line names the row's own date (round 8: Wildcard
+        Collective's workshop listed with no time)."""
+        today = datetime.now().strftime("%Y-%m-%d")
+        horizon = (datetime.now() + timedelta(days=21)).strftime("%Y-%m-%d")
+        fetched = 0
+        for ev in events:
+            u = ev.get("url") or ""
+            if ev.get("time") or "allevents.in" not in u or not (today <= (ev.get("date") or "") <= horizon):
+                continue
+            if fetched >= cap:
+                break
+            fetched += 1
+            page = self.fetch_page(u)
+            if not page:
+                continue
+            for m in self._AE_WHEN.finditer(page.get_text(" ", strip=True)):
+                try:
+                    d = datetime.strptime(f"{m.group(1)} {m.group(2)[:3].title()} {m.group(3)}", "%d %b %Y").strftime("%Y-%m-%d")
+                except ValueError:
+                    continue
+                if d != ev.get("date"):
+                    continue
+                fmt = lambda t: re.sub(r"^0", "", re.sub(r"\s*([ap])m$", lambda x: " " + x.group(1).upper() + "M", t.strip(), flags=re.I))
+                ev["time"] = fmt(m.group(4)) + (f" - {fmt(m.group(5))}" if m.group(5) else "")
+                break
+            self._random_delay()
         return events
 
     # ── Tulsa World ────────────────────────────────────────────────────────
