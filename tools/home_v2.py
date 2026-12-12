@@ -66,7 +66,7 @@ TYPES = {"drag": "Drag", "bar": "Bar nights", "party": "Dance parties", "music":
          "stage": "Stage, film and art", "comedy": "Comedy", "games": "Games, trivia and karaoke",
          "community": "Community and health", "classes": "Classes and crafts", "fitness": "Sports and fitness", "food": "Food and brunch",
          "market": "Markets", "holiday": "Holiday", "women": "Women and sapphic", "trans": "Trans and nonbinary",
-         "charity": "Fundraisers", "other": "Everything else"}
+         "charity": "Fundraisers", "other": "Other"}
 _TYPE_RULES = [  # read against the event's own name and line
     ("women", r"lesbian|sapphic|queer women|women'?s night|girls'? night"),
     ("trans", r"\btrans(gender)?\b|non-?binary|gender (support|outreach|correction)"),
@@ -661,7 +661,7 @@ def render_week(ctx):
                      f'aria-selected="false"><span class="dn">{d[:3]}</span>'
                      f'<span class="dd">{dates[d].day}</span><span class="dct">{n} {"event" if n == 1 else "events"}</span></button>')
     out.append('<div class="days" id="days" role="tablist" aria-label="Pick a day">' + "".join(tiles) + "</div>")
-    # type chips: every type the week has, busiest first, and "Everything else" last, so every event sits under a chip
+    # type chips: every type the week has, busiest first, and "Other" last, so every event sits under a chip
     tc = Counter(ctx["types"].values())
     kinds = sorted((k for k in TYPES if k != "other" and tc[k]), key=lambda k: (-tc[k], list(TYPES).index(k)))
     kinds += ["other"] if tc["other"] else []
