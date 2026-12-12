@@ -35,6 +35,7 @@ Sources covered:
 import sys
 import os
 import logging
+import re
 import time
 from typing import List, Dict, Optional, Tuple
 
@@ -382,9 +383,16 @@ class ExtendedCalendarsScraper(BaseScraper):
             if link:
                 href = link["href"]
                 url = href if href.startswith("http") else base_url.rstrip("/") + "/" + href.lstrip("/")
+            # a machine date wins over a month/day tile: Squarespace's event list draws a "Dec 7" tag before its
+            # <time datetime="2024-12-07">, and reading the tag gave a 2024 market the current year, so W50 listed
+            # Tulsa Farmers' Market's 2024 Yuletide Market on Monday Dec 7, 2026, linked to a 404 (round 6)
+            iso_el = container.select_one("time[datetime]")
+            iso = (iso_el.get("datetime") or "").strip()[:10] if iso_el else ""
             date_el = container.select_one("time, [class*='date'], [class*='time']")
             date_str = ""
-            if date_el:
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", iso):
+                date_str = iso
+            elif date_el:
                 raw = date_el.get("datetime", "") or date_el.get_text(strip=True)
                 date_str = self.parse_date_flexible(raw[:10] if len(raw) > 10 else raw)
             desc_el = container.select_one("p, [class*='desc'], [class*='excerpt']")

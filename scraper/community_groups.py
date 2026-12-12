@@ -293,8 +293,11 @@ class CommunityGroupsScraper(BaseScraper):
                     date=date_str,
                     time="7:00 PM",
                     venue="Dennis R. Neill Equality Center, 621 E 4th St",
-                    description="Monthly social for mature gay and bisexual men (21+). Great conversation, welcoming community.",
-                    url="https://okeq.org/okeq-events/tulsa-area-prime-timers/",
+                    # tulsaareaprimetimers.com: "a social organization for mature minded gay and bisexual men who are
+                    # over the age of 21". The okeq.org/okeq-events/ page this linked is a 404 (round 6), and OKEQ's own
+                    # calendar links the group's site for the meeting.
+                    description="Monthly social for mature-minded gay and bisexual men, 21 and over, on the second Tuesday.",
+                    url="http://www.tulsaareaprimetimers.com/",
                     priority=2,
                 ))
 
@@ -304,8 +307,13 @@ class CommunityGroupsScraper(BaseScraper):
                     name="Green Country Bears Monthly Meetup",
                     date=date_str,
                     time="7:00 PM",
-                    venue="Restaurant (varies, check website)",
-                    description="Monthly dinner meetup for bears and friends. Chill vibes, good food, friendly crowd.",
+                    # greencountrybears.com: "The group formally meets the second Thursday of the month for Dinner at
+                    # 7:00pm ... The location is announced on our calendar and on Facebook." The old line ("Chill vibes,
+                    # good food, friendly crowd") was ours, and "Restaurant (varies, check website)" lost its bracket on
+                    # the page (round 6).
+                    venue="A local restaurant (see the club's calendar)",
+                    description=("Green Country Bears' monthly dinner, the second Thursday at 7:00 pm, at a local "
+                                 "restaurant the club names on its calendar and Facebook page."),
                     url="https://greencountrybears.com/",
                     priority=2,
                 ))
@@ -317,7 +325,7 @@ class CommunityGroupsScraper(BaseScraper):
                     date=date_str,
                     time="11:00 AM + 1:30 PM (two seatings)",
                     venue="Elote Cafe & Catering",
-                    description="Monthly drag brunch with themed shows. All ages. Two seatings. Delicious food and fierce performances.",
+                    description="Elote's monthly themed drag brunch, with two seatings.",  # round 6: no adjectives the source lacks
                     url="https://www.elotetulsa.com/events",
                     priority=2,
                 ))

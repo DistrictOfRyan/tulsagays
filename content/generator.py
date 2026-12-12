@@ -1508,9 +1508,11 @@ def _rule_based_enrich(event: dict) -> str:
                 "Twenty regional artists, sculpture to felted wool, painting to beaded medallions. "
                 "Show up early, talk to the artists, buy a piece if something speaks to you.")
     if "affirming" in name and "spaces" not in name:
-        return ("AFFIRM is Cognitive Behavioral Therapy built specifically for LGBTQ+ youth. "
-                "Free, weekly, in the Wellness Room at the Equality Center. "
-                "If you know a young queer person who's struggling, this is the program.")
+        # okeq.org/event-calendar/ (read 2026-12-12): "AFFIRM, a Cognitive Behavioral Therapy-based program ...
+        # specifically designed to support LGBTQ+ youth in managing stress ... For ages 14-19!", Fridays 6 to 7 pm in
+        # the Wellness Room. The calendar never says free; round 6 caught "Free, weekly" on the page.
+        return ("AFFIRM is a Cognitive Behavioral Therapy-based program for LGBTQ+ youth ages 14 to 19, "
+                "built to help with managing stress. Fridays in the Wellness Room at the Equality Center.")
     if "positively grateful" in name:
         return ("HIV+ support runs on community, and this group has been holding it down every Friday for years. "
                 "Potluck format, wellness check-ins, real friendships. Bring a dish, leave with a few new numbers in your phone.")

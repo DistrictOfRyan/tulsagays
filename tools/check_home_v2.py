@@ -120,7 +120,10 @@ def hooks():
         bad.append("a domain split by the sentence splitter: " + re.search(r".{30}\b[a-z0-9]+\. (org|com|net)\b", h).group(0))
     r5 = round5_markup(h, wk)
     bad += r5
-    print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5)})
+    r6 = round6_markup(h, wk)
+    bad += r6
+    print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5),
+           "round6 problems": len(r6)})
     for b in bad:
         print("FAIL", b)
     return not bad
@@ -221,7 +224,7 @@ def round5_markup(h, wk):
         bad.append(f"R5-3: {len(no_src)} /e/ pages have no Source link, e.g. {no_src[:2]}")
     # 4 copy: no drag-mother endearment or stock phrase in a row line, a pick card, an /e/ page or the JSON-LD
     texts = [("row", x) for x in re.findall(r'<p class="ln event-description">(.*?)</p>', h)]
-    texts += [("pick", x) for a in re.findall(r'<article class="dpick[^"]*">(.*?)</article>', h, re.S)
+    texts += [("pick", x) for a in re.findall(r'<article class="dpick[^"]*"[^>]*>(.*?)</article>', h, re.S)
               for x in re.findall(r"<p>(.*?)</p>", a, re.S)]
     texts += [("json-ld", x) for x in _ld_descriptions(h)]
     for cid in ids:
@@ -269,6 +272,255 @@ def round5_markup(h, wk):
     return bad
 
 
+# Copy the 2026-12-12 round-6 review caught on pick cards, slides and share pages: words no source wrote.
+_R6_TAINT = re.compile(r"chill vibes|candlelight|millions of synchronized|sing the season home|feels like home|"
+                       r"every question and every doubt|last chance", re.I)
+# Words a reader types for what a type chip holds (round 6: "trans" found 0 of the Trans chip's 3 rows).
+_R6_SEARCH = {"trans": ["trans", "transgender", "nonbinary"], "women": ["women", "lesbian"], "drag": ["drag", "queens"]}
+
+
+def _cards(h):
+    """Each event row on the page: id, date, time, score, type, search text, share title, shown title, place line."""
+    import html as _h
+    out = []
+    for m in re.finditer(r'<li class="event-card ev[^"]*" (id="[^"]+".*?)</li>', h, re.S):
+        a, body = m.group(1), m.group(0)
+        g = lambda k: _h.unescape((re.search(k + r'="([^"]*)"', a) or [None, ""])[1])
+        title = re.search(r'class="title event-name"[^>]*>(.*?)</a>|<span class="title event-name"[^>]*>(.*?)</span>', body, re.S)
+        at = re.search(r'<div class="at event-venue">(.*?)</div>', body, re.S)
+        share = re.search(r'class="share-btn[^"]*"[^>]*data-title="([^"]*)"', body)
+        out.append({"id": g("id"), "date": g("data-date"), "time": g("data-time"), "s": int(g("data-s") or 0), "c": g("data-c"),
+                    "q": g("data-q"), "share": _h.unescape(share.group(1)) if share else None,
+                    "title": _h.unescape(re.sub(r"<[^>]+>", "", (title.group(1) or title.group(2)) if title else "")).strip(),
+                    "at": _h.unescape(re.sub(r"<[^>]+>", " ", at.group(1))).strip() if at else "",
+                    "at_lead": _h.unescape(re.split(r"<", at.group(1))[0]).strip() if at else "", "html": body})
+    return out
+
+
+def round6_markup(h, wk):
+    """Locks for the 2026-12-12 round-6 review (7.6), read off the built page. Each line names the finding it guards."""
+    import html as _h
+    sys.path.insert(0, ROOT)
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+    bad = []
+    rj = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_rendered.json"), encoding="utf-8"))
+    cards = _cards(h)
+    by_id = {c["id"]: c for c in cards}
+    # 1 a row never sits at a time the place's own page gives to a meeting the page leaves out (All Souls' Sunday
+    # services are 9:00 and 11:00; 10:00 to 11:00 on Dec 13 is the members' bylaws vote)
+    souls = [c for c in cards if c["id"].startswith("event-all-souls") and "congregational" not in c["id"]]
+    souls_times = sorted({c["time"].split(" - ")[0] for c in souls})
+    if souls and souls_times != ["11:00 AM", "9:00 AM"]:
+        bad.append(f"R6-1: All Souls rows sit at {souls_times}, its services are 9:00 and 11:00 AM")
+    week_rows = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_all.json"), encoding="utf-8"))
+    week_rows = week_rows.get("events") if isinstance(week_rows, dict) else week_rows
+    src = {(sl.norm_name(e.get("name")), e.get("date")): e for e in week_rows or []}
+    clash = []
+    # (a members' meeting only: the Equality Center runs several open groups at 7 PM in different rooms, and a private
+    # group beside them is not a clash)
+    for x in [x for x in rj.get("left_out", []) if x.get("why") == "a members' meeting"]:
+        e = src.get((sl.norm_name(x.get("name")), x.get("date")))
+        if not e or not (e.get("venue") or "").strip():
+            continue
+        start = (e.get("time") or "").split(" - ")[0].strip().upper()
+        for r in rj.get("events", []):
+            if (r.get("date") == e.get("date") and sl.venue_key(r.get("venue") or "") == sl.venue_key(e["venue"])
+                    and start and (r.get("time") or "").split(" - ")[0].strip().upper() == start
+                    and sl.norm_name(r.get("name")) != sl.norm_name(e.get("name"))):
+                clash.append(f"{r.get('name')} / {e.get('name')} {e.get('date')} {start}")
+    if clash:
+        bad.append(f"R6-1: a listed row shares its place and start with a meeting the notes leave out: {clash[:3]}")
+    # 2 no link on the page or a share page goes to a page the build's link check found dead (404 or 410)
+    st_path = os.path.join(ROOT, "data", "link_status.json")
+    if not os.path.exists(st_path):
+        bad.append("R6-2: no data/link_status.json; the build's link check did not run")
+    else:
+        status = sl.link_status(st_path)
+        pages = [("index", h)] + [(os.path.basename(f), open(f, encoding="utf-8").read())
+                                   for f in glob.glob(os.path.join(DOCS, "e", "*.html"))]
+        dead = sorted({(w, u) for w, t in pages for u in re.findall(r'href="(https?://[^"]+)"', t)
+                       if (status.get(_h.unescape(u)) or {}).get("status") in sl.DEAD})
+        if dead:
+            bad.append(f"R6-2: {len(dead)} links to dead pages, e.g. {dead[:3]}")
+    for u in ("okeq.org/okeq-events/tulsa-area-prime-timers", "upcoming-events/upcoming-events/yuletide-market"):
+        if u in h:
+            bad.append(f"R6-2: the page still links {u}")
+    # and the rule itself: a row whose own link is dead falls back to its listing page, else to no link at all
+    probe = {"url": "https://example.org/gone", "source_urls": ["https://example.org/gone"], "listing_page": "https://example.org/list"}
+    keep = sl._LINK_STATUS
+    try:
+        sl._LINK_STATUS = {"https://example.org/gone": {"status": 404}}
+        got = sl.best_link(probe)
+        sl._LINK_STATUS = {"https://example.org/gone": {"status": 410}, "https://example.org/list": {"status": 404}}
+        got2 = sl.best_link(probe)
+    finally:
+        sl._LINK_STATUS = keep
+    if got != "https://example.org/list" or got2 != "":
+        bad.append(f"R6-2: best_link kept a dead link ({got!r}, {got2!r})")
+    # 3 times from the calendar entry: EBA Exchange 9:00 AM; They Have Five Dreams' show at 7:30 with doors at 7:00
+    eba = [c for c in cards if c["id"].startswith("event-eba-exchange")]
+    if eba and any(not c["time"].startswith("9:00 AM") for c in eba):
+        bad.append(f"R6-3: EBA Exchange shows {[c['time'] for c in eba]}, the calendar says 9:00 AM")
+    dreams = [c for c in cards if c["id"].startswith("event-they-have-five-dreams")]
+    if dreams and any(not c["time"].startswith("7:30 PM") or "Doors 7:00 PM" not in c["html"] for c in dreams):
+        bad.append(f"R6-3: They Have Five Dreams shows {[c['time'] for c in dreams]} without its doors time")
+    pm = lambda t: (lambda m: (int(m.group(1)) % 12 + (12 if m.group(3).upper() == "PM" else 0)) * 60 + int(m.group(2) or 0)
+                    if m else 9999)(re.match(r"\s*(\d{1,2})(?::(\d\d))?\s*([AP]M)", t or "", re.I))
+    show, doors = sl.doors_fix({"time": "7:00 PM", "description": "Doors open at 7 and show at 7:30. Suggested $5 donation."}, pm)
+    if (show, doors) != ("7:30 PM", "7:00 PM"):
+        bad.append(f"R6-3: doors_fix reads 'Doors open at 7 and show at 7:30' as {(show, doors)}")
+    # 4 search finds what a type chip holds, by the words a reader types
+    for typ, words in _R6_SEARCH.items():
+        for c in [c for c in cards if c["c"] == typ]:
+            miss = [w for w in words if w not in c["q"]]
+            if miss:
+                bad.append(f"R6-4: {c['id']} sits under {typ} but searching {miss} misses it")
+    lab = [c["id"] for c in cards if hv.TYPES.get(c["c"], "").lower() not in c["q"]]
+    if lab:
+        bad.append(f"R6-4: {len(lab)} rows do not answer to their own type's name, e.g. {lab[:2]}")
+    if 'href="#notes"' not in h or 'id="notes"' not in h:
+        bad.append("R6-4: the empty search state does not point to the notes under the list")
+    # 5 one title everywhere: the share text and the share page say what the row says
+    off = [c["id"] for c in cards if c["share"] is not None and c["share"] != c["title"][:80]]
+    if off:
+        bad.append(f"R6-5: {len(off)} Share buttons use another title than the row, e.g. {off[:2]}")
+    pg_off = []
+    for c in cards:
+        f = os.path.join(DOCS, "e", c["id"] + ".html")
+        if not os.path.exists(f):
+            continue
+        t = open(f, encoding="utf-8").read()
+        h1 = re.search(r'class="ev-name">([^<]*)<', t)
+        ti = re.search(r"<title>([^<]*?) \| Tulsa Gays</title>", t)
+        tt = _h.unescape(ti.group(1)).strip() if ti else ""
+        # the <title> may cut a long name at a word and say so with an ellipsis; it never says another name
+        if not h1 or _h.unescape(h1.group(1)).strip() != c["title"] or not (tt == c["title"] or tt.endswith("\u2026")
+                                                                             and c["title"].startswith(tt[:-1].rstrip())):
+            pg_off.append(c["id"])
+        # 11 the share page's place line is the row's
+        v = re.search(r'class="ev-venue">([^<]*)<', t)
+        vt = _h.unescape(v.group(1)).strip() if v else ""
+        if not vt or vt.count("(") != vt.count(")") or (c["at_lead"] and c["at_lead"] not in vt):
+            bad.append(f"R6-11: {c['id']} share page place line {vt!r} is not the row's {c['at_lead']!r}")
+    if pg_off:
+        bad.append(f"R6-5: {len(pg_off)} share pages carry another title than the row, e.g. {pg_off[:2]}")
+    if re.search(r"Drag Brunch : dec|data-title=\"[A-Z0-9 /&!'-]{12,}\"", h):
+        bad.append("R6-5: a raw or all-caps source title is still in the Share text")
+    # 6 copy no source wrote: not on the page, a share page or the week's slides
+    texts = [("index", _visible_text(h))] + [(os.path.basename(f), _visible_text(open(f, encoding="utf-8").read()))
+                                              for f in glob.glob(os.path.join(DOCS, "e", "*.html"))]
+    man_p = os.path.join(ROOT, "data", "posts", wk, "slide_manifest.json")
+    man = json.load(open(man_p, encoding="utf-8")) if os.path.exists(man_p) else {}
+    texts += [("slides", json.dumps(man.get("deck_check") or {}, ensure_ascii=False))]
+    spot = json.load(open(os.path.join(ROOT, "data", "spotlight_orgs.json"), encoding="utf-8"))
+    texts += [("spotlight", json.dumps(spot, ensure_ascii=False))]
+    tainted = [(w, _R6_TAINT.search(t).group(0)) for w, t in texts if _R6_TAINT.search(t)]
+    if tainted:
+        bad.append(f"R6-6: copy no source wrote ships: {tainted[:3]}")
+    for phrase in ("Chill vibes, good food, friendly crowd.", "Gay men's chorus, carols, candlelight warmth.",
+                   "Last chance to hear Council Oak sing the season home."):
+        if sl.generator_voice(phrase) != "stock":
+            bad.append(f"R6-6: the voice filter lets {phrase!r} through")
+    # 7 a retitle never contradicts its own line: the book club's November Meeting stays November
+    for c in cards:
+        mo = re.search(r"\b(January|February|March|April|May|June|July|August|September|October|November|December) Meeting\b",
+                       c["title"])
+        ln = re.search(r'<p class="ln[^"]*">(.*?)</p>', c["html"], re.S)
+        if mo and ln and re.search(r"\b(?!%s)(January|February|March|April|May|June|July|August|September|October|November|December)\b"
+                                   % mo.group(1), ln.group(1)) and mo.group(1) not in ln.group(1):
+            bad.append(f"R6-7: {c['id']} is titled {mo.group(0)!r} but its line names another month")
+    # songkick titles do not repeat the venue under them
+    rep_v = [c["id"] for c in cards if " @ " in c["title"] and c["at_lead"] and
+             sl.venue_key(c["title"].split(" @ ", 1)[1]) == sl.venue_key(c["at_lead"])]
+    if rep_v:
+        bad.append(f"R6-7: titles repeat the venue under them: {rep_v[:3]}")
+    # 8 coverage: the two the review found missing, and every OKEQ row this week listed or left out with a reason
+    for name in ("Transgender Women", "Christmas in Tulsa"):
+        if not any(name.lower() in c["title"].lower() for c in cards):
+            bad.append(f"R6-8: {name} is not on the list")
+    listed = {(sl.norm_name(n), e.get("date")) for e in rj.get("events", []) for n in [e.get("name")] + list(e.get("_merged_from") or [])}
+    out = {(sl.norm_name(x.get("name")), x.get("date")) for x in rj.get("left_out", [])}
+    lost = [f"{e.get('date')} {e.get('name')}" for e in week_rows or [] if e.get("source") in ("okeq", "okeq_calendar")
+            and not e.get("hide_from_site") and (sl.norm_name(e.get("name")), e.get("date")) not in listed | out]
+    if lost:
+        bad.append(f"R6-8: OKEQ rows neither listed nor accounted for: {lost[:3]}")
+    if not sl.opposed_audience("Transgender Women's Support Group", "Transgender Men's Support Group"):
+        bad.append("R6-8: the dedup would fold the women's support group into the men's")
+    # 9 the type chips: a comedian, an MMA card, a concert and an Imperial Court night are not "Other"
+    want = {"event-joey-diaz": "comedy", "event-xfn-": "fitness", "event-marc-ford": "music", "event-icao-": "drag"}
+    for pre, typ in want.items():
+        for c in [c for c in cards if c["id"].startswith(pre)]:
+            if c["c"] != typ:
+                bad.append(f"R6-9: {c['id']} sits under {c['c']}, not {typ}")
+    # 10 a place the source has not posted is its own note, never "Elsewhere in Oklahoma"
+    else_note = re.search(r'<div class="side-note" id="elsewhere">(.*?)</div>', h, re.S)
+    if else_note and re.search(r"Location (?:emailed|not posted)", else_note.group(1)):
+        bad.append("R6-10: a session with no posted place sits under 'Elsewhere in Oklahoma'")
+    unpl = [x for x in rj.get("left_out", []) if x.get("why") == "place not posted yet"]
+    if unpl and 'id="unplaced"' not in h:
+        bad.append("R6-10: rows with no posted place are left out but no note says so")
+    # 12 the deck: the cover's apostrophe, the last slide's label, and the slides' pick order is the page's
+    themes = open(os.path.join(ROOT, "data", "holiday_themes.json"), encoding="utf-8").read()
+    if re.search(r"(?<![’'A-Za-z])Tis the season", themes):
+        bad.append("R6-12: the cover's 'Tis' has lost its apostrophe")
+    if 'class="gcard"' in h and "The week ahead" in h:
+        bad.append("R6-12: the last slide is labeled 'The week ahead'; it asks for events by DM")
+    # the slides and the page show the same picks in the same order with the same Top pick, gallery shown or not (a
+    # list the deck was not drawn from already fails the gallery check above; this one names the pick that moved)
+    if True:
+        dc = man.get("deck_check") or {}
+        for d, day in (rj.get("deck") or {}).items():
+            page = [x["name"] for x in day.get("rows", []) if x.get("pick")]
+            arts = _pick_cards(h, day.get("date"))
+            drawn, top = (dc.get(d) or {}).get("drawn"), (dc.get(d) or {}).get("top")
+            if drawn is None:
+                bad.append(f"R6-12: the manifest does not record {d}'s drawn pick order; redraw with tools/week_deck.py")
+                continue
+            if [a["name"] for a in arts] != drawn:
+                bad.append(f"R6-12: {d} pick cards read {[a['name'] for a in arts]}, the slide draws {drawn}")
+            tops = [a["name"] for a in arts if a["top"]]
+            if arts and tops != [top]:
+                bad.append(f"R6-12: {d} top pick on the page {tops}, on the slide {top!r}")
+            if sorted(page) != sorted(a["name"] for a in arts):
+                bad.append(f"R6-12: {d} pick cards {[a['name'] for a in arts]} are not the deck's picks {page}")
+    # 13 within a time band, the four- and five-flamingo rows lead
+    for blk in re.findall(r'<div class="blk"[^>]*>(.*?)</ul>', h, re.S):
+        ss = [int(x) for x in re.findall(r'<li class="event-card ev[^"]*"[^>]*data-s="(\d)"', blk)]
+        strong = [x >= 4 for x in ss]
+        if strong != sorted(strong, reverse=True):
+            bad.append(f"R6-13: a time band lists a 1 to 3 flamingo row before a 4 or 5: {ss}")
+            break
+    # 14 the stale-week banner is in the page, keyed to the week's Sunday, with the archive link
+    stale = re.search(r'<p class="stale-week" id="stale" data-end="([\d-]+)" hidden[^>]*>(.*?)</p>', h, re.S)
+    days_ = sorted(set(re.findall(r'class="day-tab[^"]*"[^>]*data-d="(\d{4}-\d\d-\d\d)"', h)))
+    if not stale or not days_ or stale.group(1) != days_[-1] or 'href="archive.html"' not in stale.group(2):
+        bad.append("R6-14: no stale-week banner keyed to Sunday with an archive link")
+    if "today first" in _visible_text(h):
+        bad.append("R6-14: the kicker still promises 'today first'")
+    # 15 every pick card carries its date and, when known, its start, so the page can mark it over
+    picks = re.findall(r'<article class="dpick[^"]*"([^>]*)>', h)
+    if not picks or any('data-date="' not in a for a in picks):
+        bad.append("R6-15: pick cards carry no date for the 'Over' mark")
+    return bad
+
+
+def _pick_cards(h, iso):
+    """The pick cards of one day, in page order: title, and whether it is the Top pick."""
+    import html as _h
+    m = re.search(r'<div class="dpicks[^"]*"[^>]*data-day="%s"' % re.escape(iso or ""), h)
+    if not m:
+        return []
+    seg = h[m.end():]
+    nxt = re.search(r'<div class="dpicks|<section|<div class="day-section', seg)
+    seg = seg[:nxt.start()] if nxt else seg
+    out = []
+    for a in re.finditer(r'<article class="(dpick[^"]*)"[^>]*>(.*?)</article>', seg, re.S):
+        t = re.search(r"<h4>(.*?)</h4>", a.group(2), re.S)
+        out.append({"name": _h.unescape(re.sub(r"<[^>]+>", "", t.group(1))).strip() if t else "", "top": " top" in a.group(1) + " "})
+    return out
+
+
 def legacy():
     """Run the generator on the pre-v2 page and confirm it still writes the old markup (other cities)."""
     before = os.path.join(os.path.dirname(REVIEW), "tg_index_before.html")
@@ -313,6 +565,12 @@ def browser():
             vis = lambda: pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).length")
             total = pg.evaluate("document.querySelectorAll('.agenda-day .event-card').length")
             d0 = vis()
+            # round 6: on a phone the days already gone start behind one button at the end of the list. The button must
+            # state exactly how many rows it holds, and every other row must show (stricter than "all rows show": the
+            # hidden ones are counted, named by the button and one tap away; see past_group_ok)
+            past0, why0 = past_group_ok(pg, mob)
+            if why0:
+                bad.append(f"{w}: {why0}")
             busiest = pg.evaluate("[...document.querySelectorAll('.day-tab[data-d]')].filter(t=>t.dataset.d).sort((a,b)=>parseInt(b.querySelector('.dct').textContent)-parseInt(a.querySelector('.dct').textContent))[0].dataset.d")
             on_day = pg.evaluate(f"document.querySelectorAll('.agenda-day .event-card[data-date=\"{busiest}\"]').length")
             pg.click(f'.day-tab[data-d="{busiest}"]')
@@ -334,7 +592,7 @@ def browser():
                    "errors": errs[:3]})
             if errs:
                 bad.append(f"{w}: errors {errs[:3]}")
-            if not (total and d0 == total and d_day == on_day and d_all == total and d_q == want_q and d_q
+            if not (total and d0 == total - past0 and d_day == on_day and d_all == total and d_q == want_q and d_q
                     and d_clear == total and sel == [""]):
                 bad.append(f"{w}: controls misbehave")
             pg.close()
@@ -349,10 +607,44 @@ def browser():
         if not ok:
             bad.append("deep link to the last card does not land on it")
         bad += round5_browser(b, url)
+        bad += round6_browser(b, url)
         b.close()
     for x in bad:
         print("FAIL", x)
     return not bad
+
+
+def past_group_ok(pg, mob):
+    """The phone's past-days group (round 6), checked at page load: on a phone with days gone and days ahead, one button
+    at the end of the list, shut, whose text states exactly how many rows sit behind it, and no other row hidden; on a
+    wide screen, or with nothing gone, no button and nothing hidden. Returns (rows behind the button, problem or "")."""
+    r = pg.evaluate("""() => {
+      const secs = [...document.querySelectorAll('#agenda .agenda-day')];
+      const past = secs.filter(s => s.classList.contains('past')), ahead = secs.filter(s => !s.classList.contains('past'));
+      const rows = l => l.reduce((n, s) => n + s.querySelectorAll('.event-card').length, 0);
+      const hid = l => l.reduce((n, s) => n + [...s.querySelectorAll('.event-card')].filter(e => !e.offsetParent).length, 0);
+      const b = document.querySelector('.past-toggle'), last = secs.filter(s => !s.classList.contains('past')).pop();
+      return {pastRows: rows(past), pastHidden: hid(past), aheadHidden: hid(ahead), ahead: ahead.length,
+              btn: b ? {text: b.textContent, expanded: b.getAttribute('aria-expanded'), seen: !!b.offsetParent,
+                        after: !!last && !!(last.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)} : null,
+              others: [...document.querySelectorAll('[aria-expanded=false]')].filter(e => !e.closest('.site-header') && !e.classList.contains('past-toggle')).length};
+    }""")
+    if r["aheadHidden"]:
+        return 0, f"past group: {r['aheadHidden']} rows of the days ahead are hidden"
+    if r["others"]:
+        return 0, f"past group: {r['others']} other folded controls"
+    if mob and r["pastRows"] and r["ahead"]:
+        b = r["btn"]
+        n = r["pastRows"]
+        want = f"{n} event" + ("" if n == 1 else "s")
+        if not b or not b["seen"] or b["expanded"] != "false" or want not in b["text"] or not b["after"]:
+            return 0, f"past group: the button {b} does not state the {n} rows behind it, shut, after the days ahead"
+        if r["pastHidden"] != n:
+            return 0, f"past group: {r['pastHidden']} of {n} past rows behind the button"
+        return n, ""
+    if r["btn"] and r["btn"]["seen"] or r["pastHidden"]:
+        return 0, f"past group: folded where it should not be {r}"
+    return 0, ""
 
 
 def _week_dates():
@@ -409,6 +701,13 @@ def round5_browser(b, url):
     fri = days[4]
     for w, h, mob in ((320, 640, True), (390, 844, True), (1440, 900, False)):
         ctx, pg = page(w, h, mob, at(fri, "15:00"))
+        # round 6: on a phone the past days start behind one button; it states their count, and one tap shows them all
+        n_past, why = past_group_ok(pg, mob)
+        if why:
+            bad.append(f"R6-past {w}: {why}")
+        if n_past:
+            pg.click(".past-toggle")
+            pg.wait_for_timeout(200)
         r = pg.evaluate("""() => {
           const q = s => document.querySelector(s), top = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null;
           const first = [...document.querySelectorAll('#agenda .event-card')].find(e => e.offsetParent);
@@ -452,7 +751,7 @@ def round5_browser(b, url):
         if w >= 1420 and barbox and barbox["left"] < barbox["listRight"]:
             bad.append(f"R5-12 {w}: the pill sits over the list instead of the gutter {barbox}")
         # the first rows: the event of the week inside the first screen on desktop, and far less scrolling than round 5
-        limits = {320: 3000, 390: 2600, 1440: 2700}
+        limits = {320: 2750, 390: 2500, 1440: 2700}  # round 6 tightened 320 from 3000 and 390 from 2600
         if r["firstRow"] is None or r["firstRow"] > limits[w]:
             bad.append(f"R5-8 {w}: the first row starts at {r['firstRow']}px (limit {limits[w]})")
         if w == 1440 and (r["hero"] > 650 or r["eotw"] >= h):
@@ -480,6 +779,187 @@ def round5_browser(b, url):
     if during not in ("Copied!", "Copy failed") or "<svg" not in after:
         bad.append(f"R5-13: Share fallback showed {during!r} and the icon is {'back' if '<svg' in after else 'gone'}")
     print({"round5": out})
+    return bad
+
+
+def round6_browser(b, url):
+    """Locks for the 2026-12-12 round-6 review (7.6) that need a browser and a fixed clock."""
+    import datetime as _dt
+    bad, out = [], {}
+    days = _week_dates()
+    if len(days) != 7:
+        return [f"R6: the day tiles carry {len(days)} dates"]
+    at = lambda d, hm: _dt.datetime.fromisoformat(f"{d}T{hm}:00-06:00")
+
+    def page(w, h, mob, when, path="", js=True):
+        ctx = b.new_context(viewport={"width": w, "height": h}, timezone_id="America/Chicago", is_mobile=mob, has_touch=mob,
+                            java_script_enabled=js)
+        pg = ctx.new_page()
+        if js:
+            pg.clock.install(time=when)
+        pg.goto(url + path, wait_until="load")
+        pg.wait_for_timeout(700)
+        return ctx, pg
+    vis = "[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).length"
+    tot = "document.querySelectorAll('.agenda-day .event-card').length"
+    sat = days[5]
+    # 5 the past days on a phone: shut behind one button, one tap opens them all, a filter opens them and clear keeps
+    # them open; a deep link to a past row lands on it; JavaScript off and a wide screen show every row
+    ctx, pg = page(390, 844, True, at(sat, "12:00"))
+    n_past, why = past_group_ok(pg, True)
+    t0, v0 = pg.evaluate(tot), pg.evaluate(vis)
+    h0 = pg.evaluate("document.documentElement.scrollHeight")
+    res = {"rows": t0, "shown": v0, "behind button": n_past, "page px": h0}
+    if why or not n_past or v0 != t0 - n_past:
+        bad.append(f"R6-5: past group at 390 on Saturday {res} {why}")
+    else:
+        pg.click(".past-toggle")
+        pg.wait_for_timeout(150)
+        res["one tap"] = pg.evaluate(vis)
+        pg.click(".past-toggle")
+        pg.wait_for_timeout(150)
+        pg.click(f'.day-tab[data-d="{days[0]}"]')
+        pg.wait_for_timeout(150)
+        res["monday tile"] = pg.evaluate(vis)
+        pg.click('.day-tab[data-d=""]')
+        pg.wait_for_timeout(150)
+        res["all after a tile"] = pg.evaluate(vis)
+        pg.fill("#wq", "drag")
+        pg.wait_for_timeout(120)
+        pg.click("#wclear")
+        pg.wait_for_timeout(120)
+        res["after clear"] = pg.evaluate(vis)
+        mon = pg.evaluate(f"document.querySelectorAll('.agenda-day .event-card[data-date=\"{days[0]}\"]').length")
+        if res["one tap"] != t0 or res["monday tile"] != mon or res["all after a tile"] != t0 or res["after clear"] != t0:
+            bad.append(f"R6-5: the past group does not open and stay open {res}")
+        # drop last-chance wording: no pick card on a past day says last chance
+        lc = pg.evaluate("[...document.querySelectorAll('.dpick')].filter(p=>/last chance/i.test(p.textContent)).length")
+        if lc:
+            bad.append(f"R6-5: {lc} pick cards still say last chance")
+    first_past = pg.evaluate("(document.querySelector('.agenda-day.past .event-card[id]')||{}).id||''")
+    ctx.close()
+    out["390 saturday"] = res
+    if first_past:
+        ctx, pg = page(390, 844, True, at(sat, "12:00"), "?event=" + first_past)
+        pg.wait_for_timeout(1200)
+        ok = pg.evaluate(f"(()=>{{const t=document.getElementById('{first_past}');if(!t||!t.offsetParent)return false;const r=t.getBoundingClientRect();return r.top>=0&&r.top<innerHeight}})()")
+        ctx.close()
+        out["deep link past row 390"] = ok
+        if not ok:
+            bad.append(f"R6-5: a deep link to the past row {first_past} does not land on a phone")
+    for w, h, mob, js in ((390, 844, True, False), (1440, 900, False, True), (1024, 768, False, True)):
+        ctx, pg = page(w, h, mob, at(sat, "12:00"), js=js)
+        n, v = pg.evaluate(tot), pg.evaluate(vis)
+        btn = pg.evaluate("!!document.querySelector('.past-toggle')")
+        ctx.close()
+        out[f"{w} js={js}"] = [v, n, btn]
+        if v != n or btn:
+            bad.append(f"R6-5: at {w} with JavaScript {'on' if js else 'off'} {v} of {n} rows show (button: {btn})")
+    # 15 picks marked over three hours after they start: Saturday 9:30 PM
+    ctx, pg = page(1440, 900, False, at(sat, "21:30"))
+    pg.click(f'.day-tab[data-d="{sat}"]')
+    pg.wait_for_timeout(150)
+    picks = pg.evaluate("""() => [...document.querySelectorAll('.dpicks:not([hidden]) .dpick')].map(p => ({
+        start: p.dataset.start === undefined ? null : +p.dataset.start, over: p.classList.contains('over'),
+        tag: !!p.querySelector('.over-tag'), name: (p.querySelector('h4') || {}).textContent}))""")
+    ctx.close()
+    wrong = [p for p in picks if p["start"] is not None and (p["over"] != (21 * 60 + 30 > p["start"] + 180) or p["over"] != p["tag"])]
+    out["picks at 9:30 PM"] = [(p["name"], p["over"]) for p in picks]
+    if not picks or wrong:
+        bad.append(f"R6-15: picks at Saturday 9:30 PM marked wrong: {wrong or 'no picks'}")
+    # and the rule's edge: one minute before three hours after a pick's start it is not over, one minute after it is
+    timed = [p for p in picks if p["start"] is not None]
+    if timed:
+        p0 = timed[0]
+        for dm, want in ((179, False), (181, True)):
+            t = p0["start"] + dm
+            ctx, pg = page(1440, 900, False, at(sat, f"{t // 60:02d}:{t % 60:02d}"))
+            got = pg.evaluate(f"""[...document.querySelectorAll('.dpick[data-date="{sat}"]')].filter(p => p.dataset.start === '{p0["start"]}')
+                                  .map(p => p.classList.contains('over'))""")
+            ctx.close()
+            out[f"{p0['name']} at +{dm} min"] = got
+            if got != [want]:
+                bad.append(f"R6-15: {p0['name']} {dm} minutes after its start reads over={got}, want {want}")
+    # 14 the week is over (Monday 10:00 after it): the banner leads the page, every row shows, the archive is linked
+    nxt_mon = (_dt.date.fromisoformat(days[6]) + _dt.timedelta(days=1)).isoformat()
+    for w, h, mob in ((390, 844, True), (1440, 900, False)):
+        ctx, pg = page(w, h, mob, at(nxt_mon, "10:00"))
+        st = pg.evaluate("""() => {const s = document.getElementById('stale'), hero = document.querySelector('.hero');
+            return {seen: !!(s && s.offsetParent), before: !!(s && hero && (s.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING)),
+                    archive: !!(s && s.querySelector('a[href="archive.html"]')), top: s ? Math.round(s.getBoundingClientRect().top + scrollY) : null}}""")
+        n, v = pg.evaluate(tot), pg.evaluate(vis)
+        ctx.close()
+        st["rows"] = [v, n]
+        out[f"stale {w}"] = st
+        if not (st["seen"] and st["before"] and st["archive"]) or v != n or st["top"] is None or st["top"] > 200:
+            bad.append(f"R6-14: Monday after the week at {w}: {st}")
+    ctx, pg = page(390, 844, True, at(sat, "12:00"))
+    if pg.evaluate("!!(document.getElementById('stale')||{}).offsetParent"):
+        bad.append("R6-14: the stale-week banner shows during the week")
+    ctx.close()
+    # 4 search: each type's words find every row under that chip
+    ctx, pg = page(1440, 900, False, at(sat, "12:00"))
+    found = {}
+    for typ, words in _R6_SEARCH.items():
+        ids = pg.evaluate(f"[...document.querySelectorAll('.agenda-day .event-card[data-c=\"{typ}\"]')].map(e=>e.id)")
+        for wd in words[:2]:
+            pg.fill("#wq", wd)
+            pg.wait_for_timeout(100)
+            shown = pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).map(e=>e.id)")
+            found[wd] = [len(set(ids) & set(shown)), len(ids)]
+            if set(ids) - set(shown):
+                bad.append(f"R6-4: searching {wd!r} misses {sorted(set(ids) - set(shown))[:3]} under {typ}")
+    pg.click("#wclear")
+    ctx.close()
+    out["search"] = found
+    # layout at 320 and 390: search and score fully on screen, the hint not cut off, the key says to swipe
+    for w, h in ((320, 640), (390, 844)):
+        ctx, pg = page(w, h, True, at(sat, "12:00"))
+        lay = pg.evaluate("""() => {const q = document.getElementById('wq'), m = document.getElementById('wmin');
+            const r = e => e.getBoundingClientRect(), c = document.createElement('canvas').getContext('2d');
+            const cs = getComputedStyle(q); c.font = cs.fontSize + ' ' + cs.fontFamily;
+            const room = q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const opt = m.options[m.selectedIndex].text, ms = getComputedStyle(m); c.font = ms.fontSize + ' ' + ms.fontFamily;
+            const mroom = m.clientWidth - parseFloat(ms.paddingLeft) - parseFloat(ms.paddingRight);
+            c.font = cs.fontSize + ' ' + cs.fontFamily; const hint = c.measureText(q.placeholder).width;
+            c.font = ms.fontSize + ' ' + ms.fontFamily; const sel = c.measureText(opt).width;
+            const kh = getComputedStyle(document.getElementById('flkey-h'), '::after').content;
+            return {q: [Math.round(r(q).left), Math.round(r(q).right)], m: [Math.round(r(m).left), Math.round(r(m).right)],
+                    hint: [Math.round(hint), Math.round(room)], sel: [Math.round(sel), Math.round(mroom)], swipe: /swipe/.test(kh),
+                    vw: innerWidth, sw: document.documentElement.scrollWidth,
+                    first: Math.round([...document.querySelectorAll('#agenda .event-card')].find(e => e.offsetParent).getBoundingClientRect().top + scrollY)}}""")
+        # with every past day open too: nothing may push the page wider than the phone (the past-days button did at 320)
+        pg.evaluate("document.querySelector('.past-toggle') && document.querySelector('.past-toggle').click()")
+        lay["sw open"] = pg.evaluate("document.documentElement.scrollWidth")
+        ctx.close()
+        out[f"tools {w}"] = lay
+        # the first row on a Saturday: round 6 found it at 2,450px at 320
+        if lay["first"] > {320: 2400, 390: 2250}[w]:
+            bad.append(f"R6-layout {w}: the first row starts at {lay['first']}px on Saturday")
+        if (lay["sw"] > w or lay["sw open"] > w or lay["vw"] != w
+                or lay["q"][0] < 0 or lay["q"][1] > lay["vw"] or lay["m"][0] < 0 or lay["m"][1] > lay["vw"]
+                or lay["hint"][0] > lay["hint"][1] or lay["sel"][0] > lay["sel"][1] or not lay["swipe"]):
+            bad.append(f"R6-layout {w}: search or score cut off, or no swipe cue {lay}")
+    # the sticky bar at 1024 and 1280 docks across the top: never over the Share or score column of the rows below it
+    for w, h in ((1024, 768), (1280, 800)):
+        ctx, pg = page(w, h, False, at(sat, "12:00"))
+        hits = []
+        for k in (2, 4, 6):
+            pg.evaluate(f"document.documentElement.style.scrollBehavior='auto';window.scrollTo(0, document.querySelector('#agenda').getBoundingClientRect().top + scrollY + innerHeight * {k} / 2)")
+            pg.wait_for_timeout(400)
+            hits.append(pg.evaluate("""() => {const b = document.getElementById('wbar'); if (!b || b.hidden) return null;
+                const r = b.getBoundingClientRect();
+                // the Share buttons and scores in the lower part of the screen, where a reader looks: none under the bar
+                const low = [...document.querySelectorAll('.agenda-day .event-card .share-btn, .agenda-day .event-card .fl')].filter(e => {
+                    const q = e.getBoundingClientRect(); return q.top > innerHeight / 3 && q.bottom < innerHeight;});
+                const under = low.filter(e => {const q = e.getBoundingClientRect();
+                    return q.bottom > r.top && q.top < r.bottom && q.right > r.left && q.left < r.right;}).length;
+                return {top: Math.round(r.top), bottom: Math.round(r.bottom), low: low.length, under}}"""))
+        ctx.close()
+        out[f"bar {w}"] = hits
+        if any(x is None or x["top"] != 0 or x["bottom"] > 64 or x["under"] or not x["low"] for x in hits):
+            bad.append(f"R6-pill {w}: the bar is not docked at the top {hits}")
+    print({"round6": out})
     return bad
 
 
@@ -598,6 +1078,23 @@ def port():
             if chipsum["sum"] != st["total"] or chipsum["orphans"]:
                 bad.append(f"2 {w}: type chips do not cover the week {chipsum}")
             r["default"] = st
+            # round 6: on a phone the days already gone start behind one button at the end of the list. Rule 1 holds
+            # there in this stricter form: every row is in the page, none carries hidden, the button is the only folded
+            # control, its text states exactly how many rows it holds, all other rows show, and one tap shows all of them
+            n_past, why = past_group_ok(pg, mob)
+            r["past group"] = n_past
+            if why:
+                bad.append(f"1 {w}: {why}")
+            if n_past:
+                st["folds"] -= 1
+                if st["visible"] != st["total"] - n_past:
+                    bad.append(f"1 {w}: {st['total'] - st['visible']} rows hidden, the past-days button holds {n_past}")
+                pg.click(".past-toggle")
+                pg.wait_for_timeout(150)
+                st["visible"] = pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).length")
+                st["after one tap"] = pg.evaluate("document.querySelector('.past-toggle').getAttribute('aria-expanded')")
+                if st["after one tap"] != "true":
+                    bad.append(f"1 {w}: the past-days button did not open")
             if not st["total"] or st["visible"] != st["total"] or st["hiddenAttr"] or st["sections"] != 7 or st["folds"]:
                 bad.append(f"1 {w}: default view hides rows {st}")
             if st["count"] != f"Showing all {st['total']} events":

@@ -1942,13 +1942,131 @@ def test_round5_review_locks():
           hr and hr[0]["url"] == "https://www.hardrockcasinotulsa.com/entertainment/", hr)
     check("R5-17 every tracked queer bar with no row is named",
           sl.quiet_bars([{"venue": "Club Majestic"}, {"venue": "Tulsa Eagle"}, {"venue": "Pump Bar"}])
-          == ["Yellow Brick Road: no dated event this week in what we could read from it."]
+          == ["Yellow Brick Road: no dated event this week in what we could read from it.",
+              # round 6: DVL is named in the flamingo key's four-flamingo rule, so a week without it is said too
+              "DVL Club & Lounge: no dated event this week in what we could read from it."]
           and sl.quiet_bars([{"venue": "Yellow Brick Road, 2630 E 15th St"}, {"venue": "Club Majestic"},
-                             {"venue": "Tulsa Eagle"}, {"venue": "Pump Bar"}]) == [])
+                             {"venue": "Tulsa Eagle"}, {"venue": "Pump Bar"}, {"venue": "DVL Club & Lounge"}]) == [])
     notes = hv._notes({"esc": lambda x: x, "notes": {"off": [{"name": "Postponed Until January - Second Supper",
                                                              "date": "2026-12-12", "url": "https://www.eventbrite.com/e/1",
                                                              "listing_page": CALENDAR_URL}]}})
     check("R5-17 a postponement links the calendar that says so, not the ticket page", f'href="{CALENDAR_URL}"' in notes, notes[:300])
+    _strict(start)
+
+
+def test_round6_review_locks():
+    """Locks for the 2026-12-12 round-6 review of the v2 homepage (score 7.6). Each check names the finding."""
+    print("round 6 review locks:")
+    start = len(FAILS)
+    import re as _re
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+    from scraper import runner
+
+    def mins(t):
+        m = _re.match(r"\s*(\d{1,2})(?::(\d\d))?\s*([AP]M)", (t or "").upper())
+        return (int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)) * 60 + int(m.group(2) or 0) if m else 9999
+
+    # coverage: the women's support group is never folded into the men's (the scrape dropped it as a near-duplicate)
+    check("dedup keeps Transgender Women's and Men's support groups apart",
+          not runner._are_similar("Transgender Women's Support Group", "Transgender Men's Support Group"))
+    check("dedup still folds a true near-duplicate",
+          runner._are_similar("Gender Support Group", "Gender Support Group!"))
+    check("site_list.same_event keeps opposed audiences apart",
+          not sl.same_event({"name": "Transgender Women's Support Group", "date": "2026-12-09", "time": "7:00 PM", "venue": "Equality Center"},
+                            {"name": "Transgender Men's Support Group", "date": "2026-12-09", "time": "7:00 PM", "venue": "Equality Center"},
+                            lambda v: (v or "").strip(), mins))
+    # times: the show, not the doors ("Doors open at 7 and show at 7:30")
+    check("doors_fix moves a 7:00 doors time to the 7:30 show",
+          sl.doors_fix({"time": "7:00 PM", "description": "Doors open at 7 and show at 7:30 Suggested $5 donation."}, mins)
+          == ("7:30 PM", "7:00 PM"))
+    check("doors_fix leaves a row with no doors line alone",
+          sl.doors_fix({"time": "7:00 PM", "description": "A play in two acts."}, mins) == ("", ""))
+    check("doors_fix ignores a doors line whose doors time is not the row's start",
+          sl.doors_fix({"time": "8:00 PM", "description": "Doors open at 7 and show at 7:30."}, mins) == ("", ""))
+    # dead links: never the link, the listing page instead, else no link
+    keep = sl._LINK_STATUS
+    try:
+        sl._LINK_STATUS = {"https://okeq.org/okeq-events/tulsa-area-prime-timers/": {"status": 404}}
+        e = {"url": "https://okeq.org/okeq-events/tulsa-area-prime-timers/",
+             "source_urls": ["https://okeq.org/okeq-events/tulsa-area-prime-timers/"], "listing_page": "https://okeq.org/event-calendar/"}
+        check("best_link skips a 404 for the listing page", sl.best_link(e) == "https://okeq.org/event-calendar/", sl.best_link(e))
+        sl._LINK_STATUS = {"https://x.org/a": {"status": 410}}
+        check("best_link gives no link when every candidate is dead", sl.best_link({"url": "https://x.org/a"}) == "")
+        sl._LINK_STATUS = {"https://x.org/a": {"status": 406}}
+        check("a bot wall (406) is not proof a page is dead", sl.best_link({"url": "https://x.org/a"}) == "https://x.org/a")
+    finally:
+        sl._LINK_STATUS = keep
+    from tools import link_check as lc
+    check("link_check counts only 404 and 410 as dead", tuple(sl.DEAD) == (404, 410))
+    check("link_check reads a row's own links", set(lc.row_links({"url": "https://a", "source_urls": ["https://b"], "listing_page": "https://c"}))
+          == {"https://a", "https://b", "https://c"})
+    # titles: the venue is not repeated, a detail line is not a title, a retitle never contradicts its own line
+    check("venue_in_title strips ' @ Tulsa Theater' over Tulsa Theater",
+          sl.venue_in_title("Emo Orchestra @ Tulsa Theater", "Tulsa Theater") == "Emo Orchestra")
+    check("venue_in_title keeps an act at another place", sl.venue_in_title("Emo Orchestra @ Cain's", "Tulsa Theater") == "")
+    check("title_note lifts 'closes Thursday' off a title",
+          sl.title_note("UTulsa Alumni Exhibition closes Thursday") == ("UTulsa Alumni Exhibition", "Closes Thursday"))
+    check("a meeting keeps its source month when its line names that month",
+          sl.month_fixed_title("November Meeting", "2026-12-13", "We will discuss our November book.") == "November Meeting")
+    check("a bare month meeting with no month in its line takes the row's month",
+          sl.month_fixed_title("November Meeting", "2026-12-13", "") != "November Meeting")
+    raw = {"name": "Drag Brunch : dec. 12th - Christmas queens", "date": "2026-12-12", "venue": "Elote Cafe & Catering"}
+    check("the shown title drops the date stub and fixes the case",
+          hv.shown_title(raw) == "Drag Brunch: Christmas Queens", hv.shown_title(raw))
+    check("an all-caps title is shown in title case",
+          hv.shown_title({"name": "BINGO FOR A BENEFIT", "date": "2026-12-13"}) == "Bingo for A Benefit",
+          hv.shown_title({"name": "BINGO FOR A BENEFIT", "date": "2026-12-13"}))
+    # copy: what a source never wrote does not ship
+    for phrase in ("Chill vibes, good food, friendly crowd.", "Gay men's chorus, carols, candlelight warmth.",
+                   "Last chance to hear Council Oak sing the season home.", "A room that feels like home.",
+                   "There is room for every question and every doubt."):
+        check(f"voice filter catches {phrase[:30]!r}", sl.generator_voice(phrase) == "stock", sl.generator_voice(phrase))
+    check("a calendar's cost word is split from the first sentence",
+          hv.clean_desc("Free The program is providing support.").startswith("Free. The program"))
+    check("an announcement wrapper is dropped, the fact kept",
+          hv.clean_desc("We are thrilled to share the news that AFFIRM is now available.").startswith("AFFIRM is now available"))
+    check("the line reads the source's own words first", hv.event_line(
+        {"name": "Transgender Women's Support Group", "source_description": "Free The program is providing support, education, "
+         "and social opportunities for transgender and intersex individuals.", "description": ""}).startswith("The program"))
+    # search: a row answers to its type, the words a reader types for it, and what people call its bar
+    q = hv.search_terms({"name": "Gender Support Group", "venue": "Dennis R. Neill Equality Center"}, "trans", 5, "", ["Dennis R. Neill Equality Center"])
+    check("a Trans row answers to 'trans', 'transgender' and 'nonbinary'", all(w in q for w in ("trans", "transgender", "nonbinary")), q)
+    q = hv.search_terms({"name": "Mommie Dearest", "venue": "Club Majestic"}, "drag", 5, "", ["Club Majestic"])
+    check("a Drag row answers to 'drag' and 'queens', and its bar to 'majestic'", all(w in q for w in ("drag", "queens", "majestic")), q)
+    q = hv.search_terms({"name": "Ladies Night"}, "women", 4, "", [""])
+    check("a Women row answers to 'lesbian'", "lesbian" in q, q)
+    # type chips: a comedian, an MMA card, a concert and an Imperial Court night
+    check("Joey Diaz is comedy", hv.event_type({"name": "Joey Diaz", "venue": "The Cove at River Spirit"}) == "comedy")
+    check("XFN 415 is sports and fitness", hv.event_type({"name": "XFN 415", "venue": "The Cove at River Spirit"}) == "fitness")
+    check("a Songkick concert is music", hv.event_type({"name": "Marc Ford @ VFW Post 577", "venue": "VFW Post 577",
+                                                        "url": "https://www.songkick.com/concerts/42850612-marc-ford-at-vfw-post-577"}) == "music")
+    check("an ICAO night is drag", hv.event_type({"name": "ICAO - The King's Gambit", "venue": ""}) == "drag")
+    # a place the source has not posted is its own note
+    check("'Location emailed after registration' is unplaced", sl.unplaced({"venue": "Location emailed after registration (earlier sessions met in Oklahoma City)"}))
+    check("a real venue is not unplaced", not sl.unplaced({"venue": "Dennis R. Neill Equality Center"}))
+    # the refresh tool never overwrites a fixed time from elsewhere and never drops a link it had
+    from tools import refresh_week_rows as rw
+    rows = [{"name": "Rose Rock Theatre Co presents It's a Wonderful Life", "date": "2026-12-11", "time": "7:00 PM", "source": "okeq",
+             "source_urls": ["https://okeq.org/transgender-support/"], "url": "https://roserock.thundertix.com/events/1",
+             "snapshot_fix": {"evidence_url": "https://roserock.thundertix.com/events/1"}}]
+    fresh = [{"name": "Rose Rock Theatre Co presents It's a Wonderful Life", "date": "2026-12-11", "time": "6:00 PM",
+              "url": "https://okeq.org/event-calendar/", "source_urls": ["https://okeq.org/event-calendar/"]}]
+    log = []
+    rw.reconcile(rows, fresh, owns=lambda r: r.get("source") == "okeq", evidence=lambda e: "https://okeq.org/event-calendar/", log=log,
+                 add=lambda f: False, fields=("time", "url", "source_urls"))
+    check("refresh keeps a time fixed from the ticket page", rows[0]["time"] == "7:00 PM", rows[0]["time"])
+    check("refresh only adds links", "https://okeq.org/transgender-support/" in rows[0]["source_urls"]
+          and "https://okeq.org/event-calendar/" in rows[0]["source_urls"], rows[0]["source_urls"])
+    # the stale banner, the kicker and the pick cards' data
+    page = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+    check("the page carries a stale-week banner keyed to Sunday", bool(_re.search(r'id="stale" data-end="\d{4}-\d\d-\d\d" hidden', page)))
+    check("the kicker no longer promises 'today first'", "today first" not in page.split('<p class="kicker">', 1)[-1][:400])
+    check("every pick card carries its date", all('data-date="' in a for a in _re.findall(r'<article class="dpick[^"]*"([^>]*)>', page)))
+    js = open(os.path.join(ROOT, "docs", "js", "home-v2.js"), encoding="utf-8").read()
+    check("the script folds past days only on a phone, with a counted button",
+          "max-width: 640px" in js and "past-toggle" in js and "plural(pastRows)" in js)
+    check("the sticky bar reads positions afresh on scroll", "getBoundingClientRect()" in js.split("var paint = function", 1)[-1][:600])
     _strict(start)
 
 
@@ -1988,6 +2106,7 @@ def main():
     test_listing_clocks_and_rendered_times()
     test_deck_picks_are_on_the_list()
     test_round5_review_locks()
+    test_round6_review_locks()
     # Defined below the __main__ guard until 2026-09-15, so main() never ran it.
     print("html entities in event names:")
     try:

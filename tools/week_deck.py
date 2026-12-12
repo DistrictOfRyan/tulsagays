@@ -52,7 +52,14 @@ def build(wk, root=ROOT, out_dir=None):
                                  "score": im._flamingo_score(e), "line": e.get("slide_description", "")}
                                 for e in events if not im._is_garbage(e)][:4],
                       "total": total_day_events}
-        return real(day, events, also_happening=also_happening, total_day_events=total_day_events)
+        img = real(day, events, also_happening=also_happening, total_day_events=total_day_events)
+        # the order the slide actually drew its picks in (start time) and which one carries the pink TOP PICK box, so
+        # tools/check_home_v2.py can hold the page's pick cards to the same order (round 6: they disagreed)
+        lay = dict(im.LAST_DAY_LAYOUT)
+        order = lay.get("order") or []
+        drawn[day]["drawn"] = [e.get("name") for e in order]
+        drawn[day]["top"] = order[lay.get("feat_idx", 0)].get("name") if order else ""
+        return img
 
     im.make_day_slide = spy
     from tools.home_v2 import LABELS
@@ -140,6 +147,7 @@ def build(wk, root=ROOT, out_dir=None):
                 "all_shown": [slim(e) for d in DAYS for e in events_by_day[d]],
                 "slide_count": len(paths), "list_digest": digest, "drawn_from": "homepage",
                 "deck_check": {d: {"shown": drawn.get(d, {}).get("shown", []), "total": drawn.get(d, {}).get("total", 0),
+                                   "drawn": drawn.get(d, {}).get("drawn", []), "top": drawn.get(d, {}).get("top", ""),
                                    "page_count": deck[d]["count"]} for d in DAYS},
                 "layout_warnings": layout.get("warnings", []),
                 "carry_rows": carry}
