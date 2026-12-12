@@ -206,6 +206,11 @@ class OKEQCalendarScraper(BaseScraper):
                 continue
             url = href if href.startswith("http") else "https://okeq.org/" + href.lstrip("/")
             break
+        # No link of its own: link the calendar page it was read from, which is where the reader can check it
+        # (round 5: 10 support groups and clinics shipped with no link at all, and their share pages had none)
+        listing_page = CALENDAR_URL
+        if not url:
+            url = CALENDAR_URL
 
         # Description: full details text minus the title
         desc = details_text.replace(name, "").strip()[:400]
@@ -221,7 +226,7 @@ class OKEQCalendarScraper(BaseScraper):
         desc_el = li.find(class_="simcal-event-description")
         body = desc_el.get_text(" ", strip=True) if desc_el else desc
 
-        return self.make_event(
+        ev = self.make_event(
             name=name,
             date=date_str,
             time=time_str,
@@ -230,6 +235,10 @@ class OKEQCalendarScraper(BaseScraper):
             url=url,
             priority=1,
         )
+        # the page the row was read from, kept apart from its own link: a "Postponed Until January" title is said
+        # on this calendar, not on the ticket page the title links to
+        ev["listing_page"] = listing_page
+        return ev
 
 
 def scrape() -> List[Dict]:

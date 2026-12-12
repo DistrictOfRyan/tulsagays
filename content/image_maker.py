@@ -105,6 +105,9 @@ FLAMINGO_LABELS = {
     4: "Very LGBTQIA+",
     5: "Super Gay",
 }
+# the cover's five-tier key; tools/week_deck.py swaps both for the homepage's own labels when it draws the deck
+# from the page, so a slide and the list beside it name a score the same way (round 5)
+LEGEND_LABELS = {5: "Super Gay", 4: "Very Queer", 3: "Half Gay", 2: "Gay-Friendly", 1: "Mostly Straight"}
 
 # Unique footer taglines per day — FOMO-baiting, sassy, never the same line twice
 DAY_FOOTER_TAGLINES = {
@@ -323,6 +326,10 @@ _THREE_FL_RX = _compile_kw(_THREE_FL_KW)
 _TWO_FL_RX = _compile_kw(_TWO_FL_KW)
 
 def _flamingo_score(ev: dict) -> int:
+    # A deck drawn from the homepage (tools/week_deck.py) carries the page's own score, so a slide never rates an
+    # event differently from the list beside it (round 5 review: Monday's slides and the page disagreed on scores)
+    if isinstance(ev.get('_site_score'), int):
+        return max(1, min(5, ev['_site_score']))
     name    = ev.get('name', '').lower()
     venue   = ev.get('venue', '').lower()   # raw, before address cleaning
     source  = ev.get('source', '')
@@ -467,13 +474,7 @@ def _draw_gay_scale(draw: ImageDraw.Draw, y: int, font_size: int = 13) -> int:
         f_emoji = _font("segoe-emoji", font_size)
         f_label = _font("segoe", font_size)
         flamingo = "\U0001F9A9"
-        entries = [
-            (5, "Super Gay"),
-            (4, "Very Queer"),
-            (3, "Half Gay"),
-            (2, "Gay-Friendly"),
-            (1, "Mostly Straight"),
-        ]
+        entries = [(s, LEGEND_LABELS[s]) for s in (5, 4, 3, 2, 1)]
         gap = 10  # px between emoji column and label column
         emoji_col_w = max(_text_width(draw, flamingo * s, f_emoji) for s, _ in entries)
         label_col_w = max(_text_width(draw, lbl, f_label) for _, lbl in entries)
@@ -1459,7 +1460,8 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
                     events_by_day: Optional[Dict[str, List[Dict]]] = None,
                     featured_event: Optional[Dict] = None,
                     upcoming_event: Optional[Dict] = None,
-                    featured_events: Optional[List[Dict]] = None) -> List[Image.Image]:
+                    featured_events: Optional[List[Dict]] = None,
+                    day_totals: Optional[Dict[str, int]] = None) -> List[Image.Image]:
     """Build full carousel: Cover → (extra Featured slides) → Mon-Sun → CTA.
 
     featured_events: optional list of 1+ Events of the Week. The first leads the
@@ -1636,7 +1638,11 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
                         and not (e.get("name") == lead.get("name")
                                  and e.get("date") == lead.get("date"))
                     ]
-            slides.append(make_day_slide(day, day_events[:3], total_day_events=len(day_events)))
+            # day_totals: a deck drawn from the homepage (tools/week_deck.py) counts the day the way the page does,
+            # so "N MORE EVENTS TODAY" plus the three shown is the page's own count for that day. The slide still
+            # never features a clinic or an AA meeting (_is_garbage); those count, they are just not drawn.
+            _total = (day_totals or {}).get(day, len(day_events))
+            slides.append(make_day_slide(day, day_events[:3], total_day_events=max(_total, len(day_events[:3]))))
     else:
         # Fallback: map categories to day slides
         cat_day_map = {"community": "Monday", "arts": "Wednesday", "nightlife": "Friday"}

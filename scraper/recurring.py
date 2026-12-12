@@ -69,12 +69,26 @@ RECURRING = [
                                 "Thursdays 7 to 8:30 PM at 712 S Columbia Ave. Text 918-405-7399 before "
                                 "your first visit to confirm it's on."),
     },
+    # aaoklahoma.org/meetings/lambda-unity/ (read 2026-12-11): "Tuesday 7:00 PM - 8:00 PM CST ... Closed ... LGBTQ
+    # ... Online ... Zoom Meeting Only", and the group's other meeting "Saturday 5:00 pm". This rule said Wednesday,
+    # no time, at Fellowship Congregational Church, so the page listed a 5-flamingo AA meeting on the wrong night in
+    # the wrong format (round 5 review). The Saturday meeting's place is not on that page, so it carries none.
     {
         "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
-        "day": "Wednesday",
+        "day": "Tuesday",
         "freq": "weekly",
-        "time": "Check listing for time",
-        "venue": "Fellowship Congregational Church, Tulsa",
+        "time": "7:00 PM - 8:00 PM",
+        "venue": "Online, on Zoom",
+        "description": "Closed LGBTQ meeting. Zoom Meeting Only.",
+        "url": "https://aaoklahoma.org/meetings/lambda-unity/",
+        "priority": 3,
+    },
+    {
+        "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
+        "day": "Saturday",
+        "freq": "weekly",
+        "time": "5:00 PM",
+        "venue": "",
         "url": "https://aaoklahoma.org/meetings/lambda-unity/",
         "priority": 3,
     },

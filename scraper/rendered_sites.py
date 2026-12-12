@@ -615,6 +615,12 @@ class RenderedSitesScraper(BaseScraper):
                         ev["venue"] = f"{v} at {parent}"
             if spec.get("metro_only"):
                 evs = self._drop_out_of_metro(soup, evs, spec["name"])
+            # An item with no url of its own links the page it was read from (round 5: 11 Hard Rock shows and a
+            # Guthrie Green Sound Bath shipped with no link, so their share pages offered nothing to check)
+            for ev in evs:
+                if not (ev.get("url") or "").strip():
+                    ev["url"] = spec["url"]
+                ev.setdefault("listing_page", spec["url"])
             return evs
         return self._extract_dom(html, spec)
 

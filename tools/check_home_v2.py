@@ -118,10 +118,155 @@ def hooks():
             bad.append(f"{len(miss)} deck pick(s) neither listed nor accounted for: {miss[:4]}")
     if re.search(r"\b[a-z0-9]+\. (org|com|net)\b", h):
         bad.append("a domain split by the sentence splitter: " + re.search(r".{30}\b[a-z0-9]+\. (org|com|net)\b", h).group(0))
-    print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides)})
+    r5 = round5_markup(h, wk)
+    bad += r5
+    print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5)})
     for b in bad:
         print("FAIL", b)
     return not bad
+
+
+def _visible_text(html):
+    import html as _h
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
+def _ld_descriptions(html):
+    out = []
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == "description" and isinstance(v, str):
+                    out.append(v)
+                else:
+                    walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html, re.S):
+        try:
+            walk(json.loads(m.group(1)))
+        except Exception:
+            pass
+    return out
+
+
+def round5_markup(h, wk):
+    """Locks for the 2026-12-11 round-5 review (7.1), read off the built page. Each line names the finding it guards."""
+    sys.path.insert(0, ROOT)
+    from datetime import date, timedelta
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+    bad = []
+    rj = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_rendered.json"), encoding="utf-8"))
+    evs = rj.get("events") or []
+    # 1 the event of the week, once its run is over: a wrapped note and the picks still ahead, in time order
+    m = re.search(r'<div class="eotw-box"[^>]*data-nights="([^"]+)"', h)
+    if not m:
+        bad.append("R5-1: the event-of-the-week box carries no data-nights")
+    else:
+        nights = [x for x in m.group(1).split(",") if x]
+        mon = date.fromisoformat(nights[0]) - timedelta(days=date.fromisoformat(nights[0]).weekday())
+        sun = (mon + timedelta(days=6)).isoformat()
+        nxt = re.search(r'<div class="eotw-next"[^>]*>(.*?)</div>', h, re.S)
+        if nights[-1] < sun:
+            items = re.findall(r'<p class="nx" data-date="([\d-]+)"(?: data-start="(\d+)")?', nxt.group(1)) if nxt else []
+            keyed = [(d, int(s or 1200)) for d, s in items]
+            if not nxt or 'class="wr"' not in nxt.group(1) or not items:
+                bad.append(f"R5-1: the run ends {nights[-1]}, before Sunday, and the box has no wrapped note with picks still ahead")
+            elif any(d <= nights[-1] for d, _ in keyed) or keyed != sorted(keyed):
+                bad.append(f"R5-1: the picks after the run are out of order or not after it: {keyed[:5]}")
+    # 2 the slides: shown only when drawn from this list, and every day's slide matches the day's picks and count
+    if 'class="gcard"' in h:
+        man_p = os.path.join(ROOT, "data", "posts", wk, "slide_manifest.json")
+        man = json.load(open(man_p, encoding="utf-8")) if os.path.exists(man_p) else {}
+        if not rj.get("list_digest") or man.get("list_digest") != rj.get("list_digest"):
+            bad.append(f"R5-2: the gallery shows slides drawn from another list ({man.get('list_digest')} vs {rj.get('list_digest')})")
+        for d, day in (rj.get("deck") or {}).items():
+            page = [(x["name"], x.get("shown_time", ""), x.get("score"), x.get("venue", ""), x.get("line", ""))
+                    for x in day.get("rows", []) if x.get("pick")]
+            chk = (man.get("deck_check") or {}).get(d) or {}
+            slide = [(x.get("name"), x.get("time", ""), x.get("score"), x.get("venue", ""), x.get("line", ""))
+                     for x in chk.get("shown", [])]
+            n_page = len(re.findall(rf'<li class="event-card[^"]*" id="[^"]+" data-date="{day.get("date")}"', h))
+            if slide != page:
+                bad.append(f"R5-2: {d} slide shows {slide[:3]} but the page picks {page[:3]}")
+            if chk.get("total") != day.get("count") or n_page != day.get("count"):
+                bad.append(f"R5-2: {d} slide counts {chk.get('total')} events, the page lists {n_page} (deck says {day.get('count')})")
+            # the manifest's featured_by_day is what preflight, the newsletter and the deck review read: full records of
+            # the same picks, with the time, venue and line the slide prints (a bare name and date broke them)
+            recs = (man.get("featured_by_day") or {}).get(d) or []
+            want = [(x.get("raw_name") or x["name"], x.get("time", ""), x.get("venue", ""), x.get("line", ""))
+                    for x in day.get("rows", []) if x.get("pick")]
+            got = [(f.get("name"), f.get("time", ""), f.get("venue", ""), f.get("slide_description", "")) for f in recs]
+            if got != want or any(not f.get("source") for f in recs):
+                bad.append(f"R5-2: {d} manifest featured_by_day {got[:2]} is not the page's picks {want[:2]} as full records")
+    # 3 the /e/ share pages: the homepage's label, a source link, never the old blanket 'LGBTQ+ Event'
+    ids = re.findall(r'<li class="event-card ev[^"]*" id="([^"]+)"', h)
+    no_src, blanket = [], []
+    for cid in ids:
+        f = os.path.join(DOCS, "e", cid + ".html")
+        if not os.path.exists(f):
+            continue
+        t = open(f, encoding="utf-8").read()
+        if "LGBTQ+ Event" in t:
+            blanket.append(cid)
+        if not re.search(r'<a[^>]+href="https?://[^"]+"[^>]*>\s*Source: ', t):
+            no_src.append(cid)
+    if blanket:
+        bad.append(f"R5-3: {len(blanket)} /e/ pages still say 'LGBTQ+ Event', e.g. {blanket[:2]}")
+    if no_src:
+        bad.append(f"R5-3: {len(no_src)} /e/ pages have no Source link, e.g. {no_src[:2]}")
+    # 4 copy: no drag-mother endearment or stock phrase in a row line, a pick card, an /e/ page or the JSON-LD
+    texts = [("row", x) for x in re.findall(r'<p class="ln event-description">(.*?)</p>', h)]
+    texts += [("pick", x) for a in re.findall(r'<article class="dpick[^"]*">(.*?)</article>', h, re.S)
+              for x in re.findall(r"<p>(.*?)</p>", a, re.S)]
+    texts += [("json-ld", x) for x in _ld_descriptions(h)]
+    for cid in ids:
+        f = os.path.join(DOCS, "e", cid + ".html")
+        if os.path.exists(f):
+            texts.append((f"/e/{cid}", _visible_text(open(f, encoding="utf-8").read())))
+    voiced = []
+    import html as _h
+    for where, t in texts:
+        for sent in hv.split_sentences(_h.unescape(re.sub(r"<[^>]+>", " ", t))):
+            why = sl.generator_voice(sent)
+            if why in ("persona", "stock"):
+                voiced.append(f"{where}: {why}: {sent[:60]}")
+    if voiced:
+        bad.append(f"R5-4: {len(voiced)} generator-voice sentences ship: {voiced[:3]}")
+    # 9 a host the title hides is said on the row ("10th Annual Pride Invitational" is Pride Gymnastics Academy's meet)
+    hosts = sorted({e["_host"] for e in evs if e.get("_host") and (e.get("venue") or "").strip()})
+    missing = [x for x in hosts if f"Hosted by {_h.escape(x, quote=False)}" not in h and f"Hosted by {x}" not in h]
+    if missing:
+        bad.append(f"R5-9: rows with a named host do not say it: {missing[:3]}")
+    # 10 standing deals and members' meetings are noted outside the count, never listed
+    names_on = {(sl.norm_name(n), d) for n, d in ((e.get("name"), e.get("date")) for e in evs)}
+    listed = [x for x in rj.get("left_out", []) if (sl.norm_name(x.get("name")), x.get("date")) in names_on]
+    if listed:
+        bad.append(f"R5-10: rows left out of the count are still listed: {[x.get('name') for x in listed][:3]}")
+    stand = [x for x in rj.get("left_out", []) if x.get("why") in ("a standing deal", "a members' meeting", "a private group",
+                                                                    "a troop's own meeting", "art on the walls during opening hours")]
+    if stand and 'id="standing"' not in h:
+        bad.append(f"R5-10: {len(stand)} standing rows left out but no 'Standing deals' note says so")
+    # 11 the phone nav folds into a menu; 8 the coverage paragraph sits below the list
+    if 'class="nav-more"' not in h:
+        bad.append("R5-11: no phone nav menu button")
+    if h.find('<p class="scale-note">') < h.find("</main>"):
+        bad.append("R5-8: the coverage paragraph is above the list again")
+    # 13 the Share fallback restores the icon (innerHTML) and says so when the copy fails
+    fn = h[h.find("function shareEvent(btn)"):h.find("function shareEvent(btn)") + 2600]
+    if "btn.innerHTML = orig" not in fn or "Copy failed" not in fn:
+        bad.append("R5-13: the Share fallback no longer restores the icon or reports a failed copy")
+    # 17 a tracked queer bar with nothing dated this week is named in a note
+    quiet = sl.quiet_bars(evs)
+    note = re.search(r'<div class="side-note" id="quiet">(.*?)</div>', h, re.S)
+    gone = [q for q in quiet if not note or _h.escape(q, quote=False) not in note.group(1) and q not in note.group(1)]
+    if gone:
+        bad.append(f"R5-17: quiet bars not named on the page: {gone}")
+    return bad
 
 
 def legacy():
@@ -203,10 +348,139 @@ def browser():
         print({"deep link": target, "lands": ok})
         if not ok:
             bad.append("deep link to the last card does not land on it")
+        bad += round5_browser(b, url)
         b.close()
     for x in bad:
         print("FAIL", x)
     return not bad
+
+
+def _week_dates():
+    """The page's own week, Monday first, read from the day tiles' data-d dates in the built page."""
+    h = open(INDEX, encoding="utf-8").read()
+    return sorted(set(re.findall(r'class="day-tab[^"]*"[^>]*data-d="(\d{4}-\d\d-\d\d)"', h)))
+
+
+def round5_browser(b, url):
+    """Locks for the 2026-12-11 round-5 review (7.1) that need a browser and a fixed clock."""
+    import datetime as _dt
+    bad, out = [], {}
+    days = _week_dates()
+    if len(days) != 7:
+        return [f"R5: the day tiles carry {len(days)} dates"]
+    at = lambda d, hm: _dt.datetime.fromisoformat(f"{d}T{hm}:00-06:00")
+
+    def page(w, h, mob, when):
+        ctx = b.new_context(viewport={"width": w, "height": h}, timezone_id="America/Chicago", is_mobile=mob, has_touch=mob)
+        pg = ctx.new_page()
+        pg.clock.install(time=when)
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(700)
+        return ctx, pg
+    box_js = """() => {const b = document.querySelector('.eotw-box'), n = b.querySelector('.eotw-next');
+      const seen = e => !!(e && e.offsetParent);
+      return {wrapped: b.classList.contains('wrapped'), next: seen(n),
+              ahead: [...b.querySelectorAll('.eotw-next .nx')].filter(seen).map(e => e.textContent.trim()),
+              text: [...b.querySelectorAll('.l, .r')].filter(seen).map(e => e.innerText).join(' '),
+              tickets: [...b.querySelectorAll('a.go')].some(seen)}}"""
+    # 1 the event of the week: its last night, then the next day; the box never sells a run that is over
+    nights = None
+    ctx, pg = page(390, 844, True, at(days[0], "09:00"))
+    nights = pg.evaluate("(document.querySelector('.eotw-box').dataset.nights || '').split(',').filter(Boolean)")
+    ctx.close()
+    if nights:
+        last = nights[-1]
+        ctx, pg = page(390, 844, True, at(last, "15:00"))
+        before = pg.evaluate(box_js)
+        ctx.close()
+        out["eotw last night 3pm"] = {k: before[k] for k in ("wrapped", "next", "tickets")}
+        if before["wrapped"] or not before["tickets"]:
+            bad.append(f"R5-1: on its last night the event of the week is already retired {before}")
+        if last < days[6]:
+            nxt = days[days.index(last) + 1]
+            ctx, pg = page(390, 844, True, at(nxt, "12:00"))
+            after = pg.evaluate(box_js)
+            ctx.close()
+            out["eotw next day noon"] = {k: after[k] for k in ("wrapped", "next", "tickets", "ahead")}
+            if not after["wrapped"] or not after["next"] or after["tickets"] or re.search(r"last chance|closing night|tonight",
+                                                                                          after["text"], re.I):
+                bad.append(f"R5-1: the day after its run the event of the week still sells it {after}")
+    # 11 the phone nav and the day strip; 12 the sticky Filters button; 8 how far down the first rows sit
+    fri = days[4]
+    for w, h, mob in ((320, 640, True), (390, 844, True), (1440, 900, False)):
+        ctx, pg = page(w, h, mob, at(fri, "15:00"))
+        r = pg.evaluate("""() => {
+          const q = s => document.querySelector(s), top = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null;
+          const first = [...document.querySelectorAll('#agenda .event-card')].find(e => e.offsetParent);
+          const d = q('#days'), t = d.querySelector('.day-tab .hoy'), tile = t && t.closest('.day-tab');
+          const a = d.getBoundingClientRect(), tb = tile ? tile.getBoundingClientRect() : null;
+          return {header: Math.round(q('.site-header').getBoundingClientRect().height), hero: Math.round(q('.hero').getBoundingClientRect().height),
+                  eotw: top(q('.featured-banner')), firstRow: top(first),
+                  todayInStrip: !!tb && tb.left >= a.left - 1 && tb.right <= a.right + 1,
+                  past: document.querySelectorAll('#agenda .agenda-day.past').length,
+                  pastRow: (() => { const p = [...document.querySelectorAll('#agenda .agenda-day.past .event-card')], f = [...document.querySelectorAll('#agenda .agenda-day:not(.past) .event-card')];
+                                    const avg = l => l.length ? l.reduce((n, e) => n + e.getBoundingClientRect().height, 0) / l.length : 0;
+                                    return [Math.round(avg(p)), Math.round(avg(f)), p.filter(e => !e.offsetParent).length]; })()};
+        }""")
+        pg.evaluate("window.scrollTo(0, document.querySelector('#agenda .agenda-day:nth-of-type(3)').getBoundingClientRect().top + scrollY)")
+        pg.wait_for_timeout(500)
+        barbox = pg.evaluate("(()=>{const b=document.getElementById('wbar');if(!b||b.hidden)return null;const r=b.getBoundingClientRect();"
+                             "const l=document.querySelector('#agenda').getBoundingClientRect();return {left:r.left,right:r.right,listRight:l.right}})()")
+        r["bar"] = barbox
+        if barbox:
+            pg.click("#wbar button")
+            # a smooth scroll back from Sunday takes about 1.5 s on a phone; wait for it to settle
+            last = None
+            for _ in range(20):
+                pg.wait_for_timeout(250)
+                y = pg.evaluate("Math.round(scrollY)")
+                if y == last:
+                    break
+                last = y
+            r["daysTopAfterFilters"] = pg.evaluate("Math.round(document.getElementById('days').getBoundingClientRect().top)")
+        ctx.close()
+        out[w] = r
+        if w <= 640:
+            if r["header"] > 130:
+                bad.append(f"R5-11 {w}: the header is {r['header']}px tall")
+            if not r["todayInStrip"]:
+                bad.append(f"R5-11 {w}: today's tile is off screen in the day strip")
+        if not barbox:
+            bad.append(f"R5-12 {w}: the sticky bar never showed in the list")
+        elif r.get("daysTopAfterFilters", -1) < 0:
+            bad.append(f"R5-12 {w}: Filters scrolls past the day tiles (top {r.get('daysTopAfterFilters')})")
+        if w >= 1420 and barbox and barbox["left"] < barbox["listRight"]:
+            bad.append(f"R5-12 {w}: the pill sits over the list instead of the gutter {barbox}")
+        # the first rows: the event of the week inside the first screen on desktop, and far less scrolling than round 5
+        limits = {320: 3000, 390: 2600, 1440: 2700}
+        if r["firstRow"] is None or r["firstRow"] > limits[w]:
+            bad.append(f"R5-8 {w}: the first row starts at {r['firstRow']}px (limit {limits[w]})")
+        if w == 1440 and (r["hero"] > 650 or r["eotw"] >= h):
+            bad.append(f"R5-8 1440: hero {r['hero']}px, event of the week at {r['eotw']}px")
+        # 16 the days already gone: every row still shows, set lighter than the days ahead
+        pr = r["pastRow"]
+        if r["past"] != 4 or pr[2] or not pr[0] or pr[0] >= pr[1]:
+            bad.append(f"R5-16 {w}: past days {r['past']}, row heights past/ahead/hidden {pr}")
+    # 13 Share without the Web Share API: copies, then the icon comes back
+    ctx = b.new_context(viewport={"width": 1280, "height": 800})
+    ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=url.rstrip("/"))
+    ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'share', {value: undefined, configurable: true});")
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="load")
+    pg.wait_for_timeout(500)
+    btn = pg.locator("#agenda .event-card .share-btn").first
+    btn.scroll_into_view_if_needed()
+    btn.click()
+    pg.wait_for_timeout(300)
+    during = btn.text_content().strip()
+    pg.wait_for_timeout(2300)
+    after = btn.inner_html()
+    ctx.close()
+    out["share"] = {"during": during, "icon back": "<svg" in after}
+    if during not in ("Copied!", "Copy failed") or "<svg" not in after:
+        bad.append(f"R5-13: Share fallback showed {during!r} and the icon is {'back' if '<svg' in after else 'gone'}")
+    print({"round5": out})
+    return bad
 
 
 def port():
@@ -272,7 +546,25 @@ def port():
             pg.goto(url, wait_until="load")
             pg.wait_for_timeout(500)
             r = {"w": w}
-            # 6 the nav
+            # 6 the nav. Under 640px Archive through Linktree fold into a menu (round 5: the nav wrapped to three rows at
+            # 390, four at 320): shut, This Week, Submit Event and Newsletter share one row with the menu button; open,
+            # all nine links show and the clipping rule below applies to every one of them
+            menu = pg.evaluate("""() => {
+              const m = document.querySelector('.site-header nav .nav-more button');
+              if (!m || !m.offsetParent) return null;
+              const vis = () => [...document.querySelectorAll('.site-header nav a')].filter(a => a.offsetParent);
+              const shut = vis(), lis = shut.map(a => a.closest('li')).concat([m.closest('li')]);
+              const rows = new Set(lis.map(l => Math.round(l.getBoundingClientRect().top / 8))).size;
+              m.click();
+              return {shut: shut.map(a => a.textContent.trim().toLowerCase()), rows, open: vis().length,
+                      expanded: m.getAttribute('aria-expanded')};
+            }""")
+            r["menu"] = menu
+            if w <= 640 and (not menu or sorted(menu["shut"]) != ["newsletter", "submit event", "this week"]
+                             or menu["rows"] != 1 or menu["open"] != 9 or menu["expanded"] != "true"):
+                bad.append(f"6 {w}: the phone nav menu {menu}")
+            if w > 640 and menu:
+                bad.append(f"6 {w}: the phone nav menu shows on a wide screen")
             nv = pg.evaluate(nav_js)
             r["nav"] = {k: nv[k] for k in ("links", "scroller", "overflowX", "navH", "clipped", "toggle")}
             if nv["links"] != 9 or nv["clipped"] or nv["navH"] < 20:
@@ -291,7 +583,8 @@ def port():
               const c = [...document.querySelectorAll('.agenda-day .event-card')];
               return {total: c.length, visible: c.filter(e => e.offsetParent).length, hiddenAttr: c.filter(e => e.hidden).length,
                       sections: document.querySelectorAll('.agenda-day:not([hidden])').length,
-                      folds: document.querySelectorAll('.blk-more,.day-more,[aria-expanded=false]').length,
+                      folds: [...document.querySelectorAll('.blk-more,.day-more,[aria-expanded=false]')]
+                               .filter(e => !e.closest('.site-header')).length,
                       count: document.getElementById('wcount').textContent.trim()};
             }""")
             # every event sits under exactly one type chip, and the chip counts add up to the week

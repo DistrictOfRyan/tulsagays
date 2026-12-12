@@ -196,15 +196,35 @@ class CommunityGroupsScraper(BaseScraper):
             if not title or len(title) < 5:
                 continue
             date_str, time_str = "", ""
+            nights = []
             ts = it.get("startDate")
             if ts:
-                try:
-                    dt = datetime.fromtimestamp(int(ts) / 1000)
-                    date_str = dt.strftime("%Y-%m-%d")
-                    # Portable 12h format (Windows lacks %-I); drop any leading zero.
-                    time_str = dt.strftime("%I:%M %p").lstrip("0")
-                except (ValueError, OverflowError, OSError):
-                    date_str, time_str = "", ""
+                # epoch ms -> UTC ISO -> tz_guard.iso_to_local, the one sanctioned splitter (machine-local
+                # fromtimestamp was here; the fleet runs on a machine that is not always on Tulsa time)
+                from scraper.tz_guard import iso_to_local
+
+                def _loc(ms):
+                    try:
+                        from datetime import timezone as _tz
+                        iso = datetime.fromtimestamp(int(ms) / 1000, _tz.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    except (TypeError, ValueError, OverflowError, OSError):
+                        return "", ""
+                    return iso_to_local(iso)
+                date_str, hm = _loc(ts)
+                # Portable 12h format (Windows lacks %-I); drop any leading zero.
+                time_str = datetime.strptime(hm, "%H:%M").strftime("%I:%M %p").lstrip("0") if hm else ""
+                # One listing that runs several nights is one row per night (round 5: Elote's "Weekend Karaoke:
+                # Friday and Saturday Nights", Fri 8 PM to Sun 2 AM, listed Friday only). An end before 6 AM belongs
+                # to the night before.
+                end_d, end_hm = _loc(it.get("endDate")) if it.get("endDate") else ("", "")
+                if date_str and end_d and end_d > date_str:
+                    d0 = datetime.strptime(date_str, "%Y-%m-%d")
+                    d1 = datetime.strptime(end_d, "%Y-%m-%d")
+                    if end_hm and end_hm < "06:00":
+                        d1 -= timedelta(days=1)
+                    span = (d1 - d0).days
+                    if 0 < span <= 6:
+                        nights = [(d0 + timedelta(days=k)).strftime("%Y-%m-%d") for k in range(span + 1)]
             full = it.get("fullUrl") or ""
             if full.startswith("/"):
                 ev_url = base + full
@@ -212,14 +232,21 @@ class CommunityGroupsScraper(BaseScraper):
                 ev_url = full
             else:
                 ev_url = url
-            events.append(self.make_event(
-                name=title,
-                date=date_str,
-                time=time_str,
-                venue=venue,
-                url=ev_url,
-                priority=2,
-            ))
+            import re as _re
+            body = _re.sub(r"<style.*?</style>|<script.*?</script>", " ", it.get("body") or "", flags=_re.S)
+            body = _html.unescape(_re.sub(r"<[^>]+>", " ", body))
+            body = _re.sub(r"#block-[\w-]+(?:\s+[.#][\w-]+)*\s*\{[^}]*\}", " ", body)   # Squarespace block CSS
+            body = _re.sub(r"\s+", " ", body).strip()[:700]
+            for night in (nights or [date_str]):
+                events.append(self.make_event(
+                    name=title,
+                    date=night,
+                    time=time_str,
+                    venue=venue,
+                    description=body,
+                    url=ev_url,
+                    priority=2,
+                ))
         logger.info("[community_groups] %s Squarespace JSON: %d events", source_key, len(events))
         return events
 

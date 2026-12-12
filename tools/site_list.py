@@ -58,8 +58,9 @@ def wanted_dropped(e) -> bool:
 
 
 def place(e, clean_venue) -> str:
-    """The place a reader would go: the cleaned venue, else the cleaned location."""
-    return (clean_venue(e.get("venue", "") or "") or clean_venue(e.get("location", "") or "")).strip()
+    """The place a reader would go: the cleaned venue, else the cleaned location. A listings site's name
+    ("TulsaGo") is where the row was read, not a place (round 5)."""
+    return (tidy_venue(clean_venue(e.get("venue", "") or "")) or tidy_venue(clean_venue(e.get("location", "") or ""))).strip()
 
 
 def exclusion(e, score, clean_venue) -> str:
@@ -401,3 +402,274 @@ def odd_hour(e, parse_minutes) -> bool:
         return False
     blob = " ".join(str(e.get(f) or "") for f in ("name", "venue", "location"))
     return not _LATE_OK.search(blob)
+
+
+# ── round 5 (2026-12-11 second review) ───────────────────────────────────────
+
+# Standing deals and members' own meetings are on the page, in a note, but never counted as events: the review
+# found "Lunch Specials at Elgin Park", "Sunday & Monday Bar Special at PRHYME", five restaurant happy hours, a Girl
+# Scout troop's meeting, a private support group and a congregation's bylaws vote inside the "144 events".
+_DEAL = re.compile(r"\bhappy\s*hours?\b|\b(?:lunch|bar|drink|daily|food|dinner|brunch|weekday)\s+specials?\b", re.I)
+_MEMBERS = re.compile(r"\bprivate\s+group\b|\bcongregational\s+meeting\b|\bmembers'?\s+(?:only|meeting)\b|"
+                      r"\bbusiness\s+meeting\b", re.I)
+_TROOP = re.compile(r"\b(?:girl|boy|cub)?\s*scouts?\s+troop\s+\d+\b|\btroop\s+\d{2,5}\b", re.I)
+_ON_WALLS = re.compile(r"^\s*(?:artwork|paintings|photographs|photography)\s+by\b", re.I)
+
+
+def standing(e, score) -> str:
+    """Why a row is a standing deal or a members' own meeting rather than an event a reader can go to, or ''.
+
+    A happy hour is a deal unless the row is LGBTQ+ (Homo Hotel Happy Hour, score 5, is a queer night out)."""
+    name = e.get("name") or ""
+    if _DEAL.search(name) and score <= 3:
+        return "a standing deal"
+    if _MEMBERS.search(name):
+        return "a private group" if re.search(r"private\s+group", name, re.I) else "a members' meeting"
+    if _TROOP.search(name):
+        return "a troop's own meeting"
+    if _ON_WALLS.search(name):
+        return "art on the walls during opening hours"
+    return ""
+
+
+# The voice the enrichment model is told to write in (content/generator.py VOICE_SYS_PROMPT: "sprinkle drag-mother
+# terms of endearment (honey, sugar, darling, baby) ... close with a concrete BEST-TIME tip ... always 'you'"). A
+# sentence in that voice says nothing a source said; the review counted 15 of 51 row lines like it.
+PERSONA = ("honey", "sugar", "darling", "baby", "babe", "sweetie", "hon")
+STOCK = (
+    "bring a friend or bring nobody", "the kind of plan you can say yes to", "low stakes", "easy exit",
+    "nobody's clocking", "nobodys clocking", "no judgment", "no judgement", "modest proposition",
+    "test her patience", "for the bold", "worth showing up for", "good odds on", "the sweet spot",
+    "no pressure to perform", "reliably satisfying", "actually gathers", "skews curious", "your people",
+    "bring your person", "hug you back", "got away from you", "holding it down", "people-watch", "easy win",
+    "not every good night", "you won't regret", "thank yourself", "that is the whole assignment",
+    "take up space", "let the room come to you", "the only ticket this town",
+)
+_YOU = re.compile(r"\b(?:you|your|yours|yourself|y'all|ya)\b", re.I)
+# an organizer writes as "we" ("Join us for a magical Holiday Market where you'll find..."); the model is told never to
+_ORG = re.compile(r"\b(?:we|us|our|ours|we're|we'll|we've)\b", re.I)
+_PLAIN = {"Tulsa", "Tulsas", "LGBTQ", "LGBTQIA", "LGBTQ+", "I", "Monday", "Tuesday", "Wednesday", "Thursday",
+          "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December", "Christmas", "Holiday", "AM", "PM"}
+_CLOCK_TOKEN = re.compile(r"^\d{1,2}(?::\d{2})?(?:am|pm)?$", re.I)
+
+
+def _norm_words(s) -> str:
+    return re.sub(r"[^a-z0-9' ]+", " ", (s or "").lower().replace("’", "'"))
+
+
+def generator_voice(sent, known=()) -> str:
+    """Why a sentence is the enrichment model's voice rather than the source's, or ''.
+
+    persona: a drag-mother endearment (sugar, honey, darling, baby).
+    stock:   a phrase the model reuses across unrelated events ("Bring a friend or bring nobody").
+    reader:  it talks to the reader ("you", "your") and names nothing a source would: no name, place, act or
+             number beyond the event's own title and venue (`known`) and a clock time."""
+    s = sent or ""
+    words = _norm_words(s)
+    toks = set(words.split())
+    if any(p in toks for p in PERSONA):
+        return "persona"
+    flat = " " + " ".join(words.split()) + " "
+    if any(" " + " ".join(_norm_words(p).split()) + " " in flat or _norm_words(p).strip() in flat for p in STOCK):
+        return "stock"
+    if _YOU.search(s) and not _ORG.search(s):
+        known_w = {w for k in known for w in _norm_words(k).split()}
+        caps = [w for w in re.findall(r"[A-Za-z][A-Za-z'’+&.-]*", s)[1:]
+                if w[0].isupper() and w.strip(".").replace("’", "'").replace("'", "") not in _PLAIN
+                and w.lower().strip(".") not in known_w]
+        nums = [w for w in re.findall(r"\b\d[\w:]*\b", s) if not _CLOCK_TOKEN.match(w)]
+        if not caps and not nums:
+            return "reader"
+    return ""
+
+
+def lineup_only(sent, known=()) -> bool:
+    """'Emo Orchestra and The Spill Canvas at Tulsa Theater.' names the acts and the venue and nothing else: every
+    content word is a Capitalized name. Such a line tells the reader nothing the row does not."""
+    ws = re.findall(r"[A-Za-z][A-Za-z'’&.-]*", sent or "")
+    content = [w for w in ws if w.lower().strip(".") not in {"and", "with", "at", "the", "of", "w", "feat", "featuring",
+                                                             "plus", "special", "guest", "guests", "presents", "&", "in"}]
+    return bool(content) and all(w[0].isupper() for w in content)
+
+
+# Links a reader cannot use: a Facebook page asks for a login, a bare Instagram profile shows no dates logged out,
+# and a venue's whole calendar index ("exposquare.com/events/") makes the reader find the event again.
+def link_rank(u) -> int:
+    from urllib.parse import urlparse
+    try:
+        p = urlparse(u or "")
+    except Exception:
+        return 9
+    if not p.scheme.startswith("http"):
+        return 9
+    host = p.netloc.lower()
+    host = host[4:] if host.startswith("www.") else host
+    segs = [s for s in p.path.split("/") if s]
+    if host.endswith("facebook.com") or host == "fb.me":
+        return 3
+    if host.endswith("instagram.com"):
+        return 1 if segs[:1] in (["p"], ["reel"]) else 4
+    if not segs or (len(segs) <= 2 and segs[-1].lower() in {"events", "calendar", "event-calendar", "upcoming-events",
+                                                             "shows", "concerts", "entertainment", "whats-on"}):
+        return 2
+    return 0
+
+
+def best_link(e) -> str:
+    """The most useful of a row's links: a public detail page before a calendar index, a login wall or a bare
+    profile. Ties keep the scraper's order (source_urls first, then url)."""
+    cands = [u for u in list(e.get("source_urls") or []) + [e.get("url") or ""] if u]
+    if not cands:
+        return ""
+    return min(enumerate(cands), key=lambda iu: (link_rank(iu[1]), iu[0]))[1]
+
+
+# Venue names a reader can act on (round 5): "Restaurant (varies" lost its closing bracket to a comma split,
+# "Chimera Café212 N Main" glued the address on past an accented letter, and "TulsaGo" is the listings site the
+# row was read from, not a place.
+LISTING_SITES = re.compile(r"^(?:tulsago|songkick(?: tulsa)?|eventbrite|allevents(?:\.in)?|meetup|facebook|"
+                           r"instagram|ticketmaster|do ?tulsa|visit ?tulsa|bandsintown)$", re.I)
+
+
+def tidy_venue(v) -> str:
+    """Balance brackets and drop a listings site's name. 'Restaurant (varies' -> 'Restaurant varies'."""
+    v = (v or "").strip()
+    if LISTING_SITES.match(v):
+        return ""
+    if v.count("(") > v.count(")"):
+        head, _, tail = v.rpartition("(")
+        tail = tail.split(",")[0].strip()
+        v = f"{head.strip()} {tail}".strip() if re.match(r"^varies\b", tail, re.I) else head.strip()
+    return v.strip(" ,")
+
+
+_VENUE_SKIP = re.compile(r"^(?:online|on zoom|zoom|virtual|tba|tbd|various|varies)\b|\bvaries\b|online, on zoom|"
+                         r"not posted", re.I)
+_VENUE_NOISE = {"the", "outside", "church", "ucc", "inc", "at", "of", "tulsa", "ok", "okla", "oklahoma"}
+
+
+def venue_key(name) -> str:
+    """One key per real place: 'Fellowship Congregational Church' and 'Fellowship Congregational UCC' (one church at
+    2900 S Harvard), 'BOK Center' and 'Outside BOK Center'. '' for no place (Online, varies, not posted)."""
+    n = (name or "").strip()
+    if not n or _VENUE_SKIP.search(n):
+        return ""
+    words = [w for w in re.sub(r"[^a-z0-9& ]+", " ", n.lower()).split() if w not in _VENUE_NOISE]
+    return " ".join(words)
+
+
+# A weekly listing typed into our own config (community_groups, recurring) yields to the venue's own dated post for
+# that night: the club's Dec 10 post names "Merry Christmas Mommie Dearest" at 9:30 and 11 PM, and the page also
+# listed the standing "DRAGNIFICENT!" in the same slot (round 5).
+STANDING_SOURCES = {"recurring", "community_groups", "bars"}
+
+
+def yields_to_dated(rows, clean_venue, parse_minutes):
+    """[(standing_row, dated_row)] for each standing row whose venue posted a different dated event that night,
+    starting within two hours of it."""
+    out = []
+    for a in rows:
+        if a.get("source") not in STANDING_SOURCES:
+            continue
+        va = _venue_tokens(a, clean_venue)
+        sa = _start(a, parse_minutes)
+        for b in rows:
+            if b is a or b.get("source") in STANDING_SOURCES or b.get("date") != a.get("date"):
+                continue
+            vb = _venue_tokens(b, clean_venue)
+            sb = _start(b, parse_minutes)
+            if va and vb and va & vb and sa is not None and sb is not None and abs(sa - sb) <= 120:
+                out.append((a, b))
+                break
+    return out
+
+
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+           "november", "december"]
+
+
+def month_fixed_title(name, iso) -> str:
+    """'Tulsa Book Club: November Meeting' on Dec 13 -> 'Tulsa Book Club: December meeting'. Only a '<Month>
+    meeting' whose month is not the event's own month changes; everything else is returned as is."""
+    try:
+        mon = datetime.strptime(iso or "", "%Y-%m-%d").month
+    except ValueError:
+        return name or ""
+    m = re.search(r"\b(" + "|".join(_MONTHS) + r")\s+(meeting|meetup)\b", name or "", re.I)
+    if not m or _MONTHS.index(m.group(1).lower()) + 1 == mon:
+        return name or ""
+    return (name[:m.start()] + _MONTHS[mon - 1].capitalize() + " " + m.group(2).lower() + name[m.end():]).strip()
+
+
+def fold_showtimes(rows, clean_venue, parse_minutes):
+    """One row per event per day: Rose Rock's 2:00 and 7:00 PM Saturday showings, or a drag brunch's two seatings,
+    become one row whose `shows` lists every start. The earliest row is kept. Returns the folded-away rows."""
+    groups, order = {}, []
+    for e in rows:
+        st = _start(e, parse_minutes)
+        k = (norm_name(e.get("name")), e.get("date"), frozenset(_venue_tokens(e, clean_venue)))
+        if st is None or not k[0]:
+            order.append([e])
+            continue
+        if k not in groups:
+            groups[k] = []
+            order.append(groups[k])
+        groups[k].append(e)
+    keep, gone = [], []
+    for g in order:
+        if len(g) == 1:
+            keep.append(g[0])
+            continue
+        g = sorted(g, key=lambda x: _start(x, parse_minutes))
+        head = g[0]
+        times = []
+        for x in g:
+            for t in (x.get("shows") or [x.get("time")]):
+                t = (t or "").strip()
+                if t and t not in times:
+                    times.append(t)
+        head["shows"] = sorted(times, key=lambda t: parse_minutes(t) if parse_minutes(t) is not None else 9999)
+        keep.append(head)
+        gone += g[1:]
+    rows[:] = keep
+    return gone
+
+
+# The queer bars the scrapers read every week (config.TRUE_GAY_BAR_VENUES). A week with no dated night from one
+# is worth saying out loud (round 5: Yellow Brick Road's posts were all image flyers and gave no dated event, and
+# the page said nothing, so a reader could not tell "nothing on" from "we missed it").
+QUEER_BARS = [("Yellow Brick Road", r"yellow brick|\bybr\b|2630 e\.? 15th"),
+              ("Club Majestic", r"club majestic|majestic tulsa|124 n\.? boston"),
+              ("Tulsa Eagle", r"tulsa eagle|133[08] e\.? 3rd"),
+              ("Pump Bar", r"pump bar|602 s(?:outh|\.)? lewis")]
+
+
+def quiet_bars(rows) -> list:
+    """['Yellow Brick Road: no dated event this week in what we could read from it.'] for each tracked queer bar
+    with no row on the list."""
+    out = []
+    for name, rx in QUEER_BARS:
+        if not any(re.search(rx, " ".join(str(e.get(f) or "") for f in ("venue", "location", "name")), re.I)
+                   for e in rows):
+            out.append(f"{name}: no dated event this week in what we could read from it.")
+    return out
+
+
+_SHOW_T = r"(\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?)"
+_SHOWS = re.compile(r"\b(?:two|2)\s+show(?:time)?s\b[^.!?]{0,20}?" + _SHOW_T + r"\s*(?:&|and|,)\s*" + _SHOW_T, re.I)
+
+
+def showtimes(text) -> list:
+    """['9:30 PM', '11:00 PM'] when the source names two shows ("There are 2 Showtimes, at 9:30pm and 11pm", "two
+    shows: 11am & 1:30pm"), else []. Round 5: both nights listed one time and the second show was nowhere."""
+    m = _SHOWS.search(text or "")
+    if not m:
+        return []
+    out = []
+    for t in m.groups():
+        t = re.sub(r"[\s.]", "", t.lower())
+        hh, _, rest = t.partition(":")
+        mm = rest[:2] if rest else "00"
+        out.append(f"{int(re.sub(r'[ap]m', '', hh))}:{mm} {'AM' if t.endswith('am') else 'PM'}")
+    return out

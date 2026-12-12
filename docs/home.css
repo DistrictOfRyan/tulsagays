@@ -487,3 +487,119 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
   .tgv2 .ctas .btn{flex:1 1 100%;justify-content:center}
   .tgv2 .wbar .wb-d{display:none}
 }
+
+/* 2026-12-11 round 5: the event of the week once its run is over */
+.tgv2 .eotw-box.wrapped{display:block;padding:0}
+.tgv2 .eotw-box.wrapped > .l,.tgv2 .eotw-box.wrapped > .r{display:none}
+.tgv2 .eotw-next{padding:34px 40px 26px}
+.tgv2 .eotw-next .wr{margin:0;font:400 clamp(24px,2.6vw,32px)/1.2 var(--deco);color:var(--white)}
+.tgv2 .eotw-next .nx{margin:12px 0 0;color:var(--text);font-size:16.5px}
+.tgv2 .eotw-next .nx a{color:var(--pink-hi);font-weight:700}
+.tgv2 .eotw-next .nx span.nl{display:inline;margin:0;font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+.tgv2 .eotw-next .nx span:not(.nl){display:block;margin-top:4px;font:700 12px/1.4 var(--label);letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+@media (max-width:640px){.tgv2 .eotw-next{padding:30px 20px 20px}}
+.tgv2 .tag-shows{display:inline-block}
+
+/* 2026-12-11 round 5: a shorter way down to the list, a phone nav menu, a sticky pill that keeps clear of rows,
+   and lighter rows for the days already gone (every row still shows in full) */
+.tgv2 .site-header nav li.nav-more{display:none}
+.tgv2 .site-header nav li.nav-more button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:27px;color:var(--soft);
+  background:none;border:1px solid var(--line-2);border-radius:999px;padding:0;cursor:pointer}
+.tgv2 .site-header nav.open li.nav-more button{color:var(--ink);background:var(--white);border-color:var(--white)}
+@media (max-width:640px){
+  .tgv2 .site-header nav li.nav-more{display:list-item;order:3}
+  .tgv2 .site-header nav li:nth-child(n+2):nth-child(-n+7){display:none}
+  .tgv2 .site-header nav.open li:nth-child(n+2):nth-child(-n+7){display:list-item}
+  .tgv2 .site-header nav ul{gap:9px 10px}
+}
+@media (max-width:420px){
+  .tgv2 .site-header nav a{letter-spacing:.04em}
+  .tgv2 .site-header nav a.submit-cta,.tgv2 .site-header nav a.newsletter-cta{padding:6px 9px;letter-spacing:.05em}
+}
+@media (max-width:374px){
+  .tgv2 .site-header nav a{font-size:10px;letter-spacing:.02em}
+  .tgv2 .site-header nav a.submit-cta,.tgv2 .site-header nav a.newsletter-cta{padding:6px 7px;letter-spacing:.03em}
+  .tgv2 .site-header nav li.nav-more button{width:30px}
+  .tgv2 .site-header nav ul{gap:8px 7px}
+}
+/* the hero: one line of wordmark (the header already carries the logo) */
+.tgv2 h1.wordmark{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:.28em;margin-top:var(--s4)}
+.tgv2 h1.wordmark .tw,.tgv2 h1.wordmark .gw{font-size:clamp(48px,6.4vw,96px)}
+.tgv2 h1.wordmark .bar{flex:0 0 100%;margin-top:12px}
+.tgv2 .hero-inner{padding-top:var(--s5)}
+.tgv2 .deco{height:clamp(44px,4.4vw,64px)}
+.tgv2 .skyline{height:clamp(120px,13vw,190px);margin-top:var(--s4)}
+.tgv2 .hero .answer-bluf{margin-top:var(--s4)!important}
+.tgv2 .week-intro-box .scale-note{font:400 15px/1.6 var(--body);color:var(--soft);margin:var(--s3) 0 0}
+.tgv2 #week .shead{margin-bottom:var(--s5)}
+@media (max-width:640px){
+  .tgv2 h1.wordmark .tw,.tgv2 h1.wordmark .gw{font-size:clamp(40px,12.5vw,58px)}
+  .tgv2 .skyline{display:none}
+  .tgv2 .stats{grid-template-columns:repeat(4,1fr)}
+  .tgv2 .stat,.tgv2 .stat:nth-child(odd){border:0!important;padding:14px 4px 12px}
+  .tgv2 .stat b{font-size:28px}
+  .tgv2 .stat span{font-size:9px;letter-spacing:.08em;margin-top:6px}
+}
+/* the sticky pill: in the right gutter on wide screens, and the list leaves room under its last row */
+.tgv2 #agenda{padding-bottom:72px}
+/* tablets and laptops: the bottom-right corner, over the flamingo column rather than the titles */
+@media (min-width:641px){
+  .tgv2 .wbar{left:auto;right:16px;transform:none}
+}
+/* from 1420px the gutter beside the list is wider than the pill, so it docks there, clear of every row */
+@media (min-width:1420px){
+  .tgv2 .wbar{right:12px;flex-direction:column;align-items:stretch;gap:8px;padding:12px;border-radius:16px;width:132px;max-width:132px;text-align:center}
+  .tgv2 .wbar .wb-n{white-space:normal}
+}
+/* the days already gone: every row in full, set lighter */
+.tgv2 .agenda-day.past .ev{padding:9px 0}
+.tgv2 .agenda-day.past .ev .title{font-size:15px}
+.tgv2 .agenda-day.past .ev .ln{font-size:13px;margin-top:3px;color:var(--muted)}
+.tgv2 .agenda-day.past .ev .th,.tgv2 .agenda-day.past .ev .share-btn{display:none}
+.tgv2 .agenda-day.past .ev .rt{gap:4px}
+.tgv2 .agenda-day.past .block-h{padding:var(--s3) 0}
+/* the skyline sits behind the bottom of the hero instead of under it, and the gaps above the list are tighter */
+.tgv2 .hero{padding-bottom:var(--s6)}
+.tgv2 .skyline{position:absolute;left:0;right:0;bottom:0;height:clamp(120px,14vw,220px);margin:0;z-index:0;opacity:.45}
+.tgv2 .featured-banner{margin-top:var(--s6)}
+.tgv2 #week.s{padding-top:var(--s7)}
+.tgv2 .dpicks{margin-bottom:var(--s6)}
+@media (max-width:640px){
+  .tgv2 .hero{padding-bottom:var(--s5)}
+  .tgv2 .featured-banner{margin-top:var(--s5)}
+  .tgv2 #week.s{padding-top:var(--s6)}
+  .tgv2 #week .shead{margin-bottom:var(--s4)}
+}
+.tgv2 #week .shead{max-width:none}
+/* phone: the event of the week, the week heading and the search row, tighter, so the first rows come sooner */
+@media (max-width:640px){
+  .tgv2 .eotw-box .l{padding:30px 18px 16px}
+  .tgv2 .eotw-box h3{font-size:28px}
+  .tgv2 .eotw-box .at{font-size:17px;margin-top:var(--s3)}
+  .tgv2 .eotw-box .foot{margin-top:var(--s4);padding-top:var(--s3)}
+  .tgv2 .eotw-box .r{padding:12px 18px 14px}
+  .tgv2 #week h2.h{font-size:32px}
+  .tgv2 #week .kicker{font-size:14px;line-height:1.5}
+  .tgv2 .trow{flex-wrap:nowrap;gap:8px}
+  .tgv2 .search{flex:1 1 0;min-width:0;font-size:14px;padding:12px 12px 12px 38px;background-position:13px 50%}
+  .tgv2 .select{flex:0 0 auto;max-width:48%;font-size:14px;padding:12px 34px 12px 14px;background-position:right 13px center}
+  .tgv2 .hero .answer-bluf{font-size:14px!important;line-height:1.5!important}
+  .tgv2 .hero .freshness-note{margin-top:var(--s2)!important}
+}
+/* wide screens: a slimmer wordmark, stats band and week heading */
+@media (min-width:641px){
+  .tgv2 h1.wordmark .tw,.tgv2 h1.wordmark .gw{font-size:clamp(48px,5.6vw,84px)}
+  .tgv2 .stat{padding:18px var(--s4) 16px}
+  .tgv2 .stat b{font-size:40px}
+  .tgv2 .stat span{margin-top:8px}
+  .tgv2 #week h2.h{font-size:clamp(36px,4.2vw,58px)}
+}
+@media (max-width:640px){
+  .tgv2 .dp-head{margin-bottom:var(--s2)}
+  .tgv2 .dpicks{margin-bottom:var(--s5)}
+}
+@media (max-width:340px){
+  .tgv2 .site-header nav ul{gap:8px 5px}
+  .tgv2 .site-header nav a.submit-cta,.tgv2 .site-header nav a.newsletter-cta{padding:6px 6px}
+  .tgv2 .site-header nav li.nav-more button{width:28px}
+}

@@ -89,8 +89,32 @@ def test_manifest_invariants():
     except Exception:
         _looks_templated = lambda _t: False
     gay = tot = tpl = 0
+    # a deck redrawn from the homepage (tools/week_deck.py) features the page's picks; the page never features a
+    # clinic, support group, recovery meeting, season listing or exhibit run, so a day can honestly have fewer than
+    # three (W50 Wednesday: one). There the rule is that a thin day leaves no eligible event unpicked.
+    thin_ok = lambda day, evs: False
+    if man.get("drawn_from") == "homepage":
+        from tools import home_v2 as _hv
+        _nf = _hv._never_feature()
+        _rp = os.path.join(ROOT, "data", "events", f"{wk}_rendered.json")
+        _wp = os.path.join(ROOT, "data", "events", f"{wk}_all.json")
+        _deck = (json.load(open(_rp, encoding="utf-8")).get("deck") or {}) if os.path.exists(_rp) else {}
+        _week = json.load(open(_wp, encoding="utf-8")) if os.path.exists(_wp) else []
+        _week = _week.get("events", []) if isinstance(_week, dict) else _week
+        _idx = {(e.get("name"), e.get("date")): e for e in list(man.get("carry_rows") or []) + _week}
+
+        def thin_ok(day, evs):
+            left = []
+            for r in (_deck.get(day) or {}).get("rows", []):
+                if r.get("pick") or r.get("score", 0) < 3:
+                    continue
+                e = _idx.get((r.get("raw_name") or r.get("name"), r.get("date")))
+                if e is None or not (_nf(e) or _hv._listing(e) or _hv._off_tag(e.get("name", ""))[0]):
+                    left.append(r.get("name"))
+            return bool(evs) and not left
     for day, evs in fbd.items():
-        check(f"{day} has >=3 featured", len(evs) >= 3, f"{len(evs)}")
+        check(f"{day} has >=3 featured, or no eligible event left unpicked", len(evs) >= 3 or thin_ok(day, evs),
+              f"{len(evs)}")
         for e in evs:
             tot += 1
             if es._is_lgbtq_strict(e):
@@ -1461,8 +1485,8 @@ def test_freedom_oklahoma_location():
     check("Dec 11 session parsed from the feed", z is not None)
     if z:
         check("Dec 11 time is local, 6:00 PM - 8:00 PM", z["time"] == "6:00 PM - 8:00 PM", z["time"])
-        check("blank location takes the series city (Oklahoma City), flagged as emailed",
-              z["venue"] == "Oklahoma City (exact spot emailed after registration)", z["venue"])
+        check("blank location says it is emailed, and that earlier sessions met in the series city (round 5)",
+              z["venue"] == "Location emailed after registration (earlier sessions met in Oklahoma City)", z["venue"])
         check("never the invented 'Tulsa area' venue", not any("tulsa area" in r["venue"].lower() for r in rows))
         check("description is the page text, no Squarespace CSS", "#block-" not in z["description"]
               and "location will be shared via email" in z["description"])
@@ -1741,6 +1765,193 @@ def test_deck_picks_are_on_the_list():
     _strict(start)
 
 
+def test_round5_review_locks():
+    """Locks for the 2026-12-11 round-5 review of the v2 homepage (score 7.1). Each check names the finding."""
+    print("round 5 review locks:")
+    start = len(FAILS)
+    import re as _re
+    import tempfile
+    from datetime import datetime, timezone
+    from tools import site_list as sl
+    from tools import home_v2 as hv
+
+    def clean(v):
+        return _re.sub(r",.*$", "", v or "").strip()
+
+    def mins(t):
+        m = _re.match(r"\s*(\d{1,2}):(\d\d)\s*([AP]M)", (t or "").upper())
+        if not m:
+            return 9999
+        h = int(m.group(1)) % 12 + (12 if m.group(3) == "PM" else 0)
+        return h * 60 + int(m.group(2))
+
+    def row(name, time="", venue="", source="x", date="2026-12-12", **kw):
+        return {"name": name, "time": time, "venue": venue, "source": source, "date": date, **kw}
+
+    # 2 the slides: the gallery shows only a deck drawn from this list
+    with tempfile.TemporaryDirectory() as tmp:
+        wk = "2026-W50"
+        os.makedirs(os.path.join(tmp, "docs", "posts", wk))
+        os.makedirs(os.path.join(tmp, "data", "posts", wk))
+        open(os.path.join(tmp, "docs", "posts", wk, "all__01.png"), "wb").write(b"png")
+        json.dump({"list_digest": "aaaa"}, open(os.path.join(tmp, "data", "posts", wk, "slide_manifest.json"), "w"))
+        ctx = {"week_key": wk, "docs_dir": os.path.join(tmp, "docs"), "list_digest": "bbbb"}
+        check("R5-2 slides drawn from another list stay off the page", hv.render_gallery(ctx) == "")
+        ctx["list_digest"] = "aaaa"
+        check("R5-2 slides drawn from this list show", 'class="gcard"' in hv.render_gallery(ctx))
+    from tools import week_deck
+    se = week_deck.slide_event({"name": "TCC Musical Theatre Showcase", "date": "2026-12-07", "time": "", "shown_time": "",
+                                "venue": "Tulsa Community College", "score": 4, "pick": True, "line": ""})
+    check("R5-2 a slide row with no hour carries no time (the deck printed 'None None')", se["time"] == "" and se["_pick"])
+
+    # 3 /e/ pages and row links: a public detail page before a login wall, a profile or a calendar index
+    check("R5-3/15 a detail page beats a Facebook event", sl.best_link({"source_urls": ["https://www.facebook.com/events/1"],
+          "url": "https://www.exposquare.com/events/2026/10th-annual-pride-invitational-2026-12"}).endswith("-2026-12"))
+    check("R5-3/15 a detail page beats the venue's calendar index", sl.best_link(
+        {"source_urls": ["https://www.exposquare.com/events/"], "url": "https://www.exposquare.com/events/2026/abate"}).endswith("/abate"))
+    check("R5-15 an Instagram post beats the bare profile", sl.best_link(
+        {"url": "https://www.instagram.com/tulsaeagle/", "source_urls": ["https://www.instagram.com/p/DgmqXTNA2/"]}).endswith("/p/DgmqXTNA2/"))
+    src = open(os.path.join(ROOT, "tools", "gen_website_html.py"), encoding="utf-8").read()
+    check("R5-3 the /e/ page and the old card loop both link through best_link",
+          src.count("_sl.best_link(") >= 3 and "next((u for u in source_urls if u), '')" not in src)
+    check("R5-3 the /e/ page shows the homepage's flamingo label, not 'LGBTQ+ Event'",
+          "N of 5 flamingos" in src or "of 5 flamingos:" in src)
+
+    # 4 copy: the enrichment model's voice never ships, and a field it wrote is dropped whole
+    check("R5-4 a drag-mother endearment is the model's voice", sl.generator_voice("Come early, sugar.") == "persona")
+    check("R5-4 a stock phrase is the model's voice", sl.generator_voice("Bring a friend or bring nobody.") == "stock")
+    check("R5-4 'That is the whole assignment.' is a stock phrase", sl.generator_voice("That is the whole assignment.") == "stock")
+    check("R5-4 a source's own sentence is not", sl.generator_voice(
+        "Join us Saturday, December 12 for Christmas Queens, a holiday drag brunch.") == "")
+    book = {"name": "Queer (LGBTQIA+) Affinity Book Club", "venue": "John Knox Presbyterian Church", "source": "extended_calendars",
+            "date": "2026-12-07", "description": "Sugar, the only homework at this book club is showing up, reading is strictly optional.",
+            "website_description": "Didn't crack the spine? Nobody's checking, baby. It's a small, easy way to swap the couch for some "
+                                   "real conversation on a Monday night."}
+    check("R5-4 a field with one persona sentence gives no line at all (the Book Club pick card)",
+          hv.event_line(book, strict=True) == "" and hv.event_line(book) == "", hv.event_line(book, strict=True))
+    man = dict(book, source="manual", description="Opening night of Comfort & Joy. Harmonies that hug you back.",
+               website_description="")
+    check("R5-4 our own manual copy keeps its clean sentence", hv.event_line(man, strict=True) == "Opening night of Comfort & Joy.",
+          hv.event_line(man, strict=True))
+    spot = json.load(open(os.path.join(ROOT, "data", "spotlight_orgs.json"), encoding="utf-8"))
+    check("R5-4 the spotlight slide copy carries no persona word",
+          not any(sl.generator_voice(x) == "persona" for x in hv.split_sentences(json.dumps(spot, ensure_ascii=False))))
+
+    # 5 type chips: the venue settles the type first
+    check("R5-5 a Club Majestic show is Drag, whatever its holiday title",
+          hv.event_type({"name": "Merry Christmas Mommie Dearest", "venue": "Club Majestic", "description": "There are 2 Showtimes"}) == "drag")
+    check("R5-5 a Club Majestic dance night is a Dance party",
+          hv.event_type({"name": "Shake It Up Saturday", "venue": "Club Majestic", "description": "Dance & Party all night"}) == "party")
+    check("R5-5 a casino lounge DJ is Live music, not a Dance party",
+          hv.event_type({"name": "DJ Gus", "venue": "Riffs at Hard Rock Hotel & Casino Tulsa"}) == "music")
+
+    # 6 venues: balanced brackets, no listing site as a place, an address unglued, one key per real place
+    check("R5-6 'Restaurant (varies' reads 'Restaurant varies'", sl.tidy_venue("Restaurant (varies") == "Restaurant varies")
+    check("R5-6 a listings site is not a place", sl.tidy_venue("TulsaGo") == "")
+    check("R5-6 an address glued past an accented letter comes apart",
+          hv.unglue_venue("Chimera Caf\u00e9212 N Main St") == ("Chimera Caf\u00e9", "212 N Main St"))
+    check("R5-6 one church, one venue key", sl.venue_key("Fellowship Congregational Church") == sl.venue_key("Fellowship Congregational UCC"))
+    check("R5-6 'Outside BOK Center' is BOK Center", sl.venue_key("Outside BOK Center") == sl.venue_key("BOK Center"))
+    check("R5-6 Online is no venue in the count", sl.venue_key("Online, on Zoom") == "" and sl.venue_key("Restaurant varies") == "")
+
+    # 7 rows that disagree with their source
+    from scraper import recurring, aa_meetings
+    lam = [r for r in recurring.RECURRING if r.get("name", "").startswith("Lambda Unity")]
+    check("R5-7 Lambda Unity is Tuesday 7:00 PM on Zoom, and Saturday 5:00 PM (the page said Wednesday at a church)",
+          sorted((r["day"], r["time"]) for r in lam) == [("Saturday", "5:00 PM"), ("Tuesday", "7:00 PM - 8:00 PM")]
+          and all("fellowship" not in (r.get("venue") or "").lower() for r in lam), lam)
+    aa = [m for m in aa_meetings.TULSA_LGBTQ_MEETINGS if m["name"].startswith("Lambda Unity")]
+    check("R5-7 the AA scraper agrees", aa and aa[0]["day"] == "Tuesday" and aa[0]["time"] == "7:00 PM", aa)
+    check("R5-7 two shows named by the source are both kept",
+          sl.showtimes("Join us for Merry Christmas Mommie Dearest! There are 2 Showtimes, at 9:30pm and 11pm.") == ["9:30 PM", "11:00 PM"]
+          and sl.showtimes("a holiday drag brunch. Two shows: 11am & 1:30pm.") == ["11:00 AM", "1:30 PM"])
+    check("R5-7 a show's start and end are not two shows", sl.showtimes("Showtime 9:30pm to 10:30pm.") == [])
+    rr = [row("Rose Rock Theatre Co presents It's a Wonderful Life", "2:00 PM", "Lynn Riggs Theatre"),
+          row("Rose Rock Theatre Co presents It's a Wonderful Life", "7:00 PM", "Lynn Riggs Theatre")]
+    gone = sl.fold_showtimes(rr, clean, mins)
+    check("R5-7 one row per event per day, with every showing", len(rr) == 1 and len(gone) == 1
+          and rr[0].get("shows") == ["2:00 PM", "7:00 PM"], rr)
+    std = row("DRAGNIFICENT!", "9:30 PM", "Club Majestic", source="community_groups", date="2026-12-10")
+    dated = row("Merry Christmas Mommie Dearest", "9:30 PM", "Club Majestic", source="instagram", date="2026-12-10")
+    check("R5-7 a weekly slot yields to the venue's own dated show that night",
+          sl.yields_to_dated([std, dated], clean, mins) == [(std, dated)])
+    check("R5-7 a different night does not yield",
+          sl.yields_to_dated([std, dict(dated, date="2026-12-11")], clean, mins) == [])
+    from scraper.community_groups import CommunityGroupsScraper
+    cg = CommunityGroupsScraper()
+    ms = lambda iso: int(datetime.fromisoformat(iso).timestamp() * 1000)
+    cg.fetch_json = lambda url, params=None: {"upcoming": [{
+        "title": "Weekend Karaoke: Friday and Saturday Nights", "startDate": ms("2026-12-11T20:00:00-06:00"),
+        "endDate": ms("2026-12-13T02:00:00-06:00"), "fullUrl": "/events/karaoke",
+        "body": "<p>#block-abc .x { margin: 0 } Sing your heart out every weekend.</p>"}]}
+    cg._venue_for_source = lambda k: "Elote Cafe & Catering"
+    kr = cg._scrape_squarespace_json("elote", "https://www.elotetulsa.com/events")
+    check("R5-7 a Friday-and-Saturday listing is a row on each night, at its Tulsa time",
+          [(e["date"], e["time"]) for e in kr] == [("2026-12-11", "8:00 PM"), ("2026-12-12", "8:00 PM")], kr)
+    check("R5-7 the Squarespace body text comes without its block CSS",
+          kr and kr[0].get("description") == "Sing your heart out every weekend.", kr[:1])
+
+    # 9 the gymnastics meet: its host on the row, and one flamingo
+    sc = _site_scorer()
+    s = lambda name, venue="", **kw: sc({"name": name, "venue": venue, "source": kw.pop("source", "x"), **kw})
+    check("R5-9 'Pride Invitational' hosted by a gymnastics academy is Mostly straight (1)",
+          s("10th Annual Pride Invitational", "Central Park Hall, Expo Square", _host="Pride Gymnastics Academy",
+            category="Sporting Event") == 1)
+    check("R5-9 a sporting event types as Sports and fitness",
+          hv.event_type({"name": "10th Annual Pride Invitational", "venue": "Central Park Hall", "category": "Sporting Event"}) == "fitness")
+
+    # 10 standing deals and members' own meetings are not events
+    st = lambda n, score=2: sl.standing({"name": n}, score)
+    check("R5-10 a happy-hour deal is a standing deal", st("Happy Hour at En Fuego") == "a standing deal")
+    check("R5-10 a queer happy hour is still an event", st("Homo Hotel Happy Hour", 5) == "")
+    check("R5-10 a congregational meeting is the members' own", st("All Souls December Congregational Meeting") == "a members' meeting")
+    check("R5-10 a private group is not listed", st("Trans Men's Group (Private Group)", 5) == "a private group")
+    check("R5-10 a troop meeting is not listed", st("Girl Scout Troop 1234") == "a troop's own meeting")
+    check("R5-10 art on the walls is not an event", st("Artwork by Maria A. Trester") == "art on the walls during opening hours")
+    check("R5-10 a drag brunch is an event", st("Drag Brunch: Christmas Queens", 5) == "")
+
+    # 14 scores the key would predict
+    check("R5-14 a rock show at a hall called a theater is General interest (2), not the stage",
+          s("Emo Orchestra and The Spill Canvas", "Tulsa Theater") == 2)
+    check("R5-14 a symphony at the same hall is still LGBTQ-friendly (3)", s("Tulsa Symphony Holiday Pops", "Tulsa Theater") == 3)
+    check("R5-14 Tulsa Area Prime Timers is Super gay (5)", s("Tulsa Area Prime Timers", "Dennis R. Neill Equality Center") == 5)
+
+    # 15 stale titles and lines that only name the acts
+    check("R5-15 a stale month in a meeting title is corrected",
+          sl.month_fixed_title("Tulsa Book Club: November Meeting", "2026-12-13") == "Tulsa Book Club: December meeting")
+    check("R5-15 a line naming only the acts and venue is dropped",
+          sl.lineup_only("Emo Orchestra and The Spill Canvas at Tulsa Theater.")
+          and not sl.lineup_only("A holiday drag brunch with two shows."))
+
+    # 3/17 rows with no link of their own link the calendar they were read from
+    from bs4 import BeautifulSoup
+    from scraper.okeq_calendar import OKEQCalendarScraper, CALENDAR_URL
+    li = BeautifulSoup('<li class="simcal-event"><span class="simcal-event-title">Trans Support Group</span>'
+                       '<div class="simcal-event-details">December 10, 2026 | 6:00 pm - 7:30 pm</div></li>', "html.parser").li
+    ok_ev = OKEQCalendarScraper()._parse_event_li(li)
+    check("R5-3 an Equality Center row with no link links the calendar, and keeps it as its listing page",
+          ok_ev and ok_ev["url"] == CALENDAR_URL and ok_ev.get("listing_page") == CALENDAR_URL, ok_ev)
+    from scraper.rendered_sites import RenderedSitesScraper
+    rsc = RenderedSitesScraper()
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Event", "name": "Spin Doctors",
+                     "startDate": "2026-12-12T20:00:00-06:00", "location": {"@type": "Place", "name": "The Cove"}})
+    rsc._render = lambda *a, **k: f'<html><script type="application/ld+json">{ld}</script></html>'
+    hr = rsc._scrape_spec_raw({"name": "Hard Rock Tulsa", "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+                               "strategy": "json_ld"})
+    check("R5-3 a json_ld show with no url links the page it was read from",
+          hr and hr[0]["url"] == "https://www.hardrockcasinotulsa.com/entertainment/", hr)
+    check("R5-17 every tracked queer bar with no row is named",
+          sl.quiet_bars([{"venue": "Club Majestic"}, {"venue": "Tulsa Eagle"}, {"venue": "Pump Bar"}])
+          == ["Yellow Brick Road: no dated event this week in what we could read from it."]
+          and sl.quiet_bars([{"venue": "Yellow Brick Road, 2630 E 15th St"}, {"venue": "Club Majestic"},
+                             {"venue": "Tulsa Eagle"}, {"venue": "Pump Bar"}]) == [])
+    notes = hv._notes({"esc": lambda x: x, "notes": {"off": [{"name": "Postponed Until January - Second Supper",
+                                                             "date": "2026-12-12", "url": "https://www.eventbrite.com/e/1",
+                                                             "listing_page": CALENDAR_URL}]}})
+    check("R5-17 a postponement links the calendar that says so, not the ticket page", f'href="{CALENDAR_URL}"' in notes, notes[:300])
+    _strict(start)
+
+
 def main():
     print("=== TulsaGays pipeline regression suite ===")
     test_classifier()
@@ -1776,6 +1987,7 @@ def main():
     test_truth_pass_hosts_and_shows()
     test_listing_clocks_and_rendered_times()
     test_deck_picks_are_on_the_list()
+    test_round5_review_locks()
     # Defined below the __main__ guard until 2026-09-15, so main() never ran it.
     print("html entities in event names:")
     try:
