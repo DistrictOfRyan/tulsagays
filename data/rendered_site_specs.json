@@ -390,12 +390,23 @@
     "lgbtq_only": false,
     "wait_until": "networkidle",
     "wait_ms": 2500,
-    "note": "Livestock/horse shows and gun shows are excluded (exclude_title_regex): Expo Square is a trusted venue, so without it a week-long breed congress would list daily on the website. REVIVED 2026-11-06: the blocker below (get_text without a separator) was fixed in _extract_dom on 2026-07-06 (get_text(' ', strip=True)), so the selectors this note recorded now parse. | PREVIOUS: 9 clean .galleryItem event cards render (title .expandedViewEventName, date box .expandedViewEventDateBox). BLOCKER: the date box splits month/day into separate child nodes (.eventMonth='June', .eventDayNumber='18') and the framework's _extract_dom uses get_text(strip=True) WITHOUT a separator, concatenating to 'TodayJune18Thu' - the parse_date_flexible regex needs a space ('June 18') so it returns ''. No year, no datetime attr. Would work instantly if _extract_dom used get_text(' ', strip=True), or if the spec supported a date-join. Until then, dead. (container .galleryItem, title .expandedViewEventName, date .expandedViewEventDateBox).",
+    "note": "2026-12-11: time_sel, venue_sel and link added. Each card prints its start ('8:00 AM', '9:00 AM - 5:00 PM'), its hall ('Central Park Hall', 'SageNet Center') and its own page; W50 listed every Expo row with no time, as 'Expo Square', all linked to /events/. | Livestock/horse shows and gun shows are excluded (exclude_title_regex): Expo Square is a trusted venue, so without it a week-long breed congress would list daily on the website. REVIVED 2026-11-06: the blocker below (get_text without a separator) was fixed in _extract_dom on 2026-07-06 (get_text(' ', strip=True)), so the selectors this note recorded now parse. | PREVIOUS: 9 clean .galleryItem event cards render (title .expandedViewEventName, date box .expandedViewEventDateBox). BLOCKER: the date box splits month/day into separate child nodes (.eventMonth='June', .eventDayNumber='18') and the framework's _extract_dom uses get_text(strip=True) WITHOUT a separator, concatenating to 'TodayJune18Thu' - the parse_date_flexible regex needs a space ('June 18') so it returns ''. No year, no datetime attr. Would work instantly if _extract_dom used get_text(' ', strip=True), or if the spec supported a date-join. Until then, dead. (container .galleryItem, title .expandedViewEventName, date .expandedViewEventDateBox).",
     "container": ".galleryItem",
     "title": ".expandedViewEventName",
     "date": ".expandedViewEventDateBox",
     "date_format": "auto",
-    "exclude_title_regex": "(?i)\\b(congress|horse|equine|livestock|cattle|futurity|gun show|gun & knife|barrel race|rodeo finals)\\b"
+    "exclude_title_regex": "(?i)\\b(congress|horse|equine|livestock|cattle|futurity|gun show|gun & knife|barrel race|rodeo finals)\\b",
+    "time_sel": ".expandedViewEventTime",
+    "venue_sel": ".expandedViewEventLocation",
+    "venue_format": "{v}, Expo Square",
+    "link": ".expandedViewEventName a",
+    "link_attr": "href",
+    "sample": {
+      "name": "10th Annual Pride Invitational",
+      "date": "2026-12-11",
+      "time": "8:00 AM",
+      "venue": "Central Park Hall, Expo Square"
+    }
   },
   {
     "name": "Tulsa City-County Library",

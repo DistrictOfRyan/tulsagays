@@ -254,14 +254,25 @@ class RenderedSitesScraper(BaseScraper):
                         v_cands = block.select(vsel)[:1]
                     v_txt = v_cands[0].get_text(" ", strip=True) if v_cands else ""
                     if v_txt and len(v_txt) <= 120 and not self._parse_date(v_txt, "auto"):
-                        ev_venue = v_txt
+                        # venue_format: "{v}, Expo Square" names the hall AND the grounds
+                        ev_venue = (spec.get("venue_format") or "{v}").replace("{v}", v_txt)
+                # Optional start time: time_sel is CSS within the block. Taken only when it
+                # reads as a clock time ("8:00 AM", "9:00 AM - 5:00 PM"); W50's Expo Square rows
+                # all listed with no time while the page printed one on every card (2026-12-11).
+                ev_time = ""
+                tsel = spec.get("time_sel")
+                if tsel:
+                    t_el2 = block.select_one(tsel)
+                    t_txt = re.sub(r"\s+", " ", t_el2.get_text(" ", strip=True)) if t_el2 else ""
+                    if re.search(r"\b\d{1,2}(?::\d{2})?\s*[AaPp]\.?\s*[Mm]\b", t_txt) and len(t_txt) <= 40:
+                        ev_time = t_txt
                 url = base_url
                 if link_sel:
                     l_el = block.select_one(link_sel)
                     if l_el and l_el.get(link_attr):
                         url = urljoin(base_url, l_el.get(link_attr))
                 events.append(self.make_event(
-                    name=name, date=date_str, venue=ev_venue, url=url, priority=priority))
+                    name=name, date=date_str, time=ev_time, venue=ev_venue, url=url, priority=priority))
             except Exception:
                 continue
         return events

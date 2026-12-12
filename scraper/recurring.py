@@ -84,7 +84,9 @@ RECURRING = [
         "freq": "weekly",
         "time": "Doors 9 PM, Show 10 PM",
         "venue": "Club Majestic, 124 N Boston Ave",
-        "url": "https://downtowntulsa.com/do/dragnificent-at-club-majestic-1",
+        # was downtowntulsa.com/do/dragnificent-at-club-majestic-1, which now redirects to
+        # that site's generic calendar (2026-12-11); the club posts the show on Instagram
+        "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 1,
     },
     # REMOVED 2026-06-23 (William): the "Drag Bingo Bongo at Saturn Room" rule
