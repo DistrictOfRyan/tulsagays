@@ -759,7 +759,9 @@ def render_week(ctx):
             cid = ctx["card_id"](e)
             url = next((u for u in (e.get("source_urls") or []) if u), "") or (e.get("url") or "")
             href, ext = (esc(url), ' target="_blank" rel="noopener"') if url else (f"/e/{cid}.html", "")
-            tag = '<span class="tag">Top pick</span>' if k == 0 else ""
+            # say why the top pick leads when it is not simply the highest score: the event of the week leads its night
+            lead = "Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick"
+            tag = f'<span class="tag">{lead}</span>' if k == 0 else ""
             cards.append(f'<article class="dpick{" top" if k == 0 else ""}">{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{k + 1:02d}</span></div>'
                          f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
