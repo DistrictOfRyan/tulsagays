@@ -75,6 +75,9 @@ def to_event(sub):
         "source": "submission",
         "priority": 2,
         "source_note": f"Submitted by {sub.get('submitted_by', 'community')}",
+        # Source of record (2026-12-13): the channel always, and the public link when given.
+        "source_channel": "form",
+        **({"source_url": sub.get("url", "").strip()} if sub.get("url", "").strip() else {}),
     }
 
 

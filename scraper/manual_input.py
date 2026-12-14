@@ -101,6 +101,13 @@ def scrape() -> List[Dict]:
             if item.get(_k):
                 event[_k] = item[_k]
 
+        # Source of record for community submissions (2026-12-13, owner: "add the source
+        # for content and events"). tools/add_tip.py writes the public link the tip came from
+        # and its channel; carried through so the deck, site and audits can cite it.
+        for _k in ("source_url", "source_channel", "tip_id", "image_credit"):
+            if item.get(_k):
+                event[_k] = item[_k]
+
         # Curator-recorded source check (2026-12-08). tools/truth_status.py counts a row as
         # confirmed when it carries human_verified.evidence_url, but this loader used to drop
         # the field, so a check written into manual_events.json never reached the deck: W50

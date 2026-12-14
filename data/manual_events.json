@@ -640,7 +640,10 @@
     "source": "submission",
     "priority": 3,
     "lgbtq_relevant": true,
-    "source_note": "Tip via DM EMAIL from infopflagtulsa@gmail.com captured 2026-07-19 18:30; reviewed before publish"
+    "source_note": "Tip via DM EMAIL captured 2026-07-19 18:30; reviewed before publish",
+    "source_channel": "email",
+    "tip_id": "tip013",
+    "source_url": "https://tinyurl.com/mpy8dbde"
   },
   {
     "name": "Elote Drag Y2K Sing-Along",
@@ -653,7 +656,10 @@
     "source": "submission",
     "priority": 2,
     "lgbtq_relevant": true,
-    "source_note": "Tip via DM IG captured 2026-07-23 09:40; reviewed before publish"
+    "source_note": "Tip via DM IG captured 2026-07-23 09:40; reviewed before publish",
+    "source_channel": "ig",
+    "tip_id": "tip014",
+    "source_url": "https://www.instagram.com/p/DbCOeeXlm38/"
   },
   {
     "name": "The Sunday Spotlight ft. Shanel Sterling, Ceej Thetroll, Londenn D. Raine, Kallaya, Patty Bourey, Star Flower, Scrappy Legacy",
@@ -827,7 +833,9 @@
     "source": "submission",
     "priority": 1,
     "lgbtq_relevant": true,
-    "source_note": "Community submission emailed to events@tulsagays.com 2026-08-20 (flyer attached). Copy VERIFIED against the flyer 2026-08-25: 'One night of art, fashion, & music', Saturday 8.29.26, 6PM-9PM, Dennis R. Neill Equality Center, 621 East 4th Street, Tulsa OK 74120; 14 names billed plus a RE:APOLLO fashion show of Apollo Archive selections. No ticket price or URL appears on the flyer, so neither is asserted."
+    "source_note": "Community submission emailed to events@tulsagays.com 2026-08-20 (flyer attached). Copy VERIFIED against the flyer 2026-08-25: 'One night of art, fashion, & music', Saturday 8.29.26, 6PM-9PM, Dennis R. Neill Equality Center, 621 East 4th Street, Tulsa OK 74120; 14 names billed plus a RE:APOLLO fashion show of Apollo Archive selections. No ticket price or URL appears on the flyer, so neither is asserted.",
+    "source_channel": "email",
+    "tip_id": "tip019"
   },
   {
     "name": "Drag Roulette",
@@ -892,7 +900,8 @@
     "url": "",
     "source": "submission",
     "priority": 2,
-    "source_note": "Submitted by Sapphic Dance 918 via event form, 2026-09-08. Venue address: 2224 E Admiral Blvd, Tulsa."
+    "source_note": "Submitted by Sapphic Dance 918 via event form, 2026-09-08. Venue address: 2224 E Admiral Blvd, Tulsa.",
+    "source_channel": "form"
   },
   {
     "name": "Pandora's Box (hosted by Scrappy Legacy, feat. Anthill Jackson, D. Composer, Koko the Doll, Death, special guest Briar Rose Lovethorn)",
@@ -1085,7 +1094,9 @@
     "source": "submission",
     "priority": 3,
     "lgbtq_relevant": true,
-    "source_note": "Tip via DM EMAIL from outstandingoriginal29@gmail.com captured 2026-10-10 18:30; reviewed before publish"
+    "source_note": "Tip via DM EMAIL captured 2026-10-10 18:30; reviewed before publish",
+    "source_channel": "email",
+    "tip_id": "tip021"
   },
   {
     "name": "The Spooky Sunday Spotlight (Halloween edition)",
@@ -1308,6 +1319,78 @@
     "priority": 2
   },
   {
+    "name": "Holiday Potluck",
+    "date": "2026-11-22",
+    "time": "4pm",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DfgMU2RRfpr/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "DRAGSGIVING",
+    "date": "2026-11-26",
+    "time": "Doors 9pm, showtime 11pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Df_Lgp-x1XI/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "The Sunday Spotlight",
+    "date": "2026-11-29",
+    "time": "Doors 9PM, Show 10:30PM",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Df5pHTWzC3I/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Sunday Showdown: Open Talent Night",
+    "date": "2026-11-22",
+    "time": "Doors 9pm, sign-up 9pm (first 5), showtime 11pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Df3Fhu6Ttki/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Pandora's Box, hosted by Scrappy Legacy (Legacy Entertainment), feat. Anthill Jackson, D. Composer, Koko the Doll, Death, Talon Ray",
+    "date": "2026-11-27",
+    "time": "Doors 9pm, Show 9:30pm-10:30pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/DfvSi25xT98/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Céline Dion Dinner & Drag",
+    "date": "2026-11-27",
+    "time": "6:30 PM",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/p/Df2mzKrpQwt/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Drag Brunch",
+    "date": "2026-12-14",
+    "time": null,
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/reel/DfvNRBeuZP5/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Daq, Dank & Drag Saturday Show ft. Sativa Diva – #GangaGownsGr (90s R&B theme)",
+    "date": "2026-11-28",
+    "time": null,
+    "venue": "Tulsa House of Drag",
+    "url": "https://www.instagram.com/p/Dfvoa0mGzcA/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
     "name": "Council Oak Men's Chorale: Comfort & Joy",
     "date": "2026-12-08",
     "time": "7:30 PM",
@@ -1363,5 +1446,140 @@
       "by": "Claude session 2026-12-02, read COMC's own event page and site",
       "seen": "COMC's own Facebook event (posted 2026-10-01) and counciloak.org/concerts, both read 2026-12-02: 'Comfort & Joy', Winter 2026 Concert, Dec 8, 10 & 11, 2026, 7:30 PM, Fellowship Congregational UCC, 2900 S Harvard Ave, Tulsa OK 74114, tickets $25 at counciloak.org/concerts."
     }
+  },
+  {
+    "name": "Ugly Tops & Bottoms: Food Not Bombs Fundraiser Raffle",
+    "date": "2026-12-19",
+    "time": "9:00 PM",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DgYbZASkdf8/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Golden Gays Karaoke NYE with @effontanez",
+    "date": "2026-12-31",
+    "time": "",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Miss Oklahoma Bold & Beautiful 2026",
+    "date": "2026-12-13",
+    "time": "Doors 9pm, showtime 10pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Dgq_xp9tPDa/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Shake It Up Saturday with DJ Konnect",
+    "date": "2026-12-12",
+    "time": "Doors 9pm; no cover until 10pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/DgmqnIXTNA2/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Bad Boys On The Block (Legacy Entertainment Productions)",
+    "date": "2026-12-11",
+    "time": "9:30pm-10:30pm show; doors 9pm; dance competition 12:30am",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/DgmqT6mEQMY/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Drag Brunch at Elote Cafe (Christmas parade day, Rupaul's Drag Race Werq the World Tour ticket giveaway)",
+    "date": "2026-12-12",
+    "time": "",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/reel/Dgx6y0Xu2So/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Christmas Breakfast Puffy Taco Delivery",
+    "date": "2026-12-25",
+    "time": "Christmas morning (no time stated)",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/p/Dgsacjqpe5_/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Christmas Queens Drag Brunch",
+    "date": "2026-12-12",
+    "time": "11:00 AM & 1:30 PM (two shows)",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/p/Dgf4MdwJd0N/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Holiday Raffles Benefiting Tulsa Food Not Bombs at Yellow Brick Road",
+    "date": "2026-12-19",
+    "time": null,
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/Dg0qMs2y6Jc/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Golden Gays NYE Karaoke with @effontanez",
+    "date": "2026-12-31",
+    "time": "",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "The Sunday Spotlight (Club Majestic & Kallaya)",
+    "date": "2026-12-27",
+    "time": "Doors 9:00pm, show 10:30pm",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Dg2YXyoR9FT/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Sensational Saturdays: Supreme Christmas",
+    "date": "2026-12-19",
+    "time": "Doors 9:00 PM, showtime 9:30 PM to 10:30 PM",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/Dg2YHh7Rk8g/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Special Bingo for a Benefit",
+    "date": "2026-12-13",
+    "time": "3:00 PM",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "url": "https://www.instagram.com/p/Dg5ehOzQasa/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Denise's 70th Birthday Bash",
+    "date": "2026-12-13",
+    "time": "4:00 PM",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "url": "https://www.instagram.com/p/Dg5ehOzQasa/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Christmas Puffy Taco Delivery (Elote Cafe)",
+    "date": "2026-12-25",
+    "time": "Christmas morning (breakfast delivery, exact time not stated)",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/p/Dgsacjqpe5_/",
+    "source": "venue_flyer_dig",
+    "priority": 2
   }
 ]

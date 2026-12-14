@@ -33,7 +33,7 @@ import sys
 import json
 import argparse
 import logging
-from datetime import datetime, date as _date
+from datetime import datetime, date as _date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
@@ -179,6 +179,13 @@ def build_tip_entry(msg: dict, inbox: list, now: datetime) -> dict:
         entry["needs_flyer_read"] = True        # a vision review fills fields from the art
     if msg.get("thread_id"):
         entry["thread_id"] = msg["thread_id"]
+    # Content credit (2026-12-13, owner: "add the source for content and events", both sites):
+    # when the sender says who made the flyer or took the photo, keep it so we can credit them.
+    # add_tip.approve carries it onto the published row as image_credit.
+    _cm = _re.search(r"(?:photo|foto|flyer|design|credit)s?\s*(?:by|de|por|:)\s*([^\n.;]{2,60})",
+                    msg.get("text", "") or "", _re.I)
+    if _cm:
+        entry["content_credit"] = _cm.group(1).strip()
     return entry
 
 
@@ -445,11 +452,13 @@ def _selftest():
     assert s2["queued"] == 0, s2
     assert s2["collected"] == 0, s2                 # state filtered them all out
 
-    # high-signal gate: drag brunch yes; AA/weekly no
+    # high-signal gate: drag brunch yes; AA/weekly no. The date is relative: a fixed
+    # "upcoming" date (2026-12-01) expired and broke this selftest on 2026-12-02.
+    _soon = (_date.today() + timedelta(days=7)).isoformat()
     assert is_high_signal({"name": "Drag Brunch", "raw_text": "drag brunch",
-                           "date": "2026-12-01"})
+                           "date": _soon})
     assert not is_high_signal({"name": "AA Meeting", "raw_text": "weekly aa meeting",
-                               "date": "2026-12-01"})
+                               "date": _soon})
     assert not is_high_signal({"name": "Old Party", "raw_text": "party",
                                "date": "2020-01-01"})  # past date
 

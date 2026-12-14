@@ -370,12 +370,19 @@ def cmd_approve(args, inbox_path=INBOX_FILE, manual_path=MANUAL_FILE):
         print(f"[add_tip] {args.id} already present in manual_events.json (dedup). Marked approved.")
         return 0
 
-    note_bits = ["Tip via DM"]
-    if e.get("channel"):
-        note_bits.append(e["channel"].upper())
-    if e.get("submitted_by"):
-        note_bits.append(f"from {e['submitted_by']}")
-    note_bits.append(f"captured {e.get('captured_at', '')}; reviewed before publish")
+    # Source of record (owner 2026-12-13: "make sure for event intake, you also add the
+    # source for content and events", for both sites). The published row carries WHERE the
+    # tip came from: its public link (the event page, or the post it was DM'd from) and the
+    # channel. WHO sent it stays only in the untracked tip inbox, found by tip_id:
+    # manual_events.json is in a PUBLIC repo, and this note used to print the sender's
+    # email there (two rows did, one a private person's Gmail, scrubbed the same day).
+    channel = (e.get("channel") or "").strip().lower()
+    source_url = (e.get("url") or e.get("permalink") or "").strip()
+    note_bits = [f"Tip via {channel.upper() or 'DM'}"]
+    if e.get("image"):
+        note_bits.append("flyer attached")
+    note_bits.append(f"captured {e.get('captured_at', '')}; reviewed before publish;"
+                     f" sender on file in the tip inbox as {e.get('id', '')}")
     event = {
         "name": e["name"].strip(),
         "date": e["date"].strip(),
@@ -388,7 +395,13 @@ def cmd_approve(args, inbox_path=INBOX_FILE, manual_path=MANUAL_FILE):
         "priority": int(e.get("priority") or 2),
         "lgbtq_relevant": True,
         "source_note": " ".join(note_bits),
+        "source_channel": channel or "dm",
+        "tip_id": e.get("id", ""),
     }
+    if source_url:
+        event["source_url"] = source_url
+    if e.get("content_credit"):
+        event["image_credit"] = e["content_credit"]
     manual.append(event)
     _save(manual_path, manual)
     e["status"] = "approved"
@@ -514,6 +527,15 @@ def _selftest():
     manual = _load(manual_p, [])
     assert len(manual) == 1 and manual[0]["source"] == "submission", manual
     assert manual[0]["lgbtq_relevant"] is True, manual[0]
+    # source of record rides along; the sender never reaches the public file
+    assert manual[0]["source_channel"] == "ig" and manual[0]["tip_id"] == "tip001", manual[0]
+    _inb = _load(inbox_p, []); _inb[0]["submitted_by"] = "someone@example.com"
+    _inb[0]["permalink"] = "https://www.instagram.com/p/EXAMPLE/"; _inb[0]["status"] = "pending"
+    _save(inbox_p, _inb); _save(manual_p, [])
+    assert cmd_approve(ap, inbox_path=inbox_p, manual_path=manual_p) == 0
+    _m = _load(manual_p, [])[0]
+    assert _m["source_url"] == "https://www.instagram.com/p/EXAMPLE/", _m
+    assert "someone@example.com" not in json.dumps(_m), _m
 
     # idempotent: approving again dedups (no second manual row)
     assert cmd_approve(ap, inbox_path=inbox_p, manual_path=manual_p) == 0
