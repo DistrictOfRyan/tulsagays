@@ -2,19 +2,10 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-14T15:12:47Z",
+  "generated_at": "2026-12-14T16:10:13Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
-    {
-      "name": "Drag Brunch",
-      "date": "2026-12-14",
-      "time": "",
-      "venue": "Elote Cafe, 514 S Boston Ave",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
     {
       "name": "Monday Movie Night",
       "date": "2026-12-14",
@@ -74,6 +65,15 @@
       "date": "2026-12-17",
       "time": "10:00 AM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "DRAGNIFICENT! Drag Show",
+      "date": "2026-12-17",
+      "time": "10:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
