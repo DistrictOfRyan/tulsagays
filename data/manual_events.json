@@ -1373,15 +1373,6 @@
     "priority": 2
   },
   {
-    "name": "Drag Brunch",
-    "date": "2026-12-14",
-    "time": null,
-    "venue": "Elote Cafe, 514 S Boston Ave",
-    "url": "https://www.instagram.com/reel/DfvNRBeuZP5/",
-    "source": "venue_flyer_dig",
-    "priority": 2
-  },
-  {
     "name": "Daq, Dank & Drag Saturday Show ft. Sativa Diva – #GangaGownsGr (90s R&B theme)",
     "date": "2026-11-28",
     "time": null,
@@ -1581,5 +1572,24 @@
     "url": "https://www.instagram.com/p/Dgsacjqpe5_/",
     "source": "venue_flyer_dig",
     "priority": 2
+  },
+  {
+    "name": "Homo Hotel Happy Hour - New Year at The Campbell",
+    "date": "2027-01-08",
+    "time": "6:00 PM",
+    "end_time": "8:00 PM",
+    "venue": "The Campbell Hotel, 2636 E 11th St, Tulsa, OK",
+    "description": "Tulsa's free LGBTQIA+ happy hour, moved to the second Friday because of New Year's Day. Charity raffle benefiting QueerLit Collective, with prizes from Tulsa Symphony Orchestra, American Solera and The Campbell Hotel, plus a business-card networking table open to anyone.",
+    "url": "https://homohotelhappyhour.com/#next-event",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "hhhh",
+      "lgbtq",
+      "happy_hour"
+    ],
+    "source_note": "Added 2026-12-14 from homohotelhappyhour.com next-event section (Fri Jan 8 2027, 6 to 8 PM, The Campbell). Replaces the generator's Jan 1 first-Friday row."
   }
 ]
