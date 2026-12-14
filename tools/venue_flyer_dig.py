@@ -60,6 +60,40 @@ def _claude_token() -> str:
         return ""
 
 
+_MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"], 1)}
+_MONTHS.update({m[:3]: i for m, i in list(_MONTHS.items())})
+_MONTHS["sept"] = 9
+
+
+def _caption_dates(caption: str, post_date: str) -> set:
+    """Explicit 'Month Day' dates written in the caption, as YYYY-MM-DD.
+
+    Added 2026-12-14: vision read Elote's reel DfvNRBeuZP5 as 'Drag Brunch
+    2026-12-14' while its own caption said 'our next brunch on December 12th',
+    and the misdated row reached the W51 featured slot. The caption is the
+    venue's own words, so it outranks the model's reading of the image."""
+    import re as _re
+    out = set()
+    year = int((post_date or datetime.now().strftime("%Y"))[:4])
+    pm = int((post_date or "0000-01")[5:7] or 1)
+    for mon, day in _re.findall(r"\b(" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b",
+                                (caption or "").lower()):
+        m, d = _MONTHS[mon], int(day)
+        if not 1 <= d <= 31:
+            continue
+        y = year + 1 if m < pm - 6 else year
+        out.add(f"{y:04d}-{m:02d}-{d:02d}")
+    return out
+
+
+def _caption_conflict(event_date: str, caption_dates: set) -> bool:
+    """True when the caption names a date in the event's month and none of them is the event's date."""
+    same_month = {c for c in caption_dates if c[:7] == (event_date or "")[:7]}
+    return bool(same_month) and event_date not in same_month
+
+
 def _vision_events(image_path: str, venue: str, post_date: str, caption: str) -> list:
     """Run `claude` vision on a flyer image and return a list of event dicts."""
     claude_bin = shutil.which("claude") or r"C:\Users\willi\.local\bin\claude"
@@ -169,7 +203,11 @@ def dig_venue(source_name: str, days: int = 21) -> list:
             print(f"    download failed: {e}")
             continue
         found = _vision_events(str(fp), venue, pdate, p.get("caption", ""))
+        cap_dates = _caption_dates(p.get("caption", ""), pdate)
         for e in found:
+            if e.get("name") and e.get("date") and _caption_conflict(e["date"], cap_dates):
+                print(f"    DROP {e.get('name')} {e.get('date')}: caption says {sorted(cap_dates)}")
+                continue
             if e.get("name") and e.get("date"):
                 e["venue"] = venue
                 e["source"] = "venue_flyer_dig"
@@ -243,6 +281,15 @@ def promote_candidates() -> dict:
 def _selftest() -> int:
     assert "ybr_ig" in VENUES
     assert callable(_vision_events) and callable(dig_venue)
+    cap = "Join us for our next brunch on December 12th. Tickets at elotetulsa.com"
+    cd = _caption_dates(cap, "2026-11-14")
+    assert cd == {"2026-12-12"}, cd
+    assert _caption_conflict("2026-12-14", cd)          # the real W51 miss
+    assert not _caption_conflict("2026-12-12", cd)
+    assert not _caption_conflict("2027-01-09", cd)      # other month: caption silent
+    assert not _caption_conflict("2026-12-14", set())   # no caption date: trust vision
+    assert _caption_dates("New Year's Eve party Dec 31st", "2026-12-20") == {"2026-12-31"}
+    assert _caption_dates("see you January 9", "2026-12-20") == {"2027-01-09"}
     print("venue_flyer_dig selftest OK")
     return 0
 
