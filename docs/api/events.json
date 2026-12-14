@@ -2,58 +2,31 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-09T03:00:17Z",
+  "generated_at": "2026-12-14T15:12:47Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
     {
-      "name": "Tea Party Tuesday",
-      "date": "2026-12-08",
-      "time": "2:00 PM - 8:00 PM",
+      "name": "Drag Brunch",
+      "date": "2026-12-14",
+      "time": "",
+      "venue": "Elote Cafe, 514 S Boston Ave",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Monday Movie Night",
+      "date": "2026-12-14",
+      "time": "7:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Bitter Christmas",
-      "date": "2026-12-08",
-      "time": "2:50 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Tulsa Area Prime Timers",
-      "date": "2026-12-08",
-      "time": "7:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Council Oak Men's Chorale: Comfort & Joy",
-      "date": "2026-12-08",
-      "time": "7:30 PM",
-      "venue": "Fellowship Congregational UCC, 2900 S Harvard Ave, Tulsa, OK",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Comfort & Joy concert",
-      "date": "2026-12-08",
-      "time": "7:30 PM",
-      "venue": "Fellowship Congregational UCC, 2900 S Harvard Ave, Tulsa",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Tulsa Eagle Tuesday Karaoke",
-      "date": "2026-12-08",
+      "name": "Gaymer Night",
+      "date": "2026-12-14",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
@@ -61,19 +34,46 @@
       "city": "Tulsa, OK"
     },
     {
-      "name": "Bitter Christmas",
-      "date": "2026-12-09",
-      "time": "5:30 PM",
+      "name": "Tea Party Tuesday",
+      "date": "2026-12-15",
+      "time": "2:00 PM - 8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Sisters of Cinema: You`ve Got Mail",
+      "date": "2026-12-15",
+      "time": "7:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
+      "name": "Tulsa Eagle Tuesday Karaoke",
+      "date": "2026-12-15",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
       "name": "Midweek Meditation (Zoom only)",
-      "date": "2026-12-09",
-      "time": "6:00 AM",
+      "date": "2026-12-16",
+      "time": "12:00 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Storytime at Philbrook",
+      "date": "2026-12-17",
+      "time": "10:00 AM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"

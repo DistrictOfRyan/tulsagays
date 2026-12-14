@@ -1,58 +1,58 @@
 [
   {
+    "name": "Drag Brunch",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "date": "2026-12-14",
+    "day_short": "MON",
+    "time": ""
+  },
+  {
+    "name": "Monday Movie Night",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-14",
+    "day_short": "MON",
+    "time": "7:00 PM"
+  },
+  {
+    "name": "Gaymer Night",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-14",
+    "day_short": "MON",
+    "time": "8:00 PM"
+  },
+  {
     "name": "Tea Party Tuesday",
     "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-08",
+    "date": "2026-12-15",
     "day_short": "TUE",
     "time": "2:00 PM - 8:00 PM"
   },
   {
-    "name": "Bitter Christmas",
+    "name": "Sisters of Cinema: You`ve Got Mail",
     "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-    "date": "2026-12-08",
-    "day_short": "TUE",
-    "time": "2:50 PM"
-  },
-  {
-    "name": "Tulsa Area Prime Timers",
-    "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-    "date": "2026-12-08",
+    "date": "2026-12-15",
     "day_short": "TUE",
     "time": "7:00 PM"
   },
   {
-    "name": "Council Oak Men's Chorale: Comfort & Joy",
-    "venue": "Fellowship Congregational UCC, 2900 S Harvard Ave, Tulsa, OK",
-    "date": "2026-12-08",
-    "day_short": "TUE",
-    "time": "7:30 PM"
-  },
-  {
-    "name": "Comfort & Joy concert",
-    "venue": "Fellowship Congregational UCC, 2900 S Harvard Ave, Tulsa",
-    "date": "2026-12-08",
-    "day_short": "TUE",
-    "time": "7:30 PM"
-  },
-  {
     "name": "Tulsa Eagle Tuesday Karaoke",
     "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-08",
+    "date": "2026-12-15",
     "day_short": "TUE",
     "time": "8:00 PM"
   },
   {
-    "name": "Bitter Christmas",
-    "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-    "date": "2026-12-09",
-    "day_short": "WED",
-    "time": "5:30 PM"
-  },
-  {
     "name": "Midweek Meditation (Zoom only)",
     "venue": "Shambhala Meditation Center of Tulsa",
-    "date": "2026-12-09",
+    "date": "2026-12-16",
     "day_short": "WED",
-    "time": "6:00 AM"
+    "time": "12:00 PM"
+  },
+  {
+    "name": "Storytime at Philbrook",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-17",
+    "day_short": "THU",
+    "time": "10:00 AM"
   }
 ]
