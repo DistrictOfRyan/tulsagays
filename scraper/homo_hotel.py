@@ -35,7 +35,9 @@ WEEKS_AHEAD = 4  # Generate events for the next N weeks
 # Dates handled by a special manual event (data/manual_events.json) — the
 # generic recurring HHHH is suppressed so the richer combined event wins.
 # 2026-06-05: HHHH x Twisted Arts Pride Kickoff at Tulsa Artist Fellowship.
-_SPECIAL_OVERRIDE_DATES = {"2026-06-05"}
+# 2027-01-01 (New Year's Day) moved to Fri 2027-01-08 at The Campbell; the real
+# event is a manual entry in data/manual_events.json (homohotelhappyhour.com, 2026-12-14).
+_SPECIAL_OVERRIDE_DATES = {"2026-06-05", "2027-01-01"}
 
 
 class HomoHotelScraper(BaseScraper):
