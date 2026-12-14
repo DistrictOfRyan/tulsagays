@@ -37,6 +37,14 @@ _GARBAGE = {
     "event calendar", "bruce goff event center", "event application",
     "our partners", "stay connected", "stay connected!",
 }
+# Not events a reader can go to: OKEQ's own governance meetings and building
+# closure notices (2026-12-14: "Site Closing at 6:00pm" was W51 Thursday's
+# featured pick, and "(Offsite) OkEq Board Meeting", a members' meeting, came
+# next, listed at the Center though its own title says off-site).
+_NOT_EVENT_RX = re.compile(
+    r"\bboard\s+meeting\b|\bsite\s+clos(?:ing|ed)\b|\b(?:center|office|building|clinic)\s+(?:is\s+)?closed\b"
+    r"|^\W*closed\b|\bokeq\s+clos(?:ed|e)\b|\bclose\s+\d",
+    re.I)
 
 # Venue: read the location OKEQ posts on each event, never assume its building
 # (2026-12-10). Until then every row was stamped "Dennis R. Neill Equality
@@ -70,6 +78,10 @@ def okeq_venue(posted: str, name: str, description: str = "") -> str:
     loc = (posted or "").strip()
     if loc and loc.lower() != (name or "").strip().lower():
         if _CENTER_RX.search(loc):
+            # A title that says off-site beats a location field left on the
+            # Center: it is somewhere else, and we don't know where (2026-12-14).
+            if _OFFSITE_RX.search(name or ""):
+                return ""
             return CENTER_VENUE
         if _ROOM_RX.search(loc) and not _PLACE_RX.search(loc):
             return CENTER_VENUE
@@ -173,6 +185,8 @@ class OKEQCalendarScraper(BaseScraper):
         if not name or len(name) < 4:
             return None
         if name.lower() in _GARBAGE:
+            return None
+        if _NOT_EVENT_RX.search(name):
             return None
 
         details_el = li.find("div", class_="simcal-event-details")
