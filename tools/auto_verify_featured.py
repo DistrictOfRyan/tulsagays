@@ -232,14 +232,22 @@ def _week_dates(week: str) -> tuple[str, str]:
     return mon.isoformat(), date.fromisocalendar(int(y), int(w), 7).isoformat()
 
 
+def _candidate_urls(e: dict) -> list:
+    """The row's own url first, then its listing_page (the calendar it came from)."""
+    out = []
+    for u in ((e.get("url") or "").strip(), (e.get("listing_page") or "").strip()):
+        if u.startswith("http") and u not in out:
+            out.append(u)
+    return out
+
+
 def _targets(week: str, events: list, mode: str, limit: int) -> list:
     from tools.truth_status import load as _truth_load
     ts = _truth_load(week)
     mon, sun = _week_dates(week)
 
     def usable(e):
-        url = (e.get("url") or "").strip()
-        return (url.startswith("http") and (e.get("source") or "") not in _SKIP_SOURCES
+        return (bool(_candidate_urls(e)) and (e.get("source") or "") not in _SKIP_SOURCES
                 and not e.get("human_verified") and not e.get("hide_from_site")
                 and mon <= (e.get("date") or "") <= sun and not ts.confirmed(e))
 
@@ -275,22 +283,31 @@ def run(week: str | None = None, mode: str = "featured", dry_run: bool = False,
         container = json.load(f)
     events = container.get("events", container) if isinstance(container, dict) else container
     targets = _targets(week, events, mode, limit)
-    urls = sorted({(e.get("url") or "").strip() for e in targets})
+    # 2026-12-14: also read the row's listing_page (the calendar the scraper found it
+    # on) when its own link is unreadable. W51 blocked on two OkEq rows whose url was a
+    # Google Form and a Facebook group, while okeq.org/event-calendar/ printed both
+    # names next to their dates. judge() still demands the name beside the date.
+    urls = sorted({u for e in targets for u in _candidate_urls(e)})
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
         pages = dict(zip(urls, ex.map(fetch, urls)))
     verified, rejected = [], []
     stamp = datetime.now().isoformat(timespec="seconds")
     for e in targets:
-        url = (e.get("url") or "").strip()
-        text, title, err = pages.get(url, ("", "", "not fetched"))
-        if err or not text:
-            rejected.append({"name": e.get("name"), "date": e.get("date"), "url": url,
-                             "reason": err or "empty page"})
-            continue
-        v = judge(e, text, title, single_post=_is_meta_host((urlparse(url).hostname or "").lower()))
-        if not v["ok"]:
-            rejected.append({"name": e.get("name"), "date": e.get("date"), "url": url, "reason": v["reason"]})
+        reasons, v, url = [], None, ""
+        for cand in _candidate_urls(e):
+            text, title, err = pages.get(cand, ("", "", "not fetched"))
+            if err or not text:
+                reasons.append(f"{cand}: {err or 'empty page'}")
+                continue
+            vv = judge(e, text, title, single_post=_is_meta_host((urlparse(cand).hostname or "").lower()))
+            if vv["ok"]:
+                v, url = vv, cand
+                break
+            reasons.append(f"{cand}: {vv['reason']}")
+        if v is None:
+            rejected.append({"name": e.get("name"), "date": e.get("date"),
+                             "url": (e.get("url") or "").strip(), "reason": " | ".join(reasons) or "no url"})
             continue
         host = urlparse(url).hostname or url
         rec = {"evidence_url": url, "action": "verified", "seen": f'{host}: "{v["seen"]}"',
