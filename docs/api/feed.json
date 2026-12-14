@@ -9,8 +9,8 @@
     "total": 36,
     "gaps": 0
   },
-  "source_count": 240,
-  "event_count": 122,
+  "source_count": 243,
+  "event_count": 121,
   "events_source": "data/events/2026-W51_rendered.json",
   "events": [
     {
@@ -33,13 +33,6 @@
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
-    },
-    {
-      "name": "Drag Brunch",
-      "date": "2026-12-14",
-      "time": "",
-      "venue": "Elote Cafe, 514 S Boston Ave",
-      "url": "https://www.instagram.com/reel/DfvNRBeuZP5/"
     },
     {
       "name": "Investing for Women | Free Her Wealth Collective Info Session",
@@ -84,7 +77,7 @@
       "url": "https://okeq.org/event-calendar/"
     },
     {
-      "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka, Eternal Return & Art Market",
+      "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka - Eternal Return & Art Market",
       "date": "2026-12-15",
       "time": "12:00 PM - 4:00 PM",
       "venue": "Living Arts of Tulsa",
@@ -98,7 +91,7 @@
       "url": "https://www.rhemalights.org/"
     },
     {
-      "name": "Open Meditation, Tues.",
+      "name": "Open Meditation - Tues.",
       "date": "2026-12-15",
       "time": "6:30 PM",
       "venue": "Shambhala Meditation Center of Tulsa",

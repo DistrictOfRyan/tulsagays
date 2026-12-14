@@ -1,12 +1,5 @@
 [
   {
-    "name": "Drag Brunch",
-    "venue": "Elote Cafe, 514 S Boston Ave",
-    "date": "2026-12-14",
-    "day_short": "MON",
-    "time": ""
-  },
-  {
     "name": "Monday Movie Night",
     "venue": "Tulsa Eagle, 1338 E 3rd St",
     "date": "2026-12-14",
@@ -54,5 +47,12 @@
     "date": "2026-12-17",
     "day_short": "THU",
     "time": "10:00 AM"
+  },
+  {
+    "name": "DRAGNIFICENT! Drag Show",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "date": "2026-12-17",
+    "day_short": "THU",
+    "time": "10:00 PM"
   }
 ]
