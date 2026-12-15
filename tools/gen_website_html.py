@@ -1521,13 +1521,22 @@ for _ev in all_flat:
         _eventld_by_id[_cid] = _obj
 
 if _events_ld:
+    # 2026-12-15: Google's Rich Results Test marked the list's carousel invalid ("Identical property values given,
+    # but unique values are required"): 43 of W51's 121 events shared 9 listing pages as their url (OKEQ's calendar
+    # alone 13). Proven on a 3-event test list: a shared url fails, a shared name passes. In the list only, an
+    # event whose link another event also uses points at its own page (its @id); offers keep the listing link,
+    # and the share pages keep their own markup.
+    _url_uses = {}
+    for _o in _events_ld:
+        _url_uses[_o.get("url")] = _url_uses.get(_o.get("url"), 0) + 1
+    _list_items = [dict(_o, url=_o["@id"]) if _url_uses.get(_o.get("url"), 0) > 1 else _o for _o in _events_ld]
     _itemlist = {
         "@context": "https://schema.org",
         "@type": "ItemList",
         "name": f"LGBTQ+ Events in {_SITE_CITY}, {_week_start} to {_week_end}",
         "itemListElement": [
             {"@type": "ListItem", "position": _i + 1, "item": _o}
-            for _i, _o in enumerate(_events_ld)
+            for _i, _o in enumerate(_list_items)
         ],
     }
     _ld_block = ('<!-- EVENTS-JSONLD-START -->\n<script type="application/ld+json">'
