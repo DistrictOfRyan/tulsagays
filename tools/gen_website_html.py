@@ -1422,6 +1422,30 @@ except Exception as _eld_err:
     _eld, _eld_cache = None, {}
     print(f"[event_ld] skipped: {_eld_err}")
 
+# 2026-12-15 (tulsa-gays-ai-schema run): every Event was stamped OfflineEventAttendanceMode, so W51's Zoom-only
+# meditation, the online LGBTQ+ AA meeting and a "free Zoom session" told Google and AI engines to show up at a
+# physical place. Online only when the row itself says so (venue "Online/Zoom/Virtual", "Zoom only", "on Zoom",
+# "Zoom session", "webinar", "online only"); a real venue plus a Zoom mention without "only" is Mixed. Never guessed
+# from the category. Online events carry a VirtualLocation (Google's rule for that mode), the listing URL as its url.
+_ONLINE_VENUE = re.compile(r'^\W*(online|zoom|virtual|webinar|livestream|google meet)\b', re.I)
+_ONLINE_ONLY = re.compile(r'\b(zoom|online|virtual)[\s-]+only\b|\bonly\s+(on|via)\s+zoom\b', re.I)
+_ONLINE_HINT = re.compile(r'\b(on|via|over)\s+zoom\b|\bzoom\s+(session|meeting|call|link)\b|\bwebinar\b|'
+                          r'\blivestream(ed)?\b|\bvirtual\s+(event|meeting|session)\b', re.I)
+def _fix_attendance(_obj, _ev):
+    if _obj.get("eventAttendanceMode") != "https://schema.org/OfflineEventAttendanceMode":
+        return
+    _venue_raw = (_ev.get('venue') or '').strip()
+    _text = ' '.join([_obj.get('name', ''), _ev.get('name', ''), _obj.get('description', ''),
+                      _ev.get('description', '') or ''])
+    _generic = (not _venue_raw) or _venue_raw.split(',')[0].strip().lower() in (_SITE_CITY.lower(), 'tbd', 'tba')
+    _loc_name = str((_obj.get('location') or {}).get('name') or '')
+    if _ONLINE_VENUE.match(_venue_raw) or _ONLINE_VENUE.match(_loc_name) or _ONLINE_ONLY.search(_text) or (_generic and _ONLINE_HINT.search(_text)):
+        _obj["eventAttendanceMode"] = "https://schema.org/OnlineEventAttendanceMode"
+        _obj["location"] = {"@type": "VirtualLocation", "url": _obj.get("url") or _obj.get("@id")}
+    elif _ONLINE_HINT.search(_text):
+        _obj["eventAttendanceMode"] = "https://schema.org/MixedEventAttendanceMode"
+        _obj["location"] = [_obj["location"], {"@type": "VirtualLocation", "url": _obj.get("url") or _obj.get("@id")}]
+
 _events_ld = []
 _eventld_by_id = {}
 for _ev in all_flat:
@@ -1491,6 +1515,7 @@ for _ev in all_flat:
             _eld.enrich(_obj, _ev, _eld_cache, _eld.row_urls(_ev, _eld_urls(_ev)))
         except Exception as _eld_e:
             print(f"[event_ld] {_ev.get('name', '')[:40]}: {_eld_e}")
+    _fix_attendance(_obj, _ev)
     _events_ld.append(_obj)
     if _cid:
         _eventld_by_id[_cid] = _obj
