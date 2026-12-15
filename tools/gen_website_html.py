@@ -1407,6 +1407,21 @@ if '<!-- COVERAGE -->' in _html2:
                     _html2, flags=re.DOTALL)
     print(f"[coverage] stamped scale line: {' '.join(_bits)}")
 
+# 2026-12-15 (Search Console 12/14, "New Events structured data issues"): offers, endDate, performer, organizer and
+# description were missing on most Event items. tools/event_ld.py reads the Event JSON-LD each row's own listing
+# page publishes, matches the same event (Tulsa day, start time, name) and fills only what that markup says. A
+# build that cannot read the listings (offline, budget spent) just leaves those fields out, as before.
+def _eld_urls(_e):
+    return [(_sl.best_link(_e) if _hv2_ctx is not None else '') or '']
+try:
+    if (os.environ.get('TULSAGAYS_EVENT_LD') or '').lower() == 'off':
+        raise RuntimeError('TULSAGAYS_EVENT_LD=off')
+    from tools import event_ld as _eld
+    _eld_cache = _eld.harvest([_u for _e in all_flat for _u in _eld.row_urls(_e, _eld_urls(_e))])
+except Exception as _eld_err:
+    _eld, _eld_cache = None, {}
+    print(f"[event_ld] skipped: {_eld_err}")
+
 _events_ld = []
 _eventld_by_id = {}
 for _ev in all_flat:
@@ -1471,6 +1486,11 @@ for _ev in all_flat:
         _obj["url"] = _u
     else:
         _obj["url"] = _event_page
+    if _eld is not None:
+        try:
+            _eld.enrich(_obj, _ev, _eld_cache, _eld.row_urls(_ev, _eld_urls(_ev)))
+        except Exception as _eld_e:
+            print(f"[event_ld] {_ev.get('name', '')[:40]}: {_eld_e}")
     _events_ld.append(_obj)
     if _cid:
         _eventld_by_id[_cid] = _obj

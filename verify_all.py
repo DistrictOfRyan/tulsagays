@@ -41,6 +41,9 @@ SELFTESTS = [
     # nightly task dying at its timeout, the confirm pass re-probes only the
     # regressed sources, and TulsaGo's Elfsight parse still splits name | venue.
     ("scraper_health_check selftest", ["tools/scraper_health_check.py", "--selftest"]),
+    # Event schema from the listings' own markup (2026-12-15): same day/time/name or nothing, a listing's
+    # price 0 is never free, placeholder and Tulsa Gays organizers dropped, template descriptions refused.
+    ("event_ld selftest", ["tools/event_ld.py", "--selftest"]),
 ]
 
 
