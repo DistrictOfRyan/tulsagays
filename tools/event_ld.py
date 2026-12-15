@@ -18,9 +18,11 @@ inventing a value:
   * Our own record wins wherever it has the field (its endDate, its performer, its shown line as description).
   * A property no source has is left out.
 
-Not read: Instagram, Facebook and Google Forms (no usable markup). Cache: data/source_ld.json (gitignored), keyed by
-URL, re-read after 7 days, after 1 day when the read failed. TULSAGAYS_EVENT_LD=cache uses the cache only (no network);
-=off skips the module.
+Not read: Instagram, Facebook and Google Forms (no usable markup). A page whose raw HTML has no Event markup gets a
+second read in headless Chromium (render_pages): Prekindle, The Vanguard and Guthrie Green build theirs with
+JavaScript, and Living Arts answers only a real browser. Cache: data/source_ld.json (gitignored), keyed by URL,
+re-read after 7 days, after 1 day when the read failed. TULSAGAYS_EVENT_LD=cache uses the cache only (no network);
+=off skips the module. TULSAGAYS_EVENT_LD_RENDER=off skips the Chromium read.
 
     python tools/event_ld.py --selftest      # offline proof of the matching and cleaning rules
     python tools/event_ld.py [WEEK]          # read this week's listings, print per-field coverage
@@ -62,6 +64,9 @@ SITE_NAME = re.compile(r"tulsa ?gays", re.I)
 # Songkick's markup names the headliner as the organizer, with Songkick's own concert URL ("Trivium @ Brady
 # Theater" -> organizer "Trivium"). That is a template convention, not who runs the show, so it is not taken.
 NO_ORGANIZER_HOSTS = {"songkick.com"}
+# ticket sellers: an organizer link to the venue's own site beats one to the seller's page for that venue
+TICKET_HOSTS = {"prekindle.com", "eventbrite.com", "seatengine.com", "ticketmaster.com", "etix.com", "ticketweb.com",
+                "dice.fm", "songkick.com", "axs.com", "simpletix.com", "showclix.com"}
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/131.0.0.0 Safari/537.36")
 MAX_BYTES = 3_000_000
@@ -133,22 +138,87 @@ def load_cache():
         return {}
 
 
+def can_render():
+    """Headless Chromium is here and not switched off (TULSAGAYS_EVENT_LD_RENDER=off)."""
+    if (os.environ.get("TULSAGAYS_EVENT_LD_RENDER") or "").lower() == "off":
+        return False
+    try:
+        import playwright.async_api  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+
+def render_pages(urls, budget, results, lock):
+    """Second read, in headless Chromium, for pages whose raw HTML carries no Event markup.
+
+    Some listings build it with JavaScript: Prekindle puts it in its Next.js payload, The Vanguard's Webflow
+    script appends it to <head>, Guthrie Green renders it client-side. Google runs that JavaScript, a plain
+    fetch does not (2026-12-15: 9 of 106 linked pages). Living Arts answers only a real browser: it resets
+    HTTP/2 and drops any request whose user agent does not match the browser sending it, so this uses
+    HTTP/1.1 and Chromium's own user agent. Fills results[u] with the page's entries, or None when it
+    could not be read."""
+    import asyncio
+    from playwright.async_api import async_playwright
+
+    async def run():
+        async with async_playwright() as p:
+            b = await p.chromium.launch(headless=True, args=["--disable-http2"])
+            try:
+                ctx = await b.new_context(locale="en-US", extra_http_headers={"Accept-Language": "en-US,en;q=0.9"})
+                sem = asyncio.Semaphore(6)
+
+                async def one(u):
+                    async with sem:
+                        pg = await ctx.new_page()
+                        try:
+                            await pg.goto(u, wait_until="domcontentloaded", timeout=25000)
+                            try:
+                                await pg.wait_for_load_state("networkidle", timeout=6000)
+                            except Exception:
+                                pass  # pages that keep polling never go idle; the DOM is there
+                            evs = events_in_html(await pg.content())
+                        except Exception:
+                            evs = None
+                        finally:
+                            await pg.close()
+                        with lock:
+                            results[u] = evs
+                try:
+                    await asyncio.wait_for(asyncio.gather(*(one(u) for u in urls)), timeout=budget)
+                except asyncio.TimeoutError:
+                    pass
+            finally:
+                await b.close()
+    try:
+        asyncio.run(run())
+    except Exception:
+        pass
+
+
+def _fresh(c, today, rendering=False):
+    """A cache entry still good to use: 7 days, 1 after a failed read. When Chromium is available, an
+    entry whose raw HTML had no Event markup is stale until it has had a rendered read."""
+    if not c:
+        return False
+    try:
+        age = (today - date.fromisoformat(c.get("checked", "2000-01-01"))).days
+    except ValueError:
+        return False
+    if rendering and not c.get("events") and not c.get("rendered"):
+        return False
+    return age < (1 if c.get("error") else 7)
+
+
 def harvest(urls, budget=150, log=print):
     """Read (or reuse) each URL's Event JSON-LD within `budget` seconds; returns the cache."""
     mode = (os.environ.get("TULSAGAYS_EVENT_LD") or "").lower()
     cache = load_cache()
     urls = sorted({u for u in urls if readable(u)})
     today = date.today()
-
-    def fresh(c):
-        if not c:
-            return False
-        try:
-            age = (today - date.fromisoformat(c.get("checked", "2000-01-01"))).days
-        except ValueError:
-            return False
-        return age < (1 if c.get("error") else 7)
-    todo = [] if mode == "cache" else [u for u in urls if not fresh(cache.get(u))]
+    rendering = mode != "cache" and can_render()
+    t0 = time.time()
+    todo = [] if mode == "cache" else [u for u in urls if not _fresh(cache.get(u), today, rendering)]
     if todo:
         # daemon threads: a site that trickles bytes past the budget can never hold the build (or its exit) open
         results, lock, queue = {}, threading.Lock(), list(todo)
@@ -170,10 +240,26 @@ def harvest(urls, budget=150, log=print):
             t.join(max(0.0, deadline - time.time()))
         with lock:
             done = dict(results)
+        rendered = {}
+        retry = [u for u in todo if u in done and not done[u]]
+        left = budget - (time.time() - t0)
+        if rendering and retry and left > 20:
+            rlock = threading.Lock()
+            t = threading.Thread(target=render_pages, args=(retry, left - 10, rendered, rlock), daemon=True)
+            t.start()
+            t.join(left)
+            with rlock:
+                rendered = dict(rendered)
+            log(f"[event_ld] rendered {len(rendered)}/{len(retry)} pages with no raw Event markup; "
+                f"{sum(1 for v in rendered.values() if v)} carried it")
         for u, evs in done.items():
+            if u in rendered:
+                evs = rendered[u] if rendered[u] is not None else evs
             cache[u] = {"checked": today.isoformat(), "events": evs or []}
-            if evs is None:
-                cache[u]["error"] = True
+            if evs is None or (u in rendered and rendered[u] is None):
+                cache[u]["error"] = True  # retried tomorrow
+            if u in rendered:
+                cache[u]["rendered"] = True
         pending = [u for u in todo if u not in done]  # unfinished reads are simply not cached
         try:
             tmp = CACHE + ".tmp"
@@ -239,7 +325,12 @@ def match(ev, entries):
         gap = 0
         if want and has_t:
             gap = abs((d.hour * 60 + d.minute) - (want[0] * 60 + want[1]))
-            if gap > 30:
+            # The Vanguard's show pages put a time in their markup that is not the show's (HARBOUR: markup 7 PM,
+            # page "Doors: 7:00 pm / Show: 8:00 pm"; Yheti: markup 7 PM, page "Doors: 8:00 pm / Show: 9:00 pm").
+            # A page about one event with exactly our name, the same day, is that event's own page: up to 3 hours
+            # apart (doors vs show), never a same-day matinee. Pages listing several events keep the 30 minutes.
+            own_page = len(entries) == 1 and norm(x.get("name")) == norm(ev.get("name"))
+            if gap > (180 if own_page else 30):
                 continue
         if not mine:
             if norm(x.get("name")) == short:
@@ -304,6 +395,15 @@ def _party(v, drop_site=False):
     return out
 
 
+def _is_show_title(name, title):
+    """The Vanguard's markup names the show as its performer ("Pariah System - Christmas Toy Drive" while the bill is
+    "Pariah System, Zero Signal, Taranis, ..."): a performer equal to the entry's own title, when that title reads as
+    a show title (a dash, bar or colon part, "w/", "tour"), is not an act."""
+    norm = lambda t: re.sub(r"[^a-z0-9]+", "", html.unescape(t or "").lower())
+    return bool(norm(name)) and norm(name) == norm(title) and bool(
+        re.search(r"\s[-\u2013\u2014|]\s|:\s|\bw/|\btour\b", name or "", re.I))
+
+
 def _images(v):
     out = []
     for it in v if isinstance(v, list) else [v]:
@@ -330,8 +430,15 @@ def _listing_offer(v):
             p = float(str(p).replace(",", "").replace("$", ""))
         except (TypeError, ValueError):
             continue
+        hi = None
+        if it.get("price") in (None, ""):  # a range ("$9.00 to $15.00" at The Vanguard) stays a range
+            try:
+                hi = float(str(it.get("highPrice")).replace(",", "").replace("$", ""))
+            except (TypeError, ValueError):
+                hi = None
         if p > 0 and re.fullmatch(r"[A-Z]{3}", cur):
-            return {"price": p, "currency": cur, "availability": _schema_url(it.get("availability"), AVAIL),
+            return {"price": p, "high": hi if hi and hi > p else None, "currency": cur,
+                    "availability": _schema_url(it.get("availability"), AVAIL),
                     "validFrom": it.get("validFrom") if _dt(it.get("validFrom"))[0] else None}
     return None
 
@@ -340,6 +447,9 @@ def _num(p):
     return str(int(p)) if float(p).is_integer() else f"{p:.2f}"
 
 
+CALENDAR_WORDS = {"january", "february", "march", "april", "june", "july", "august", "september", "sept",
+                  "october", "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday",
+                  "saturday", "sunday", "doors", "show"}
 ISO_IN_TEXT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d")
 
 
@@ -360,8 +470,10 @@ def _description(v, ev, name=""):
         return None
     if not (_title_words(ev) & _words(s)):
         return None
-    # just the name again (Prekindle and Philbrook put the title in description): says nothing the title doesn't
-    if _words(s) <= (_words(ev.get("name")) | _words(name) | _words(ev.get("venue")) | {"presented", "tickets"}):
+    # just the name again (Prekindle and Philbrook put the title in description), or the name with a date and the
+    # venue (Prekindle again, and its date is read in UTC: "Dec 17, 2026 at Mercury Lounge" for a Dec 16, 8 PM show)
+    said = {w for w in _words(s) if not w.isdigit()} - CALENDAR_WORDS - {"presented", "tickets"}
+    if said <= (_words(ev.get("name")) | _words(name) | _words(ev.get("venue"))):
         return None
     if len(s) > 300:
         cut = s[:300]
@@ -417,25 +529,38 @@ def enrich(obj, ev, cache, urls=None):
     for key in ("organizer", "performer"):
         if key in obj:
             continue
+        found = []
         for u, x in hits:
             if key == "organizer" and host(u) in NO_ORGANIZER_HOSTS:
                 continue
             p = _party(x.get(key), drop_site=True)
+            if key == "performer":
+                p = [q for q in p if not _is_show_title(q["name"], x.get("name"))]
             if p:
-                obj[key] = p[0] if len(p) == 1 else p
-                added.append(key)
-                break
+                found.append(p)
+        if key == "organizer":
+            found.sort(key=lambda p: host(p[0].get("url", "")) in TICKET_HOSTS)  # stable: venue's own link first
+        if found:
+            obj[key] = found[0][0] if len(found[0]) == 1 else found[0]
+            added.append(key)
 
     if "offers" not in obj:
         for u, x in hits:
             o = _listing_offer(x.get("offers"))
             if o:
-                offer = {"@type": "Offer", "price": _num(o["price"]), "priceCurrency": o["currency"], "url": u}
+                if o["high"]:
+                    offer = {"@type": "AggregateOffer", "lowPrice": _num(o["price"]), "highPrice": _num(o["high"]),
+                             "priceCurrency": o["currency"], "url": u}
+                else:
+                    offer = {"@type": "Offer", "price": _num(o["price"]), "priceCurrency": o["currency"], "url": u}
                 if o["availability"]:
                     offer["availability"] = o["availability"]
                 elif ev.get("sold_out") is True:
                     offer["availability"] = "https://schema.org/SoldOut"
-                if o["validFrom"]:
+                # a sale start at or after our start, or equal to the listing's own event time, is that time, not
+                # an on-sale date (The Vanguard stamps its doors time there on every show)
+                vf = _dt(o["validFrom"])[0] if o["validFrom"] else None
+                if vf and vf < start and vf != _dt(x.get("startDate"))[0]:
                     offer["validFrom"] = o["validFrom"]
                 obj["offers"] = offer
                 added.append("offers")
@@ -449,7 +574,14 @@ def enrich(obj, ev, cache, urls=None):
                 added.append("description")
                 break
 
-    imgs = list(dict.fromkeys(i for _, x in hits for i in _images(x.get("image"))))[:2]
+    imgs, seen = [], set()
+    for i in (i for _, x in hits for i in _images(x.get("image"))):
+        tail = i.split("?")[0].rstrip("/").rsplit("/", 1)[-1]
+        key = tail if len(tail) >= 12 else i  # Prekindle serves one image id from two hosts
+        if key not in seen:
+            seen.add(key)
+            imgs.append(i)
+    imgs = imgs[:2]
     if imgs:
         prev = obj.get("image")
         prev = prev if isinstance(prev, list) else ([prev] if prev else [])
@@ -534,6 +666,69 @@ def _selftest():
     gus = [{"name": "DJ | Gus", "startDate": "2026-12-18T18:00:00-06:00"}, {"name": "DJ | Dust", "startDate": "2026-12-18T18:00:00-06:00"}]
     check(match({"name": "DJ | Gus", "date": "2026-12-18", "time": "6:00 PM"}, gus) is gus[0], "short name: exact whole-name match")
     check(match({"name": "DJ | Guss", "date": "2026-12-18", "time": "6:00 PM"}, gus[:1]) is None, "short name: near miss refused")
+    yh = {"name": "Yheti B2B Toadface - Sleight of Sound Tour (18+)", "date": "2026-12-19", "time": "9:00 PM"}
+    yx = {"name": "Yheti B2B Toadface - Sleight of Sound Tour (18+)", "startDate": "2026-12-19T19:00:00-06:00"}
+    check(match(yh, [yx]) is yx, "own show page, exact name, same day, markup 2h off (doors): match")
+    check(match(dict(yh, time="11:30 PM"), [dict(yx, startDate="2026-12-19T14:00:00-06:00")]) is None,
+          "own show page but 9h30m apart (a matinee): no match")
+    check(match(yh, [yx, {"name": "Arkansauce", "startDate": "2026-12-19T19:00:00-06:00"}]) is None,
+          "page listing several events: the 30-minute rule holds even for an exact name")
+    jr = {"name": "J.R.Carroll", "date": "2026-12-16", "time": "8:00 PM", "venue": "Mercury Lounge"}
+    check(_description("Dec 17, 2026 at Mercury Lounge - J.R.Carroll.", jr, "J.R.Carroll | Tulsa, OK") is None,
+          "Prekindle date + venue + name template (dated in UTC): no description")
+    check(_is_show_title("Pariah System - Christmas Toy Drive", "Pariah System - Christmas Toy Drive"),
+          "Vanguard: show title copied into performer is not an act")
+    check(not _is_show_title("Pat Byrne", "Pat Byrne | Tulsa, OK") and not _is_show_title("Trivium", "Trivium"),
+          "a real act is kept")
+    vg = "https://www.thevanguardtulsa.com/shows/pariah-system-zero-signal-taranis-18-dec"
+    vrow = {"name": "Pariah System - Christmas Toy Drive", "date": "2026-12-18", "time": "7:00 PM",
+            "venue": "The Vanguard, 222 N Main St, Tulsa, OK", "url": vg}
+    vcache = {vg: {"events": [{"name": "Pariah System - Christmas Toy Drive", "startDate": "2026-12-18T19:00:00-06:00",
+                               "performer": [{"@type": "MusicGroup", "name": "Pariah System - Christmas Toy Drive"}],
+                               "offers": {"@type": "AggregateOffer", "lowPrice": "9.00", "highPrice": "15.00",
+                                          "priceCurrency": "USD", "availability": "https://schema.org/InStock",
+                                          "validFrom": "2026-12-18T19:00:00-06:00"}}]}}
+    o5 = {"name": vrow["name"], "eventStatus": "https://schema.org/EventScheduled"}
+    enrich(o5, vrow, vcache)
+    check("performer" not in o5, "Vanguard row: no performer from the title")
+    check(o5.get("offers", {}).get("@type") == "AggregateOffer" and o5["offers"].get("lowPrice") == "9"
+          and o5["offers"].get("highPrice") == "15", "price range $9 to $15 kept as a range")
+    check("validFrom" not in o5.get("offers", {}), "sale start at show time: left out")
+    yrow = dict(yh, url="https://www.thevanguardtulsa.com/shows/yheti-toadface-19-dec")
+    ycache = {yrow["url"]: {"events": [dict(yx, offers={"@type": "Offer", "price": "34.00", "priceCurrency": "USD",
+                                                         "validFrom": "2026-12-19T19:00:00-06:00"})]}}
+    o8 = {"name": yh["name"], "eventStatus": "https://schema.org/EventScheduled"}
+    enrich(o8, yrow, ycache)
+    check(o8.get("offers", {}).get("price") == "34" and "validFrom" not in o8["offers"],
+          "sale start equal to the listing's own event time (doors): left out")
+    vcache[vg]["events"][0]["offers"]["validFrom"] = "2026-11-01T10:00:00-06:00"
+    o6 = {"name": vrow["name"], "eventStatus": "https://schema.org/EventScheduled"}
+    enrich(o6, vrow, vcache)
+    check(o6.get("offers", {}).get("validFrom") == "2026-11-01T10:00:00-06:00", "sale start before the show: kept")
+    mu = "https://www.mercuryloungetulsa.com/events/pat-byrne"
+    pk = "http://www.prekindle.com/event/31468-pat-byrne-tulsa"
+    pat = {"name": "Pat Byrne", "date": "2026-12-19", "time": "8:00 PM", "venue": "Mercury Lounge", "url": pk,
+           "source_urls": [mu]}
+    pc = {pk: {"events": [{"name": "Pat Byrne | Tulsa, OK", "startDate": "2026-12-19T20:00:00-06:00",
+                           "organizer": {"@type": "Organization", "name": "Mercury Lounge",
+                                         "url": "https://www.prekindle.com/events/mercurylounge"},
+                           "image": ["https://s3.us-east-1.amazonaws.com/prekindle.com/image/id/-2852527948897663164",
+                                     "https://d1yf68t7nbxlyn.cloudfront.net/image/id/-2852527948897663164"]}]},
+          mu: {"events": [{"name": "Pat Byrne", "startDate": "2026-12-19T20:00:00-06:00",
+                           "organizer": {"@type": "Organization", "name": "Mercury Lounge",
+                                         "url": "https://www.mercuryloungetulsa.com"}}]}}
+    o7 = {"name": "Pat Byrne", "eventStatus": "https://schema.org/EventScheduled"}
+    enrich(o7, pat, pc)
+    check(o7.get("organizer", {}).get("url") == "https://www.mercuryloungetulsa.com", "organizer: venue's own link beats the ticket seller's")
+    check(len(o7.get("image", [])) == 1, "same image id on two hosts: one image")
+    t = date(2026, 12, 15)
+    check(not _fresh({"checked": "2026-12-15", "events": []}, t, rendering=True),
+          "raw HTML had no Event markup: stale until Chromium has read it")
+    check(_fresh({"checked": "2026-12-15", "events": [], "rendered": True}, t, rendering=True),
+          "rendered read with no markup: kept 7 days")
+    check(_fresh({"checked": "2026-12-15", "events": []}, t, rendering=False), "no Chromium: raw read kept as before")
+    check(not _fresh({"checked": "2026-12-13", "events": [], "rendered": True, "error": True}, t, rendering=True),
+          "failed read: retried after 1 day")
     sk = "https://www.songkick.com/concerts/1-trivium-at-brady-theater"
     o4 = {"name": "Trivium @ Brady Theater", "eventStatus": "https://schema.org/EventScheduled"}
     enrich(o4, dict(row, url=sk), {sk: cache["https://x.test/e"]})
