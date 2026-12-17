@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "city": "Tulsa",
-  "generated": "2026-12-14",
+  "generated": "2026-12-16",
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {
     "coverage_pct": 100.0,
@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 243,
-  "event_count": 121,
+  "event_count": 128,
   "events_source": "data/events/2026-W51_rendered.json",
   "events": [
     {
@@ -77,13 +77,6 @@
       "url": "https://okeq.org/event-calendar/"
     },
     {
-      "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka - Eternal Return & Art Market",
-      "date": "2026-12-15",
-      "time": "12:00 PM - 4:00 PM",
-      "venue": "Living Arts of Tulsa",
-      "url": "https://www.facebook.com/LivingArtsofTulsa/events"
-    },
-    {
       "name": "Rhema Christmas Lights",
       "date": "2026-12-15",
       "time": "5:30 PM - 11:30 PM",
@@ -126,18 +119,18 @@
       "url": "https://tulsatheater.com/event/trivium-crown-in-the-grave-world-tour/tulsa-theater/"
     },
     {
-      "name": "Spotlight Student Art Exhibition closes Friday",
-      "date": "2026-12-15",
-      "time": "",
-      "venue": "University of Tulsa",
-      "url": "https://calendar.utulsa.edu/?trumbaEmbed=view%3Devent%26eventid%3D213278366"
-    },
-    {
       "name": "Gender Support Group",
       "date": "2026-12-16",
       "time": "7:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://okeq.org/event-calendar/"
+    },
+    {
+      "name": "Underwear Night",
+      "date": "2026-12-16",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.instagram.com/p/DhBM6-NyQ9p/"
     },
     {
       "name": "OKEQ Health Clinic",
@@ -159,6 +152,13 @@
       "time": "",
       "venue": "Living Arts of Tulsa",
       "url": "https://livingarts.org/calendar/w-i-p-wednesday-phantom-of-the-opera/"
+    },
+    {
+      "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka - Eternal Return & Art Market",
+      "date": "2026-12-16",
+      "time": "12:00 PM - 4:00 PM",
+      "venue": "Living Arts of Tulsa",
+      "url": "https://www.facebook.com/LivingArtsofTulsa/events"
     },
     {
       "name": "Midweek Meditation (Zoom only)",
@@ -196,6 +196,13 @@
       "url": "https://www.thevanguardtulsa.com/shows/harbour-16-dec"
     },
     {
+      "name": "Spotlight Student Art Exhibition closes Friday",
+      "date": "2026-12-16",
+      "time": "",
+      "venue": "University of Tulsa",
+      "url": "https://calendar.utulsa.edu/?trumbaEmbed=view%3Devent%26eventid%3D213278367"
+    },
+    {
       "name": "Rainbow Reconstruction: Queer Study & Support Group",
       "date": "2026-12-17",
       "time": "7:00 PM - 8:30 PM",
@@ -203,11 +210,11 @@
       "url": "https://www.instagram.com/t.o.poetic/"
     },
     {
-      "name": "DRAGNIFICENT! Drag Show",
+      "name": "Look Who's Hosting Now",
       "date": "2026-12-17",
-      "time": "10:00 PM",
+      "time": "11:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/clubmajestictulsa/"
+      "url": "https://www.instagram.com/p/Dg_TO69RQyJ/"
     },
     {
       "name": "OKEQ Health Clinic",
@@ -334,6 +341,13 @@
       "time": "2:00 PM - 8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
+    },
+    {
+      "name": "Escándalo Christmas",
+      "date": "2026-12-18",
+      "time": "9:30 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/Dg9wIwYxL0G/"
     },
     {
       "name": "Free Drop-In Therapy Sessions",
@@ -518,11 +532,32 @@
       "url": "https://aaoklahoma.org/meetings/lambda-unity-3/"
     },
     {
+      "name": "ICAO DEC SHOW",
+      "date": "2026-12-19",
+      "time": "7:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.facebook.com/events/1678161460569836/"
+    },
+    {
       "name": "Ugly Holiday Tops and Bottoms Party",
       "date": "2026-12-19",
       "time": "9:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",
       "url": "https://www.instagram.com/p/Dg5rQG4SU97/"
+    },
+    {
+      "name": "Christmas Fundraiser Raffle Night",
+      "date": "2026-12-19",
+      "time": "9:00 PM",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "url": "https://www.instagram.com/p/Dg0qMs2y6Jc/"
+    },
+    {
+      "name": "Shake It Up Saturday",
+      "date": "2026-12-19",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/Dg_UbqmEcya/"
     },
     {
       "name": "Supreme Christmas",
@@ -742,11 +777,25 @@
       "url": "https://bricktowntulsa-com.seatengine.com/shows/388597"
     },
     {
+      "name": "XMEN X-TRAVIGANZA W/ BRIAR ROSE",
+      "date": "2026-12-20",
+      "time": "6:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.facebook.com/events/1831126164857689/"
+    },
+    {
       "name": "12 Strains of Dankmas: Daq, Dank & Drag Show",
       "date": "2026-12-20",
       "time": "7:00 PM",
       "venue": "The Daq / Canna Shack (2730 S Harvard)",
       "url": "https://www.instagram.com/reel/Dgv5sMyIUCO/"
+    },
+    {
+      "name": "The Merry Christmas Sunday Showcase",
+      "date": "2026-12-20",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/Dg_Ug7txs2h/"
     },
     {
       "name": "All Souls: The Point Humanist Service",
