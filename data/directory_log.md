@@ -646,3 +646,15 @@ Tracks new LGBTQ+ owned or friendly businesses added to the directory each week.
 - WebSearch "gay friendly Tulsa restaurant 2026": Juniper, Bohemian Pizza, Inheritance, Dalesandro's, Dilly Diner (in directory); Tucci's Cafe Italia and Leon's appear only in the dated Autostraddle guide, and CLJ's Bar only on GayOut (fetch 403'd). Not added without current confirmation they are open.
 - Reddit r/tulsa (both query variants): no Reddit results returned, same as every prior scan.
 - Net result: 1 new business added (Claiborne & Company).
+
+### Reviewed but NOT added (2026-12-17 scan)
+- OkEq Equality Business Alliance (okeq.org/eba/): same 6 named members and same 17 logo-only names as every scan since 2026-10-31, plus 7 blank placeholder logo slots. No net-new members. The relaunched "All-New Website and Member Directory" is still only a promised benefit, no URL live yet. UniComm's OWNER REQUEST (no street address, 2026-10-21) remains in effect, untouched.
+- OkEq Food & Drink: 50 listings, identical set to the 2026-12-03 and 2026-12-10 scans; all carry a card or a documented hold reason.
+- Tulsa Remote LGBTQ guide (Jun 2024 post): same 8 businesses and 5 resources, all in the directory. Tulsa Artist Fellowship appears only as the author's book publisher, not a listed resource.
+- The Gayly homepage: no Tulsa business coverage (Falsettos, Les Miserables, Tami Smith art feature; the only clinic opening is in OKC). A sidebar ad for "New Hope Guiding Right Wellness" (newhopewellnesscenter.org) is the same org as Guiding Right, already in the directory.
+- NEW SOURCE CHECKED: Out x Out Tulsa venue guide (outxout.com/venues/tulsa-ok). 9 venues: Club Majestic, Tulsa Eagle, YBR Pub, The Starlite Bar, The Max Retropub (all already in the directory); Magnetic Valley Resort (Eureka Springs AR, out of scope); Hotel Indigo Tulsa Downtown, The Mayo Hotel, Hyatt Regency Tulsa Downtown (tagged only in the page's aggregate "gay-friendly" count, no per-venue LGBTQ+ statement, chain/hotel listings with no Tulsa-specific inclusive policy found). Hotels not added, insufficient sourcing.
+- WebSearch "new LGBTQ business Tulsa 2026": no net-new business. Queer Night (Irissa Baxter-Luper, Public Radio Tulsa 2025-03-09) is a community gathering, not a storefront business; Broadway Clubhouse is a recurring event (already noted 2026-12-10).
+- WebSearch "queer-owned business Tulsa": il Seme, Tonsorial, Dalesandro's, Dilly Diner (in directory); the search summary attributed the "LGBT-owned... safe, affordable housing" line to Cityscape Home Mortgage, but on okeq.org/?p=4148 that text belongs to Davies Fox Properties (held 2026-12-10). No change to either hold.
+- WebSearch "gay friendly Tulsa restaurant 2026": Bohemian Pizza, Juniper, The Brook, Lambrusco'z, Dilly Diner (in directory); Tucci's, Leon's, Cosmo Cafe and Blue Moon Cafe appear only in the dated Autostraddle guide with no current confirmation. Not added.
+- Reddit r/tulsa (both query variants): no Reddit results returned, same as every prior scan.
+- Net result: 0 new businesses added. Directory unchanged; this entry is the scan record.
