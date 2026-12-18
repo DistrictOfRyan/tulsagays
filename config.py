@@ -375,7 +375,7 @@ SOURCES = {
     "st_patricks_ba": {"name": "St. Patrick's Episcopal", "url": "https://www.saint-patricks.com/", "priority": 3, "type": "church", "description": "OkEq listed, Broken Arrow"},
     # Methodist
     "boston_ave_umc": {"name": "Boston Avenue United Methodist", "url": "https://www.bostonavenue.org/", "priority": 2, "type": "church", "description": "Affirming, hosts Pride Parade start, 1301 S Boston Ave"},
-    "st_pauls_umc": {"name": "St. Paul's United Methodist", "url": "https://stpaulstulsa.com/", "priority": 2, "type": "church", "description": "Reconciling Congregation, 1442 S Quaker Ave"},
+    "st_pauls_umc": {"name": "St. Paul's United Methodist", "url": "https://www.facebook.com/stpaulstulsa/", "priority": 2, "type": "church", "description": "Reconciling Congregation, 1442 S Quaker Ave. Site stpaulstulsa.com confirmed dead (DNS failure, 3/3 retries 2026-11-23); no live replacement found, routed to Facebook."},
     "university_umc": {"name": "University United Methodist", "url": "", "priority": 3, "type": "church", "description": "OkEq listed, 500 S College Ave"},
     # Presbyterian
     "southminster_pcusa": {"name": "Southminster Presbyterian", "url": "https://www.southminstertulsa.org/", "priority": 2, "type": "church", "description": "More Light Presbyterian, full LGBTQ inclusion, 3500 S Peoria Ave"},
@@ -547,7 +547,7 @@ SOURCES = {
     },
     "amplify_tulsa_lgbtq": {
         "name": "Amplify Tulsa - LGBTQ+ Youth",
-        "url": "https://amplifytulsa.org/resources/youth/lgbtq/",
+        "url": "https://amplifytulsa.org/resources-for-youth/",  # 2026-12-18 F-6882: old /resources/youth/lgbtq/ path 404s; the 2SLGBTQ+ Youth hub is now a section (#2SLGBTQ-youth) of this page
         "priority": 3,
         "type": "community",
         "description": "Tulsa youth org (1601 S Main St) with a 2SLGBTQ+ youth resource hub and Events page; routes to partner programs (YST, CampFire Green Country). Directory-style, occasional own events.",
@@ -1063,7 +1063,7 @@ SOURCES = {
     # â”€â”€ WOMPA & CREATIVE COMMUNITY EVENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     "wompa_tulsa": {
         "name": "WOMPA - Event Venue & Creative Community",
-        "url": "https://app.wompatulsa.com/events-1/c/0",
+        "url": "https://wompatulsa.com/events/",
         "website": "https://wompatulsa.com/",
         "facebook": "https://www.facebook.com/WOMPATULSA/",
         "priority": 1,
