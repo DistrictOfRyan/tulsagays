@@ -483,6 +483,32 @@ def check_url(url: str) -> dict:
         except Exception:
             pass
 
+    # 2026-11-25: a host whose firewall drops a full-Chrome UA (no matching TLS fingerprint)
+    # raises ConnectionError, which read as "DNS failure" here. Five P2/P3 sources
+    # (bostonavenue.org, livingarts.org, unitytulsa.org, tulsaunity.org, amplifytulsa.org)
+    # were flagged DEAD for weeks while serving 200 to a bare "Mozilla/5.0". One last probe
+    # with that UA separates a real outage from a UA-filtering firewall.
+    if result["status"] == "DEAD":
+        try:
+            resp = requests.get(url, headers=dict(headers, **{"User-Agent": "Mozilla/5.0"}),
+                                timeout=TIMEOUT, allow_redirects=True, stream=True)
+            _ = resp.raw.read(512)
+            if resp.status_code < 400:
+                result["status"] = "OK"
+                result["code"] = resp.status_code
+                result["final_url"] = resp.url
+                result["note"] = "OK with minimal UA (host drops full-Chrome UA)"
+            else:
+                # 2026-12-18 (F-6882): the host answered, so this is NOT a DNS failure.
+                # Amplify Tulsa's page had moved (404) and was reported as
+                # "connection refused / DNS failure", which sent the fix looking at the network.
+                result["code"] = resp.status_code
+                result["final_url"] = resp.url
+                result["note"] = (f"HTTP {resp.status_code} with minimal UA (host drops "
+                                  f"full-Chrome UA; page likely moved - find the new URL)")
+        except Exception:
+            pass
+
     return result
 
 
