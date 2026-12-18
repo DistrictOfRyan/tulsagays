@@ -292,7 +292,8 @@ def _module_level_checks(full: bool, only=None) -> list:
 # slack file events land as slack_events_local / slack_unite_lgbtq_plus).
 MUST_SOURCES = {
     "okeq":   "OKEQ / Equality Center calendar (their events were promised highlight)",
-    "slack":  "TulsaRemote Slack #events-local + #unite-lgbtq-plus",
+    # RETIRED 2026-12-02 (ledger tulsagays-slack-must-source): Slack auth dead since 2026-06-08; restore this row if re-enabled.
+    # "slack":  "TulsaRemote Slack #events-local + #unite-lgbtq-plus",
     "ybr_ig": "YBR - @tulsaybr Instagram (web-session tier; logged-out page when the login is age-gated)",
 }
 
@@ -384,6 +385,34 @@ def _budget_skipped(results: list) -> list:
             and str(r.get("error", "")).startswith(BUDGET_SKIP_PREFIX)]
 
 
+def _network_up() -> bool:
+    """True when DNS resolves and a TCP connect to 443 succeeds (5s each)."""
+    import socket
+    try:
+        socket.getaddrinfo("www.google.com", 443)
+        socket.create_connection(("1.1.1.1", 443), timeout=5).close()
+        return True
+    except Exception:
+        return False
+
+
+def network_guard(regressions: list, net_up=None) -> tuple:
+    """2026-12-18 (report-sweeper F-6892): at 03:42 the guard reported 13 sources
+    "newly broken" (Philbrook, Tulsa Zoo, Gathering Place, Hard Rock...) and all 13
+    answered 200 by 09:40. The machine's DNS was down that night (repair a55b437f22d3:
+    18 tasks failed on getaddrinfo 11001 between ~06:00 and 08:50), so the first pass
+    AND the confirm re-probe both failed for the same non-scraper reason. A regression
+    only counts if the network itself is up; otherwise every regression is held as
+    unconfirmed and nothing is pushed. Returns (confirmed, held)."""
+    if not regressions:
+        return regressions, []
+    if (net_up or _network_up)():
+        return regressions, []
+    for r in regressions:
+        r["confirm"] = "held: network down at confirm time, not a scraper failure"
+    return [], regressions
+
+
 def confirm_regressions(results: list, prev: dict, reprobe) -> tuple:
     """Split first-pass regressions into confirmed and transient.
 
@@ -457,6 +486,10 @@ def _selftest() -> int:
     _, c3, t3 = confirm_regressions([{"source": "a", "status": OK}], {"a": OK},
                                     lambda names: (_ for _ in ()).throw(AssertionError("called")))
     ck("no regression means no re-probe", c3 == [] and t3 == [])
+    c4, h4 = network_guard([{"source": "a", "status": DEAD}], net_up=lambda: False)
+    ck("network down holds every regression (no alert)", c4 == [] and len(h4) == 1)
+    c5, h5 = network_guard([{"source": "a", "status": DEAD}], net_up=lambda: True)
+    ck("network up keeps the confirmed regression", len(c5) == 1 and h5 == [])
 
     # TulsaGo's elfsight venue split, the parse the 2026-12-01 repair depends on.
     try:
@@ -556,6 +589,10 @@ def main():
             return run(full=args.full, quick=args.quick,
                        skip_rendered=args.skip_rendered, only=names)
         results, regressions, transient = confirm_regressions(results, prev, _reprobe)
+    regressions, net_held = network_guard(regressions)
+    if net_held:
+        print(f"[health] network down at confirm time; holding {len(net_held)} "
+              f"unconfirmed regression(s), no alert")
     _set_deadline(0)
     recovered = [r for r in results
                  if r["status"] == OK and prev.get(r["source"]) in (JUNK, DEAD)]
@@ -607,7 +644,8 @@ def main():
         "elapsed_s": elapsed, "budget_s": args.budget,
         "budget_exhausted": bool(skipped),
         "skipped_for_time": [r["source"] for r in skipped],
-        "transient": [r["source"] for r in transient]})
+        "transient": [r["source"] for r in transient],
+        "held_network_down": [r["source"] for r in net_held]})
     if not args.no_alert:
         # Newly broken sources are fleet work (fix it or mark it known-dead), so
         # since 2026-10-27 they go to the TODAY dashboard only. _alert_regressions
