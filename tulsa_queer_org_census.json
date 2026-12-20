@@ -1,41 +1,447 @@
 {
-  "_comment": "The known universe of Tulsa queer/queer-welcoming groups, venues, and recurring event streams. coverage_report.py measures what % of these the scraper actually represents, and names the gaps so weekly discovery can target them. Hand-edit freely; add a new org as {id,name,type,aliases,note}. aliases are lowercased substrings used to match against live sources + recent scrape events.",
+  "_comment": "The known universe of Tulsa queer/queer-welcoming groups, venues, and recurring event streams. coverage_report.py measures what % of these the scraper actually represents, and names the gaps so weekly discovery can target them. Hand-edit freely; add a new org as {id,name,type,aliases,note}. aliases are lowercased substrings used to match against live sources + recent scrape events. An org with a \"defunct\" field (year/date closed, with evidence in note) is excluded from the coverage denominator and gap list.",
   "orgs": [
-    {"id": "okeq", "name": "Oklahomans for Equality / Dennis R. Neill Equality Center", "type": "org", "aliases": ["oklahomans for equality", "equality center", "dennis r. neill", "okeq"], "note": "Hub org; many sub-programs."},
-    {"id": "tulsa_pride", "name": "Tulsa Pride", "type": "event", "aliases": ["tulsa pride"], "note": "Annual + year-round programming."},
-    {"id": "pflag_tulsa", "name": "PFLAG Tulsa", "type": "org", "aliases": ["pflag"], "note": "PFLAG Tulsa is the local chapter of PFLAG, the national organization for LGBTQ+ people and their parents, families and allies. Its monthly meeting is the first Saturday at 7 pm; our recent listings place it at Youth Services of Tulsa, 311 S Madison Ave. Come as you are and share only if you want to."},
-    {"id": "black_queer_tulsa", "name": "Black Queer Tulsa", "type": "org", "aliases": ["black queer tulsa"], "note": "3rd Sunday brunch + events."},
-    {"id": "qwc", "name": "Queer Women's Collective", "type": "org", "aliases": ["queer women", "qwc"], "note": "1st Wednesday monthly."},
-    {"id": "tulsa_winds", "name": "Tulsa Winds", "type": "org", "aliases": ["tulsa winds"], "note": "Event-based ensemble, venue moves."},
-    {"id": "comc", "name": "Council Oak Men's Chorale", "type": "org", "aliases": ["council oak", "comc", "council oak men"], "note": "Tulsa's gay men's chorus. Council Oak Men's Chorale was founded in 1998 by Rick Fortner, growing out of a World AIDS Day memorial performance, and is now a member of GALA Choruses, the national network of LGBTQ+ choirs. Its concerts are listed here as they are announced."},
-    {"id": "lambda_bowling", "name": "Lambda Bowling League", "type": "org", "aliases": ["lambda bowling", "tulsa lambda league", "lambda league"], "note": "Weekly Monday."},
-    {"id": "green_country_bears", "name": "Green Country Bears", "type": "org", "aliases": ["green country bears"], "note": "2nd Thursday monthly."},
-    {"id": "prime_timers", "name": "Tulsa Area Prime Timers", "type": "org", "aliases": ["prime timers"], "note": "2nd Tuesday monthly."},
-    {"id": "all_nations_2s", "name": "All Nations Two-Spirit Society", "type": "org", "aliases": ["all nations", "two-spirit", "two spirit"], "note": "Indigenous queer."},
-    {"id": "gender_outreach", "name": "Gender Outreach Support Group", "type": "org", "aliases": ["gender outreach"], "note": "Oklahomans for Equality's Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time."},
-    {"id": "rotb", "name": "Relationships Outside the Box", "type": "org", "aliases": ["relationships outside the box"], "note": "Relationships Outside the Box is a discussion group that has met at the Dennis R. Neill Equality Center, 621 E 4th St, on the first Thursday of the month from 7 to 8 pm (every month we listed it, June through November 2026). It does not appear on OKEQ's December 2026 calendar, so check with OKEQ (918-743-4297) before going."},
-    {"id": "tulsa_house_drag", "name": "Tulsa House of Drag", "type": "org", "aliases": ["tulsa house of drag", "house of drag"], "note": "Drag collective."},
-    {"id": "twisted_arts", "name": "Twisted Arts Tulsa", "type": "org", "aliases": ["twisted arts"], "note": "Queer arts."},
-    {"id": "queer_lit", "name": "Queer Lit Collective", "type": "org", "aliases": ["queer lit", "queerlit"], "note": "Book/lit collective."},
-    {"id": "urban_lgbt", "name": "Urban LGBT Tulsa Inc", "type": "org", "aliases": ["urban lgbt"], "note": "Social org since 2022."},
-    {"id": "gay_men_tulsa", "name": "Gay Men of Tulsa", "type": "group", "aliases": ["gay men of tulsa", "groups/161646500587551"], "note": "FB group 1.3K; tracked by group ID."},
-    {"id": "okie_gays", "name": "Okie Gays", "type": "group", "aliases": ["okie gays", "groups/2612250565491228"], "note": "FB group 6K; tracked by group ID."},
-    {"id": "osu_tulsa_queer", "name": "OSU Tulsa Queer Support Group", "type": "group", "aliases": ["osu tulsa", "queer support group"], "note": "Weekly Tuesday."},
-    {"id": "amplify_youth", "name": "Amplify Tulsa LGBTQ+ Youth", "type": "org", "aliases": ["amplify tulsa", "amplify youth", "amplify"], "note": "Youth-focused; added 2026-06."},
-    {"id": "loud_queer", "name": "Loud & Queer Fest", "type": "event", "aliases": ["loud & queer", "loud and queer", "loud queer"], "note": "Trans/queer artist fest."},
-    {"id": "tulsa_eagle", "name": "Tulsa Eagle", "type": "bar", "aliases": ["tulsa eagle", "1338 e 3rd", "1330 e 3rd"], "note": "Leather/bear bar."},
-    {"id": "ybr", "name": "Yellow Brick Road (YBR)", "type": "bar", "aliases": ["yellow brick", "ybr", "2630 e 15th"], "note": "Lesbian bar, Cherry Street."},
-    {"id": "club_majestic", "name": "Club Majestic", "type": "bar", "aliases": ["club majestic", "majestic", "124 n boston"], "note": "Drag/dance bar."},
-    {"id": "studio66", "name": "Studio 66", "type": "bar", "aliases": ["studio 66", "s66"], "note": "Dance club."},
-    {"id": "dvl", "name": "DVL Club & Lounge", "type": "bar", "aliases": ["dvl", "302 s frankfort", "302 south frankfort"], "note": "Queer-friendly lounge."},
-    {"id": "pump_bar", "name": "Pump Bar", "type": "bar", "aliases": ["pump bar", "602 s lewis", "602 south lewis"], "note": "Queer-friendly."},
-    {"id": "dragnificent", "name": "DRAGNIFICENT! / Sunday Showdown", "type": "event", "aliases": ["dragnificent", "sunday showdown"], "note": "Weekly drag at Majestic."},
-    {"id": "elote_drag", "name": "Elote Drag Brunch", "type": "event", "aliases": ["elote"], "note": "2nd Saturday drag brunch."},
-    {"id": "all_souls", "name": "All Souls Unitarian Church", "type": "church", "aliases": ["all souls"], "note": "Affirming; Sunday services + events."},
-    {"id": "fellowship_congregational", "name": "Fellowship Congregational Church", "type": "church", "aliases": ["fellowship congregational", "fellowship congregation"], "note": "Affirming; CRAFT CLUBS. Also Lambda Unity AA."},
-    {"id": "mcc_tulsa", "name": "Metropolitan Community Church Tulsa", "type": "church", "aliases": ["metropolitan community church", "mcc tulsa"], "note": "LGBTQ-founded denomination."},
-    {"id": "community_hope_ucc", "name": "Community Hope UCC", "type": "church", "aliases": ["community hope"], "note": "Affirming UCC; phone-only."},
-    {"id": "boston_ave_umc", "name": "Boston Avenue UMC", "type": "church", "aliases": ["boston ave", "boston avenue"], "note": "Affirming-leaning."},
-    {"id": "shambhala", "name": "Shambhala Meditation Center of Tulsa", "type": "wellness", "aliases": ["shambhala"], "note": "Sound baths, meditation."}
+    {
+      "id": "okeq",
+      "name": "Oklahomans for Equality / Dennis R. Neill Equality Center",
+      "type": "org",
+      "aliases": [
+        "oklahomans for equality",
+        "equality center",
+        "dennis r. neill",
+        "okeq"
+      ],
+      "note": "Hub org; many sub-programs."
+    },
+    {
+      "id": "tulsa_pride",
+      "name": "Tulsa Pride",
+      "type": "event",
+      "aliases": [
+        "tulsa pride"
+      ],
+      "note": "Annual + year-round programming."
+    },
+    {
+      "id": "pflag_tulsa",
+      "name": "PFLAG Tulsa",
+      "type": "org",
+      "aliases": [
+        "pflag"
+      ],
+      "note": "PFLAG Tulsa is the local chapter of PFLAG, the national organization for LGBTQ+ people and their parents, families and allies. Its monthly meeting is the first Saturday at 7 pm; our recent listings place it at Youth Services of Tulsa, 311 S Madison Ave. Come as you are and share only if you want to."
+    },
+    {
+      "id": "black_queer_tulsa",
+      "name": "Black Queer Tulsa",
+      "type": "org",
+      "aliases": [
+        "black queer tulsa"
+      ],
+      "note": "3rd Sunday brunch + events."
+    },
+    {
+      "id": "qwc",
+      "name": "Queer Women's Collective",
+      "type": "org",
+      "aliases": [
+        "queer women",
+        "qwc"
+      ],
+      "note": "1st Wednesday monthly."
+    },
+    {
+      "id": "tulsa_winds",
+      "name": "Tulsa Winds",
+      "type": "org",
+      "aliases": [
+        "tulsa winds"
+      ],
+      "note": "Event-based ensemble, venue moves."
+    },
+    {
+      "id": "comc",
+      "name": "Council Oak Men's Chorale",
+      "type": "org",
+      "aliases": [
+        "council oak",
+        "comc",
+        "council oak men"
+      ],
+      "note": "Tulsa's gay men's chorus. Council Oak Men's Chorale was founded in 1998 by Rick Fortner, growing out of a World AIDS Day memorial performance, and is now a member of GALA Choruses, the national network of LGBTQ+ choirs. Its concerts are listed here as they are announced."
+    },
+    {
+      "id": "lambda_bowling",
+      "name": "Lambda Bowling League",
+      "type": "org",
+      "aliases": [
+        "lambda bowling",
+        "tulsa lambda league",
+        "lambda league"
+      ],
+      "note": "Weekly Monday."
+    },
+    {
+      "id": "green_country_bears",
+      "name": "Green Country Bears",
+      "type": "org",
+      "aliases": [
+        "green country bears"
+      ],
+      "note": "2nd Thursday monthly."
+    },
+    {
+      "id": "prime_timers",
+      "name": "Tulsa Area Prime Timers",
+      "type": "org",
+      "aliases": [
+        "prime timers"
+      ],
+      "note": "2nd Tuesday monthly."
+    },
+    {
+      "id": "all_nations_2s",
+      "name": "All Nations Two-Spirit Society",
+      "type": "org",
+      "aliases": [
+        "all nations",
+        "two-spirit",
+        "two spirit"
+      ],
+      "note": "Indigenous queer."
+    },
+    {
+      "id": "gender_outreach",
+      "name": "Gender Outreach Support Group",
+      "type": "org",
+      "aliases": [
+        "gender outreach"
+      ],
+      "note": "Oklahomans for Equality's Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time."
+    },
+    {
+      "id": "rotb",
+      "name": "Relationships Outside the Box",
+      "type": "org",
+      "aliases": [
+        "relationships outside the box"
+      ],
+      "note": "Relationships Outside the Box is a discussion group that has met at the Dennis R. Neill Equality Center, 621 E 4th St, on the first Thursday of the month from 7 to 8 pm (every month we listed it, June through November 2026). It does not appear on OKEQ's December 2026 calendar, so check with OKEQ (918-743-4297) before going."
+    },
+    {
+      "id": "tulsa_house_drag",
+      "name": "Tulsa House of Drag",
+      "type": "org",
+      "aliases": [
+        "tulsa house of drag",
+        "house of drag"
+      ],
+      "note": "Drag collective."
+    },
+    {
+      "id": "twisted_arts",
+      "name": "Twisted Arts Tulsa",
+      "type": "org",
+      "aliases": [
+        "twisted arts"
+      ],
+      "note": "Queer arts."
+    },
+    {
+      "id": "queer_lit",
+      "name": "Queer Lit Collective",
+      "type": "org",
+      "aliases": [
+        "queer lit",
+        "queerlit"
+      ],
+      "note": "Book/lit collective."
+    },
+    {
+      "id": "urban_lgbt",
+      "name": "Urban LGBT Tulsa Inc",
+      "type": "org",
+      "aliases": [
+        "urban lgbt"
+      ],
+      "note": "Social org since 2022."
+    },
+    {
+      "id": "gay_men_tulsa",
+      "name": "Gay Men of Tulsa",
+      "type": "group",
+      "aliases": [
+        "gay men of tulsa",
+        "groups/161646500587551"
+      ],
+      "note": "FB group 1.3K; tracked by group ID."
+    },
+    {
+      "id": "okie_gays",
+      "name": "Okie Gays",
+      "type": "group",
+      "aliases": [
+        "okie gays",
+        "groups/2612250565491228"
+      ],
+      "note": "FB group 6K; tracked by group ID."
+    },
+    {
+      "id": "osu_tulsa_queer",
+      "name": "OSU Tulsa Queer Support Group",
+      "type": "group",
+      "aliases": [
+        "osu tulsa",
+        "queer support group"
+      ],
+      "note": "Weekly Tuesday."
+    },
+    {
+      "id": "amplify_youth",
+      "name": "Amplify Tulsa LGBTQ+ Youth",
+      "type": "org",
+      "aliases": [
+        "amplify tulsa",
+        "amplify youth",
+        "amplify"
+      ],
+      "note": "Youth-focused; added 2026-06."
+    },
+    {
+      "id": "loud_queer",
+      "name": "Loud & Queer Fest",
+      "type": "event",
+      "aliases": [
+        "loud & queer",
+        "loud and queer",
+        "loud queer"
+      ],
+      "note": "Trans/queer artist fest."
+    },
+    {
+      "id": "tulsa_eagle",
+      "name": "Tulsa Eagle",
+      "type": "bar",
+      "aliases": [
+        "tulsa eagle",
+        "1338 e 3rd",
+        "1330 e 3rd"
+      ],
+      "note": "Leather/bear bar."
+    },
+    {
+      "id": "ybr",
+      "name": "Yellow Brick Road (YBR)",
+      "type": "bar",
+      "aliases": [
+        "yellow brick",
+        "ybr",
+        "2630 e 15th"
+      ],
+      "note": "Lesbian bar, Cherry Street."
+    },
+    {
+      "id": "club_majestic",
+      "name": "Club Majestic",
+      "type": "bar",
+      "aliases": [
+        "club majestic",
+        "majestic",
+        "124 n boston"
+      ],
+      "note": "Drag/dance bar."
+    },
+    {
+      "id": "studio66",
+      "name": "Studio 66",
+      "type": "bar",
+      "aliases": [
+        "studio 66",
+        "s66"
+      ],
+      "note": "Dance club."
+    },
+    {
+      "id": "dvl",
+      "name": "DVL Club & Lounge",
+      "type": "bar",
+      "aliases": [
+        "dvl",
+        "302 s frankfort",
+        "302 south frankfort"
+      ],
+      "note": "Queer-friendly lounge."
+    },
+    {
+      "id": "pump_bar",
+      "name": "Pump Bar",
+      "type": "bar",
+      "aliases": [
+        "pump bar",
+        "602 s lewis",
+        "602 south lewis"
+      ],
+      "note": "Queer-friendly."
+    },
+    {
+      "id": "dragnificent",
+      "name": "DRAGNIFICENT! / Sunday Showdown",
+      "type": "event",
+      "aliases": [
+        "dragnificent",
+        "sunday showdown"
+      ],
+      "note": "Weekly drag at Majestic."
+    },
+    {
+      "id": "elote_drag",
+      "name": "Elote Drag Brunch",
+      "type": "event",
+      "aliases": [
+        "elote"
+      ],
+      "note": "2nd Saturday drag brunch."
+    },
+    {
+      "id": "all_souls",
+      "name": "All Souls Unitarian Church",
+      "type": "church",
+      "aliases": [
+        "all souls"
+      ],
+      "note": "Affirming; Sunday services + events."
+    },
+    {
+      "id": "fellowship_congregational",
+      "name": "Fellowship Congregational Church",
+      "type": "church",
+      "aliases": [
+        "fellowship congregational",
+        "fellowship congregation"
+      ],
+      "note": "Affirming; CRAFT CLUBS. Also Lambda Unity AA."
+    },
+    {
+      "id": "mcc_tulsa",
+      "name": "Metropolitan Community Church Tulsa",
+      "type": "church",
+      "aliases": [
+        "metropolitan community church",
+        "mcc tulsa"
+      ],
+      "note": "LGBTQ-founded denomination."
+    },
+    {
+      "id": "community_hope_ucc",
+      "name": "Community Hope UCC",
+      "type": "church",
+      "aliases": [
+        "community hope"
+      ],
+      "note": "Closed in 2013.",
+      "defunct": "2013",
+      "source": "churcheslist.com/tulsa-community-of-hope (closed 2013; 2545 S Yale)"
+    },
+    {
+      "id": "boston_ave_umc",
+      "name": "Boston Avenue UMC",
+      "type": "church",
+      "aliases": [
+        "boston ave",
+        "boston avenue"
+      ],
+      "note": "Affirming-leaning."
+    },
+    {
+      "id": "shambhala",
+      "name": "Shambhala Meditation Center of Tulsa",
+      "type": "wellness",
+      "aliases": [
+        "shambhala"
+      ],
+      "note": "Sound baths, meditation."
+    },
+    {
+      "id": "queer_crafters_club",
+      "name": "Queer Crafters Club",
+      "type": "affinity_hobby",
+      "aliases": [
+        "queer crafters"
+      ],
+      "note": "Queer craft night on Thursday evenings in the Equality Center gallery. Bring knitting, crochet, scrapbooking or sketching.",
+      "source": "okeq.org/event-calendar; downtowntulsa.com/do/queer-crafters-club",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "queer_night_ywca",
+      "name": "Queer Night (YWCA Tulsa)",
+      "type": "sober_social",
+      "aliases": [
+        "queer night"
+      ],
+      "note": "Monthly sober social for queer Tulsans at YWCA Tulsa.",
+      "source": "Public Radio Tulsa 2025-03-09",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "tulsa_leather_community",
+      "name": "Tulsa Leather Community (TLC)",
+      "type": "nightlife",
+      "aliases": [
+        "tulsa leather community",
+        "tlc oklahoma"
+      ],
+      "note": "Monthly takeover of a different hotel bar, with proceeds going to local queer charities.",
+      "source": "downtowntulsa / allevents listings",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "hope_unitarian",
+      "name": "Hope Unitarian Church",
+      "type": "church",
+      "aliases": [
+        "hope unitarian",
+        "hopeuu"
+      ],
+      "note": "LGBTQ+ Welcoming Congregation in south Tulsa with book clubs, game nights and a choir.",
+      "source": "hopeuu.org/about-us/lgbtq-welcoming-congregation",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "college_hill_presbyterian",
+      "name": "College Hill Presbyterian Church",
+      "type": "church",
+      "aliases": [
+        "college hill presbyterian",
+        "collegehilltulsa"
+      ],
+      "note": "More Light (LGBTQ-affirming) Presbyterian congregation near TU, home of the weekly Rainbow Reconstruction queer study and support group.",
+      "source": "mlp.org/more-light-churches; scraped events 2026-10-29..2026-12-17",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "homo_hotel_happy_hour",
+      "name": "Homo Hotel Happy Hour",
+      "type": "nightlife",
+      "aliases": [
+        "homo hotel",
+        "hhhh"
+      ],
+      "note": "Monthly LGBTQ+ cocktail mixer at a downtown Tulsa hotel bar.",
+      "source": "allevents.in/tulsa/lgbt-pride",
+      "added": "2026-12-20"
+    },
+    {
+      "id": "edq_educators",
+      "name": "EdQ (Educators for Equality)",
+      "type": "professional",
+      "aliases": [
+        "edq",
+        "queer educator"
+      ],
+      "note": "Meetups for queer educators at the Dennis R. Neill Equality Center.",
+      "source": "downtowntulsa.com/do/edq-educators-for-equality",
+      "added": "2026-12-20"
+    }
   ]
 }

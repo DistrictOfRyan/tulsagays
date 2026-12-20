@@ -145,7 +145,8 @@ TOPICS = [
 
 # ── data loaders ─────────────────────────────────────────────────────────────
 def _load_census():
-    return json.load(open(CENSUS_FILE, encoding="utf-8")).get("orgs", [])
+    # Defunct orgs (closed, see census "defunct") never appear on public guides.
+    return [o for o in json.load(open(CENSUS_FILE, encoding="utf-8")).get("orgs", []) if not o.get("defunct")]
 
 
 def _load_events():

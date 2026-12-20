@@ -30,7 +30,11 @@ REPORT_FILE = os.path.join(config.DATA_DIR, "coverage_report.json")
 
 def _load_census():
     data = json.load(open(CENSUS_FILE, encoding="utf-8"))
-    return data.get("orgs", [])
+    # An org marked "defunct" (closed, with evidence in its note) is not a gap
+    # to hunt: it stays in the file so discovery never re-adds it, but it is
+    # excluded from the denominator. (2026-12-20: Community Hope UCC closed in
+    # 2013 and sat as the sole gap for weeks.)
+    return [o for o in data.get("orgs", []) if not o.get("defunct")]
 
 
 def _live_source_blob():
