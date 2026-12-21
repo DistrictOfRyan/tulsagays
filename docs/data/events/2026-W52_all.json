@@ -1,0 +1,2204 @@
+{
+  "week": "2026-W52",
+  "generated_at": "2026-12-21T04:20:23.859872",
+  "total_events": 124,
+  "events": [
+    {
+      "name": "Lambda Bowling League",
+      "date": "2026-12-21",
+      "time": "7:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 21, 2026 | 7:00 pm - 9:00 pm AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK 74145, United States 3121 S Sheridan Rd Tulsa, OK 74145 Phone: (918) 694-1082 Email: lambdaleague@cox.net affiliate member of IGBO, international gay bowling organization, providing social opportunities to promote the sport of bowling and to enrich lives of LGBT individuals and allies through leagues and tourn",
+      "url": "https://www.facebook.com/groups/4177858394",
+      "source_urls": [
+        "https://www.facebook.com/groups/4177858394"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "venue_conflict": [
+        "AMF Sheridan Lanes, 3121 S Sheridan Rd"
+      ],
+      "sanity_flags": [
+        "LLM: Lambda Bowling League is LGBTQ+, keep; time missing, flagged only for field gap"
+      ]
+    },
+    {
+      "name": "OSU Tulsa Queer Support Group",
+      "date": "2026-12-22",
+      "time": "6:00 PM",
+      "venue": "OSU Tulsa Campus, 700 N Greenwood Ave",
+      "description": "",
+      "url": "https://events.tulsa.okstate.edu",
+      "source_urls": [
+        "https://events.tulsa.okstate.edu"
+      ],
+      "priority": 1,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "OKEQ Health Clinic",
+      "date": "2026-12-22",
+      "time": "9:00 AM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 22, 2026 | 9:00 am - 4:00 pm Open 9:00 a.m. - 4:00 p.m. by appointment only. Please call 918-938-6537 to set up an appointment.",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "OKEQ Senior's",
+      "date": "2026-12-22",
+      "time": "10:00 AM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 22, 2026 | 10:00 am - 12:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA OKEQ Seniors is a daytime program for LGBTQ+ elders. The program supports LGBT elders and meets every Tuesday morning at 10:00 am at the Dennis R. Neill Equality Center. Together with its members and allies, OKEQ Seniors works towards ensuring a high quality of life for older LGBT adults, ad",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "Gender Support Group",
+      "date": "2026-12-23",
+      "time": "7:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 23, 2026 | 7:00 pm - 8:30 pm Event Center The Gender Support provides support, education, and social opportunities for transgender and intersex individuals. You'll need to have a first-time interview before attending your first meeting. ⚧️ Gender Support meets every Wednesday and every Second Wednesday is the breakout group for Non-binary, Trans Men, Trans Women, and Partners of Trans* in",
+      "url": "https://okeq.org/transgender-support/",
+      "source_urls": [
+        "https://okeq.org/transgender-support/",
+        "https://okeq.org"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "OKEQ Health Clinic",
+      "date": "2026-12-23",
+      "time": "9:00 AM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 23, 2026 | 9:00 am - 4:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTMEN",
+      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
+      "source_urls": [
+        "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "Smart Recovery Meetings",
+      "date": "2026-12-23",
+      "time": "6:30 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 23, 2026 | 6:30 pm - 8:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA Smart Recovery is the leading, evidence-informed approach to overcoming addictive behaviors and leading a balanced life. SMART is stigma-free and emphasizes self-empowerment. Weekly on Wednesday at Oklahomans for Equality starting at 6:30PM For more information, email joseph.nowicki@va.gov www",
+      "url": "http://www.smartrecovery.org",
+      "source_urls": [
+        "http://www.smartrecovery.org"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "OKEQ Close 4pm",
+      "date": "2026-12-24",
+      "time": "",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 24, 2026 - December 25, 2026 |",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Time field empty on a closing notice, not a real event; time missing"
+      ]
+    },
+    {
+      "name": "OKEQ Health Clinic",
+      "date": "2026-12-24",
+      "time": "9:00 AM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 24, 2026 | 9:00 am - 12:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTME",
+      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
+      "source_urls": [
+        "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "(Cancelled) Queer Crafters Club",
+      "date": "2026-12-24",
+      "time": "6:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 24, 2026 | 6:00 pm - 8:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA Bring your own craft night! Come craft with the queer community. Our focus is to build on togetherness while we craft in our own mediums! You can find us in the Gallery on Thursdays at the Equality Center.",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM wanted to drop (protected source): Cancelled event"
+      ]
+    },
+    {
+      "name": "Girl Scout Troop 7484",
+      "date": "2026-12-24",
+      "time": "6:30 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 24, 2026 | 6:30 pm - 8:00 pm Wellness Room Come be part of something special with ! We welcome all girls, trans, and nonbinary youth to join our vibrant community. Every Thursday at 6:30 PM, we meet to build friendships, develop new skills, and have fun together. Whether you're looking for adventure, learning, or a supportive community, we’ve got a place for you! Want to learn more or get",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "(CLOSED) OKEQ Health Clinic",
+      "date": "2026-12-25",
+      "time": "1:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 1:00 pm - 4:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ ﻿ SCHEDULE APPOINTM",
+      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
+      "source_urls": [
+        "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM wanted to drop (protected source): Marked CLOSED on Christmas Day"
+      ]
+    },
+    {
+      "name": "Free Drop-In Therapy Sessions",
+      "date": "2026-12-25",
+      "time": "9:00 AM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 9:00 am - 5:00 pm Low barrier, NO COST drop in therapy sessions available only for those aged 18+ at The Dennis R. Neill Equality Center. Call or text 918-205-4018 to schedule or just drop in during open hours. About Tifany Oslin, LMSW Tifany Oslin (she/her) is a Licensed Master Social Worker providing affirming mental-health support for individuals navigating identity, trauma,",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "OKEQ Health Clinic",
+      "date": "2026-12-25",
+      "time": "1:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 1:00 pm - 4:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ ﻿ SCHEDULE APPOINTM",
+      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
+      "source_urls": [
+        "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
+      ],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "AFFIRMING",
+      "date": "2026-12-25",
+      "time": "6:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 6:00 pm - 7:00 pm Wellness Room We are thrilled to share the news that AFFIRM, a Cognitive Behavioral Therapy-based program, is now available through Oklahomans for Equality. This program is specifically designed to support LGBTQ+ youth in managing stress and promoting overall well-being The AFFIRM practice models were developed in collaboration with LGBTQ+ youth and adult comm",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM: Title 'AFFIRMING' looks truncated or garbled"
+      ]
+    },
+    {
+      "name": "Positively Grateful",
+      "date": "2026-12-25",
+      "time": "6:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 6:00 pm - 8:00 pm Event Center Are you HIV+?, Looking for support, friends, or someone to talk to? Join Positively Grateful an HIV+ Support Group that meets every Friday. Join Positively Grateful for potluck meals, receive wellness tips, find support, raise awareness, and more! All are welcome! Independently developed and led by Positively Grateful and hosted at the Dennis R. N",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "(Canceled) AFFIRMING",
+      "date": "2026-12-25",
+      "time": "6:00 PM",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "description": "December 25, 2026 | 6:00 pm - 7:00 pm Wellness Room We are thrilled to share the news that AFFIRM, a Cognitive Behavioral Therapy-based program, is now available through Oklahomans for Equality. This program is specifically designed to support LGBTQ+ youth in managing stress and promoting overall well-being The AFFIRM practice models were developed in collaboration with LGBTQ+ youth and adult comm",
+      "url": "",
+      "source_urls": [],
+      "priority": 1,
+      "source": "okeq",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM wanted to drop (protected source): Canceled event"
+      ]
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-21",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37524",
+      "source_urls": [
+        "https://philbrook.org/events/festival-night-presented-by-williams-37524",
+        "https://www.philbrook.org/events/festival-night-presented-by-williams-37524"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-21",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Time field empty; exhibition listing at Gathering Place, possible duplicate of recurring entries"
+      ]
+    },
+    {
+      "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
+      "date": "2026-12-21",
+      "time": "",
+      "venue": "Tulsa Artist Fellowship109 N ML King Blvd, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/adam-davis-brothers-in-life-the-arena-an-outdoor-installation-at-tulsa-artist-fellowship/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/adam-davis-brothers-in-life-the-arena-an-outdoor-installation-at-tulsa-artist-fellowship/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Artwork by Maria A. Trester (MATgraphix) at Chimera",
+      "date": "2026-12-21",
+      "time": "7:00 AM",
+      "venue": "Chimera Café212 N Main, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/artwork-by-maria-a-trester-matgraphix-at-chimera-2026-12-05/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/artwork-by-maria-a-trester-matgraphix-at-chimera-2026-12-05/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Lunch Specials at Elgin Park",
+      "date": "2026-12-21",
+      "time": "11:00 AM",
+      "venue": "Elgin Park Brewery325 E Reconciliation Way, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/lunch-specials-at-elgin-park-2-2025-12-30-2026-07-03/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/lunch-specials-at-elgin-park-2-2025-12-30-2026-07-03/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Happy Hour with Free Pool at Caz’s Pub",
+      "date": "2026-12-21",
+      "time": "2:00 PM",
+      "venue": "Caz's Pub21 E Reconciliation Way, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/happy-hour-with-free-pool-at-cazs-pub-2025-06-30-2025-11-12/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/happy-hour-with-free-pool-at-cazs-pub-2025-06-30-2025-11-12/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Happy Hour at Saturn Room",
+      "date": "2026-12-21",
+      "time": "4:00 PM",
+      "venue": "Saturn Room209 N Boulder, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/happy-hour-at-saturn-room/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/happy-hour-at-saturn-room/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Sunday & Monday Bar Special at PRHYME",
+      "date": "2026-12-21",
+      "time": "4:00 PM",
+      "venue": "PRHYME: Downtown Steakhouse111 N Main Suite A, Tulsa, OK, United States",
+      "description": "Half off bar entrees, & bar snacks when dining in the bar area",
+      "url": "https://thetulsaartsdistrict.org/event/monday-bar-special-at-prhyme-2025-03-17-2025-04-20-2025-06-30-2025-09-28/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/monday-bar-special-at-prhyme-2025-03-17-2025-04-20-2025-06-30-2025-09-28/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Jordan’s Jubilant Jam at The Hunt Club",
+      "date": "2026-12-21",
+      "time": "5:00 PM",
+      "venue": "The Hunt Club224 N Main, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/jordans-jubilant-jam-at-the-hunt-club-2/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/jordans-jubilant-jam-at-the-hunt-club-2/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "See the Holiday Lights at Guthrie Green",
+      "date": "2026-12-21",
+      "time": "5:00 PM",
+      "venue": "Guthrie Green111 E Reconciliation Way, Tulsa, OK, United States",
+      "description": "An event every day that begins at 5:00 pm, repeating until January 3, 2027",
+      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Record Night at Saturn Room",
+      "date": "2026-12-21",
+      "time": "8:00 PM",
+      "venue": "Saturn Room209 N Boulder, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/record-night-at-saturn-room/2026-12-21/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/record-night-at-saturn-room/2026-12-21/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "⁠Mindful Wellness Walk in Tulsa",
+      "date": "2026-12-21",
+      "time": "11:00 AM",
+      "venue": "Coracle Coffee",
+      "description": "Discover hidden gems and recharge your mind with a guided walking meditation experience.",
+      "url": "https://www.eventbrite.com/e/1996874467286",
+      "source_urls": [
+        "https://www.eventbrite.com/e/1996874467286"
+      ],
+      "priority": 2,
+      "source": "eventbrite",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Venue is a coffee shop, not a full address; time field present, keep"
+      ]
+    },
+    {
+      "name": "Monday Movie Night",
+      "date": "2026-12-21",
+      "time": "7:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "description": "",
+      "url": "https://www.instagram.com/tulsaeagle/",
+      "source_urls": [
+        "https://www.instagram.com/tulsaeagle/"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "recurring_confirmed_live": true,
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Gaymer Night",
+      "date": "2026-12-21",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "description": "",
+      "url": "https://www.instagram.com/tulsaeagle/",
+      "source_urls": [
+        "https://www.instagram.com/tulsaeagle/"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "recurring_confirmed_live": true,
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "AZ Zen Zoom - Tuesday - A safe place to discuss your spiritual path",
+      "date": "2026-12-22",
+      "time": "8:30 AM",
+      "venue": "",
+      "description": "Join us for one of our Awkwardly Zen Zooms where we will have an open forum where it's safe to speak openly about your spiritual journey. No questions are weird. No story will be judged. You can speak freely and support others as they wander down the path. All discussions in our Zen Zooms will stay",
+      "url": "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317672603/",
+      "source_urls": [
+        "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317672603/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "OK - Awkwardly Zen - A safe place for your spiritual path",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Spiritual online zoom, no venue, time present; keep but flag for ambiguity",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Santa at the Holiday Market",
+      "date": "2026-12-22",
+      "time": "7:30 PM",
+      "venue": "TulsaGo",
+      "description": "",
+      "url": "https://www.facebook.com/RoseDistrict/events",
+      "source_urls": [
+        "https://www.facebook.com/RoseDistrict/events"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.tulsago.com/experience",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Venue field reads 'TulsaGo' (truncated), time 7:30 PM plausible"
+      ]
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-22",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37525",
+      "source_urls": [
+        "https://philbrook.org/events/festival-night-presented-by-williams-37525",
+        "https://www.philbrook.org/events/festival-night-presented-by-williams-37525"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-22",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-22",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
+      "date": "2026-12-22",
+      "time": "",
+      "venue": "Tulsa Artist Fellowship109 N ML King Blvd, Tulsa, OK, United States",
+      "description": "",
+      "url": "https://thetulsaartsdistrict.org/event/adam-davis-brothers-in-life-the-arena-an-outdoor-installation-at-tulsa-artist-fellowship/2026-12-22/",
+      "source_urls": [
+        "https://thetulsaartsdistrict.org/event/adam-davis-brothers-in-life-the-arena-an-outdoor-installation-at-tulsa-artist-fellowship/2026-12-22/"
+      ],
+      "priority": 2,
+      "source": "tulsa_arts_district",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Christmas Karaoke with Carlos",
+      "date": "2026-12-22",
+      "time": "7:00 PM",
+      "venue": "Awaysis",
+      "description": "",
+      "url": "https://www.facebook.com/events/2242492709955787/",
+      "source_urls": [
+        "https://www.facebook.com/events/2242492709955787/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "hide_from_site": true,
+      "_truth_verdict": "foreign_city: Facebook places this in Puerto Vallarta"
+    },
+    {
+      "name": "Gather for Good: Tulsa | Dinner Benefit for Dream Catchers",
+      "date": "2026-12-22",
+      "time": "7:00 PM",
+      "venue": "The Avery Kitchen & Bar",
+      "description": "Enjoy dinner with strangers while supporting a local restaurant and giving back to non-profit, DreamCatchers Foundation.",
+      "url": "https://www.eventbrite.com/e/2000780728017",
+      "source_urls": [
+        "https://www.eventbrite.com/e/2000780728017"
+      ],
+      "priority": 2,
+      "source": "eventbrite",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Benefit dinner, title contains pipe formatting, not an error to drop"
+      ]
+    },
+    {
+      "name": "Songwriting Workshop with Shylah Ray Sunshine",
+      "date": "2026-12-22",
+      "time": "4:00 PM",
+      "venue": "",
+      "description": "",
+      "url": "https://www.eventbrite.com/e/songwriting-workshop-with-shylah-ray-sunshine-tickets-2004598967474",
+      "source_urls": [
+        "https://www.eventbrite.com/e/songwriting-workshop-with-shylah-ray-sunshine-tickets-2004598967474"
+      ],
+      "priority": 2,
+      "source": "eventbrite",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Open Meditation – Tues.",
+      "date": "2026-12-22",
+      "time": "6:30 PM",
+      "venue": "Shambhala Meditation Center of Tulsa",
+      "description": "",
+      "url": "https://tulsa.shambhala.org/event/867605-open-meditation-tues/",
+      "source_urls": [
+        "https://tulsa.shambhala.org/event/867605-open-meditation-tues/"
+      ],
+      "priority": 2,
+      "source": "shambhala_tulsa",
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "Tulsa Eagle Tuesday Karaoke",
+      "date": "2026-12-22",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "description": "",
+      "url": "https://www.instagram.com/tulsaeagle/",
+      "source_urls": [
+        "https://www.instagram.com/tulsaeagle/"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "AZ Zen Zoom - Wednesday - A safe place to discuss your spiritual path",
+      "date": "2026-12-23",
+      "time": "7:00 PM",
+      "venue": "",
+      "description": "Join us for one of our Awkwardly Zen Zooms where we will have an open forum where it's safe to speak openly about your spiritual journey. No questions are weird. No story will be judged. You can speak freely and support others as they wander down the path. All discussions in our Zen Zooms will stay",
+      "url": "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317696099/",
+      "source_urls": [
+        "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317696099/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "OK - Awkwardly Zen - A safe place for your spiritual path",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-23",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37526",
+      "source_urls": [
+        "https://philbrook.org/events/festival-night-presented-by-williams-37526",
+        "https://www.philbrook.org/events/festival-night-presented-by-williams-37526"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Festival Night listings on other dates"
+      ]
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-23",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-23",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Open Mic Night",
+      "date": "2026-12-23",
+      "time": "7:00 PM",
+      "venue": "Bricktown Comedy Club Tulsa",
+      "description": "Featuring: The best and worst Tulsa has to offer. \n Tickets: Free! \n All shows are 18+ with valid ID unless stated otherwise. \n Show/Doors Times \n 7:00 PM Show/6:00 PM Doors",
+      "url": "https://bricktowntulsa-com.seatengine.com/shows/384900",
+      "source_urls": [
+        "https://bricktowntulsa-com.seatengine.com/shows/384900"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://bricktowntulsa.com/events",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Open mic at a comedy club, borderline fit; time present, keep"
+      ]
+    },
+    {
+      "name": "Awaysis Christmas Posada",
+      "date": "2026-12-23",
+      "time": "3:00 PM",
+      "venue": "Awaysis",
+      "description": "",
+      "url": "https://www.facebook.com/events/1680938783492946/",
+      "source_urls": [
+        "https://www.facebook.com/events/1680938783492946/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM wanted to drop (protected source): Event held in Puerto Vallarta-linked venue not in Tulsa, and religious posada"
+      ],
+      "never_feature": true,
+      "hide_from_site": true,
+      "_truth_verdict": "foreign_city: Facebook places this in Puerto Vallarta"
+    },
+    {
+      "name": "Stained Glass Event + Smash",
+      "date": "2026-12-23",
+      "time": "1:00 PM",
+      "venue": "",
+      "description": "",
+      "url": "https://www.eventbrite.com/e/stained-glass-event-smash-tickets-2002460244496",
+      "source_urls": [
+        "https://www.eventbrite.com/e/stained-glass-event-smash-tickets-2002460244496"
+      ],
+      "priority": 2,
+      "source": "eventbrite",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Stained glass class with no venue, possibly a paid class",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Midweek Meditation (Zoom only)",
+      "date": "2026-12-23",
+      "time": "12:00 PM",
+      "venue": "Shambhala Meditation Center of Tulsa",
+      "description": "",
+      "url": "https://tulsa.shambhala.org/event/867677-midweek-meditation-zoom-only/",
+      "source_urls": [
+        "https://tulsa.shambhala.org/event/867677-midweek-meditation-zoom-only/"
+      ],
+      "priority": 2,
+      "source": "shambhala_tulsa",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Zoom-only meditation, time at noon, keep; no venue"
+      ]
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-24",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-24",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Christmas Eve | OPEN UNTIL 2 PM",
+      "date": "2026-12-24",
+      "time": "",
+      "venue": "Discovery Lab",
+      "description": "",
+      "url": "https://discoverylab.org/events/event/6413710",
+      "source_urls": [
+        "https://discoverylab.org/events/event/6413710"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://discoverylab.org/events/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "DJ | Oreo",
+      "date": "2026-12-24",
+      "time": "6:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "DJ Oreo"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: DJ name is 'Oreo' and 'Ryno' duplicates across dates, possible duplicate of recurring DJ entries"
+      ]
+    },
+    {
+      "name": "Full Flava Kings",
+      "date": "2026-12-24",
+      "time": "8:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Full Flava Kings"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Poppa Foster's Ballin' the Jack Christmas Special",
+      "date": "2026-12-24",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge",
+      "description": "Poppa Foster's Ballin' the Jack Christmas Special",
+      "url": "http://www.prekindle.com/event/52249-poppa-fosters-ballin-the-jack-christmas-special-tulsa",
+      "source_urls": [
+        "http://www.prekindle.com/event/52249-poppa-fosters-ballin-the-jack-christmas-special-tulsa"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.prekindle.com/events/mercurylounge",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Christmas Eve at All Souls",
+      "date": "2026-12-24",
+      "time": "4:30 PM",
+      "venue": "All Souls Unitarian Church (2952 S. Peoria Ave.)",
+      "description": "Watch online: allsouls.me/zoomservices Christmas Eve is one of the nights our doors open widest. Longtime members, families home for the holidays and neighbors walking in for the first time all find their way to the Sanctuary, candles in hand. This year, we're offering three candlelight services, each with its own feel, and every one is family-friendly. Child-Centered & Interactive Candlelight Service 4:30 PM (Central) Expect stories, songs and plenty of ways for little ones to be part of the se",
+      "url": "https://allsoulschurch.org/christmaseve26",
+      "source_urls": [
+        "https://allsoulschurch.org/christmaseve26"
+      ],
+      "priority": 2,
+      "source": "all_souls",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: All Souls affirming congregation, time 4:30 PM plausible; keep"
+      ]
+    },
+    {
+      "name": "Rainbow Reconstruction: Queer Study & Support Group",
+      "date": "2026-12-24",
+      "time": "7:00 PM - 8:30 PM",
+      "venue": "College Hill Presbyterian, 712 S Columbia Ave",
+      "description": "A queer study and support group that meets Thursdays at College Hill Presbyterian. The organizer's flyer asks first-timers to text 918-405-7399 before a first visit.",
+      "url": "https://www.instagram.com/t.o.poetic/",
+      "source_urls": [
+        "https://www.instagram.com/t.o.poetic/"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "website_description": "Rainbow Reconstruction is a queer study and support group at College Hill Presbyterian, Thursdays 7 to 8:30 PM at 712 S Columbia Ave. The organizer's flyer asks first-timers to text 918-405-7399 before a first visit.",
+      "copy_locked": true,
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM: Queer study group at College Hill Presbyterian; keep as LGBTQ+, flag for affirming status unverified"
+      ]
+    },
+    {
+      "name": "Christmas Breakfast Puffy Taco Delivery",
+      "date": "2026-12-25",
+      "time": "Christmas morning (no time stated)",
+      "venue": "Elote Cafe, 514 S Boston Ave",
+      "description": "",
+      "website_description": "",
+      "url": "https://www.instagram.com/p/Dgsacjqpe5_/",
+      "priority": 2,
+      "source": "manual",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Time is not a clock time, 'Christmas morning' is vague; restaurant breakfast",
+        "non-time time field: 'Christmas morning (no time stated)'"
+      ]
+    },
+    {
+      "name": "AZ Zen Zoom - Friday - A safe place to discuss your spiritual path",
+      "date": "2026-12-25",
+      "time": "12:00 PM",
+      "venue": "",
+      "description": "Join us for one of our Awkwardly Zen Zooms where we will have an open forum where it's safe to speak openly about your spiritual journey.\n\nNo questions are weird. No story will be judged. You can speak freely and support others as they wander down the path. All discussions in our Zen Zooms will stay",
+      "url": "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317715547/",
+      "source_urls": [
+        "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317715547/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "OK - Awkwardly Zen - A safe place for your spiritual path",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Spiritual online zoom, no venue, time present",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-25",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "DJ | Ryno",
+      "date": "2026-12-25",
+      "time": "6:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "DJ Ryno"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Hypnotik",
+      "date": "2026-12-25",
+      "time": "8:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Hypnotik"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Cassie Latshaw's Holiday Show!",
+      "date": "2026-12-25",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge",
+      "description": "Cassie Latshaw's Holiday Show!",
+      "url": "http://www.prekindle.com/event/86753-cassie-latshaws-holiday-show-tulsa",
+      "source_urls": [
+        "http://www.prekindle.com/event/86753-cassie-latshaws-holiday-show-tulsa"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Cassie Latshaw"
+        }
+      ],
+      "listing_page": "https://www.prekindle.com/events/mercurylounge",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "CHRISTMAS DAY POTLUCK",
+      "date": "2026-12-25",
+      "time": "3:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "description": "",
+      "url": "https://www.facebook.com/events/2922126084854889/",
+      "source_urls": [
+        "https://www.facebook.com/events/2922126084854889/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Christmas Day potluck at 1338 E 3rd St (Tulsa Eagle, LGBTQ bar), keep; time present"
+      ]
+    },
+    {
+      "name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ",
+      "date": "2026-12-25",
+      "time": "10:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "description": "",
+      "url": "https://www.facebook.com/events/2115174629128624/",
+      "source_urls": [
+        "https://www.facebook.com/events/2115174629128624/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Dinner & Drag: Dec. 26th - There’s some Ho Ho Ho’s in this house!",
+      "date": "2026-12-26",
+      "time": "6:30 PM",
+      "venue": "Elote Cafe, 514 S Boston Ave",
+      "description": "🎄🎁 Naughty list? Never heard of her. Wrap yourself in tinsel, throw on that tacky sweater, and head over to Elote for a holiday edition Dinner & Drag! Hosted by the iconic Karma Eclectic, we’re serving up seasonal cocktails, high drama, and pure festive joy.🎅✨ Meet us at Elote Café and Catering, December 26th, and bring your Ho Ho Ho’s! 🤶❄️ Get Your Tickets!",
+      "url": "https://www.elotetulsa.com/events/drag-sing-a-long-gaga-vs-madonna-8hy4r-g52j2-x4mhs-weygn-3n7jb",
+      "source_urls": [
+        "https://www.elotetulsa.com/events/drag-sing-a-long-gaga-vs-madonna-8hy4r-g52j2-x4mhs-weygn-3n7jb",
+        "https://www.eventbrite.com/e/1997853031197"
+      ],
+      "priority": 2,
+      "source": "community_groups",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Dinner & Drag title looks garbled or truncated ('Ho Ho Ho's'), keep as LGBTQ+"
+      ]
+    },
+    {
+      "name": "Coffee & Good Conversation at Foolish Things Coffee Co",
+      "date": "2026-12-26",
+      "time": "9:30 AM",
+      "venue": "Foolish Things Coffee Company",
+      "description": "Hey everyone,\n\nLet's get together for some coffee and good conversation at Foolish Things Coffee Company!\n\nWe'll meet at 9:30 AM for a relaxed Saturday morning together.\nOrder whatever you'd like—coffee, tea, something to eat, or nothing at all. The conversation is the reason we're getting together.",
+      "url": "https://www.meetup.com/connective_gatherings_tulsa/events/317705323/",
+      "source_urls": [
+        "https://www.meetup.com/connective_gatherings_tulsa/events/317705323/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "Connective Gatherings - Tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Coffee meetup with no clear affiliation, keep; time present"
+      ]
+    },
+    {
+      "name": "Shut Up & Write!® at Foolish Things",
+      "date": "2026-12-26",
+      "time": "10:30 AM",
+      "venue": "Foolish Things Coffee",
+      "description": "**[Click here to learn more about Shut Up & Write!®](https://www.shutupwrite.com)**\n\nSUAW hosts free in-person and online writing events for writers all over the world. Our goal is to ensure that every writer, regardless of genre or skill level, has access to the community, accountability, and resou",
+      "url": "https://www.meetup.com/shutupandwritetulsa/events/317725492/",
+      "source_urls": [
+        "https://www.meetup.com/shutupandwritetulsa/events/317725492/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "Shut Up & Write!® Tulsa",
+      "lgbtq_relevant": false,
+      "never_feature": true,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Writing meetup, keep; time present"
+      ]
+    },
+    {
+      "name": "Beginners Metal Workshop",
+      "date": "2026-12-26",
+      "time": "12:00 PM",
+      "venue": "Garden Deva Sculpture",
+      "description": "",
+      "url": "https://www.facebook.com/gardendevasculpture/events",
+      "source_urls": [
+        "https://www.facebook.com/gardendevasculpture/events"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.tulsago.com/experience",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Metal workshop at Garden Deva Sculpture, paid class possible"
+      ]
+    },
+    {
+      "name": "Tulsa Farmers' Market",
+      "date": "2026-12-26",
+      "time": "12:00 PM",
+      "venue": "TulsaGo",
+      "description": "",
+      "url": "https://www.facebook.com/cherrystreetfarmersmarketassociation/events",
+      "source_urls": [
+        "https://www.facebook.com/cherrystreetfarmersmarketassociation/events"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.tulsago.com/experience",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Meditation at the Museum",
+      "date": "2026-12-26",
+      "time": "10:00 AM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/meditation-at-the-museum-37273",
+      "source_urls": [
+        "https://philbrook.org/events/meditation-at-the-museum-37273",
+        "https://www.philbrook.org/events/meditation-at-the-museum-37273"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Meditation at museum, keep; time present"
+      ]
+    },
+    {
+      "name": "Festival Film: Edward Scissorhands (1990)",
+      "date": "2026-12-26",
+      "time": "4:30 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-film-edward-scissorhands-1990-37535",
+      "source_urls": [
+        "https://philbrook.org/events/festival-film-edward-scissorhands-1990-37535",
+        "https://www.philbrook.org/events/festival-film-edward-scissorhands-1990-37535"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Festival Film listings across dates"
+      ]
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-26",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37527",
+      "source_urls": [
+        "https://philbrook.org/events/festival-night-presented-by-williams-37527",
+        "https://www.philbrook.org/events/festival-night-presented-by-williams-37527"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-26",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "DJ | Oreo",
+      "date": "2026-12-26",
+      "time": "6:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "DJ Oreo"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of DJ Oreo entry 63"
+      ]
+    },
+    {
+      "name": "DJ | Kelevra",
+      "date": "2026-12-26",
+      "time": "7:00 PM",
+      "venue": "Amp Bar at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "DJ Kelevra"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Casey Chesnutt",
+      "date": "2026-12-26",
+      "time": "8:00 PM",
+      "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "Casey Chesnutt"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate or event at Track 5 venue, time present"
+      ]
+    },
+    {
+      "name": "The Tempo",
+      "date": "2026-12-26",
+      "time": "8:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "The Tempo"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Night 5: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
+      "date": "2026-12-26",
+      "time": "6:30 PM",
+      "venue": "LowDown Tulsa",
+      "description": "",
+      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-26",
+      "source_urls": [
+        "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-26",
+        "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-12-26-ages21"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://lowdowntulsa.com/shows",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "shows": [
+        "6:30 PM",
+        "9:00 PM"
+      ],
+      "sold_out": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Festival Film listings, time present"
+      ]
+    },
+    {
+      "name": "Jonas Adrian Group",
+      "date": "2026-12-26",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge",
+      "description": "Jonas Adrian Group",
+      "url": "http://www.prekindle.com/event/92551-jonas-adrian-group-tulsa",
+      "source_urls": [
+        "http://www.prekindle.com/event/92551-jonas-adrian-group-tulsa"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.prekindle.com/events/mercurylounge",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Rod Man",
+      "date": "2026-12-26",
+      "time": "7:00 PM",
+      "venue": "Bricktown Comedy Club Tulsa",
+      "description": "All shows are 18+ with valid ID unless stated otherwise. Seats only guaranteed until showtime. Ticket price is more expensive at the door (if any remain). Premium seating is in the front couple of rows. GA is first come, first serve. No refunds on any ticket purchase. 2-item minimum in showroom . This can be food, alcohol, or non-alcoholic beverages. \n Show/Doors Times",
+      "url": "https://bricktowntulsa-com.seatengine.com/shows/390700",
+      "source_urls": [
+        "https://bricktowntulsa-com.seatengine.com/shows/390700",
+        "https://bricktowntulsa-com.seatengine.com/shows/390701"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://bricktowntulsa.com/events",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "shows": [
+        "7:00 PM",
+        "9:45 PM"
+      ]
+    },
+    {
+      "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
+      "date": "2026-12-26",
+      "time": "9:00 PM",
+      "venue": "Elote Cafe & Catering",
+      "description": "🎤✨Head over to the Elote Luchador bar, Friday after Sing-Along, and Saturday. Come sing some karaoke with us! ✨🎤 Keep it PG-13 until 10 PM! Entry is free, just pay for your drinks! The kitchen closes at 10 PM, so come early if you're looking to grab food. Head over to elotekaraoke.com to pre-load your favorite karaoke songs! 21+ only. We keep the party going until 2 AM as long as the crowd is still around!",
+      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859",
+      "source_urls": [
+        "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859"
+      ],
+      "priority": 2,
+      "source": "community_groups",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "HOLIDAY HANGOVER PARTY W/DJ SCANDAL",
+      "date": "2026-12-26",
+      "time": "10:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "description": "",
+      "url": "https://www.facebook.com/events/2344924026330553/",
+      "source_urls": [
+        "https://www.facebook.com/events/2344924026330553/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Holiday party at 1338 E 3rd St, LGBTQ bar, keep; time present"
+      ]
+    },
+    {
+      "name": "Heralds",
+      "date": "2026-12-26",
+      "time": "7:30 PM",
+      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
+      "description": "",
+      "url": "https://www.thevanguardtulsa.com/shows/heralds-26-dec",
+      "source_urls": [
+        "https://www.thevanguardtulsa.com/shows/heralds-26-dec"
+      ],
+      "priority": 2,
+      "source": "the_vanguard_tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Matcha + Meetup: Tulsa (Giving Back Edition)",
+      "date": "2026-12-26",
+      "time": "12:00 PM",
+      "venue": "Cafe of the Day",
+      "description": "Join us for brunch or coffee at different cafe. Build your community while supporting local businesses, and giving back to people in need.",
+      "url": "https://www.eventbrite.com/e/1974546873853",
+      "source_urls": [
+        "https://www.eventbrite.com/e/1974546873853"
+      ],
+      "priority": 2,
+      "source": "eventbrite",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Matcha meetup, keep; time present"
+      ]
+    },
+    {
+      "name": "The Sunday Spotlight",
+      "date": "2026-12-27",
+      "time": "10:30 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "description": "Club Majestic, Tulsa's flagship LGBTQ+ nightclub downtown. Details on Instagram @clubmajestictulsa.",
+      "url": "https://www.instagram.com/p/Dg2YXyoR9FT/",
+      "source_urls": [
+        "https://www.instagram.com/p/Dg2YXyoR9FT/"
+      ],
+      "priority": 2,
+      "source": "club_majestic_ig",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Club Majestic Sunday Spotlight, LGBTQ venue, time 10:30 PM plausible"
+      ]
+    },
+    {
+      "name": "Psychic Slumber Party (sliding scale paid event)",
+      "date": "2026-12-27",
+      "time": "7:00 PM",
+      "venue": "",
+      "description": "This is a Premier Event meaning that there is a fee associated (sliding scale of $11.11-$44.44). This fee helps support Awkwardly Zen and our awesome [Awkwardly Zen Partners](https://awkwardlyzen.com/our-partners/).\n\n**TICKETS MUST BE PURCHASED AT THIS LINK TO ATTEND THIS EVENT:** [etherealwail.com/",
+      "url": "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317607482/",
+      "source_urls": [
+        "https://www.meetup.com/awkwardly-zen-a-safe-place-for-your-spiritual-path-ok/events/317607482/"
+      ],
+      "priority": 2,
+      "source": "meetup",
+      "group_name": "OK - Awkwardly Zen - A safe place for your spiritual path",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Psychic slumber party, sliding scale paid event, borderline fit",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Festival Film: Batman Returns (1992)",
+      "date": "2026-12-27",
+      "time": "4:30 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-film-batman-returns-1992-37536",
+      "source_urls": [
+        "https://philbrook.org/events/festival-film-batman-returns-1992-37536",
+        "https://www.philbrook.org/events/festival-film-batman-returns-1992-37536"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-27",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "description": "",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37528",
+      "source_urls": [
+        "https://philbrook.org/events/festival-night-presented-by-williams-37528",
+        "https://www.philbrook.org/events/festival-night-presented-by-williams-37528"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://philbrook.org/calendar/",
+      "lgbtq_relevant": true,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Festival Night listings"
+      ]
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-27",
+      "time": "",
+      "venue": "Gathering Place",
+      "description": "",
+      "url": "https://www.gatheringplace.org/parkcalendar/",
+      "source_urls": [
+        "https://www.gatheringplace.org/parkcalendar/"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "listing_page": "https://www.gatheringplace.org/parkcalendar/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Wings Around the World listings"
+      ]
+    },
+    {
+      "name": "Desi Banks",
+      "date": "2026-12-27",
+      "time": "8:00 PM",
+      "venue": "Hard Rock Live at Hard Rock Hotel & Casino Tulsa",
+      "description": "",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "source_urls": [],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "Person",
+          "name": "Desi Banks"
+        }
+      ],
+      "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Comedy show at Hard Rock Live, borderline fit; keep, time present"
+      ]
+    },
+    {
+      "name": "Bluegrass Brunch with Johnny Mullenax",
+      "date": "2026-12-27",
+      "time": "12:00 PM",
+      "venue": "Mercury Lounge",
+      "description": "Bluegrass Brunch with Johnny Mullenax",
+      "url": "http://www.prekindle.com/event/69564-bluegrass-brunch-with-johnny-mullenax-tulsa",
+      "source_urls": [
+        "http://www.prekindle.com/event/69564-bluegrass-brunch-with-johnny-mullenax-tulsa"
+      ],
+      "priority": 2,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Johnny Mullenax"
+        }
+      ],
+      "listing_page": "https://www.prekindle.com/events/mercurylounge",
+      "lgbtq_relevant": false,
+      "community_event": true
+    },
+    {
+      "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
+      "date": "2026-12-27",
+      "time": "9:00 PM",
+      "venue": "Elote Cafe & Catering",
+      "description": "🎤✨Head over to the Elote Luchador bar, Friday after Sing-Along, and Saturday. Come sing some karaoke with us! ✨🎤 Keep it PG-13 until 10 PM! Entry is free, just pay for your drinks! The kitchen closes at 10 PM, so come early if you're looking to grab food. Head over to elotekaraoke.com to pre-load your favorite karaoke songs! 21+ only. We keep the party going until 2 AM as long as the crowd is still around!",
+      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859",
+      "source_urls": [
+        "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859"
+      ],
+      "priority": 2,
+      "source": "community_groups",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Weekend Karaoke entry 96"
+      ]
+    },
+    {
+      "name": "TULSA EAGLE TRIVIA W/ NATE AND DREW",
+      "date": "2026-12-27",
+      "time": "6:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "description": "",
+      "url": "https://www.facebook.com/events/1169682442282041/",
+      "source_urls": [
+        "https://www.facebook.com/events/1169682442282041/"
+      ],
+      "priority": 2,
+      "source": "facebook_events",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of Tulsa Eagle trivia entries, time present"
+      ]
+    },
+    {
+      "name": "All Souls: The Point Humanist Service",
+      "date": "2026-12-27",
+      "time": "9:00 AM",
+      "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+      "description": "The Point, All Souls' humanist service, in Emerson Hall. ASL interpretation is provided.",
+      "url": "https://allsoulschurch.org/visiting",
+      "source_urls": [
+        "https://allsoulschurch.org/visiting"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM wanted to drop (protected source): Humanist service at All Souls, recurring; keep is more apt, reclassify as flag not drop"
+      ]
+    },
+    {
+      "name": "All Souls Unitarian Sunday Service",
+      "date": "2026-12-27",
+      "time": "11:00 AM",
+      "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
+      "description": "All Souls' 11:00 Sunday service in the sanctuary.",
+      "url": "https://allsoulschurch.org/visiting",
+      "source_urls": [
+        "https://allsoulschurch.org/visiting"
+      ],
+      "priority": 2,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "DRAGNIFICENT! at Club Majestic",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Late-night drag with Shanel Sterling, local performers and visiting guests",
+      "url": "https://qlist.app/events/Tulsa/DRAGNIFICENT-at-Club-Majestic/10356",
+      "source_urls": [
+        "https://qlist.app/events/Tulsa/DRAGNIFICENT-at-Club-Majestic/10356"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag show at Club Majestic, LGBTQ+, keep; date and time missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Journal Circle",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Make time for yourself and meet others at a beginner-friendly monthly journaling meetup",
+      "url": "https://qlist.app/events/tulsa/journal-circle/69975",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/journal-circle/69975"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Journal Circle, keep; date and time missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Dinner & Drag: Dec. 26th - Thereâs some Ho Ho Hoâs in this house!",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Holiday drag and seasonal cocktails, with tacky sweaters welcome",
+      "url": "https://qlist.app/events/tulsa/dinner-and-drag-dec-26th-theres-some-ho-ho-hos-in-this-house/62444",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/dinner-and-drag-dec-26th-theres-some-ho-ho-hos-in-this-house/62444"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Dinner & Drag duplicate of entry 80 with garbled apostrophes",
+        "garbled characters in name (mojibake)",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Dance & Party at Shake It Up Saturday at Club Majestic",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "A DJ-led dance party for the 21-and-up crowd",
+      "url": "https://qlist.app/events/tulsa/dance-and-party-at-shake-it-up-saturday-at-club-majestic/69948",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/dance-and-party-at-shake-it-up-saturday-at-club-majestic/69948"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Club Majestic dance party, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Drag Sing-Along",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Five rounds of bingo with Porsche Lynn, drag performances and prizes up for grabs",
+      "url": "https://qlist.app/events/tulsa/drag-sing-along/69963",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/drag-sing-along/69963",
+        "https://qlist.app/events/tulsa/drag-bingo/69978"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag Sing-Along, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "The Sunday Showdown! Open Talent Night",
+      "date": "",
+      "time": "Doors 9 PM, Show 11 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "description": "A late-night talent show with an open stage and an 18+ crowd",
+      "url": "https://qlist.app/events/tulsa/the-sunday-showdown-open-talent-night/62448",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/the-sunday-showdown-open-talent-night/62448",
+        "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Club Majestic open talent night, LGBTQ+, keep; date missing"
+      ]
+    },
+    {
+      "name": "The Sunday Spotlight",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Drag cabaret with theatrical solos, storytelling and three regional headliners",
+      "url": "https://qlist.app/events/tulsa/the-sunday-spotlight/69954",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/the-sunday-spotlight/69954"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of The Sunday Spotlight entry 101",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Shrek Drag Brunch",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Raunchy fairytale drag over brunch with The Widow Von Du",
+      "url": "https://qlist.app/events/tulsa/shrek-drag-brunch/69977",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/shrek-drag-brunch/69977"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag brunch at Elote, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Lambda Bowling League (IGBOâAffiliated)",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Inclusive LGBTQ+ bowling league nights with doubles teams, social vibes, and friendly competition",
+      "url": "https://qlist.app/events/Tulsa/Lambda-Bowling-League-IGBOAffiliated/16252",
+      "source_urls": [
+        "https://qlist.app/events/Tulsa/Lambda-Bowling-League-IGBOAffiliated/16252"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "never_feature": true,
+      "sanity_flags": [
+        "LLM: Lambda Bowling League duplicate of entry 0, date missing",
+        "garbled characters in name (mojibake)",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Tulsa Leather Community (TLC) Oklahoma",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Queer leather community discussion space centering education, support, and consent-focused connection in Tulsa",
+      "url": "https://qlist.app/events/Tulsa/Tulsa-Leather-Community-TLC-Oklahoma/16275",
+      "source_urls": [
+        "https://qlist.app/events/Tulsa/Tulsa-Leather-Community-TLC-Oklahoma/16275"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Tulsa Leather Community, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "First Thursday Art Show (Allie Jensen Memorial Art Gallery)",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Monthly First Thursday gallery opening featuring local artists in Tulsaâs 2SLGBTQIA+ community space",
+      "url": "https://qlist.app/events/Tulsa/First-Thursday-Art-Show-Allie-Jensen-Memorial-Art-Gallery/16355",
+      "source_urls": [
+        "https://qlist.app/events/Tulsa/First-Thursday-Art-Show-Allie-Jensen-Memorial-Art-Gallery/16355"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: First Thursday art show, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "It's Britney, Brunch! - Elote's Drag Brunch",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "All-ages drag brunch with queens serving Britneyâs biggest hits and signature looks",
+      "url": "https://qlist.app/events/tulsa/its-britney-brunch-elotes-drag-brunch/69958",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/its-britney-brunch-elotes-drag-brunch/69958"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag brunch at Elote, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Get in Loser, We're Getting Married! - Elote's Drag Brunch",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Family-friendly drag brunch with bridal-party runway walks and champagne toasts",
+      "url": "https://qlist.app/events/tulsa/get-in-loser-were-getting-married-elotes-drag-brunch/69964",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/get-in-loser-were-getting-married-elotes-drag-brunch/69964"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag brunch at Elote, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Saturday Morning Cartoons - Elote's Drag Brunch",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "Family-friendly drag brunch with colourful cartoon costumes and throwback hits",
+      "url": "https://qlist.app/events/tulsa/saturday-morning-cartoons-elotes-drag-brunch/69967",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/saturday-morning-cartoons-elotes-drag-brunch/69967"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag brunch at Elote, LGBTQ+, keep; date missing",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Queer icons - Eloteâs Drag Brunch",
+      "date": "",
+      "time": "",
+      "venue": "",
+      "description": "All-ages brunch with drag tributes to Cher, Madonna and RuPaul",
+      "url": "https://qlist.app/events/tulsa/queer-icons-elotes-drag-brunch/69949",
+      "source_urls": [
+        "https://qlist.app/events/tulsa/queer-icons-elotes-drag-brunch/69949"
+      ],
+      "priority": 2,
+      "source": "qlist",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Drag brunch at Elote, LGBTQ+, keep; date missing",
+        "garbled characters in name (mojibake)",
+        "missing venue"
+      ]
+    },
+    {
+      "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
+      "date": "2026-12-22",
+      "time": "7:00 PM - 8:00 PM",
+      "venue": "Online, on Zoom",
+      "description": "Closed LGBTQ meeting. Zoom Meeting Only.",
+      "url": "https://aaoklahoma.org/meetings/lambda-unity/",
+      "source_urls": [
+        "https://aaoklahoma.org/meetings/lambda-unity/"
+      ],
+      "priority": 3,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "Tea Party Tuesday",
+      "date": "2026-12-22",
+      "time": "2:00 PM - 8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "description": "",
+      "url": "https://www.instagram.com/tulsaeagle/",
+      "source_urls": [
+        "https://www.instagram.com/tulsaeagle/"
+      ],
+      "priority": 3,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Tulsa Eagle tea party, LGBTQ bar, keep; time present"
+      ]
+    },
+    {
+      "name": "DRAGNIFICENT! Drag Show",
+      "date": "2026-12-24",
+      "time": "10:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "description": "Weekly Thursday drag show hosted by the legendary Shanel Sterling. High energy, great performances.",
+      "url": "https://www.instagram.com/clubmajestictulsa/",
+      "source_urls": [
+        "https://www.instagram.com/clubmajestictulsa/"
+      ],
+      "priority": 3,
+      "source": "community_groups",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: DRAGNIFICENT show, LGBTQ+, keep; time 10 PM plausible"
+      ]
+    },
+    {
+      "name": "Arvest Winterfest (Downtown Ice Skating)",
+      "date": "2026-12-25",
+      "time": "Evenings",
+      "venue": "Outside BOK Center, 200 S Denver Ave, Tulsa, OK 74103",
+      "description": "Downtown's outdoor ice rink, ice slides, and holiday glow return under the Tulsa skyline.",
+      "website_description": "Arvest Winterfest brings outdoor ice skating, ice slides, and holiday cheer to downtown beside the BOK Center, running from the day after Thanksgiving into early January. Lace up under the skyline for the most festive night out in town.",
+      "url": "https://www.arvestwinterfest.com/",
+      "priority": 3,
+      "source": "major_tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Ice skating winterfest, time field vague",
+        "non-time time field: 'Evenings'"
+      ]
+    },
+    {
+      "name": "Philbrook Festival (Holiday Lights)",
+      "date": "2026-12-25",
+      "time": "Select nights",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
+      "description": "Philbrook's gardens glow with holiday lights, music, s'mores, and Santa on select nights.",
+      "website_description": "The Philbrook Festival turns the museum's gardens into a holiday wonderland of lights and music on select nights, with Santa visits, s'mores, hot cocoa, and the Lego Villa. One of the prettiest ways to do the holidays in Tulsa.",
+      "url": "https://philbrook.org/visit/fundraising/festival/",
+      "priority": 3,
+      "source": "major_tulsa",
+      "from_upcoming_ledger": true,
+      "resurfaced_from_upcoming": true,
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "source_urls": [],
+      "sanity_flags": [
+        "non-time time field: 'Select nights'"
+      ]
+    },
+    {
+      "name": "Los Tucanes de Tijuana @ Hard Rock Live - Tulsa",
+      "date": "2026-12-25",
+      "time": "9:00 PM",
+      "venue": "Hard Rock Live - Tulsa",
+      "description": "Los Tucanes de Tijuana at Hard Rock Live - Tulsa at 2026-12-25T21:00:00-0600",
+      "url": "https://www.songkick.com/concerts/43529522-los-tucanes-de-tijuana-at-hard-rock-live-tulsa?utm_medium=organic&utm_source=microformat",
+      "source_urls": [
+        "https://www.songkick.com/concerts/43529522-los-tucanes-de-tijuana-at-hard-rock-live-tulsa?utm_medium=organic&utm_source=microformat"
+      ],
+      "priority": 3,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Los Tucanes de Tijuana"
+        }
+      ],
+      "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Los Tucanes de Tijuana concert, keep; time present"
+      ]
+    },
+    {
+      "name": "Friday Happy Hour at Tulsa Eagle",
+      "date": "2026-12-25",
+      "time": "2:00 PM - 8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "description": "",
+      "url": "https://www.instagram.com/tulsaeagle/",
+      "source_urls": [
+        "https://www.instagram.com/tulsaeagle/"
+      ],
+      "priority": 3,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "sanity_flags": [
+        "LLM: Friday happy hour at Tulsa Eagle on Christmas Day, LGBTQ bar, keep"
+      ]
+    },
+    {
+      "name": "HERALDS @ The Vanguard - Tulsa",
+      "date": "2026-12-26",
+      "time": "7:30 PM",
+      "venue": "The Vanguard - Tulsa",
+      "description": "HERALDS at The Vanguard - Tulsa at 2026-12-26T19:30:00-0600",
+      "url": "https://www.songkick.com/concerts/43551780-heralds-at-vanguard-tulsa?utm_medium=organic&utm_source=microformat",
+      "source_urls": [
+        "https://www.songkick.com/concerts/43551780-heralds-at-vanguard-tulsa?utm_medium=organic&utm_source=microformat"
+      ],
+      "priority": 3,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "HERALDS"
+        }
+      ],
+      "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Possible duplicate of entry 98 Heralds"
+      ]
+    },
+    {
+      "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
+      "date": "2026-12-26",
+      "time": "5:00 PM - 6:00 PM",
+      "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
+      "description": "Open LGBTQ meeting, in person.",
+      "url": "https://aaoklahoma.org/meetings/lambda-unity-3/",
+      "source_urls": [
+        "https://aaoklahoma.org/meetings/lambda-unity-3/"
+      ],
+      "priority": 3,
+      "source": "recurring",
+      "lgbtq_relevant": true,
+      "never_feature": true
+    },
+    {
+      "name": "Jon Kondelik @ Bricktown Comedy Club",
+      "date": "2026-12-27",
+      "time": "6:00 PM",
+      "venue": "Bricktown Comedy Club",
+      "description": "Jon Kondelik at Bricktown Comedy Club at 2026-12-27T18:00:00-0600",
+      "url": "https://www.songkick.com/concerts/43578510-jon-kondelik-at-bricktown-comedy-club?utm_medium=organic&utm_source=microformat",
+      "source_urls": [
+        "https://www.songkick.com/concerts/43578510-jon-kondelik-at-bricktown-comedy-club?utm_medium=organic&utm_source=microformat"
+      ],
+      "priority": 3,
+      "source": "rendered_sites",
+      "performer": [
+        {
+          "@type": "MusicGroup",
+          "name": "Jon Kondelik"
+        }
+      ],
+      "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
+      "lgbtq_relevant": false,
+      "community_event": true,
+      "sanity_flags": [
+        "LLM: Comedy show at Bricktown, keep; time present"
+      ]
+    },
+    {
+      "name": "AA Oklahoma – Area 57",
+      "date": "",
+      "time": "",
+      "venue": "Tulsa, OK",
+      "description": "",
+      "url": "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ",
+      "source_urls": [
+        "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ"
+      ],
+      "priority": 3,
+      "source": "aa_meetings",
+      "lgbtq_relevant": true
+    },
+    {
+      "name": "Archives",
+      "date": "",
+      "time": "",
+      "venue": "Tulsa, OK",
+      "description": "",
+      "url": "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ",
+      "source_urls": [
+        "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ"
+      ],
+      "priority": 3,
+      "source": "aa_meetings",
+      "lgbtq_relevant": true
+    }
+  ]
+}
