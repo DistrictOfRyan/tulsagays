@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "city": "Tulsa",
-  "generated": "2026-12-20",
+  "generated": "2026-12-21",
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {
     "coverage_pct": 97.6,
@@ -10,904 +10,519 @@
     "gaps": 1
   },
   "source_count": 217,
-  "event_count": 128,
-  "events_source": "data/events/2026-W51_rendered.json",
+  "event_count": 73,
+  "events_source": "data/events/2026-W52_rendered.json",
   "events": [
     {
       "name": "Lambda Bowling League",
-      "date": "2026-12-14",
+      "date": "2026-12-21",
       "time": "7:00 PM",
-      "venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK",
-      "url": "https://okeq.org/event-calendar/"
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "url": "https://www.facebook.com/groups/4177858394"
     },
     {
       "name": "Monday Movie Night",
-      "date": "2026-12-14",
+      "date": "2026-12-21",
       "time": "7:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
       "name": "Gaymer Night",
-      "date": "2026-12-14",
+      "date": "2026-12-21",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
-      "name": "Investing for Women | Free Her Wealth Collective Info Session",
-      "date": "2026-12-14",
+      "name": "⁠Mindful Wellness Walk in Tulsa",
+      "date": "2026-12-21",
+      "time": "11:00 AM",
+      "venue": "Coracle Coffee",
+      "url": "https://www.eventbrite.com/e/1996874467286"
+    },
+    {
+      "name": "Jordan’s Jubilant Jam at The Hunt Club",
+      "date": "2026-12-21",
+      "time": "5:00 PM",
+      "venue": "The Hunt Club224 N Main, Tulsa, OK, United States",
+      "url": "https://thetulsaartsdistrict.org/event/jordans-jubilant-jam-at-the-hunt-club-2/"
+    },
+    {
+      "name": "See the Holiday Lights at Guthrie Green",
+      "date": "2026-12-21",
+      "time": "5:00 PM",
+      "venue": "Guthrie Green111 E Reconciliation Way, Tulsa, OK, United States",
+      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-21/"
+    },
+    {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-21",
       "time": "6:00 PM",
-      "venue": "Tulsa, OK",
-      "url": "https://www.eventbrite.com/e/investing-for-women-free-her-wealth-collective-info-session-tickets-2004238799201"
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37524"
+    },
+    {
+      "name": "Record Night at Saturn Room",
+      "date": "2026-12-21",
+      "time": "8:00 PM",
+      "venue": "Saturn Room209 N Boulder, Tulsa, OK, United States",
+      "url": "https://thetulsaartsdistrict.org/event/record-night-at-saturn-room/2026-12-21/"
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-21",
+      "time": "",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
+    },
+    {
+      "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
+      "date": "2026-12-21",
+      "time": "",
+      "venue": "Tulsa Artist Fellowship109 N ML King Blvd, Tulsa, OK, United States",
+      "url": "https://thetulsaartsdistrict.org/event/adam-davis-brothers-in-life-the-arena-an-outdoor-installation-at-tulsa-artist-fellowship/2026-12-21/"
     },
     {
       "name": "Tea Party Tuesday",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "2:00 PM - 8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "7:00 PM - 8:00 PM",
       "venue": "Online, on Zoom",
       "url": "https://aaoklahoma.org/meetings/lambda-unity/"
     },
     {
       "name": "Tulsa Eagle Tuesday Karaoke",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
       "name": "OKEQ Health Clinic",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
+      "url": ""
     },
     {
       "name": "OKEQ Senior's",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "10:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
+      "url": ""
     },
     {
-      "name": "Rhema Christmas Lights",
-      "date": "2026-12-15",
-      "time": "5:30 PM - 11:30 PM",
-      "venue": "Rhema Bible Church, 1025 W Kenosha St, Broken Arrow, OK 74012",
-      "url": "https://www.rhemalights.org/"
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-22",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
-      "name": "Open Meditation - Tues.",
-      "date": "2026-12-15",
+      "name": "Open Meditation, Tues.",
+      "date": "2026-12-22",
       "time": "6:30 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
-      "url": "https://tulsa.shambhala.org/event/867604-open-meditation-tues/"
-    },
-    {
-      "name": "Trivium @ Brady Theater",
-      "date": "2026-12-15",
-      "time": "6:35 PM",
-      "venue": "Brady Theater",
-      "url": "https://www.songkick.com/concerts/43330907-trivium-at-brady-theater?utm_medium=organic&utm_source=microformat"
+      "url": "https://tulsa.shambhala.org/event/867605-open-meditation-tues/"
     },
     {
       "name": "Gather for Good: Tulsa | Dinner Benefit for Dream Catchers",
-      "date": "2026-12-15",
+      "date": "2026-12-22",
       "time": "7:00 PM",
       "venue": "The Avery Kitchen & Bar",
-      "url": "https://www.eventbrite.com/e/2000780725008"
-    },
-    {
-      "name": "Sisters of Cinema: You`ve Got Mail",
-      "date": "2026-12-15",
-      "time": "7:00 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "https://circlecinema.easy-ware-ticketing.com/events"
-    },
-    {
-      "name": "TRIVIUM: CROWN IN THE GRAVE WORLD TOUR",
-      "date": "2026-12-15",
-      "time": "",
-      "venue": "Tulsa Theater",
-      "url": "https://tulsatheater.com/event/trivium-crown-in-the-grave-world-tour/tulsa-theater/"
+      "url": "https://www.eventbrite.com/e/2000780728017"
     },
     {
       "name": "Gender Support Group",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "time": "7:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
-    },
-    {
-      "name": "Underwear Night",
-      "date": "2026-12-16",
-      "time": "8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.instagram.com/p/DhBM6-NyQ9p/"
+      "url": "https://okeq.org/transgender-support/"
     },
     {
       "name": "OKEQ Health Clinic",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
       "name": "Smart Recovery Meetings",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "time": "6:30 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "http://www.smartrecovery.org"
     },
     {
-      "name": "W.I.P. Wednesday: Phantom of the Opera",
-      "date": "2026-12-16",
-      "time": "",
-      "venue": "Living Arts of Tulsa",
-      "url": "https://livingarts.org/calendar/w-i-p-wednesday-phantom-of-the-opera/"
-    },
-    {
-      "name": "Gallery Hours: Falahá̱ma Bíyyiꞌka - Eternal Return & Art Market",
-      "date": "2026-12-16",
-      "time": "12:00 PM - 4:00 PM",
-      "venue": "Living Arts of Tulsa",
-      "url": "https://www.facebook.com/LivingArtsofTulsa/events"
-    },
-    {
       "name": "Midweek Meditation (Zoom only)",
-      "date": "2026-12-16",
+      "date": "2026-12-23",
       "time": "12:00 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
-      "url": "https://tulsa.shambhala.org/event/867676-midweek-meditation-zoom-only/"
+      "url": "https://tulsa.shambhala.org/event/867677-midweek-meditation-zoom-only/"
     },
     {
-      "name": "Peter Mayer: A Stars & Promises Christmas “This Town”",
-      "date": "2026-12-16",
-      "time": "7:00 PM",
-      "venue": "Cain's Ballroom",
-      "url": "https://www.cainsballroom.com/event/peter-mayer-a-stars-promises-christmas-this-town/cains-ballroom/tulsa--oklahoma/"
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-23",
+      "time": "2:00 PM",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
-      "name": "Casey Rocket",
-      "date": "2026-12-16",
+      "name": "Open Mic Night",
+      "date": "2026-12-23",
       "time": "7:00 PM",
       "venue": "Bricktown Comedy Club Tulsa",
-      "url": "https://bricktowntulsa-com.seatengine.com/shows/370331"
-    },
-    {
-      "name": "J.R.Carroll",
-      "date": "2026-12-16",
-      "time": "8:00 PM",
-      "venue": "Mercury Lounge",
-      "url": "http://www.prekindle.com/event/81724-jrcarroll-tulsa"
-    },
-    {
-      "name": "HARBOUR - Great, Big Tour - Tulsa, OK",
-      "date": "2026-12-16",
-      "time": "8:00 PM",
-      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
-      "url": "https://www.thevanguardtulsa.com/shows/harbour-16-dec"
-    },
-    {
-      "name": "Spotlight Student Art Exhibition closes Friday",
-      "date": "2026-12-16",
-      "time": "",
-      "venue": "University of Tulsa",
-      "url": "https://calendar.utulsa.edu/?trumbaEmbed=view%3Devent%26eventid%3D213278367"
+      "url": "https://bricktowntulsa-com.seatengine.com/shows/384900"
     },
     {
       "name": "Rainbow Reconstruction: Queer Study & Support Group",
-      "date": "2026-12-17",
+      "date": "2026-12-24",
       "time": "7:00 PM - 8:30 PM",
       "venue": "College Hill Presbyterian, 712 S Columbia Ave",
       "url": "https://www.instagram.com/t.o.poetic/"
     },
     {
-      "name": "Look Who's Hosting Now",
-      "date": "2026-12-17",
-      "time": "11:00 PM",
+      "name": "DRAGNIFICENT! Drag Show",
+      "date": "2026-12-24",
+      "time": "10:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/Dg_TO69RQyJ/"
+      "url": "https://www.instagram.com/clubmajestictulsa/"
     },
     {
       "name": "OKEQ Health Clinic",
-      "date": "2026-12-17",
+      "date": "2026-12-24",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
-      "name": "Have Yourself a Merry Little Salsa at Elote!",
-      "date": "2026-12-17",
-      "time": "6:30 PM",
-      "venue": "Elote Cafe & Catering",
-      "url": "https://www.meetup.com/owasso-book-study-meetup-group/events/317585007/"
+      "name": "OKEQ Close 4pm",
+      "date": "2026-12-24",
+      "time": "",
+      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+      "url": ""
     },
     {
-      "name": "Storytime at Philbrook",
-      "date": "2026-12-17",
-      "time": "10:00 AM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://www.philbrook.org/events/storytime-at-philbrook-37400"
+      "name": "Christmas Eve at All Souls",
+      "date": "2026-12-24",
+      "time": "4:30 PM",
+      "venue": "All Souls Unitarian Church (2952 S. Peoria Ave.)",
+      "url": "https://allsoulschurch.org/christmaseve26"
     },
     {
-      "name": "Sunset Social Hour",
-      "date": "2026-12-17",
-      "time": "5:00 PM",
+      "name": "Free Photos with Santa!",
+      "date": "2026-12-24",
+      "time": "2:00 PM",
       "venue": "Gathering Place",
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
       "name": "DJ | Oreo",
-      "date": "2026-12-17",
+      "date": "2026-12-24",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Dinner at Albert G's Barbecue",
-      "date": "2026-12-17",
-      "time": "6:30 PM",
-      "venue": "Albert G's Bar-B-Q",
-      "url": "https://www.meetup.com/connective_gatherings_tulsa/events/317704706/"
-    },
-    {
-      "name": "Third Thursday",
-      "date": "2026-12-17",
-      "time": "6:30 PM",
-      "venue": "Shambhala Meditation Center of Tulsa",
-      "url": "https://tulsa.shambhala.org/event/867706-third-thursday/"
-    },
-    {
-      "name": "Night 1: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
-      "date": "2026-12-17",
-      "time": "7:00 PM",
-      "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-12-17"
-    },
-    {
-      "name": "The Roast of Santa Claus",
-      "date": "2026-12-17",
-      "time": "7:00 PM",
-      "venue": "Bricktown Comedy Club Tulsa",
-      "url": "https://bricktowntulsa-com.seatengine.com/shows/397160"
-    },
-    {
-      "name": "Hanson @ Hard Rock Hotel & Casino - Tulsa",
-      "date": "2026-12-17",
-      "time": "7:00 PM",
-      "venue": "Hard Rock Hotel & Casino - Tulsa",
-      "url": "https://www.songkick.com/concerts/43393368-hanson-at-hard-rock-hotel-and-casino-tulsa?utm_medium=organic&utm_source=microformat"
-    },
-    {
-      "name": "The 66 Kicks HOOTENANNY!",
-      "date": "2026-12-17",
-      "time": "7:30 PM",
-      "venue": "1615 E 3rd St",
-      "url": "https://www.eventbrite.com/e/the-66-kicks-hootenanny-tickets-2005300513818"
-    },
-    {
-      "name": "Chris Kizzia",
-      "date": "2026-12-17",
+      "name": "Full Flava Kings",
+      "date": "2026-12-24",
       "time": "8:00 PM",
-      "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
-    },
-    {
-      "name": "Hanson",
-      "date": "2026-12-17",
-      "time": "8:00 PM",
-      "venue": "Hard Rock Live at Hard Rock Hotel & Casino Tulsa",
-      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
-    },
-    {
-      "name": "I Beg Your Parton: A Tulsa Tribute to Dolly Parton",
-      "date": "2026-12-17",
-      "time": "8:00 PM",
-      "venue": "Mercury Lounge",
-      "url": "http://www.prekindle.com/event/48994-i-beg-your-parton-a-tulsa-tribute-to-dolly-parton-tulsa"
-    },
-    {
-      "name": "Arkansauce",
-      "date": "2026-12-17",
-      "time": "8:00 PM",
-      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
-      "url": "https://www.thevanguardtulsa.com/shows/arkansauce-17-dec"
-    },
-    {
-      "name": "Boy Band Radio",
-      "date": "2026-12-17",
-      "time": "9:30 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Exploring Line-Prints: Holiday Cards!",
-      "date": "2026-12-17",
+      "name": "Poppa Foster's Ballin' the Jack Christmas Special",
+      "date": "2026-12-24",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge",
+      "url": "http://www.prekindle.com/event/52249-poppa-fosters-ballin-the-jack-christmas-special-tulsa"
+    },
+    {
+      "name": "Christmas Eve | OPEN UNTIL 2 PM",
+      "date": "2026-12-24",
       "time": "",
-      "venue": "Living Arts of Tulsa",
-      "url": "https://livingarts.org/calendar/exploring-line-prints-holiday-cards/"
+      "venue": "Discovery Lab",
+      "url": "https://discoverylab.org/events/event/6413710"
     },
     {
-      "name": "Friday Happy Hour at Tulsa Eagle",
-      "date": "2026-12-18",
-      "time": "2:00 PM - 8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.instagram.com/tulsaeagle/"
+      "name": "CHRISTMAS DAY POTLUCK",
+      "date": "2026-12-25",
+      "time": "3:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "https://www.facebook.com/events/2922126084854889/"
     },
     {
-      "name": "Escándalo Christmas",
-      "date": "2026-12-18",
-      "time": "9:30 PM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/Dg9wIwYxL0G/"
+      "name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ",
+      "date": "2026-12-25",
+      "time": "10:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "https://www.facebook.com/events/2115174629128624/"
     },
     {
       "name": "Free Drop-In Therapy Sessions",
-      "date": "2026-12-18",
+      "date": "2026-12-25",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
+      "url": ""
     },
     {
-      "name": "OKEQ Health Clinic",
-      "date": "2026-12-18",
+      "name": "(CLOSED) OKEQ Health Clinic",
+      "date": "2026-12-25",
       "time": "1:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
-      "name": "AFFIRMING",
-      "date": "2026-12-18",
-      "time": "6:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
-    },
-    {
       "name": "Positively Grateful",
-      "date": "2026-12-18",
+      "date": "2026-12-25",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
+      "url": ""
     },
     {
-      "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
-      "date": "2026-12-18",
-      "time": "8:00 PM",
-      "venue": "Elote Cafe & Catering",
-      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-frdt3-r77w8-387fa"
+      "name": "Christmas Breakfast Puffy Taco Delivery",
+      "date": "2026-12-25",
+      "time": "",
+      "venue": "Elote Cafe, 514 S Boston Ave",
+      "url": "https://www.instagram.com/p/Dgsacjqpe5_/"
     },
     {
-      "name": "Tulsa JUMBO",
-      "date": "2026-12-18",
-      "time": "7:30 PM",
-      "venue": "The Black Cat Theatre Cafe",
-      "url": "https://www.eventbrite.com/e/tulsa-jumbo-tickets-2004973141639"
-    },
-    {
-      "name": "Christmas Potluck & Mahjongg at Debra's",
-      "date": "2026-12-18",
-      "time": "11:00 AM",
-      "venue": "1801 South Kalanchoe Place",
-      "url": "https://www.meetup.com/meetup-group-jkbimwpu/events/317456729/"
-    },
-    {
-      "name": "Festival Night Presented by Williams",
-      "date": "2026-12-18",
-      "time": "6:00 PM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37521"
-    },
-    {
-      "name": "DJ | Gus",
-      "date": "2026-12-18",
+      "name": "DJ | Ryno",
+      "date": "2026-12-25",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Night 2: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
-      "date": "2026-12-18",
-      "time": "6:30 PM",
-      "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-18"
-    },
-    {
-      "name": "Jeff Dye",
-      "date": "2026-12-18",
-      "time": "7:00 PM",
-      "venue": "Bricktown Comedy Club Tulsa",
-      "url": "https://bricktowntulsa-com.seatengine.com/shows/363664"
-    },
-    {
-      "name": "Pariah System - Christmas Toy Drive",
-      "date": "2026-12-18",
-      "time": "7:00 PM",
-      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
-      "url": "https://www.thevanguardtulsa.com/shows/pariah-system-zero-signal-taranis-18-dec"
-    },
-    {
-      "name": "White Christmas Sing-A-Long",
-      "date": "2026-12-18",
-      "time": "7:00 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "https://circlecinema.easy-ware-ticketing.com/events"
-    },
-    {
-      "name": "Hector and the Hexed @ Palomino Books and Music",
-      "date": "2026-12-18",
-      "time": "7:00 PM",
-      "venue": "Palomino Books and Music",
-      "url": "https://www.songkick.com/concerts/43508206-hector-and-the-hexed-at-palomino-books-and-music?utm_medium=organic&utm_source=microformat"
-    },
-    {
-      "name": "Jackson Dean",
-      "date": "2026-12-18",
-      "time": "7:30 PM",
-      "venue": "Cain's Ballroom",
-      "url": "https://www.cainsballroom.com/event/jackson-dean/cains-ballroom/tulsa--oklahoma/"
-    },
-    {
-      "name": "Alex Aguilar",
-      "date": "2026-12-18",
+      "name": "Hypnotik",
+      "date": "2026-12-25",
       "time": "8:00 PM",
-      "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Turnt Up Tour",
-      "date": "2026-12-18",
-      "time": "8:00 PM",
-      "venue": "Hard Rock Live at Hard Rock Hotel & Casino Tulsa",
-      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
-    },
-    {
-      "name": "I Beg Your Parton: A Tulsa Tribute to Dolly Parton",
-      "date": "2026-12-18",
+      "name": "Cassie Latshaw's Holiday Show!",
+      "date": "2026-12-25",
       "time": "8:00 PM",
       "venue": "Mercury Lounge",
-      "url": "http://www.prekindle.com/event/61348-i-beg-your-parton-a-tulsa-tribute-to-dolly-parton-tulsa"
+      "url": "http://www.prekindle.com/event/86753-cassie-latshaws-holiday-show-tulsa"
     },
     {
-      "name": "La Alianza Norteña @ Imperio Event Center",
-      "date": "2026-12-18",
-      "time": "8:00 PM",
-      "venue": "Imperio Event Center",
-      "url": "https://www.songkick.com/concerts/43548612-la-alianza-nortena-at-imperio-event-center?utm_medium=organic&utm_source=microformat"
-    },
-    {
-      "name": "TASTE of Italy | A Dinner Party Experience",
-      "date": "2026-12-18",
+      "name": "Los Tucanes de Tijuana @ Hard Rock Live - Tulsa",
+      "date": "2026-12-25",
       "time": "9:00 PM",
-      "venue": "1315 N Utica Ave",
-      "url": "https://www.eventbrite.com/e/taste-of-italy-a-dinner-party-experience-tickets-2004713383696"
-    },
-    {
-      "name": "Hip Hop Hooray",
-      "date": "2026-12-18",
-      "time": "9:30 PM",
-      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+      "venue": "Hard Rock Live - Tulsa",
+      "url": "https://www.songkick.com/concerts/43529522-los-tucanes-de-tijuana-at-hard-rock-live-tulsa?utm_medium=organic&utm_source=microformat"
     },
     {
       "name": "Arvest Winterfest (Downtown Ice Skating)",
-      "date": "2026-12-18",
+      "date": "2026-12-25",
       "time": "Evenings",
       "venue": "Outside BOK Center, 200 S Denver Ave, Tulsa, OK 74103",
       "url": "https://www.arvestwinterfest.com/"
     },
     {
-      "name": "Workshop: Quilted Placemats",
-      "date": "2026-12-18",
-      "time": "",
-      "venue": "6847 S Peoria Ave, Tulsa, OK, United States, Oklahoma 74136",
-      "url": "https://allevents.in/tulsa/workshop-quilted-placemats/200031190117439"
-    },
-    {
-      "name": "Wings Around the World Exhibition",
-      "date": "2026-12-18",
-      "time": "",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
-    },
-    {
-      "name": "Cookies & Science with Santa",
-      "date": "2026-12-18",
-      "time": "",
-      "venue": "Discovery Lab",
-      "url": "https://discoverylab.org/events/event/6641034"
+      "name": "Philbrook Festival (Holiday Lights)",
+      "date": "2026-12-25",
+      "time": "Select nights",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa, OK 74114",
+      "url": "https://philbrook.org/visit/fundraising/festival/"
     },
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
-      "date": "2026-12-19",
+      "date": "2026-12-26",
       "time": "5:00 PM - 6:00 PM",
       "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
       "url": "https://aaoklahoma.org/meetings/lambda-unity-3/"
     },
     {
-      "name": "ICAO DEC SHOW",
-      "date": "2026-12-19",
-      "time": "7:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.facebook.com/events/1678161460569836/"
+      "name": "HOLIDAY HANGOVER PARTY W/DJ SCANDAL",
+      "date": "2026-12-26",
+      "time": "10:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "https://www.facebook.com/events/2344924026330553/"
     },
     {
-      "name": "Ugly Holiday Tops and Bottoms Party",
-      "date": "2026-12-19",
-      "time": "9:00 PM",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "url": "https://www.instagram.com/p/Dg5rQG4SU97/"
-    },
-    {
-      "name": "Christmas Fundraiser Raffle Night",
-      "date": "2026-12-19",
-      "time": "9:00 PM",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "url": "https://www.instagram.com/p/Dg0qMs2y6Jc/"
-    },
-    {
-      "name": "Shake It Up Saturday",
-      "date": "2026-12-19",
-      "time": "9:00 PM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/Dg_UbqmEcya/"
-    },
-    {
-      "name": "Supreme Christmas",
-      "date": "2026-12-19",
-      "time": "9:30 PM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/Dg2YHh7Rk8g/"
-    },
-    {
-      "name": "OKEQ Tulsa TTRPGs",
-      "date": "2026-12-19",
-      "time": "12:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/event-calendar/"
-    },
-    {
-      "name": "Rainbow Harvest: Free Farmer's Market",
-      "date": "2026-12-19",
-      "time": "1:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://forms.gle/WXMVSfEJpav4Lg4p8"
+      "name": "Dinner & Drag: Dec. 26th - There’s some Ho Ho Ho’s in this house!",
+      "date": "2026-12-26",
+      "time": "6:30 PM",
+      "venue": "Elote Cafe, 514 S Boston Ave",
+      "url": "https://www.elotetulsa.com/events/drag-sing-a-long-gaga-vs-madonna-8hy4r-g52j2-x4mhs-weygn-3n7jb"
     },
     {
       "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
-      "date": "2026-12-19",
-      "time": "8:00 PM",
+      "date": "2026-12-26",
+      "time": "9:00 PM",
       "venue": "Elote Cafe & Catering",
-      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-frdt3-r77w8-387fa"
+      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859"
     },
     {
-      "name": "Tulsa Battle for the Belt",
-      "date": "2026-12-19",
-      "time": "6:30 AM - 10:00 PM",
-      "venue": "Pavilion, Expo Square",
-      "url": "https://www.exposquare.com/events/2026/tulsa-battle-for-the-belt-2026-12"
-    },
-    {
-      "name": "Tulsa Flea Market",
-      "date": "2026-12-19",
-      "time": "8:00 AM - 4:00 PM",
-      "venue": "Exchange Center, Expo Square",
-      "url": "https://www.exposquare.com/events/2026/tulsa-flea-market-2026-12"
-    },
-    {
-      "name": "Deck the Paws | Pet Portraits with Santa",
-      "date": "2026-12-19",
-      "time": "9:00 AM",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
+      "name": "Coffee & Good Conversation at Foolish Things Coffee Co",
+      "date": "2026-12-26",
+      "time": "9:30 AM",
+      "venue": "Foolish Things Coffee Company",
+      "url": "https://www.meetup.com/connective_gatherings_tulsa/events/317705323/"
     },
     {
       "name": "Meditation at the Museum",
-      "date": "2026-12-19",
+      "date": "2026-12-26",
       "time": "10:00 AM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/meditation-at-the-museum-37272"
-    },
-    {
-      "name": "Sound Bath Meditation in Fly Loft",
-      "date": "2026-12-19",
-      "time": "10:00 AM",
-      "venue": "Fly Loft",
-      "url": "https://guthriegreen.com/events"
+      "url": "https://philbrook.org/events/meditation-at-the-museum-37273"
     },
     {
       "name": "Shut Up & Write!® at Foolish Things",
-      "date": "2026-12-19",
+      "date": "2026-12-26",
       "time": "10:30 AM",
       "venue": "Foolish Things Coffee",
-      "url": "https://www.meetup.com/shutupandwritetulsa/events/317630255/"
+      "url": "https://www.meetup.com/shutupandwritetulsa/events/317725492/"
     },
     {
-      "name": "Global Gatherings: Holiday Edition",
-      "date": "2026-12-19",
-      "time": "1:00 PM",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
+      "name": "Beginners Metal Workshop",
+      "date": "2026-12-26",
+      "time": "12:00 PM",
+      "venue": "Garden Deva Sculpture",
+      "url": "https://www.facebook.com/gardendevasculpture/events"
     },
     {
-      "name": "White Christmas Sing-A-Long",
-      "date": "2026-12-19",
-      "time": "1:00 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "https://circlecinema.easy-ware-ticketing.com/events"
+      "name": "Matcha + Meetup: Tulsa (Giving Back Edition)",
+      "date": "2026-12-26",
+      "time": "12:00 PM",
+      "venue": "Cafe of the Day",
+      "url": "https://www.eventbrite.com/e/1974546873853"
     },
     {
-      "name": "Docent-Led Tour: Collection Highlights",
-      "date": "2026-12-19",
-      "time": "2:00 PM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/docent-led-tour-collection-highlights-37385"
-    },
-    {
-      "name": "Free Photos with Santa!",
-      "date": "2026-12-19",
-      "time": "2:00 PM",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
-    },
-    {
-      "name": "Do The Ugly Sweater Pub Crawl in Tulsa!",
-      "date": "2026-12-19",
-      "time": "4:30 PM",
-      "venue": "Arnie's Bar",
-      "url": "https://www.eventbrite.com/e/do-the-ugly-sweater-pub-crawl-in-tulsa-tickets-1992177574754"
-    },
-    {
-      "name": "Festival Film: It's a Wonderful Life (1946)",
-      "date": "2026-12-19",
+      "name": "Festival Film: Edward Scissorhands (1990)",
+      "date": "2026-12-26",
       "time": "4:30 PM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/festival-film-it-s-a-wonderful-life-1946-37533"
+      "url": "https://philbrook.org/events/festival-film-edward-scissorhands-1990-37535"
     },
     {
-      "name": "Offline Tulsa Night Market",
-      "date": "2026-12-19",
-      "time": "5:00 PM",
-      "venue": "WOMPA, 3306 Charles Page Blvd",
-      "url": "https://wompatulsa.com/event/offline-tulsa-night-market-3/"
+      "name": "DJ | Oreo",
+      "date": "2026-12-26",
+      "time": "6:00 PM",
+      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "WOMPA Open House",
-      "date": "2026-12-19",
-      "time": "5:00 PM",
-      "venue": "WOMPA, 3306 Charles Page Blvd",
-      "url": "https://wompatulsa.com/event/wompa-open-house-3/"
-    },
-    {
-      "name": "Night 3: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
-      "date": "2026-12-19",
+      "name": "Night 5: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
+      "date": "2026-12-26",
       "time": "6:30 PM",
       "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-19"
+      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-26"
     },
     {
-      "name": "Tovar’s Christmas",
-      "date": "2026-12-19",
-      "time": "7:00 PM",
-      "venue": "Cain's Ballroom",
-      "url": "https://www.cainsballroom.com/event/tovars-christmas/cains-ballroom/tulsa--oklahoma/"
-    },
-    {
-      "name": "DJ | Dust",
-      "date": "2026-12-19",
+      "name": "DJ | Kelevra",
+      "date": "2026-12-26",
       "time": "7:00 PM",
       "venue": "Amp Bar at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "1st Annual Christmas Party",
-      "date": "2026-12-19",
-      "time": "8:00 PM",
-      "venue": "10 N Greenwood Ave",
-      "url": "https://www.eventbrite.com/e/1st-annual-christmas-party-tickets-2005991196669"
+      "name": "Rod Man",
+      "date": "2026-12-26",
+      "time": "7:00 PM",
+      "venue": "Bricktown Comedy Club Tulsa",
+      "url": "https://bricktowntulsa-com.seatengine.com/shows/390700"
     },
     {
-      "name": "Brandon Butler",
-      "date": "2026-12-19",
+      "name": "Heralds",
+      "date": "2026-12-26",
+      "time": "7:30 PM",
+      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
+      "url": "https://www.thevanguardtulsa.com/shows/heralds-26-dec"
+    },
+    {
+      "name": "Casey Chesnutt",
+      "date": "2026-12-26",
       "time": "8:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Bad Genes",
-      "date": "2026-12-19",
+      "name": "The Tempo",
+      "date": "2026-12-26",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
-      "name": "Pat Byrne",
-      "date": "2026-12-19",
+      "name": "Jonas Adrian Group",
+      "date": "2026-12-26",
       "time": "8:00 PM",
       "venue": "Mercury Lounge",
-      "url": "http://www.prekindle.com/event/31468-pat-byrne-tulsa"
+      "url": "http://www.prekindle.com/event/92551-jonas-adrian-group-tulsa"
     },
     {
-      "name": "Jeff Dye",
-      "date": "2026-12-19",
-      "time": "8:45 PM",
-      "venue": "Bricktown Comedy Club Tulsa",
-      "url": "https://bricktowntulsa-com.seatengine.com/shows/363667"
-    },
-    {
-      "name": "DJ | 2 Legit",
-      "date": "2026-12-19",
-      "time": "9:00 PM",
-      "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
-    },
-    {
-      "name": "Yheti B2B Toadface - Sleight of Sound Tour (18+)",
-      "date": "2026-12-19",
-      "time": "9:00 PM",
-      "venue": "The Vanguard, 222 N Main St, Tulsa, OK",
-      "url": "https://www.thevanguardtulsa.com/shows/yheti-toadface-19-dec"
-    },
-    {
-      "name": "A Very Merry Misfit Market",
-      "date": "2026-12-19",
-      "time": "",
-      "venue": "Mother Road Market",
-      "url": "https://allevents.in/tulsa/a-very-merry-misfit-market/200031197961954"
-    },
-    {
-      "name": "Saturday Night Lab",
-      "date": "2026-12-19",
-      "time": "",
-      "venue": "Discovery Lab",
-      "url": "https://discoverylab.org/events/event/6534503/date/2026-12-19"
-    },
-    {
-      "name": "Drag Bingo: How the BITCHES stole Christmas",
-      "date": "2026-12-20",
-      "time": "3:00 PM",
-      "venue": "Bricktown Comedy Club Tulsa",
-      "url": "https://bricktowntulsa-com.seatengine.com/shows/388597"
-    },
-    {
-      "name": "XMEN X-TRAVIGANZA W/ BRIAR ROSE",
-      "date": "2026-12-20",
+      "name": "TULSA EAGLE TRIVIA W/ NATE AND DREW",
+      "date": "2026-12-27",
       "time": "6:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "https://www.facebook.com/events/1831126164857689/"
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "https://www.facebook.com/events/1169682442282041/"
     },
     {
-      "name": "12 Strains of Dankmas: Daq, Dank & Drag Show",
-      "date": "2026-12-20",
-      "time": "7:00 PM",
-      "venue": "The Daq / Canna Shack (2730 S Harvard)",
-      "url": "https://www.instagram.com/reel/Dgv5sMyIUCO/"
-    },
-    {
-      "name": "The Merry Christmas Sunday Showcase",
-      "date": "2026-12-20",
-      "time": "9:00 PM",
+      "name": "The Sunday Spotlight",
+      "date": "2026-12-27",
+      "time": "10:30 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/Dg_Ug7txs2h/"
+      "url": "https://www.instagram.com/p/Dg2YXyoR9FT/"
     },
     {
       "name": "All Souls: The Point Humanist Service",
-      "date": "2026-12-20",
+      "date": "2026-12-27",
       "time": "9:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
       "url": "https://allsoulschurch.org/visiting"
     },
     {
       "name": "All Souls Unitarian Sunday Service",
-      "date": "2026-12-20",
+      "date": "2026-12-27",
       "time": "11:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
       "url": "https://allsoulschurch.org/visiting"
     },
     {
-      "name": "Broadway Clubhouse",
-      "date": "2026-12-20",
-      "time": "6:30 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.facebook.com/groups/1049721904448898"
+      "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
+      "date": "2026-12-27",
+      "time": "9:00 PM",
+      "venue": "Elote Cafe & Catering",
+      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859"
     },
     {
-      "name": "Tulsa Christmas Comedy",
-      "date": "2026-12-20",
-      "time": "2:00 PM",
-      "venue": "The Black Cat Theatre Cafe",
-      "url": "https://www.eventbrite.com/e/tulsa-christmas-comedy-tickets-2005241176338"
+      "name": "Bluegrass Brunch with Johnny Mullenax",
+      "date": "2026-12-27",
+      "time": "12:00 PM",
+      "venue": "Mercury Lounge",
+      "url": "http://www.prekindle.com/event/69564-bluegrass-brunch-with-johnny-mullenax-tulsa"
     },
     {
-      "name": "Tulsa Battle for the Belt",
-      "date": "2026-12-20",
-      "time": "6:30 AM - 10:00 PM",
-      "venue": "Pavilion, Expo Square",
-      "url": "https://www.exposquare.com/events/2026/tulsa-battle-for-the-belt-2026-12"
-    },
-    {
-      "name": "PhilBark Dog Days",
-      "date": "2026-12-20",
-      "time": "9:00 AM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/philbark-dog-days-37404"
-    },
-    {
-      "name": "Culture Cafe: Blackwood Brunch Social",
-      "date": "2026-12-20",
-      "time": "12:30 PM",
-      "venue": "Inheritance Kitchen + Juicery",
-      "url": "https://www.eventbrite.com/e/culture-cafe-blackwood-brunch-social-tickets-2004931237302"
-    },
-    {
-      "name": "White Christmas Sing-A-Long",
-      "date": "2026-12-20",
-      "time": "1:00 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "https://circlecinema.easy-ware-ticketing.com/events"
-    },
-    {
-      "name": "Bowling & Socializing @ AMF Sheridan Lanes",
-      "date": "2026-12-20",
-      "time": "2:00 PM",
-      "venue": "AMF Sheridan Lanes",
-      "url": "https://www.meetup.com/connective_gatherings_tulsa/events/317704122/"
-    },
-    {
-      "name": "Free Photos with Santa!",
-      "date": "2026-12-20",
-      "time": "2:00 PM",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
-    },
-    {
-      "name": "Festival Film: The Holiday (2006)",
-      "date": "2026-12-20",
+      "name": "Festival Film: Batman Returns (1992)",
+      "date": "2026-12-27",
       "time": "4:30 PM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/festival-film-the-holiday-2006-37534"
+      "url": "https://philbrook.org/events/festival-film-batman-returns-1992-37536"
     },
     {
-      "name": "Winter Solstice: A Meditation & Sound Bath",
-      "date": "2026-12-20",
-      "time": "5:45 PM - 7:00 PM",
-      "venue": "yogaQuest, Tulsa",
-      "url": "https://www.tulsayogaquest.com/events/as21ocwh5op5a4uvbp6xibctyp7ylc"
-    },
-    {
-      "name": "Get Lucky featuring Powerball",
-      "date": "2026-12-20",
+      "name": "Jon Kondelik @ Bricktown Comedy Club",
+      "date": "2026-12-27",
       "time": "6:00 PM",
-      "venue": "1615 E 3rd St",
-      "url": "https://www.eventbrite.com/e/get-lucky-featuring-powerball-tickets-2005415764536"
+      "venue": "Bricktown Comedy Club",
+      "url": "https://www.songkick.com/concerts/43578510-jon-kondelik-at-bricktown-comedy-club?utm_medium=organic&utm_source=microformat"
     },
     {
-      "name": "DJ Klave x Noche: Sunday Salsa",
-      "date": "2026-12-20",
-      "time": "7:00 PM",
-      "venue": "Noche Woodfired Grill & Agave Bar",
-      "url": "https://www.eventbrite.com/e/dj-klave-x-noche-sunday-salsa-tickets-2005654072321"
-    },
-    {
-      "name": "Night 4: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)",
-      "date": "2026-12-20",
-      "time": "7:00 PM",
-      "venue": "LowDown Tulsa",
-      "url": "https://lowdowntulsa.com/shows/a-charlie-brown-christmas-the-music-of-vince-guaraldi-all-ages-12-20"
-    },
-    {
-      "name": "Haxan with Live Score",
-      "date": "2026-12-20",
-      "time": "7:30 PM",
-      "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "url": "https://circlecinema.easy-ware-ticketing.com/events"
+      "name": "Desi Banks",
+      "date": "2026-12-27",
+      "time": "8:00 PM",
+      "venue": "Hard Rock Live at Hard Rock Hotel & Casino Tulsa",
+      "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     }
   ]
 }
