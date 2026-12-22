@@ -225,7 +225,9 @@ class TulsaArtsDistrictScraper(BaseScraper):
             ".tribe-events-calendar-list__event-venue, "
             "[class*='venue']"
         )
-        venue = venue_el.get_text(strip=True) if venue_el else "Tulsa Arts District"
+        # 2026-12-22: separator ", " - title and address are sibling spans; strip=True alone
+        # glued them ("Saturn Room209 N Boulder"). See gen_website_html._unglue_venue.
+        venue = venue_el.get_text(", ", strip=True) if venue_el else "Tulsa Arts District"
 
         return self.make_event(
             name=name,

@@ -394,9 +394,25 @@ def _is_recurring(e):
     kw = _generic_kw + _city_partner_kw
     return any(k in name for k in kw)
 
+# 2026-12-22: venue name glued to its street address. The Tulsa Arts District
+# scraper read two <span>s (venue title, venue address) with get_text(strip=True),
+# which joins them with no separator: "Saturn Room209 N Boulder, Tulsa, OK".
+# W52 shipped 4 such venues on cards and in Event schema, with the Place name
+# carrying the address and no streetAddress. The scraper is fixed; this repairs
+# rows already scraped. Only splits a lowercase letter or ')' directly followed
+# by a 2-5 digit house number, a space and a word, so "Studio 54" is untouched.
+_GLUED_VENUE = re.compile(r'^(.*?[a-z\)])(\d{2,5} [A-Za-z].*)$')
+def _unglue_venue(ev):
+    _v = ev.get('venue') or ''
+    _m = _GLUED_VENUE.match(_v.split(',')[0])
+    if _m:
+        ev['venue'] = _m.group(1).strip() + ', ' + _m.group(2).strip() + _v[len(_v.split(',')[0]):]
+    return ev
+
 # Group events by day (only this week)
 events_by_day = defaultdict(list)
 for ev in events:
+    _unglue_venue(ev)
     d = ev.get('date', '')
     if not d:
         continue
@@ -838,6 +854,8 @@ if not (_SITE_CITY and _SITE_STATE and _SITE_URL_CFG and _SITE_BRAND):
 
 
 all_flat = [e for day in DAYS for e in events_by_day[day]]
+for _e in all_flat:
+    _unglue_venue(_e)  # manual/added rows join after the first loop
 
 # FINAL de-dup, immediately before render, on the EXACT events the cards iterate
 # and the EXACT field they show (website_description or description). Same-
