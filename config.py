@@ -656,7 +656,7 @@ SOURCES = {
     # â”€â”€ Bars & Nightlife (EXPANDED) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     "dvl_tulsa": {
         "name": "DVL Club & Lounge",
-        "url": "https://www.dvltulsa.com",
+        "url": "https://www.facebook.com/dvltulsa/",
         "facebook": "https://www.facebook.com/dvltulsa/",
         "instagram": "https://www.instagram.com/dvltulsa/",
         "priority": 1,
