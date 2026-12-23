@@ -658,3 +658,9 @@ Tracks new LGBTQ+ owned or friendly businesses added to the directory each week.
 - WebSearch "gay friendly Tulsa restaurant 2026": Bohemian Pizza, Juniper, The Brook, Lambrusco'z, Dilly Diner (in directory); Tucci's, Leon's, Cosmo Cafe and Blue Moon Cafe appear only in the dated Autostraddle guide with no current confirmation. Not added.
 - Reddit r/tulsa (both query variants): no Reddit results returned, same as every prior scan.
 - Net result: 0 new businesses added. Directory unchanged; this entry is the scan record.
+
+### Link check (2026-12-23, tools/directory_link_check.py, 86 outside links, removals confirmed on two samples)
+- HIJACKED, now lead to unrelated foreign sites: dvltulsa.com (DVL Club & Lounge, repointed to facebook.com/dvltulsa) and freyatulsa.com (Freya Nordic Kitchen, unlinked).
+- DEAD (domain does not resolve), unlinked, listing kept as plain text: Shades of Brown Coffee, The People's Bakery, Good Cause Brewing, Ritual Electric Tattoo, St. Dunstan's, JPK9. A dead site does not prove the business closed: confirm each is still open at the next scan.
+- REPOINTED: Webb Wellness to suebasnettyoga.com (its own domain forwards there; run by Sue Webb), Circle Cinema .com to .org, Tulsa CARES www to the bare domain (www fails its security certificate).
+- Never re-add the hijacked or dead URLs above.
