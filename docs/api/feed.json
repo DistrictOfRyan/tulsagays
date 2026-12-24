@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "city": "Tulsa",
-  "generated": "2026-12-21",
+  "generated": "2026-12-23",
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {
     "coverage_pct": 97.6,
@@ -9,8 +9,8 @@
     "total": 42,
     "gaps": 1
   },
-  "source_count": 217,
-  "event_count": 73,
+  "source_count": 215,
+  "event_count": 78,
   "events_source": "data/events/2026-W52_rendered.json",
   "events": [
     {
@@ -49,32 +49,11 @@
       "url": "https://thetulsaartsdistrict.org/event/jordans-jubilant-jam-at-the-hunt-club-2/"
     },
     {
-      "name": "See the Holiday Lights at Guthrie Green",
-      "date": "2026-12-21",
-      "time": "5:00 PM",
-      "venue": "Guthrie Green, 111 E Reconciliation Way, Tulsa, OK, United States",
-      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-21/"
-    },
-    {
-      "name": "Festival Night Presented by Williams",
-      "date": "2026-12-21",
-      "time": "6:00 PM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37524"
-    },
-    {
       "name": "Record Night at Saturn Room",
       "date": "2026-12-21",
       "time": "8:00 PM",
       "venue": "Saturn Room, 209 N Boulder, Tulsa, OK, United States",
       "url": "https://thetulsaartsdistrict.org/event/record-night-at-saturn-room/2026-12-21/"
-    },
-    {
-      "name": "Wings Around the World Exhibition",
-      "date": "2026-12-21",
-      "time": "",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
       "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
@@ -147,6 +126,13 @@
       "url": "https://okeq.org/transgender-support/"
     },
     {
+      "name": "Underwear Night",
+      "date": "2026-12-23",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.instagram.com/p/DhTOn59B0Tl/"
+    },
+    {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-23",
       "time": "9:00 AM",
@@ -175,6 +161,13 @@
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-23",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37526"
+    },
+    {
       "name": "Open Mic Night",
       "date": "2026-12-23",
       "time": "7:00 PM",
@@ -182,18 +175,25 @@
       "url": "https://bricktowntulsa-com.seatengine.com/shows/384900"
     },
     {
+      "name": "Jingle Bell Flow: Karaoke & Open Mic",
+      "date": "2026-12-23",
+      "time": "10:00 PM",
+      "venue": "Frequency Lounge",
+      "url": "https://allevents.in/tulsa/jingle-bell-flow-karaoke-and-open-mic/200031126228248"
+    },
+    {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-23",
+      "time": "",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
+    },
+    {
       "name": "Rainbow Reconstruction: Queer Study & Support Group",
       "date": "2026-12-24",
       "time": "7:00 PM - 8:30 PM",
       "venue": "College Hill Presbyterian, 712 S Columbia Ave",
       "url": "https://www.instagram.com/t.o.poetic/"
-    },
-    {
-      "name": "DRAGNIFICENT! Drag Show",
-      "date": "2026-12-24",
-      "time": "10:00 PM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/clubmajestictulsa/"
     },
     {
       "name": "OKEQ Health Clinic",
@@ -224,11 +224,32 @@
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
+      "name": "See the Holiday Lights at Guthrie Green",
+      "date": "2026-12-24",
+      "time": "5:00 PM",
+      "venue": "Guthrie Green",
+      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-24/"
+    },
+    {
       "name": "DJ | Oreo",
       "date": "2026-12-24",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Christmas in Italy Wine Dinner at Duet Restaurant",
+      "date": "2026-12-24",
+      "time": "6:30 PM",
+      "venue": "Duet Jazz Restaurant",
+      "url": "https://thetulsaartsdistrict.org/event/christmas-in-italy-wine-dinner-at-duet-restaurant/"
+    },
+    {
+      "name": "Christmas Eve Candlelight Restore Yoga",
+      "date": "2026-12-24",
+      "time": "7:00 PM",
+      "venue": "Open Eye Yoga and Healing Space",
+      "url": "https://www.facebook.com/events/1165130946247225/"
     },
     {
       "name": "Full Flava Kings",
@@ -259,6 +280,13 @@
       "url": "https://www.facebook.com/events/2922126084854889/"
     },
     {
+      "name": "Ho Ho Ho You Think You Can Dance",
+      "date": "2026-12-25",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/DhPu3IjRcUs/"
+    },
+    {
       "name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ",
       "date": "2026-12-25",
       "time": "10:00 PM",
@@ -266,25 +294,11 @@
       "url": "https://www.facebook.com/events/2115174629128624/"
     },
     {
-      "name": "Free Drop-In Therapy Sessions",
-      "date": "2026-12-25",
-      "time": "9:00 AM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": ""
-    },
-    {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-25",
       "time": "1:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
-    },
-    {
-      "name": "Positively Grateful",
-      "date": "2026-12-25",
-      "time": "6:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": ""
     },
     {
       "name": "Christmas Breakfast Puffy Taco Delivery",
@@ -299,6 +313,13 @@
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Gather for Good: Tulsa | Dinner Benefit for Dream Catchers",
+      "date": "2026-12-25",
+      "time": "7:00 PM",
+      "venue": "The Avery Kitchen & Bar",
+      "url": "https://www.eventbrite.com/e/2000780729020"
     },
     {
       "name": "Hypnotik",
@@ -341,6 +362,13 @@
       "time": "5:00 PM - 6:00 PM",
       "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
       "url": "https://aaoklahoma.org/meetings/lambda-unity-3/"
+    },
+    {
+      "name": "Shake It Up Saturday",
+      "date": "2026-12-26",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/DhQDaxfRIiJ/"
     },
     {
       "name": "HOLIDAY HANGOVER PARTY W/DJ SCANDAL",
@@ -516,6 +544,13 @@
       "time": "6:00 PM",
       "venue": "Bricktown Comedy Club",
       "url": "https://www.songkick.com/concerts/43578510-jon-kondelik-at-bricktown-comedy-club?utm_medium=organic&utm_source=microformat"
+    },
+    {
+      "name": "Illuminate 2027: A New Year Vision and Light Experience",
+      "date": "2026-12-27",
+      "time": "6:30 PM",
+      "venue": "Open Eye Yoga and Healing Space",
+      "url": "https://www.facebook.com/events/2463741621063160/"
     },
     {
       "name": "Desi Banks",

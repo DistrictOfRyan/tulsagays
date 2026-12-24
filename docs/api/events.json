@@ -2,78 +2,78 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-21T11:26:48Z",
+  "generated_at": "2026-12-24T00:41:49Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
     {
-      "name": "ADAM DAVIS: BROTHERS IN LIFE & THE ARENA an outdoor installation at Tulsa Artist Fellowship",
-      "date": "2026-12-21",
-      "time": "",
-      "venue": "Tulsa Artist Fellowship, 109 N ML King Blvd, Tulsa, OK, United States",
+      "name": "Midweek Meditation (Zoom only)",
+      "date": "2026-12-23",
+      "time": "12:00 PM",
+      "venue": "Shambhala Meditation Center of Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Lunch Specials at Elgin Park",
-      "date": "2026-12-21",
-      "time": "11:00 AM",
-      "venue": "Elgin Park Brewery325 E Reconciliation Way, Tulsa, OK, United States",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Happy Hour with Free Pool at Caz’s Pub",
-      "date": "2026-12-21",
-      "time": "2:00 PM",
-      "venue": "Caz's Pub21 E Reconciliation Way, Tulsa, OK, United States",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Happy Hour at Saturn Room",
-      "date": "2026-12-21",
-      "time": "4:00 PM",
-      "venue": "Saturn Room, 209 N Boulder, Tulsa, OK, United States",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Sunday & Monday Bar Special at PRHYME",
-      "date": "2026-12-21",
-      "time": "4:00 PM",
-      "venue": "PRHYME: Downtown Steakhouse111 N Main Suite A, Tulsa, OK, United States",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Jordan’s Jubilant Jam at The Hunt Club",
-      "date": "2026-12-21",
-      "time": "5:00 PM",
-      "venue": "The Hunt Club, 224 N Main, Tulsa, OK, United States",
+      "name": "Underwear Night",
+      "date": "2026-12-23",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
       "name": "See the Holiday Lights at Guthrie Green",
-      "date": "2026-12-21",
+      "date": "2026-12-24",
       "time": "5:00 PM",
-      "venue": "Guthrie Green, 111 E Reconciliation Way, Tulsa, OK, United States",
+      "venue": "Guthrie Green",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Festival Night Presented by Williams",
-      "date": "2026-12-21",
-      "time": "6:00 PM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "name": "Christmas in Italy Wine Dinner at Duet Restaurant",
+      "date": "2026-12-24",
+      "time": "6:30 PM",
+      "venue": "Duet Jazz Restaurant",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Christmas Eve Candlelight Restore Yoga",
+      "date": "2026-12-24",
+      "time": "7:00 PM",
+      "venue": "Open Eye Yoga and Healing Space",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ",
+      "date": "2026-12-25",
+      "time": "10:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "CHRISTMAS DAY POTLUCK",
+      "date": "2026-12-25",
+      "time": "3:00 PM",
+      "venue": "1338 E 3rd St, Tulsa, OK",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Ho Ho Ho You Think You Can Dance",
+      "date": "2026-12-25",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
