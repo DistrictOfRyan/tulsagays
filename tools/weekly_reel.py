@@ -383,17 +383,17 @@ def soundtrack(path, secs, stops):
         t0, end = b * BAR, b == stops - 1
         q = int((BAR if not end else secs - t0) * sr)
         pad = sum(saw(f0(m) * c, q, 7) for m in ch for c in (.997, 1.004)) * np.minimum(np.arange(q) / (.25 * sr), 1)
-        lay(pad, t0, .016)
+        lay(pad, t0, .04)
         for i in range(8):
             e = np.minimum(np.arange(eighth) / 90, 1) * fall(eighth, .16)
-            lay(saw(f0(root - 12 if i % 4 != 3 else root), eighth, 9) * e, t0 + i * beat / 2, .13)
+            lay(saw(f0(root - 12 if i % 4 != 3 else root), eighth, 9) * e, t0 + i * beat / 2, .08)
             if b:
                 m = (ch + (ch[0] + 12,))[(i * 2) % 4 if i % 2 == 0 else (i + 2) % 4] + 12
-                for echo, g in ((0, .05), (.375 * beat * 2, .022), (.75 * beat * 2, .010)):
+                for echo, g in ((0, .15), (.375 * beat * 2, .06), (.75 * beat * 2, .028)):
                     lay(saw(f0(m), eighth, 6) * fall(eighth, .09), t0 + i * beat / 2 + echo, g, .25 if i % 2 else .75)
             lay(hat, t0 + i * beat / 2 + beat / 4, .10, .62)
         for i in range(4):
-            lay(kick, t0 + i * beat, .55)
+            lay(kick, t0 + i * beat, .34)
             if i % 2:
                 lay(snare, t0 + i * beat, .15)
         if b:  # the tube catching
@@ -434,7 +434,8 @@ def build(d, dest):
         dest.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{tmp}/f%05d.jpg", "-i", f"{tmp}/s.wav", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-profile:v", "high",
                         "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-g", "60",
-                        "-af", "loudnorm=I=-14:TP=-1.5,aresample=44100", "-c:a", "aac", "-b:a", "192k", "-t", str(secs), "-movflags", "+faststart", str(dest)], check=True, timeout=240)
+                        "-af", "highpass=f=42,bass=g=-6:f=110,equalizer=f=1800:t=q:w=0.8:g=3,loudnorm=I=-14:TP=-2,alimiter=limit=0.8:level=false,aresample=44100",  # a phone speaker plays nothing under about 150 Hz
+                        "-c:a", "aac", "-b:a", "192k", "-t", str(secs), "-movflags", "+faststart", str(dest)], check=True, timeout=240)
 
 
 def inspect(p):
