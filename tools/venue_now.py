@@ -65,7 +65,7 @@ def load_week():
 def nice(name):
     """CHRISTMAS LATIN NIGHT W/ DJ BLEIZ -> Christmas Latin Night with DJ Bleiz. Mixed case is left alone."""
     s = re.sub(r"\s*[\u2014\u2013]\s*", ": ", str(name or "").strip())
-    s = re.sub(r":\s*[A-Z][a-z]{2,8}\.? \d{1,2}(?:st|nd|rd|th)?\s*[-:]\s*", ": ", s)  # the row already carries the date
+    s = re.sub(r":\s*[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?\s*[-:]\s*", ": ", s)  # the row already carries the date
     letters = [c for c in s if c.isalpha()]
     if len(letters) > 5 and sum(c.isupper() for c in letters) / len(letters) > .7:
         small = {"and", "the", "of", "at", "in", "a", "an", "on", "for", "to", "with"}
