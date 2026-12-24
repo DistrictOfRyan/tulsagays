@@ -188,6 +188,11 @@ from urllib.parse import urlparse as _urlparse
 _HOST_LOCKS: dict = {}
 _HOST_LOCKS_GUARD = _threading.Lock()
 _HOST_GAP_S = 1.5
+# A host that still answers 429 after a full back-off gets one more URL, then the rest of
+# its URLs fail fast (2026-12-23): ~47 thetulsaartsdistrict.org pages at up to 3 x 60s each
+# ran past every caller's timeout, so the whole week lost its truth report.
+_HOST_429_LIMIT = 2
+_HOST_429S: dict = {}
 
 
 def _host_lock(url: str):
@@ -200,7 +205,10 @@ def _fetch(url: str, timeout: int = 25) -> str:
     if requests is None:
         raise RuntimeError("requests not installed")
     ua = "facebookexternalhit/1.1" if FB_EVENT_RE.search(url) else UA
+    host = _urlparse(url).netloc.lower()
     with _host_lock(url):
+        if _HOST_429S.get(host, 0) >= _HOST_429_LIMIT:
+            raise RuntimeError(f"{host} is rate-limiting (HTTP 429), skipped after {_HOST_429_LIMIT} full back-offs")
         for attempt in range(4):
             r = requests.get(url, headers={"User-Agent": ua, "Accept-Language": "en-US,en;q=0.9"},
                              timeout=timeout, allow_redirects=True)
@@ -209,6 +217,7 @@ def _fetch(url: str, timeout: int = 25) -> str:
                 time.sleep(min(float(wait), 60) if wait and wait.isdigit() else 5 * (2 ** attempt))
                 continue
             break
+        _HOST_429S[host] = _HOST_429S.get(host, 0) + 1 if r.status_code == 429 else 0
         time.sleep(_HOST_GAP_S)
     r.raise_for_status()
     return r.text[:600_000]
@@ -535,6 +544,8 @@ def audit(events: list, workers: int = 8, only: set | None = None) -> dict:
                     live += 1
                     if html:
                         cache[u] = {"ts": now, "html": html[:250_000]}
+                    if live % 20 == 0:
+                        _save_cache(cache)  # a killed run keeps what it already fetched
         _save_cache(cache)
 
     rows = []
