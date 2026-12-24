@@ -85,6 +85,14 @@
       "time": "6:00 PM - 8:00 PM",
       "url": "https://www.facebook.com/events/1847158996597006/",
       "note": "December 2026 HHHH 'Homo for the Holidays' (Fri Dec 4, 6-8 PM) at the WXYZ Bar inside Aloft Tulsa Downtown, raffle benefits H.O.P.E. Confirmed 2026-11-30 against two first-party HHHH sources read through the Graph API with the HHHH page token: (1) HHHH's own Facebook event 1847158996597006 (start 2026-12-04T18:00-06:00, end 20:00, place 'Aloft Tulsa Downtown', description 'at the WXYZ Bar inside @AloftHotelDowntownTulsa, 200 Civic Center, Tulsa, OK 74103', is_canceled false); (2) the HHHH Page's one-week-out post of 2026-11-27 (https://www.facebook.com/122110726089313741/posts/122157393147313741) repeating the same date, time and address. homohotelhappyhour.com still showed the November (DoubleTree) event when checked the same day, and the okeq scrape carried the Dennis R. Neill Equality Center default: both stale."
+    },
+    {
+      "match": "homo hotel",
+      "month": "2027-01",
+      "venue": "The Campbell Hotel, 2636 E 11th St, Tulsa",
+      "time": "6:00 PM - 8:00 PM",
+      "url": "https://www.instagram.com/p/DhBu8DthAC4/",
+      "note": "January 2027 is the SECOND Friday (Fri Jan 8, 6-8 PM), moved because of New Year's Day. Confirmed 2026-12-24 against two first-party HHHH sources: their Instagram post https://www.instagram.com/p/DhBu8DthAC4/ (2026-12-16, 'Friday, January 8, 6p to 8p, thecampbellhotel, 2636 E 11th St, Tulsa') and the homohotelhappyhour.com next-event block."
     }
   ]
 }
