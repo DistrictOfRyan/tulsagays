@@ -1,0 +1,399 @@
+"""The daily @tulsagays story: tonight's three picks, then a "More tonight" list, each with a tappable tulsagays.com link.
+
+  python tools/tonight_story.py --frame picks                      draw tonight's story; posts nothing
+  python tools/tonight_story.py --frame list --date 2026-12-26     draw another day (never posts)
+  python tools/tonight_story.py --frame picks --publish            post it (needs the approval on file)
+  python tools/tonight_story.py --selftest                         the posting window, no network
+
+Why (2026-12-24): the weekly slideshow holds three picks a day and the feed is quiet on the other days. The story
+carries that evening, and its link sticker is the only tappable link Instagram allows from a computer.
+
+What it lists: the website's finished list for the week (data/events/<week>_rendered.json), so the story never shows a
+row the site dropped, merged or called off. On top of that a row must start at 5 PM or later, name a place, be
+confirmed by its source (tools/truth_status.py, the same rule the slides use), not be cancelled, and not be a service
+or a support meeting. LGBTQ+ rows come first, by the website's own score.
+When it posts: 4 PM to 6 PM Central, Saturday to Wednesday, and Thursday before 5 PM. Never Thursday night or Friday.
+How: ~/.claude/scripts/bs_story.py through Meta Business Suite (the Graph API can't add a link sticker). If that fails
+before sharing, the story goes out through the Graph API with the address printed on it. Exit 0 ok, 1 failed, 2 refused.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+import config  # noqa: E402
+import truth_status  # noqa: E402
+from eotw_selector import Freshness, is_weekly_bar  # noqa: E402
+from content import holiday_theme as HT  # noqa: E402
+from content import image_maker as IM  # noqa: E402
+from post_promo import _central_now, day_guard  # noqa: E402
+from scraper import runner as R  # noqa: E402
+
+HOME = Path.home() / ".tulsagays-social"
+STATE, APPROVAL = HOME / "tonight_story.json", HOME / "tonight_story_approval.json"
+BS_STORY = Path.home() / ".claude" / "scripts" / "bs_story.py"
+FIRST_DAY = date(2026, 12, 26)
+LINK = "https://www.tulsagays.com/?utm_source=instagram&utm_medium=story&utm_campaign="
+EVENING = 17 * 60
+NOT_A_NIGHT_OUT = re.compile(r"\b(support group|study & support|aa meeting|al-anon|meeting|zoom|virtual|worship|sunday service|clinic|"
+                             r"webinar|class|workshop)\b", re.I)
+# Venue words -> Instagram account. Each account was read back from Instagram on 2026-12-24 and names the venue itself
+# (@circle_cinema, for one, is a different business). A venue that is not here is simply not tagged.
+HANDLES = {"club majestic": "clubmajestictulsa", "tulsa eagle": "tulsaeagle", "elote": "elotetulsa", "philbrook": "philbrookmuseum",
+           "mercury lounge": "mercuryloungetulsa", "lowdown": "lowdowntulsa", "vanguard": "vanguardtulsa",
+           "bricktown comedy": "bricktowncomedytulsa", "hard rock": "hardrocktulsa", "guthrie green": "guthriegreen",
+           "circle cinema": "circlecinema", "cain's ballroom": "cainsballroom", "equality center": "oklahomansforequality",
+           "magic city books": "magiccitybooks", "dvl": "dvltulsa", "performing arts center": "tulsapac", "open eye yoga": "openeyeyoga"}
+WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+
+def handle_for(venue: str):
+    v = venue.lower().replace("\u2019", "'")
+    return next((h for k, h in HANDLES.items() if re.search(rf"(?<!\w){re.escape(k)}(?!\w)", v)), None)
+
+
+def wrong_day(name: str, day: date) -> bool:
+    """'Weekend Karaoke: Friday and Saturday Nights' listed on a Sunday (2026-12-27) is not on tonight."""
+    named = {w for w in WEEKDAYS if re.search(rf"\b{w}s?\b", name.lower())}
+    return bool(named) and WEEKDAYS[day.weekday()] not in named
+
+
+def confirmed_live(e: dict) -> bool:
+    """A bar's own Instagram post or a Facebook event card, read now, that agrees with the row's date. The weekly pass
+    runs on Monday, so a post from Tuesday is never in its confirmed list."""
+    import auto_verify_featured as AV
+    import fb_event_truth as FT
+    for u in dict.fromkeys([e.get("url") or ""] + list(e.get("source_urls") or [])):
+        try:
+            if re.search(r"instagram\.com/(p|reel)/", u):
+                text, title, err = AV.fetch(u)
+                if not err and AV.judge(e, text, title, single_post=True).get("ok"):
+                    return True
+            elif "facebook.com/events/" in u:
+                og = FT.parse_og(FT.fetch_og(u) or "")
+                if og and og.get("year") and FT.verdict_for(e, og, FT._metro())[0] == "ok":
+                    return True
+        except Exception:
+            continue
+    return False
+
+
+def week_key(day: date) -> str:
+    y, w, _ = day.isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def scores(wk: str) -> dict:
+    """(name, date) -> the score the website shows, from the week's finished deck rows and share pages."""
+    out = {}
+    d = json.loads((ROOT / "data" / "events" / f"{wk}_rendered.json").read_text(encoding="utf-8"))
+    for block in (d.get("deck") or {}).values():
+        for r in block.get("rows") or []:
+            out[(r.get("raw_name") or r.get("name"), r.get("date"))] = r.get("score") or 0
+    return out
+
+
+def shown_name(name: str) -> str:
+    """Whole name when it is short, else as many of its leading parts as fit: 'Dinner & Drag: Dec. 26th - ...' -> 'Dinner & Drag'."""
+    n = re.sub(r"\s*\((all ages|21\+|18\+)\)\s*$", "", IM.clean_text(name), flags=re.I)
+    if len(n) <= 42:
+        return n
+    best = ""
+    for m in list(re.finditer(r"\s*[:|]\s+|\s+-\s+|\s+@\s+", n)):
+        head = n[:m.start()].strip()
+        if 9 <= len(head) <= 42 and not re.search(r"\d(st|nd|rd|th)$", head):
+            best = head
+    return best or n
+
+
+def tonight(day: date):
+    """(problems, rows best first, how many evening rows the website has)."""
+    wk = week_key(day)
+    p = ROOT / "data" / "events" / f"{wk}_rendered.json"
+    if not p.exists():
+        return [f"the website list for {wk} is missing"], [], 0
+    ev = [e for e in json.loads(p.read_text(encoding="utf-8"))["events"] if e.get("date") == day.isoformat()]
+    ts, site = truth_status.load(wk), scores(wk)
+    evening = [e for e in ev if EVENING <= IM._parse_event_time(e.get("time", "")) < 9999]
+    rows = []
+    for e in evening:
+        text = f"{e.get('name', '')} {e.get('venue', '')}"
+        venue = IM.clean_venue(e.get("venue") or "")
+        if (IM._is_garbage(e) or e.get("_hide_reason") or R._is_never_feature(e) or not venue or NOT_A_NIGHT_OUT.search(text)
+                or wrong_day(e.get("name", ""), day) or HT.is_solemn(e)):
+            continue
+        s = site.get((e.get("name"), e.get("date"))) or IM._flamingo_score(e)
+        if any(R._same_event_by_venue(e, x) for x in rows):
+            continue
+        if not (ts.featurable(e) or (s >= 4 and confirmed_live(e))):
+            continue
+        rows.append(dict(e, _site_score=s, _venue=venue, _t=IM._parse_event_time(e["time"])))
+    # LGBTQ+ first, then the earlier start. At most two rows per venue, and the three picks come from three venues.
+    rows.sort(key=lambda e: (-e["_site_score"], e["_t"]))
+    place = lambda e: handle_for(e["_venue"]) or " ".join(e["_venue"].lower().split()[:2])
+    first, more, seen = [], [], {}
+    for e in rows:
+        k = place(e)
+        seen[k] = seen.get(k, 0) + 1
+        if seen[k] == 1 and len(first) < 3:
+            first.append(e)
+        elif seen[k] <= 2:
+            more.append(e)
+    # The boxed pick is never a bar night that happens every week when there is anything else (house rule, 2026-12-23).
+    try:
+        fresh = Freshness.for_week(wk)
+    except Exception:
+        fresh = None
+    first.sort(key=lambda e: bool(is_weekly_bar(e, fresh)))
+    out = first + more
+    return [], out, len(evening)
+
+
+def canvas():
+    from PIL import Image
+    return Image.new("RGB", (1080, 1920), IM.BG)
+
+
+def finish(slide, title: str, sub: str, out: Path, link: bool) -> Path:
+    """A square slide in the house look on a story canvas, with room under it for tags and the link sticker."""
+    from PIL import ImageDraw
+    im = canvas()
+    im.paste(slide, (0, 296))
+    d = ImageDraw.Draw(im)
+    IM._draw_centered(d, title, 176, IM._font("poiret", 96), IM.NEON_PINK)
+    if sub:
+        IM._draw_centered(d, sub, 1508, IM._font("segoe-semi", 30), IM.LIGHT_GRAY)
+    if not link:
+        IM._draw_centered(d, "tulsagays.com", 1590, IM._font("poiret", 68), IM.WHITE)
+    im.save(out, "JPEG", quality=93)
+    return out
+
+
+def draw_picks(rows, total, day: date, out: Path, link=True) -> Path:
+    picks = []
+    for e in rows[:3]:
+        e = dict(e, name=shown_name(e["name"]))
+        if not (e.get("voice_passed") and e.get("voice_source") == "llm"):  # stock copy says nothing: leave the line out
+            e.update(slide_description="", description="")
+        picks.append(e)
+    HT.set_active_week(day)
+    try:
+        s = IM.make_day_slide(day.strftime("%A"), picks, total_day_events=total)
+    finally:
+        HT.set_active_week(None)
+    lay = IM.LAST_DAY_LAYOUT
+    if lay.get("truncated"):
+        raise RuntimeError("the picks do not fit the slide")
+    return finish(s, "TONIGHT", "Everything else tonight", out, link)
+
+
+def draw_list(rows, left, day: date, out: Path, link=True) -> Path:
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", IM.SIZE, IM.BG)
+    d = ImageDraw.Draw(im)
+    W, H = IM.SIZE
+    IM._pink_bar(d, 0, height=4)
+    y = IM._draw_centered(d, day.strftime("%A").upper(), 24, IM._font("poiret", 68), IM.DAY_ACCENTS.get(day.strftime("%A"), IM.WHITE))
+    y = IM._draw_centered(d, f"{day.month}/{day.day}", y + 6, IM._font("segoe-semi", 26), IM.WHITE) + 26
+    HT.set_active_week(day)
+    try:
+        HT.decorate_corners(im, HT.theme_unless_solemn(HT.theme_for(), rows))
+        rows = sorted(rows, key=lambda e: e["_t"])
+        step = min(118, (H - 40 - y) // max(1, len(rows)))
+        ft, fv, fn = IM._font("segoe-bold", 30), IM._font("segoe", 25), 44
+        for e in rows:
+            t = re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower()
+            tw = d.textlength(t, font=ft)
+            d.text((248 - tw, y + 14), t, font=ft, fill=IM.NEON_PINK)
+            name, size = shown_name(e["name"]), fn
+            while size > 28 and d.textlength(name, font=IM._font("poiret", size)) > W - 280 - 60:
+                size -= 2
+            f = IM._font("poiret", size)
+            if d.textlength(name, font=f) > W - 280 - 60:
+                raise RuntimeError(f"'{name}' does not fit the list")
+            d.text((280, y + 4), name, font=f, fill=IM.WHITE)
+            v = "@ " + e["_venue"]
+            while d.textlength(v, font=fv) > W - 280 - 60:
+                v = v.rsplit(" ", 1)[0]
+            d.text((282, y + 58), v, font=fv, fill=IM.NEON_PINK if e["_site_score"] >= 4 else IM.LIGHT_GRAY)
+            y += step
+        IM._pink_bar(d, H - 4, height=4)
+        HT.finish(im)
+    finally:
+        HT.set_active_week(None)
+    return finish(im, "MORE TONIGHT", f"+{left} more on the full list" if left > 0 else "The full list", out, link)
+
+
+def tags_for(rows) -> list:
+    return list(dict.fromkeys(h for h in (handle_for(e["_venue"]) for e in rows[:3]) if h))
+
+
+def window(now: datetime) -> str:
+    """'' = post now, otherwise why not."""
+    if now.date() < FIRST_DAY:
+        return f"the first Tulsa story is {FIRST_DAY}"
+    why = day_guard(now)
+    if why:
+        return why
+    return "" if 16 <= now.hour < 18 else f"it is {now:%H:%M} Central; the story goes out between 16:00 and 18:00"
+
+
+def share_with_link(img: Path, frame: str, tags: list) -> dict:
+    cmd = [sys.executable, "-X", "utf8", str(BS_STORY), "--city", "tulsa", "--image", str(img), "--link", LINK + ("tonight" if frame == "picks" else "more-tonight"),
+           "--text", "tulsagays.com", "--share"]
+    for t in tags[:3]:
+        cmd += ["--mention", t]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=540)
+        return json.loads((p.stdout or "").strip().splitlines()[-1])
+    except subprocess.TimeoutExpired:
+        return {"exit": 4, "error": "Business Suite did not finish in time"}
+    except Exception as ex:
+        return {"exit": 3, "error": f"the link route did not start: {ex}"}
+
+
+def graph(path, token, data=None, method=None, **q):
+    q["access_token"] = token
+    u = "https://graph.facebook.com/v21.0/" + path
+    body = urllib.parse.urlencode({**data, **q}).encode() if data is not None else None
+    req = urllib.request.Request(u if body else u + "?" + urllib.parse.urlencode(q), data=body, method=method)
+    try:
+        return json.load(urllib.request.urlopen(req, timeout=60))
+    except urllib.error.HTTPError as e:
+        return json.loads(e.read() or b"{}")
+
+
+def publish_plain(img: Path) -> str:
+    """Fallback without a link sticker: hosted as an unpublished Page photo, posted by the Graph API, then removed."""
+    import requests
+    token, page, ig = config.TULSAGAYS_PAGE_ACCESS_TOKEN if hasattr(config, "TULSAGAYS_PAGE_ACCESS_TOKEN") else None, "1086906044497675", "17841441654786297"
+    if not token:
+        import os
+        token = os.environ.get("TULSAGAYS_PAGE_ACCESS_TOKEN")
+    if not token:
+        raise RuntimeError("no Page token")
+    with open(img, "rb") as f:
+        r = requests.post(f"https://graph.facebook.com/v21.0/{page}/photos", data={"published": "false", "access_token": token},
+                          files={"source": f}, timeout=90).json()
+    if "id" not in r:
+        raise RuntimeError(f"picture upload refused: {(r.get('error') or {}).get('message')}")
+    try:
+        url = max(graph(r["id"], token, fields="images")["images"], key=lambda i: i.get("width", 0))["source"]
+        c = graph(f"{ig}/media", token, {"media_type": "STORIES", "image_url": url})
+        if "id" not in c:
+            raise RuntimeError(f"story refused: {(c.get('error') or {}).get('message')}")
+        for _ in range(40):
+            s = graph(c["id"], token, fields="status_code").get("status_code")
+            if s == "FINISHED":
+                break
+            if s in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Instagram could not process the story ({s})")
+            time.sleep(3)
+        m = graph(f"{ig}/media_publish", token, {"creation_id": c["id"]})
+        for _ in range(6):
+            if m.get("id") in {x["id"] for x in graph(f"{ig}/stories", token, fields="id").get("data", [])}:
+                return m["id"]
+            time.sleep(5)
+        raise RuntimeError(f"story {m.get('id')} is not in our stories")
+    finally:
+        graph(r["id"], token, method="DELETE")
+
+
+def selftest() -> int:
+    from zoneinfo import ZoneInfo
+    at = lambda mo, d, h, m=0, y=2026: datetime(y, mo, d, h, m, tzinfo=ZoneInfo("America/Chicago"))
+    cases = [(at(12, 24, 16), False), (at(12, 25, 16), False), (at(12, 26, 16), True), (at(12, 26, 15, 59), False), (at(12, 27, 17, 59), True),
+             (at(12, 28, 18), False), (at(12, 31, 16, 30), True), (at(12, 31, 17), False), (at(1, 1, 16, y=2027), False)]
+    wrong = [str(n) for n, want in cases if (window(n) == "") != want]
+    names = [("Night 5: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)", "Night 5: A Charlie Brown Christmas"),
+             ("Dinner & Drag: Dec. 26th - There's some Ho Ho Ho's in this house!", "Dinner & Drag"), ("Heralds", "Heralds")]
+    wrong += [a for a, b in names if shown_name(a) != b]
+    more = [("Fri/Sat karaoke is not a Sunday event", wrong_day("Weekend Karaoke: Friday and Saturday Nights at Elote Cafe", date(2026, 12, 27))),
+            ("it is a Saturday event", not wrong_day("Weekend Karaoke: Friday and Saturday Nights at Elote Cafe", date(2026, 12, 26))),
+            ("Elote is tagged", handle_for("Elote Cafe & Catering") == "elotetulsa"), ("an unknown room is not", handle_for("Garden Deva Sculpture") is None)]
+    wrong += [n for n, ok in more if not ok]
+    total = len(cases) + len(names) + len(more)
+    print(f"selftest {total - len(wrong)}/{total}", wrong or "")
+    return 1 if wrong else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--frame", choices=("picks", "list"), default="picks")
+    ap.add_argument("--date")
+    ap.add_argument("--out")
+    ap.add_argument("--plain", action="store_true", help="draw the version without the link sticker")
+    ap.add_argument("--publish", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    now = _central_now()
+    day = date.fromisoformat(a.date) if a.date else now.date()
+    key = f"{day}-{a.frame}"
+    st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    if a.publish:
+        if day != now.date() or not APPROVAL.exists():
+            print("REFUSED: only today's story can be posted, and only with the approval on file")
+            return 2
+        if key in st:
+            print("NOTHING TO DO: already posted today")
+            return 0
+        why = window(now)
+        if why:
+            print("NOTHING TO DO:", why)
+            return 0
+    problems, rows, total = tonight(day)
+    if problems:
+        print("REFUSED:", "; ".join(problems))
+        return 2
+    picks, rest = rows[:3], rows[3:11]
+    if (a.frame == "picks" and len(picks) < 2) or (a.frame == "list" and len(rest) < 3):
+        print(f"NOTHING TO DO: {len(rows)} confirmed evening events, too few for the {a.frame} frame")
+        return 0
+    tags = tags_for(picks) if a.frame == "picks" else []
+    out = Path(a.out) if a.out else Path(tempfile.gettempdir()) / f"tulsagays_{key}.jpg"
+    make = (lambda link: draw_picks(rows, total, day, out, link)) if a.frame == "picks" else (lambda link: draw_list(rest, total - 3 - len(rest), day, out, link))
+    make(not a.plain)
+    print(f"{key}: {out} | tags: {', '.join('@' + t for t in tags) or 'nobody'}")
+    if not a.publish:
+        for e in (picks if a.frame == "picks" else rest):
+            print("  ", e["_site_score"], e["time"], "|", shown_name(e["name"]), "|", e["_venue"])
+        return 0
+    HOME.mkdir(parents=True, exist_ok=True)
+    r = share_with_link(out, a.frame, tags)
+    mid, how = r.get("id"), "link sticker"
+    if not mid and r.get("exit") == 4:  # it may be live: a second copy is worse than a gap
+        st[key] = {"id": None, "check": r.get("error"), "at": now.isoformat(timespec="minutes")}
+        STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+        print("FAILED: shared but not seen on Instagram, look before posting again:", r.get("error"))
+        return 1
+    if not mid:
+        print("no link sticker this time:", r.get("error"))
+        try:
+            mid, how = publish_plain(make(False)), "no link"
+        except Exception as ex:
+            print("FAILED:", ex)
+            return 1
+    st[key] = {"id": mid, "how": how, "tags": r.get("mentions") or [], "at": now.isoformat(timespec="minutes")}
+    STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+    print("POSTED", mid, how, "tags", st[key]["tags"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
