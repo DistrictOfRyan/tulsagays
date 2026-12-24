@@ -753,4 +753,5 @@ button:focus-visible,
     .container { padding: 1.25rem 1rem; }
     .event-card { padding: 16px; }
     .venue-grid { grid-template-columns: 1fr; }
+    .lew-event .lew-venue { white-space: normal; max-width: 45%; }
 }

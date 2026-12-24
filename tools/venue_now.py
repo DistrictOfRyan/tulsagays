@@ -1,0 +1,251 @@
+"""Put "this week at the bar" on the bar guides that already rank (2026-12-24).
+
+Search Console, Nov 26 to Dec 23: "tulsa eagle" was shown 246 times and "club majestic tulsa" 79 times, at positions 7 to 8.
+The bars' own websites are dead, so these guides are among the few live answers for a bar by name, and none of them said
+what was on this week. This writes that block, as plain HTML a crawler can read, between two markers on each guide:
+
+    <!-- THIS-WEEK-AT:START --> ... <!-- THIS-WEEK-AT:END -->
+
+It reads the same rendered week the website and the feeds use, so it can't disagree with the home page. A bar with nothing
+listed gets a block that says so. Runs in the weekly prep, next to gen_topic_pages.py.
+
+    python tools/venue_now.py              write the blocks and move those pages' sitemap dates
+    python tools/venue_now.py --check      fail if a block is missing, stale or empty of both rows and an honest note
+    python tools/venue_now.py --selftest   prove matching, caps, sorting and the empty state on made-up rows
+"""
+import argparse
+import html
+import json
+import os
+import re
+import sys
+from datetime import date, datetime, timedelta
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import config  # noqa: E402
+
+DOCS = os.path.join(config.PROJECT_DIR, "docs")
+BASE = "https://www.tulsagays.com/blog/"
+START, END = "<!-- THIS-WEEK-AT:START -->", "<!-- THIS-WEEK-AT:END -->"
+esc = lambda s: html.escape(str(s or ""), quote=True)
+
+VENUES = {
+    "eagle": dict(name="Tulsa Eagle", the="the Tulsa Eagle", rx=r"\btulsa eagle\b|\b1338 e\.? (?:3rd|third)\b", addr="1338 E 3rd St", ig="https://www.instagram.com/tulsaeagle/",
+                  page="first-time-tulsa-eagle.html"),
+    "majestic": dict(name="Club Majestic", the="Club Majestic", rx=r"\bclub majestic\b|\b124 n\.? boston\b", addr="124 N Boston Ave", ig="https://www.instagram.com/clubmajestictulsa/",
+                     page="first-time-club-majestic-tulsa.html"),
+    "ybr": dict(name="Yellow Brick Road", the="Yellow Brick Road", rx=r"\byellow brick road\b|\bybr\b|\b2630 e\.? 15th\b", addr="2630 E 15th St", ig="https://www.instagram.com/tulsaybr/",
+                page="first-time-ybr-tulsa.html"),
+}
+DRAG = re.compile(r"\bdrag\b|\bqueens?\b|\bDRAGNIFICENT\b", re.I)
+PAGES = [("first-time-tulsa-eagle.html", ["eagle"]), ("first-time-club-majestic-tulsa.html", ["majestic"]), ("first-time-ybr-tulsa.html", ["ybr"]),
+         ("gay-bars-tulsa.html", ["eagle", "majestic", "ybr"]), ("drag-tulsa-guide.html", "drag")]
+
+CSS = """<style>
+.twa{background:var(--bg-card,#111);border:1px solid rgba(155,30,95,.45);border-radius:10px;padding:1.1rem 1.25rem 1.2rem;margin:0 0 2rem}
+.twa h2{margin:0 0 .2rem;padding:0;border:0}.twa h3{margin:1.2rem 0 .2rem}.twa p{margin:0 0 .6rem;font-size:.95rem;line-height:1.6}
+.twa ul{list-style:none;margin:0;padding:0}.twa li.twa-row{display:grid;grid-template-columns:6.2rem 1fr;gap:.2rem 1rem;margin:0;padding:.65rem 0;border-top:1px solid rgba(255,255,255,.09);line-height:1.45}
+.twa .d{color:var(--text-muted);font-size:.92rem}.twa .d b{display:block;color:var(--text-primary)}.twa .e a{font-weight:700}.twa .w{display:block;color:var(--text-muted);font-size:.9rem}
+.twa li.now{background:rgba(155,30,95,.16);margin:0 -.6rem;padding-left:.6rem;padding-right:.6rem;border-radius:8px}[hidden]{display:none!important}
+</style>"""
+# a night out runs past midnight, so "today" turns over at 5am Tulsa time
+JS = """<script>(function(){var n=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago'}).format(new Date(Date.now()-18e6));
+document.querySelectorAll('.twa').forEach(function(w){if(n<w.dataset.week||n>w.dataset.end)return;var any=0;w.querySelectorAll('.twa-row').forEach(function(r){if(r.dataset.d<n)r.hidden=true;else any++;if(r.dataset.d===n){r.classList.add('now');r.querySelector('.d b').textContent='Tonight'}});
+w.querySelectorAll('ul').forEach(function(u){if(!u.querySelector('.twa-row:not([hidden])')){var p=document.createElement('p');p.textContent='Nothing else listed before Monday.';u.replaceWith(p)}})})})();</script>"""
+
+
+def load_week():
+    files = sorted(f for f in os.listdir(os.path.join(config.PROJECT_DIR, "data", "events")) if re.fullmatch(r"\d{4}-W\d\d_rendered\.json", f))
+    d = json.load(open(os.path.join(config.PROJECT_DIR, "data", "events", files[-1]), encoding="utf-8"))
+    y, w = d["week"].split("-W")
+    mon = date.fromisocalendar(int(y), int(w), 1)
+    return mon, d["events"], d.get("generated") or mon.isoformat()
+
+
+def nice(name):
+    """CHRISTMAS LATIN NIGHT W/ DJ BLEIZ -> Christmas Latin Night with DJ Bleiz. Mixed case is left alone."""
+    s = re.sub(r"\s*[\u2014\u2013]\s*", ": ", str(name or "").strip())
+    s = re.sub(r":\s*[A-Z][a-z]{2,8}\.? \d{1,2}(?:st|nd|rd|th)?\s*[-:]\s*", ": ", s)  # the row already carries the date
+    letters = [c for c in s if c.isalpha()]
+    if len(letters) > 5 and sum(c.isupper() for c in letters) / len(letters) > .7:
+        small = {"and", "the", "of", "at", "in", "a", "an", "on", "for", "to", "with"}
+        s = re.sub(r"\bW/\s*", "with ", s, flags=re.I)
+        s = " ".join(w if w in ("DJ", "MC", "YBR", "BYOB", "LGBTQ+") else (w.lower() if w.lower() in small and i else w[:1].upper() + w[1:].lower()) for i, w in enumerate(s.split()))
+    return s
+
+
+def when(t):
+    """'2:00 PM - 8:00 PM' -> '2 to 8pm'; '6:30 PM' -> '6:30pm'."""
+    ps = re.findall(r"(\d{1,2})(?::(\d\d))?\s*([AP])\.?M", str(t or ""), re.I)
+    f = lambda p, ap=True: p[0] + (":" + p[1] if p[1] and p[1] != "00" else "") + (p[2].lower() + "m" if ap else "")
+    return "" if not ps else (f(ps[0]) if len(ps) == 1 else f"{f(ps[0], ps[0][2].lower() != ps[1][2].lower())} to {f(ps[1])}")
+
+
+def minutes(t):
+    m = re.search(r"(\d{1,2})(?::(\d\d))?\s*([AP])\.?M", str(t or ""), re.I)
+    if not m:
+        return 24 * 60
+    h = int(m.group(1)) % 12 + (12 if m.group(3).upper() == "P" else 0)
+    return (h + 24 if h < 5 else h) * 60 + int(m.group(2) or 0)
+
+
+def pick(events, mon, rx):
+    a, b, seen, out = mon.isoformat(), (mon + timedelta(6)).isoformat(), set(), []
+    for e in events:
+        hay = f"{e.get('venue') or ''}"
+        if not (a <= (e.get("date") or "") <= b) or not rx.search(hay if rx is not DRAG else e["name"]) or re.search(r"cancel|postpon", e["name"], re.I):
+            continue
+        k = (e["date"], re.sub(r"\W+", "", e["name"].lower())[:24])
+        if k not in seen:
+            seen.add(k)
+            out.append(e)
+    return sorted(out, key=lambda e: (e["date"], minutes(e.get("time"))))
+
+
+def venue_of(e):
+    return next((v for v in VENUES.values() if re.search(v["rx"], e.get("venue") or "", re.I)), None)
+
+
+def row(e, show_venue):
+    d = date.fromisoformat(e["date"])
+    v = venue_of(e)
+    where = v["name"] if v else re.sub(r",.*", "", e.get("venue") or "")
+    url = e.get("url") or (v or {}).get("ig") or "/"
+    return (f'<li class="twa-row" data-d="{e["date"]}"><span class="d"><b>{d:%A}</b>{d:%b} {d.day}</span><span class="e"><a href="{esc(url)}" target="_blank" rel="noopener">{esc(nice(e["name"]))}</a>'
+            f'<span class="w">{esc(" · ".join(x for x in (when(e.get("time")), where if show_venue else "") if x))}</span></span></li>')
+
+
+def ld(rows):
+    out = []
+    for e in rows:
+        v = venue_of(e)
+        m = re.search(r"(\d{1,2})(?::(\d\d))?\s*([AP])M", str(e.get("time") or ""), re.I)
+        if not (v and m):
+            continue
+        h = int(m.group(1)) % 12 + (12 if m.group(3).upper() == "P" else 0)
+        off = config_offset(date.fromisoformat(e["date"]))
+        out.append({"@context": "https://schema.org", "@type": "Event", "name": nice(e["name"]), "startDate": f'{e["date"]}T{h:02d}:{m.group(2) or "00"}:00{off}',
+                    "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "url": e.get("url") or v["ig"],
+                    "location": {"@type": "BarOrPub", "name": v["name"], "address": {"@type": "PostalAddress", "streetAddress": v["addr"], "addressLocality": "Tulsa", "addressRegion": "OK", "addressCountry": "US"}}})
+    return f'<script type="application/ld+json">{json.dumps(out, ensure_ascii=False)}</script>' if out else ""
+
+
+def config_offset(d):
+    from zoneinfo import ZoneInfo
+    o = datetime(d.year, d.month, d.day, 20, tzinfo=ZoneInfo("America/Chicago")).utcoffset()
+    return f"-{int(-o.total_seconds() // 3600):02d}:00"
+
+
+def span(mon):
+    e = mon + timedelta(6)
+    return f"{mon:%B} {mon.day} to {e.day}" if mon.month == e.month else f"{mon:%B} {mon.day} to {e:%B} {e.day}"
+
+
+def none_line(v):
+    return (f'<p>Nothing dated is listed for {esc(v["the"])} this week. <a href="{v["ig"]}" target="_blank" rel="noopener">Check its Instagram</a> before you put your shoes on.</p>')
+
+
+def block(keys, events, mon):
+    week, all_rows = span(mon), []
+    if keys == "drag":
+        rows = pick(events, mon, DRAG)
+        all_rows, title = rows, "Drag in Tulsa This Week"
+        body = f'<ul>{"".join(row(e, True) for e in rows)}</ul>' if rows else '<p>No drag shows posted for this week yet. The queens announce late, so check back before the weekend.</p>'
+    elif len(keys) == 1:
+        v = VENUES[keys[0]]
+        rows = all_rows = pick(events, mon, re.compile(v["rx"], re.I))
+        title = f'This Week at {v["the"]}'
+        body = f'<ul>{"".join(row(e, False) for e in rows)}</ul>' if rows else none_line(v)
+    else:
+        title, body = "This Week at Tulsa's Gay Bars", ""
+        for k in keys:
+            v = VENUES[k]
+            rows = pick(events, mon, re.compile(v["rx"], re.I))
+            all_rows += rows
+            body += f'<h3><a href="{v["page"]}">{esc(v["name"])}</a></h3>' + (f'<ul>{"".join(row(e, False) for e in rows)}</ul>' if rows else none_line(v))
+    foot = '<p style="margin:.9rem 0 0"><a href="/">See everything on in queer Tulsa this week</a></p>'
+    return (f'{START}\n{CSS}\n<section class="twa" data-week="{mon.isoformat()}" data-end="{(mon + timedelta(6)).isoformat()}">\n<h2 id="this-week">{esc(title)}</h2>\n'
+            f'<p>{week}, from {"the venues' own" if len(keys) != 1 or keys == "drag" else "the bar's own"} posts and event pages.</p>\n{body}\n{foot}\n</section>\n{ld(all_rows)}{JS}\n{END}'), len(all_rows)
+
+
+def put(h, b):
+    if START in h:
+        return re.sub(re.escape(START) + r".*?" + re.escape(END), lambda m: b, h, count=1, flags=re.S)
+    m = re.search(r'<(?:div|nav|aside|section)\b[^>]*class="[^"]*\btoc-box\b[^"]*"[^>]*>', h)  # the contents box, whatever tag a guide uses
+    return h[:m.start()] + b + "\n\n" + h[m.start():]
+
+
+def build():
+    mon, events, gen = load_week()
+    changed = []
+    for page, keys in PAGES:
+        p = os.path.join(DOCS, "blog", page)
+        h = open(p, encoding="utf-8", newline="").read()
+        crlf = "\r\n" in h
+        b, n = block(keys, events, mon)
+        new = put(h.replace("\r\n", "\n"), b)
+        new = new.replace("\n", "\r\n") if crlf else new
+        if new != h:
+            open(p, "w", encoding="utf-8", newline="").write(new)
+            changed.append(page)
+        print(f"venue_now: {page}: {n} rows")
+    if changed:  # only pages that really changed get a new date
+        sp = os.path.join(DOCS, "sitemap.xml")
+        s = open(sp, encoding="utf-8", newline="").read()
+        for page in changed:
+            s = re.sub(r"(<loc>" + re.escape(BASE + page) + r"</loc>\s*<lastmod>)[^<]*", lambda m: m.group(1) + date.today().isoformat(), s)
+        open(sp, "w", encoding="utf-8", newline="").write(s)
+    print(f"venue_now: week of {mon}, {len(changed)} pages updated")
+    return 0
+
+
+def check():
+    mon, events, _ = load_week()
+    bad = []
+    for page, keys in PAGES:
+        h = open(os.path.join(DOCS, "blog", page), encoding="utf-8").read()
+        m = re.search(re.escape(START) + r"(.*?)" + re.escape(END), h, re.S)
+        if not m:
+            bad.append(f"{page}: no block")
+            continue
+        b, n = m.group(1), block(keys, events, mon)[1]
+        if f'data-week="{mon.isoformat()}"' not in b:
+            bad.append(f"{page}: block is from another week")
+        if b.count('class="twa-row"') != n:
+            bad.append(f"{page}: {b.count('class=\"twa-row\"')} rows, the week has {n}")
+        if not n and "Nothing dated is listed" not in b and "No drag shows posted" not in b:
+            bad.append(f"{page}: empty and doesn't say so")
+        if "\u2014" in b:
+            bad.append(f"{page}: em dash")
+        for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', b, re.S):
+            json.loads(j)
+    print("venue_now check:", "OK" if not bad else bad)
+    return 1 if bad else 0
+
+
+def selftest():
+    mon = date(2026, 12, 21)
+    ev = [dict(name="CHRISTMAS LATIN NIGHT W/ DJ BLEIZ", date="2026-12-25", time="10:00 PM", venue="1338 E 3rd St, Tulsa, OK", url="https://x.test/1"),
+          dict(name="Potluck", date="2026-12-25", time="3:00 PM", venue="Tulsa Eagle, 1338 E 3rd St", url="https://x.test/2"),
+          dict(name="(Cancelled) Bingo", date="2026-12-26", time="8:00 PM", venue="Tulsa Eagle", url=""),
+          dict(name="Old night", date="2026-12-18", time="8:00 PM", venue="Tulsa Eagle", url=""),
+          dict(name="Desert Eagle Gun Show", date="2026-12-26", time="9:00 AM", venue="Expo Square", url=""),
+          dict(name="Dinner & Drag", date="2026-12-26", time="6:30 PM", venue="Elote Cafe, 514 S Boston Ave", url="https://x.test/3"),
+          dict(name="Dragon Boat Social", date="2026-12-26", time="6:30 PM", venue="River Parks", url="")]
+    b, n = block(["eagle"], ev, mon)
+    d, dn = block("drag", ev, mon)
+    y, yn = block(["ybr"], ev, mon)
+    ok = [n == 2, b.index("Potluck") < b.index("Christmas Latin Night with DJ Bleiz"), "Cancelled" not in b, "Old night" not in b, "Gun Show" not in b,
+          dn == 1 and "Elote Cafe" in d and "Dragon" not in d, yn == 0 and "Nothing dated is listed for Yellow Brick Road" in y, when("2:00 PM - 8:00 PM") == "2 to 8pm", nice("Dinner & Drag: Dec. 26th - Ho Ho Ho") == "Dinner & Drag: Ho Ho Ho", when("11:00 AM - 2:00 PM") == "11am to 2pm",
+          when("6:30 PM") == "6:30pm", '"startDate": "2026-12-25T22:00:00-06:00"' in b, put('a<div class="toc-box">', b).count(START) == 1, put(put('a<div class="toc-box">', b), y).count(START) == 1]
+    print("venue_now selftest:", "PASS" if all(ok) else "FAIL %s" % [i for i, x in enumerate(ok) if not x], f"{sum(ok)}/{len(ok)}")
+    return 0 if all(ok) else 1
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--check", action="store_true")
+    a.add_argument("--selftest", action="store_true")
+    o = a.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(selftest() if o.selftest else check() if o.check else build())
