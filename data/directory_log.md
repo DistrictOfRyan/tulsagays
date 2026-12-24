@@ -664,3 +664,73 @@ Tracks new LGBTQ+ owned or friendly businesses added to the directory each week.
 - DEAD (domain does not resolve), unlinked, listing kept as plain text: Shades of Brown Coffee, The People's Bakery, Good Cause Brewing, Ritual Electric Tattoo, St. Dunstan's, JPK9. A dead site does not prove the business closed: confirm each is still open at the next scan.
 - REPOINTED: Webb Wellness to suebasnettyoga.com (its own domain forwards there; run by Sue Webb), Circle Cinema .com to .org, Tulsa CARES www to the bare domain (www fails its security certificate).
 - Never re-add the hijacked or dead URLs above.
+
+## [2026-12-24] Imperial Court of All Oklahoma
+- Category: community (charity fundraising)
+- URL: https://impcourtok.org/
+- Source: OkEq community services page (https://okeq.org/community-services/), own site live and taking entries for Coronation XIX (February 2027 deadlines)
+- Notes: Tulsa 501(c)(3) in the Imperial Court tradition. Coronation is a yearly event: candidate for the Monday scrape source list (https://impcourtok.org/calendar/).
+
+## [2026-12-24] Council Oak Men's Chorale
+- Category: arts
+- URL: https://www.counciloak.org/
+- Source: OkEq arts page (https://okeq.org/arts-entertainment/), own site: "Tulsa's LGBTQ+ Tenor-Bass Chorus"
+- Notes: Holds regular concerts: candidate for the Monday scrape source list.
+
+## [2026-12-24] College Hill Presbyterian Church
+- Category: affirming church
+- URL: https://collegehilltulsa.org/
+- Source: OkEq faith page (https://okeq.org/faith/, marked as able to officiate same-sex weddings), own site: affiliated with More Light Presbyterians since 2000
+- Notes: 712 S Columbia Ave.
+
+## [2026-12-24] The Parish Church of St. Jerome
+- Category: affirming church
+- URL: https://www.saintjerometulsa.org/
+- Source: OkEq faith page, own site: sacraments to all "regardless of age, race, gender identity, sexual orientation, socio-economic, or marital status"
+- Notes: 205 W King St.
+
+## [2026-12-24] Cathy Morrel, LMFT
+- Category: health (therapy)
+- URL: https://www.cathymorrellmft.com/
+- Source: OkEq counseling page (https://okeq.org/counseling-mental-health/), own site: specializes in "queer and LGBTQ+ clients"
+- Notes: 2842 W New Orleans St, Broken Arrow, 918-300-3586 (address and phone from OkEq).
+
+## [2026-12-24] Alycia Williams Therapy
+- Category: health (therapy)
+- URL: https://www.alyciawilliams.com/
+- Source: OkEq counseling page, own site: "I am LGBTQIA+ affirming"
+- Notes: 5230 E 69th Pl, 918-519-0583.
+
+## [2026-12-24] Kirby & Kirby Accounting
+- Category: services (accounting)
+- URL: https://www.kkirby.com/
+- Source: OkEq finance page (https://okeq.org/finance/, listed as Kelly Kirby, CPA): "serving the tax and accounting needs of the Oklahoma LGBTQ community since 1982". Own site is live but does not repeat the LGBTQ line.
+- Notes: 4815 S Harvard Ave, Suite 525 per the firm's own site (OkEq still shows Suite 205), 918-747-5466.
+
+## [2026-12-24] Schaudt Funeral Service & Cremation Care
+- Category: services (funeral)
+- URL: https://www.schaudtfuneralservice.com/
+- Source: OkEq funeral page (https://okeq.org/funeral-mortuary-services/), which carries a long LGBTQ-specific welcome statement. Own site is live but does not repeat it on the front page.
+- Notes: 5757 S Memorial Dr, 918-523-5757.
+
+### Corrections to existing listings (2026-12-24)
+- REMOVED Asbury United Methodist Church (6767 S Mingo Rd). It was listed as affirming and is not. It renamed itself Asbury Church and left the United Methodist Church in 2022, and https://asburytulsa.org/about-us/we-believe/ defines marriage as "between one man and one woman". Never re-add. The original source of the affirming claim is unknown.
+- CLOSED: White Lion Pub (Nov 14, 2026; KTUL 2026-11-12 and the pub's own site). Freya Nordic Kitchen (April 2024; Tulsa World "Freya Nordic Kitchen to close April 13"). Lefty's on Greenwood (Apple Maps and Yelp both say closed, date unknown; leftysongreenwood.com now serves gambling spam, never link it).
+- MOVED TO ITS OPEN LOCATION: Empire Slice House (417 N Main) closed in November 2026 (FOX23 2026-11-17); the listing is now Empire Slice Shop, 1502 E 11th St.
+- ADDRESS FIXED: St. Vitus is at 112 S Elgin Ave per its own site, not 1707 S Boston.
+- The Donut Hole: owner Sarah Swain announced its closure (News On 6, 2025-09-16). MapQuest still shows weekend hours, so it stays listed with a call-first note. Its old description and Queer-Owned badge actually belonged to The People's Bakery, which OkEq lists as "at the Donut Hole" (Moss Ragusin); both were moved to that listing. Re-check next scan and mark CLOSED on a second dated source.
+- Good Cause Brewing: confirmed open (Tulsa Flyer brewery guide, 2026-04-27), address 2501 E 15th St added. JPK9 Dog Training: live site found, https://www.jpk9oklahoma.net/.
+- Sisserou's closed Nov 14, 2026 but reported reopened Dec 7: stays listed.
+- STILL UNCONFIRMED, listings unchanged: Shades of Brown, Ritual Electric Tattoo (2301 E Admiral on Ink Finder), The People's Bakery (Yelp title says closed, no second source), Cruise-N Club (Wanderlog says closed, no second source), St. Dunstan's (no closure sign, dunstantulsa.org does not resolve; OkEq gives stduntulsa.org).
+- Blog guides fixed to match: gay-friendly restaurants, neighborhoods, travel, moving, gift guide, LGBTQ-owned businesses, support from afar.
+
+### Reviewed but NOT added (2026-12-24 scan)
+- NEW COVERAGE GAP: OkEq still hosts about 40 older category pages that its menus no longer link. Full list: https://okeq.org/wp-json/wp/v2/pages?per_page=100&orderby=modified . 40 were opened this scan and searched for explicit LGBTQ+ statements. Businesses there with no such statement were not added, because the pages are mostly 2023-24.
+- Held, explicit LGBTQ+ ownership on OkEq but their websites do not resolve and no second source was found: The Feral House Husband (gay and Native American owned custom printing, Catoosa), Focused Real Estate Photography (owned by an LGBTQIA2S+ community member).
+- Held, affirming statement on OkEq but own site down, blocked or outdated: Adrianne Thomas LMFT, Pamela Vrooman PhD, New Day Speech Therapy (voice work for trans adults), Our Place wellness collective, The CAVU Center, Brian Farnsworth Insurance, Dighton-Moore Funeral Service (Owasso), Karen Keith Wilkins attorney (site mentions the LGBTQA community, newest date on it 2017).
+- Whole Leader Lab: site live, but its LGBTQ line appears only on OkEq. Held.
+- OkEq faith page also lists about 30 more congregations. Add one only when its own site says it is affirming; Asbury shows why.
+- OkEq EBA (okeq.org/eba/): same 6 named members and 17 logo-only names; new member directory still not live. UniComm's OWNER REQUEST (no street address) untouched.
+- OkEq Food & Drink, OkEq Real Estate, Tulsa Remote guide: no new listings. The Gayly: no Tulsa business coverage.
+- WebSearch (new LGBTQ business, queer-owned, gay friendly restaurant): no new business. Reddit r/tulsa (both queries): no Reddit results returned.
+- Net result: 8 listings added, 1 removed, 3 marked closed.
