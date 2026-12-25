@@ -932,7 +932,7 @@ SOURCES = {
     },
     "greenwood_cultural_center": {
         "name": "Greenwood Cultural Center",
-        "url": "https://www.greenwoodculturalcenter.org/events",  # 2026-11-02: the .com domain is dead (Wix stub); the live site is the .org (200 on 2 fetches).
+        "url": "https://www.greenwoodculturalcenter.org/",  # 2026-12-25 (F-7198): /events now 404s and the homepage says "closed for renovations... reopen in early 2027"; no events page exists until then. 2026-11-02: the .com domain is dead (Wix stub).
         "facebook": "https://www.facebook.com/GreenwoodCulturalCenter/",
         "priority": 2,
         "type": "arts",
@@ -1108,7 +1108,7 @@ SOURCES = {
     },
     "skyline_event_center": {
         "name": "Skyline Event Center - Concerts & Events",
-        "url": "https://skylineeventcenter.com/",
+        "url": "",  # 2026-12-25 (F-7197): skylineeventcenter.com is a parked GoDaddy domain (lander page), never the venue's own site now.
         "priority": 2,
         "type": "music",
         "description": "Major event venue hosting concerts, festivals, and large-scale entertainment.",

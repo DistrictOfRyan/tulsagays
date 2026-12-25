@@ -378,6 +378,11 @@ def _is_instagram(url: str) -> bool:
     return any(d == ig or d.endswith("." + ig) for ig in INSTAGRAM_DOMAINS)
 
 
+def is_parked_page(html: str) -> bool:
+    """True for a registrar parking stub: a tiny page whose only job is to jump to /lander."""
+    return len(html) < 1000 and bool(re.search(r"location\.(?:href|replace)[=(]+[\"']/lander", html))
+
+
 def check_url(url: str) -> dict:
     """
     Attempt a HEAD request, fall back to GET on failure.
@@ -506,6 +511,18 @@ def check_url(url: str) -> dict:
                 result["final_url"] = resp.url
                 result["note"] = (f"HTTP {resp.status_code} with minimal UA (host drops "
                                   f"full-Chrome UA; page likely moved - find the new URL)")
+        except Exception:
+            pass
+
+    # 2026-12-25 (F-7197): a parked domain answers 200, so skylineeventcenter.com (GoDaddy
+    # lander) read as "OK, 0 events" for weeks. A parked page is a dead source.
+    if result["status"] == "OK":
+        try:
+            body = requests.get(url, headers=dict(headers, **{"User-Agent": "Mozilla/5.0"}),
+                                timeout=TIMEOUT_VARIANT, stream=True).raw.read(2048, decode_content=True)
+            if is_parked_page(body.decode("utf-8", "replace")):
+                result["status"] = "DEAD"
+                result["note"] = "domain is parked (registrar lander page, not the venue)"
         except Exception:
             pass
 
@@ -965,8 +982,15 @@ def _run_selftest() -> int:
         if hist.get("2026-W11", {}).get("venue_y", 0) != 1:
             fails.append(f"load_event_count_history: expected venue_y=1 in W11, got {hist.get('2026-W11', {})}")
 
-        # 8 (L2) + 4 (L3) + 3 (L4 baseline) + 4 (L4 collapse) + 3 (L4 history) = 22
-        total_checks = 22
+        # Parked-domain stub: the real skylineeventcenter.com page, and a real page that must pass
+        stub = '<!DOCTYPE html><html><head><script>window.onload=function(){window.location.href="/lander"}</script></head></html>'
+        if not _self.is_parked_page(stub):
+            fails.append("is_parked_page: missed the GoDaddy lander stub")
+        if _self.is_parked_page('<html><script>location.href="/events"</script></html>') or _self.is_parked_page(stub + "x" * 2000):
+            fails.append("is_parked_page: flagged a real page as parked")
+
+        # 8 (L2) + 4 (L3) + 3 (L4 baseline) + 4 (L4 collapse) + 3 (L4 history) + 2 (parked) = 24
+        total_checks = 24
         print(f"  selftest: {total_checks - len(fails)}/{total_checks} checks pass")
         for f in fails:
             print(f"  FAIL: {f}")
