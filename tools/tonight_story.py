@@ -12,7 +12,8 @@ What it lists: the website's finished list for the week (data/events/<week>_rend
 row the site dropped, merged or called off. On top of that a row must start at 5 PM or later, name a place, be
 confirmed by its source (tools/truth_status.py, the same rule the slides use), not be cancelled, and not be a service
 or a support meeting. LGBTQ+ rows come first, by the website's own score.
-When it posts: 4 PM to 6 PM Central, Saturday to Wednesday, and Thursday before 5 PM. Never Thursday night or Friday.
+When it posts: 4 PM to 6 PM Central every day, Thursday before 5 PM. Fridays since 2026-12-25, for this
+story only; everything else keeps the no-Friday rule.
 How: ~/.claude/scripts/bs_story.py through Meta Business Suite (the Graph API can't add a link sticker). If that fails
 before sharing, the story goes out through the Graph API with the address printed on it. Exit 0 ok, 1 failed, 2 refused.
 """
@@ -37,20 +38,20 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import config  # noqa: E402
 import truth_status  # noqa: E402
-from eotw_selector import Freshness, is_weekly_bar  # noqa: E402
+from eotw_selector import Freshness, rarity  # noqa: E402
 from content import holiday_theme as HT  # noqa: E402
 from content import image_maker as IM  # noqa: E402
-from post_promo import _central_now, day_guard  # noqa: E402
+from post_promo import _central_now  # noqa: E402
 from scraper import runner as R  # noqa: E402
 
 HOME = Path.home() / ".tulsagays-social"
 STATE, APPROVAL = HOME / "tonight_story.json", HOME / "tonight_story_approval.json"
 BS_STORY = Path.home() / ".claude" / "scripts" / "bs_story.py"
-FIRST_DAY = date(2026, 12, 26)
+FIRST_DAY = date(2026, 12, 25)
 LINK = "https://www.tulsagays.com/?utm_source=instagram&utm_medium=story&utm_campaign="
 EVENING = 17 * 60
 NOT_A_NIGHT_OUT = re.compile(r"\b(support group|study & support|aa meeting|al-anon|meeting|zoom|virtual|worship|sunday service|clinic|"
-                             r"webinar|class|workshop)\b", re.I)
+                             r"webinar|class|workshop|gather for good)\b", re.I)
 # Venue words -> Instagram account. Each account was read back from Instagram on 2026-12-24 and names the venue itself
 # (@circle_cinema, for one, is a different business). A venue that is not here is simply not tagged.
 HANDLES = {"club majestic": "clubmajestictulsa", "tulsa eagle": "tulsaeagle", "elote": "elotetulsa", "philbrook": "philbrookmuseum",
@@ -128,7 +129,7 @@ def tonight(day: date):
         return [f"the website list for {wk} is missing"], [], 0
     ev = [e for e in json.loads(p.read_text(encoding="utf-8"))["events"] if e.get("date") == day.isoformat()]
     ts, site = truth_status.load(wk), scores(wk)
-    evening = [e for e in ev if EVENING <= IM._parse_event_time(e.get("time", "")) < 9999]
+    evening = [e for e in ev if EVENING <= IM._parse_event_time(e.get("time", "")) < 9999 and not R._is_clearly_not_lgbtq(e)]
     rows = []
     for e in evening:
         text = f"{e.get('name', '')} {e.get('venue', '')}"
@@ -142,8 +143,15 @@ def tonight(day: date):
         if not (ts.featurable(e) or (s >= 4 and confirmed_live(e))):
             continue
         rows.append(dict(e, _site_score=s, _venue=venue, _t=IM._parse_event_time(e["time"])))
-    # LGBTQ+ first, then the earlier start. At most two rows per venue, and the three picks come from three venues.
-    rows.sort(key=lambda e: (-e["_site_score"], e["_t"]))
+    # What doesn't happen every week goes first, then LGBTQ+ first, then the earlier start (2026-12-25: special events
+    # carry more weight than the weekly nights). A 1- or 2-flamingo one-off never jumps ahead of a gay night.
+    # At most two rows per venue, and the three picks come from three venues.
+    try:
+        fresh = Freshness.for_week(wk)
+    except Exception:
+        fresh = None
+    rows.sort(key=lambda e: (e["_site_score"] < 3 or rarity(e, fresh) >= 2, -e["_site_score"],
+                             rarity(e, fresh) >= 2, e["_t"]))
     place = lambda e: handle_for(e["_venue"]) or " ".join(e["_venue"].lower().split()[:2])
     first, more, seen = [], [], {}
     for e in rows:
@@ -153,12 +161,8 @@ def tonight(day: date):
             first.append(e)
         elif seen[k] <= 2:
             more.append(e)
-    # The boxed pick is never a bar night that happens every week when there is anything else (house rule, 2026-12-23).
-    try:
-        fresh = Freshness.for_week(wk)
-    except Exception:
-        fresh = None
-    first.sort(key=lambda e: bool(is_weekly_bar(e, fresh)))
+    # The box: a one-off away from the bars, then a one-off bar party, then a weekly night; small straight filler last.
+    first.sort(key=lambda e: rarity(e, fresh) if e["_site_score"] >= 3 else 3.5)
     out = first + more
     return [], out, len(evening)
 
@@ -246,7 +250,7 @@ def window(now: datetime) -> str:
     """'' = post now, otherwise why not."""
     if now.date() < FIRST_DAY:
         return f"the first Tulsa story is {FIRST_DAY}"
-    why = day_guard(now)
+    why = "it is Thursday night (Central)" if now.weekday() == 3 and now.hour >= 17 else ""
     if why:
         return why
     return "" if 16 <= now.hour < 18 else f"it is {now:%H:%M} Central; the story goes out between 16:00 and 18:00"
@@ -316,8 +320,8 @@ def publish_plain(img: Path) -> str:
 def selftest() -> int:
     from zoneinfo import ZoneInfo
     at = lambda mo, d, h, m=0, y=2026: datetime(y, mo, d, h, m, tzinfo=ZoneInfo("America/Chicago"))
-    cases = [(at(12, 24, 16), False), (at(12, 25, 16), False), (at(12, 26, 16), True), (at(12, 26, 15, 59), False), (at(12, 27, 17, 59), True),
-             (at(12, 28, 18), False), (at(12, 31, 16, 30), True), (at(12, 31, 17), False), (at(1, 1, 16, y=2027), False)]
+    cases = [(at(12, 24, 16), False), (at(12, 25, 16), True), (at(12, 25, 18), False), (at(12, 26, 16), True), (at(12, 26, 15, 59), False), (at(12, 27, 17, 59), True),
+             (at(12, 28, 18), False), (at(12, 31, 16, 30), True), (at(12, 31, 17), False), (at(1, 1, 16, y=2027), True)]
     wrong = [str(n) for n, want in cases if (window(n) == "") != want]
     names = [("Night 5: A Charlie Brown Christmas - The music of Vince Guaraldi (All Ages)", "Night 5: A Charlie Brown Christmas"),
              ("Dinner & Drag: Dec. 26th - There's some Ho Ho Ho's in this house!", "Dinner & Drag"), ("Heralds", "Heralds")]

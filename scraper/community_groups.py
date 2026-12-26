@@ -17,6 +17,15 @@ from scraper.base import BaseScraper
 logger = logging.getLogger(__name__)
 
 
+
+def nights_named_in_title(title, nights):
+    """Only the nights whose weekday the title names. A title that names no day, or none of these, keeps them all."""
+    import re as _re
+    named = {d for d in ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+             if _re.search(rf"\b{d}s?\b", (title or "").lower())}
+    kept = [n for n in nights if datetime.strptime(n, "%Y-%m-%d").strftime("%A").lower() in named]
+    return kept or nights
+
 class CommunityGroupsScraper(BaseScraper):
     """Scrape events from community groups and generate recurring event entries."""
 
@@ -225,6 +234,8 @@ class CommunityGroupsScraper(BaseScraper):
                     span = (d1 - d0).days
                     if 0 < span <= 6:
                         nights = [(d0 + timedelta(days=k)).strftime("%Y-%m-%d") for k in range(span + 1)]
+                        # The title's own days win: "Friday and Saturday Nights" was listed on Sunday 2026-12-27.
+                        nights = nights_named_in_title(title, nights)
             full = it.get("fullUrl") or ""
             if full.startswith("/"):
                 ev_url = base + full

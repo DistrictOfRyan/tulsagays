@@ -876,6 +876,16 @@ def cmd_generate(post_type="weekday"):
     def _featurable(e) -> bool:
         return _truth is None or _truth.featurable(e)
 
+    # Weekly-bar test for the TOP PICK box (2026-12-23), with the same freshness
+    # memory the Event of the Week uses. Fails soft: no memory, no demotion.
+    try:
+        from eotw_selector import (Freshness as _HeroFresh, is_weekly_bar as _hero_is_weekly_bar,
+                                   is_weekly as _hero_is_weekly, is_bar_venue as _hero_is_bar)
+        _hero_fresh = _HeroFresh.for_week(week_key)
+    except Exception as _hfe:
+        print(f"  [hero] weekly-bar memory unavailable ({_hfe}); TOP PICK uses source/name only")
+        _hero_is_weekly_bar, _hero_fresh, _hero_is_weekly, _hero_is_bar = None, None, None, None
+
     def _norm_title(e) -> str:
         import re as _re
         return _re.sub(r"[^a-z0-9]+", " ", (e.get("name") or "").lower()).strip()
@@ -1090,11 +1100,50 @@ def cmd_generate(post_type="weekday"):
         feat_pool = sorted(eligible, key=_rank)
         target = min(3, len(feat_pool))
 
-        # CONFIRMED FIRST, then everything else below exactly as before. The
-        # confirmed tier is filled gay-first; unconfirmed rows only top up a day
-        # that has fewer than `target` confirmed eligible rows.
-        confirmed_pool = [e for e in feat_pool if _featurable(e)]
-        unconfirmed_pool = [e for e in feat_pool if not _featurable(e)]
+        # GAY-FIRST OUTRANKS CONFIRMED-FIRST (2026-11-25 fix, W48 regression).
+        # The old code filled ALL `target` slots from confirmed_pool before ever
+        # looking at unconfirmed_pool — including confirmed NON-gay rows. Gay bar
+        # programming is scraped from Facebook/Instagram (facebook_events, manual,
+        # club_majestic_ig, tulsa_house_of_drag), and verify_week_truth.py treats
+        # Instagram as structurally unverifiable and Facebook routinely blocks its
+        # crawler ("served no event metadata"), so those rows almost never land in
+        # truth_report.json's confirmed list. Meanwhile mainstream events with a
+        # ticketing/arts-district URL confirm easily. Result (W48): 30+ dated,
+        # correctly-tagged LGBTQ-strict events (RED RIBBON REVUE UNDERWEAR AUCTION,
+        # LEFTOVERS & LEGENDS, LATIN NIGHT, Pandora's Box, The Sunday Showcase,
+        # Turkeyoke — all at the Eagle/Majestic/YBR) sat in unconfirmed_pool and
+        # were never reached, because confirmed_pool alone already had 3 non-gay
+        # rows (Marlon Wayans, Dreamland Festival, the Thanksgiving Eve Bar Crawl)
+        # per day. Featured gay ratio: 5/21 = 23.8%, below the 40% floor.
+        #
+        # Fix: partition by GAY STATUS FIRST (that is the gay-first rule), and use
+        # confirmed-vs-unconfirmed only as a tiebreaker WITHIN each gay/non-gay
+        # group — never let a confirmed non-gay row crowd out an unconfirmed gay
+        # one. Confirmation still determines what preflight will accept without a
+        # human check; it must not also decide what counts as "featured" at all.
+        gay_pool = [e for e in feat_pool if _is_lgbtq_strict(e)]
+        other_pool = [e for e in feat_pool if not _is_lgbtq_strict(e)]
+
+        def _says_monthly(e):
+            """Its own name says it isn't weekly, even when a feed repeats it."""
+            import re as _re
+            return bool(_re.search(r"(?i)\b(monthly|annual|quarterly|yearly)\b", e.get("name") or ""))
+
+        def _wk(e):
+            if _says_monthly(e):
+                return False
+            try:
+                return bool(_hero_is_weekly and _hero_is_weekly(e, _hero_fresh))
+            except Exception:
+                return False
+
+        def _confirmed_first(pool):
+            # and within each group, what doesn't happen every week goes first
+            # (the owner 2026-12-25: "I want special events to have more weight")
+            return sorted(pool, key=lambda e: (not _featurable(e), _wk(e)))
+
+        confirmed_pool = [e for e in feat_pool if _featurable(e)]  # kept for _hero_rank below
+        ordered_pool = _confirmed_first(gay_pool) + _confirmed_first(other_pool)
 
         # The featured 3 must be 3 DISTINCT events. _dedup_day runs first, but
         # if a rename slips past it (W28: the Elote brunch under two titles
@@ -1108,18 +1157,16 @@ def cmd_generate(post_type="weekday"):
             return any(_sev(e, p) for p in picked)
 
         # FEATURE GAY EVENTS FIRST (the owner 2026-06-15). Fill every featured slot
-        # with genuinely LGBTQ events when the day has them; only backfill with
-        # inclusive community events when there aren't enough gay events that day.
-        # Applied inside each confirmation tier (confirmed first, see above).
+        # with genuinely LGBTQ events when the day has them, confirmed ones ahead
+        # of unconfirmed; only backfill with inclusive community events when
+        # there aren't enough gay events that day at all.
         top, seen = [], set()
-        for _tier_pool in (confirmed_pool, unconfirmed_pool):
-            lg = [e for e in _tier_pool if _is_lgbtq_strict(e)]
-            for e in lg + _tier_pool:
-                if len(top) >= target:
-                    break
-                if id(e) in seen or _dup_of_picked(e, top):
-                    continue
-                top.append(e); seen.add(id(e))
+        for e in ordered_pool:
+            if len(top) >= target:
+                break
+            if id(e) in seen or _dup_of_picked(e, top):
+                continue
+            top.append(e); seen.add(id(e))
         # TOP PICK QUALITY GATE (the owner 2026-07-20, recurring feedback finally
         # coded in): the pink TOP PICK box is the day's editorial hero, and a
         # weekly bar-utility night ("Free Pool & Darts", "Trivia Night", happy
@@ -1153,10 +1200,50 @@ def cmd_generate(post_type="weekday"):
         # event. Bar-utility nights (darts, trivia, karaoke) still never headline
         # over a real outing (the owner 2026-07-20/22), and a non-gay one-off only
         # gets the box on a day with no gay event at all.
+        # WEEKLY BAR NIGHTS ARE NOT THE EVENT OF THE DAY (the owner 2026-12-23:
+        # "try not even to make them the event of the day. fix the algorithm.").
+        # _recurring() only knows source == "recurring" and a few name
+        # fragments, so DRAGNIFICENT (community_groups, every Thursday at Club
+        # Majestic) scored as a ONE-OFF gay event, class 0, and took Thursday's
+        # TOP PICK every week. eotw_selector.is_weekly_bar uses the same
+        # freshness memory as the Event of the Week (listed 2+ of the last 4
+        # weeks, a weekly name, a recurring.py row) plus a bar venue. A weekly
+        # bar night now ranks below every other gay event and below a big
+        # citywide event; it still beats small straight filler (the owner
+        # 2026-11-11: gay events own the box) and still fills a thin day.
+        def _weekly_bar(e):
+            if _hero_is_weekly_bar is None:
+                return False
+            try:
+                if _hero_is_weekly_bar(e, _hero_fresh):
+                    return True
+            except Exception:
+                return False
+            venue = (e.get("venue") or "").lower()
+            name = (e.get("name") or "").lower()
+            main_bar = ((e.get("source") or "").lower() == "bars"
+                        or any(bv in venue for bv in _BAR_VENUES)
+                        or any(bf in name for bf in _BAR_NAME_FRAGMENTS))
+            return main_bar and _recurring(e)
+
+        def _low_key(e):
+            """A meeting, business mixer or quiet group. Fine to list, never the
+            event of the day over a real outing (W46-W50 replay, 2026-12-25)."""
+            import re as _re
+            return bool(_re.search(r"(?i)\b(networking|business alliance|eba|quarterly mixer|town hall|meditat\w*|journal\w*"
+                                   r"|circle(?! cinema)|discussion|support|meeting|committee|canasta|zoom)\b", e.get("name") or ""))
+
+        def _at_bar(e):
+            try:
+                return bool(_hero_is_bar and _hero_is_bar(e))
+            except Exception:
+                return False
+
         def _hero_rank(e):
             lg_e = _is_lgbtq_strict(e)
             rec_e = _recurring(e)
             util = _bar_utility(e)
+            wbar = _weekly_bar(e)
             combo = ((e.get("name") or "") + " " + (e.get("venue") or "")).lower()
             perf = any(k in combo for k in ("drag", "talent night", "open talent",
                                             "cabaret", "burlesque", "revue"))
@@ -1165,30 +1252,59 @@ def cmd_generate(post_type="weekday"):
             real_night_out = not (_civic(e) or kids or _ongoing_exhibit(e)
                                   or _norm_title(e) in _featured_titles_used)
             own_gay = lg_e and not _venue_only_queer(e)
-            if own_gay and not rec_e and not util and real_night_out:
-                cls = 0          # one-off gay event — the ideal hero
-            elif own_gay and rec_e and perf:
-                cls = 1          # recurring drag/performance — marquee
-            elif own_gay and not util:
-                cls = 2          # other gay event (weekly socials, queer clubs)
+            # SPECIAL OUTRANKS WEEKLY, AND NOT ONLY AT BARS (the owner 2026-12-25:
+            # "we keep highlighting events that happen every weekend as the top of
+            # events of the days ... I want special events to have more weight ...
+            # pick events that are not just bar events but like actual good events
+            # that don't happen all the time"). Until then only weekly BAR nights
+            # sank: a weekly club or a nightly festival could still lead, and the
+            # box went to weekly programming on 24 of the 49 days W46-W52. Now a
+            # one-off gay event leads, away from a bar before a bar party; then
+            # gay events outside the bars (gay events own the box, 2026-11-11);
+            # then a big or clearly gay-friendly (3+ flamingos) one-off; and only
+            # then what happens every week. Weekly nights still fill the featured
+            # 3 and still beat small straight filler, so a quiet day keeps them.
+            weekly = _wk(e) or ((rec_e or wbar) and not _says_monthly(e))
+            at_bar = _at_bar(e)
+            low = _low_key(e)
+            if own_gay and not weekly and not util and not low and real_night_out:
+                cls = 1 if at_bar else 0   # one-off gay event
+            elif own_gay and perf and not at_bar and not util:
+                cls = 2          # repeating drag/performance away from a bar
+            elif own_gay and not at_bar and not util and not low:
+                cls = 3          # other repeating gay event (socials, queer clubs)
+            elif _big(e) and not weekly and not util and real_night_out:
+                cls = 4          # big citywide event (Route 66 Centennial, State Fair)
+            elif not lg_e and not weekly and fun and not util and real_night_out and _flamingo(e) >= 3:
+                cls = 5          # small one-off that is clearly gay-friendly
             elif _big(e) and not util and real_night_out:
-                cls = 3          # big citywide event (Route 66 Centennial, State Fair)
+                cls = 6          # a citywide festival that runs night after night
+            elif own_gay and not util and low:
+                cls = 7          # a meeting, a business mixer, a meditation
+            elif own_gay and perf and not util:
+                cls = 8          # weekly drag night at a bar (DRAGNIFICENT)
+            elif own_gay and not util:
+                cls = 9          # other weekly gay-bar night (movie night, theme night)
             elif lg_e and not util:
-                cls = 4          # queer only by venue (an affirming cinema's screening)
+                cls = 10         # queer only by venue (an affirming cinema's screening)
             elif lg_e:
-                cls = 5          # weekly gay-bar utility night
+                cls = 11         # weekly gay-bar utility night
             elif not rec_e and fun and not util and real_night_out and _flamingo(e) >= 2:
-                cls = 6          # small one-off, gay-friendly community event
+                cls = 12         # small one-off, gay-friendly community event
             elif not util:
-                cls = 7
+                cls = 13
             else:
-                cls = 8          # non-gay bar utility — hero only if nothing else
-            return (cls, _rank(e))
+                cls = 14         # non-gay bar utility: hero only if nothing else
+            return (cls, 0 if _featurable(e) else 1, _rank(e))
 
         if top:
             # The hero box is a featured slot too: draw it from confirmed rows
-            # whenever the day has any.
-            hero = min(confirmed_pool or feat_pool, key=_hero_rank)
+            # whenever the day has any, plus the rows already seated in the 3.
+            # A seated row faces the same preflight confirmation gate either way,
+            # so a one-off waiting on its check may lead over a weekly night
+            # (2026-12-25; within a class, confirmed still goes first).
+            _seated = {id(t) for t in top}
+            hero = min([e for e in feat_pool if _featurable(e) or id(e) in _seated] or feat_pool, key=_hero_rank)
             if id(hero) != id(top[0]) and _hero_rank(hero) < _hero_rank(top[0]):
                 if id(hero) in {id(t) for t in top}:
                     top = [hero] + [t for t in top if id(t) != id(hero)]

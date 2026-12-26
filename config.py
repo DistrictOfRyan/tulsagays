@@ -1430,6 +1430,9 @@ NON_LGBTQ_BLOCKLIST_CITY = [
     # "Corn Hole" and "Kickball" open-play event, venue confirmed OKC — Wheeler
     # Park/Eggeling Stadium is in Oklahoma City, not Tulsa).
     "hotmess sports okc",
+    # A national site posts this same Eventbrite page twice a week in every state. Its own text: "not to sign up for an
+    # individual date", and a table is booked only if enough people join (it topped the 2026-12-25 weekend post).
+    "gather for good:", "foodies + new friends",
 ]
 
 # Address fragment â†’ display business name. Used by clean_venue() in image_maker.py

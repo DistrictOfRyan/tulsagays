@@ -2094,6 +2094,7 @@ def main():
     test_ybr_highlighting()
     test_w28_saturday_dedup_and_cancelled()
     test_w40_top_pick_quality()
+    test_weekly_bar_never_top_pick()
     test_moving_top_pick_box()
     test_freedom_oklahoma_location()
     test_no_invented_default_venue()
@@ -2105,6 +2106,7 @@ def main():
     test_anonymity_allowlist()
     test_final_deck_review()
     test_topic_page_events()
+    test_day_picks_fill_with_one_offs()
     test_event_schema_end_dates()
     test_directory_schema_contacts()
     test_w50_site_list_rules()
@@ -2127,6 +2129,119 @@ def main():
         sys.exit(1)
     print("[OK] all regression checks passed.")
     sys.exit(0)
+
+
+def test_weekly_bar_never_top_pick():
+    """Regression lock, 2026-12-23 (W52): weekly bar nights are not the event of
+    the day. the owner: "try not to make bar events that happen every week the
+    event of the week ... try not even to make them the event of the day. fix
+    the algorithm." DRAGNIFICENT comes from community_groups, so main.py's
+    _recurring() never saw it as weekly and it ranked as a one-off gay event
+    (TOP PICK class 0) every Thursday. Now a weekly bar night (eotw_selector.
+    is_weekly_bar: listed 2+ of the last 4 weeks, a weekly name or a recurring.py
+    row, at a bar) ranks below other gay events and big citywide events, and
+    still sits in the featured 3. Replayed through the real cmd_generate with a
+    sandboxed data dir and three prior weeks of DRAGNIFICENT listings.
+    """
+    print("weekly bar night never TOP PICK:")
+    import tempfile
+    from datetime import datetime as _dt, timedelta as _td
+    import config as _cfg
+    import main as _main
+    import content.image_maker as _im
+    import content.generator as _gen
+    import tools.final_deck_review as _fdr
+
+    mon = (_dt.now() - _td(days=_dt.now().weekday())).date()
+    day = lambda n: (mon + _td(days=n)).isoformat()
+    majestic = "Club Majestic, 124 N Boston Ave"
+    eagle = "Tulsa Eagle, 1338 E 3rd St"
+    dragn = {"name": "DRAGNIFICENT! Drag Show", "venue": majestic, "time": "10:00 PM",
+             "source": "community_groups", "url": "https://www.instagram.com/clubmajestictulsa/",
+             "description": "drag show"}
+    fest = lambda n: {"name": "Festival Night Presented by Williams", "venue": "Guthrie Green", "date": day(n),
+                      "time": "5:00 PM", "source": "major_tulsa", "url": "https://example.org/fest"}
+    week = [
+        dict(dragn, date=day(3)),
+        {"name": "Downtown Tulsa Holiday Parade of Lights", "venue": "Downtown Tulsa, Main St",
+         "date": day(3), "time": "7:00 PM", "source": "major_tulsa", "url": "https://example.org/parade"},
+        {"name": "Friday Drag Shows at Tulsa Eagle", "venue": eagle, "date": day(4), "time": "10:00 PM",
+         "source": "qlist", "url": "https://example.org/eagle"},
+        {"name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ", "venue": "1338 E 3rd St, Tulsa, OK", "date": day(4),
+         "time": "10:00 PM", "source": "facebook_events", "url": "https://example.org/latin"},
+        {"name": "Homo Hotel Happy Hour", "venue": "Mayo Hotel, 115 W 5th St, Tulsa", "date": day(5),
+         "time": "6:00 PM - 8:00 PM", "source": "homo_hotel"},
+        # 2026-12-25, "I want special events to have more weight": a festival that
+        # runs night after night and a business mixer both lose to a one-off
+        fest(2),
+        {"name": "EBA Networking Mixer", "venue": "Dennis R. Neill Equality Center, 621 E 4th St", "date": day(2),
+         "time": "5:30 PM", "source": "okeq", "url": "https://example.org/eba"},
+        {"name": "Drag Roulette", "venue": eagle, "date": day(2), "time": "9:00 PM",
+         "source": "facebook_events", "url": "https://example.org/roulette", "description": "drag show"},
+    ]
+    for e in week:
+        e.setdefault("description", "")
+        e.setdefault("url", "")
+
+    cap = {}
+    saved = (_cfg.DATA_DIR, _cfg.EVENTS_DIR, _im.create_carousel, _im.save_carousel,
+             _gen.generate_post_caption, _fdr.run_for_week, os.environ.get("TULSAGAYS_SKIP_ENRICH"),
+             es.Freshness.for_week)
+    orig_for_week = es.Freshness.for_week.__func__
+
+    def _fake_carousel(*a, events_by_day=None, **k):
+        cap["ebd"] = events_by_day
+        return []
+
+    def _no_caption(*a, **k):
+        raise RuntimeError("no LLM in tests")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            _cfg.DATA_DIR = tmp
+            _cfg.EVENTS_DIR = os.path.join(tmp, "events")
+            os.makedirs(_cfg.EVENTS_DIR, exist_ok=True)
+            wk = _cfg.current_week_key()
+            with open(os.path.join(_cfg.EVENTS_DIR, f"{wk}_all.json"), "w", encoding="utf-8") as f:
+                json.dump({"events": week}, f)
+            for k in (1, 2, 3):   # DRAGNIFICENT listed in each of the last three weeks
+                pwk = es._shift_week(wk, -k)
+                pd = (es._week_monday(pwk) + _td(days=3)).isoformat()
+                with open(os.path.join(_cfg.EVENTS_DIR, f"{pwk}_all.json"), "w", encoding="utf-8") as f:
+                    json.dump({"events": [dict(dragn, date=pd), dict(fest(2), date=pd)]}, f)
+            es.Freshness.for_week = classmethod(
+                lambda cls, w, data_dir=None, history_override=None: orig_for_week(cls, w, tmp, history_override))
+            _im.create_carousel = _fake_carousel
+            _im.save_carousel = lambda *a, **k: []
+            _gen.generate_post_caption = _no_caption
+            _fdr.run_for_week = lambda *a, **k: None
+            os.environ["TULSAGAYS_SKIP_ENRICH"] = "1"
+            import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()):
+                _main.cmd_generate("all")
+        except Exception as e:
+            check("weekly-bar replay runs", False, repr(e))
+            return
+        finally:
+            (_cfg.DATA_DIR, _cfg.EVENTS_DIR, _im.create_carousel, _im.save_carousel,
+             _gen.generate_post_caption, _fdr.run_for_week, _skip, es.Freshness.for_week) = saved
+            if _skip is None:
+                os.environ.pop("TULSAGAYS_SKIP_ENRICH", None)
+            else:
+                os.environ["TULSAGAYS_SKIP_ENRICH"] = _skip
+
+    ebd = cap.get("ebd") or {}
+    names = lambda d: [e.get("name") for e in ebd.get(d, [])]
+    th, fr = names("Thursday"), names("Friday")
+    check("Thursday TOP PICK is the big citywide parade, not weekly DRAGNIFICENT",
+          bool(th) and th[0] == "Downtown Tulsa Holiday Parade of Lights", f"Thursday: {th[:3]}")
+    check("weekly DRAGNIFICENT still sits in Thursday's featured 3", "DRAGNIFICENT! Drag Show" in th[:3],
+          f"Thursday: {th[:3]}")
+    we = names("Wednesday")
+    check("Wednesday TOP PICK is the one-off drag night, not the nightly festival or a business mixer",
+          bool(we) and we[0] == "Drag Roulette", f"Wednesday: {we[:3]}")
+    check("Friday TOP PICK is the one-off Christmas night, not the weekly Friday drag shows",
+          bool(fr) and fr[0] == "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ", f"Friday: {fr[:3]}")
 
 
 def test_topic_page_events():
@@ -2162,6 +2277,24 @@ def test_topic_page_events():
     check("rendered text carries no en or em dash",
           "–" not in g.esc("Vintage Barbie Museum – Pop Up Shop")
           and "—" not in g.esc("a—b"))
+
+
+def test_day_picks_fill_with_one_offs():
+    """2026-12-26: a closing notice is never a pick, a listing keeps to the days its title names, and an empty pick slot
+    goes to a real one-off away from the bars, which never leads over a gay night."""
+    import sys as _s, os as _o
+    _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.dirname(_o.path.abspath(__file__))), "tools"))
+    import home_v2 as H
+    from scraper.community_groups import nights_named_in_title as nn
+    check("a closing notice is not an event", H.closed_notice("OKEQ Close 4pm") and not H.closed_notice("Closing Night: Rent"))
+    n3 = ["2026-12-25", "2026-12-26", "2026-12-27"]
+    check("Friday and Saturday karaoke is not listed Sunday", nn("Weekend Karaoke: Friday and Saturday Nights", n3) == n3[:2])
+    check("a title that names no day keeps every night", nn("Holiday Market", n3) == n3)
+    rows = [{"name": "Gay Night", "s": 4, "time": 1200}, {"name": "Comedy One-Off", "s": 2, "time": 1080, "venue": "Comedy Club"},
+            {"name": "Morning Yoga Special", "s": 2, "time": 540}, {"name": "Weekly Trivia", "s": 2, "time": 1140, "source": "recurring"}]
+    ctx = {"featured_by_day": {}, "score": lambda e: e["s"], "minutes": lambda x: x, "fresh": None}
+    got = [e["name"] for e, _ in H.one_off_fill(ctx, "SUNDAY", rows, [(rows[0], {})], lambda e: False, lambda e: True)]
+    check("only the evening one-off fills the day", got == ["Comedy One-Off"], str(got))
 
 
 def test_html_entities_never_ship_in_event_names():

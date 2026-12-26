@@ -1128,7 +1128,7 @@ for day in DAYS_ORDERED:
 
 result = '\n'.join(lines)
 
-# v2 homepage (2026-12-11): the pvgays.com experience, opt-in per page. Only a
+# v2 homepage (2026-12-11): day tiles and filters, opt-in per page. Only a
 # docs/index.html that carries <body class="tgv2"> gets it; every other city keeps the
 # markup above, so syncing tools/ cannot change another city's homepage. The loop above
 # still runs in both cases because it assigns the card ids the /e/ share pages and the

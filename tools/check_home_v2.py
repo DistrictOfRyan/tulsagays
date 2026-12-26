@@ -3,7 +3,7 @@
     python tools/check_home_v2.py hooks     # markup: v2 parts present, every pipeline hook kept
     python tools/check_home_v2.py legacy    # a page without body.tgv2 still gets the old markup
     python tools/check_home_v2.py browser   # 1440 + 390: no errors, no sideways scroll, controls work
-    python tools/check_home_v2.py port      # the PV Gays port: full lists, stacking filters, key, lines, images, nav
+    python tools/check_home_v2.py port      # the v2 layout: full lists, stacking filters, key, lines, images, nav
     python tools/check_home_v2.py tests     # tests/test_pipeline.py passes
     python tools/check_home_v2.py review    # an independent reviewer scored it 8+ (pass)
     python tools/check_home_v2.py commit    # the work is committed on site-format-v2
@@ -1599,7 +1599,7 @@ def round7_browser(b, url):
 
 
 def port():
-    """The PV Gays layout and function port, checked on the rendered page (items 1 to 6 of the 2026-12-11 brief).
+    """The v2 layout and functions, checked on the rendered page (items 1 to 6 of the 2026-12-11 brief).
 
     1 every list in full: no hidden or folded rows by default, no fold buttons, and the same with JavaScript off
     2 filters that stack: day + type + score + search combine with AND, the live count follows, clear-all restores

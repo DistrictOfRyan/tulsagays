@@ -1,6 +1,6 @@
 """Generate a hand-sketched line drawing of the Tulsa skyline as SVG.
 
-Same pen-on-paper approach as the PV Gays skyline: every outline gets a small
+Pen-on-paper approach: every outline gets a small
 smooth wobble and a short overshoot. Landmarks, left to right: an oil derrick
 and the Golden Driller with his hand on it, a prairie sunset, Philtower and its
 pyramid roof, the Philcade, Mid-Continent Tower, BOK Tower, First Place Tower,

@@ -1,6 +1,6 @@
 /* Tulsa Gays homepage, v2 (2026-12-11): day tiles, search, type chips and a flamingo
    score that stack, the day's three picks, and every event of the week in full (no
-   fold, no "show more"). The same experience as pvgays.com, in Tulsa's look.
+   fold, no "show more"). Drawn in Tulsa's look.
    Loaded right before the page's own inline script, which still does the Tonight /
    Tomorrow badges, card ids, ?event= deep links and the Share button. Without this
    file the page still lists every event, today first. */

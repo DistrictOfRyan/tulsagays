@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "city": "Tulsa",
-  "generated": "2026-12-23",
+  "generated": "2026-12-26",
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {
     "coverage_pct": 97.6,
@@ -9,8 +9,8 @@
     "total": 42,
     "gaps": 1
   },
-  "source_count": 215,
-  "event_count": 78,
+  "source_count": 218,
+  "event_count": 74,
   "events_source": "data/events/2026-W52_rendered.json",
   "events": [
     {
@@ -47,6 +47,13 @@
       "time": "5:00 PM",
       "venue": "The Hunt Club, 224 N Main, Tulsa, OK, United States",
       "url": "https://thetulsaartsdistrict.org/event/jordans-jubilant-jam-at-the-hunt-club-2/"
+    },
+    {
+      "name": "See the Holiday Lights at Guthrie Green",
+      "date": "2026-12-21",
+      "time": "5:00 PM",
+      "venue": "Guthrie Green, 111 E Reconciliation Way, Tulsa, OK, United States",
+      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-21/"
     },
     {
       "name": "Record Night at Saturn Room",
@@ -112,13 +119,6 @@
       "url": "https://tulsa.shambhala.org/event/867605-open-meditation-tues/"
     },
     {
-      "name": "Gather for Good: Tulsa | Dinner Benefit for Dream Catchers",
-      "date": "2026-12-22",
-      "time": "7:00 PM",
-      "venue": "The Avery Kitchen & Bar",
-      "url": "https://www.eventbrite.com/e/2000780728017"
-    },
-    {
       "name": "Gender Support Group",
       "date": "2026-12-23",
       "time": "7:00 PM",
@@ -161,13 +161,6 @@
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
-      "name": "Festival Night Presented by Williams",
-      "date": "2026-12-23",
-      "time": "6:00 PM",
-      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37526"
-    },
-    {
       "name": "Open Mic Night",
       "date": "2026-12-23",
       "time": "7:00 PM",
@@ -180,20 +173,6 @@
       "time": "10:00 PM",
       "venue": "Frequency Lounge",
       "url": "https://allevents.in/tulsa/jingle-bell-flow-karaoke-and-open-mic/200031126228248"
-    },
-    {
-      "name": "Wings Around the World Exhibition",
-      "date": "2026-12-23",
-      "time": "",
-      "venue": "Gathering Place",
-      "url": "https://www.gatheringplace.org/parkcalendar/"
-    },
-    {
-      "name": "Rainbow Reconstruction: Queer Study & Support Group",
-      "date": "2026-12-24",
-      "time": "7:00 PM - 8:30 PM",
-      "venue": "College Hill Presbyterian, 712 S Columbia Ave",
-      "url": "https://www.instagram.com/t.o.poetic/"
     },
     {
       "name": "OKEQ Health Clinic",
@@ -222,13 +201,6 @@
       "time": "2:00 PM",
       "venue": "Gathering Place",
       "url": "https://www.gatheringplace.org/parkcalendar/"
-    },
-    {
-      "name": "See the Holiday Lights at Guthrie Green",
-      "date": "2026-12-24",
-      "time": "5:00 PM",
-      "venue": "Guthrie Green",
-      "url": "https://thetulsaartsdistrict.org/event/see-the-holiday-lights-at-guthrie-green/2026-12-24/"
     },
     {
       "name": "DJ | Oreo",
@@ -313,13 +285,6 @@
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
-    },
-    {
-      "name": "Gather for Good: Tulsa | Dinner Benefit for Dream Catchers",
-      "date": "2026-12-25",
-      "time": "7:00 PM",
-      "venue": "The Avery Kitchen & Bar",
-      "url": "https://www.eventbrite.com/e/2000780729020"
     },
     {
       "name": "Hypnotik",
@@ -434,6 +399,13 @@
       "url": "https://philbrook.org/events/festival-film-edward-scissorhands-1990-37535"
     },
     {
+      "name": "Festival Night Presented by Williams",
+      "date": "2026-12-26",
+      "time": "6:00 PM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "url": "https://philbrook.org/events/festival-night-presented-by-williams-37527"
+    },
+    {
       "name": "DJ | Oreo",
       "date": "2026-12-26",
       "time": "6:00 PM",
@@ -490,6 +462,13 @@
       "url": "http://www.prekindle.com/event/92551-jonas-adrian-group-tulsa"
     },
     {
+      "name": "Wings Around the World Exhibition",
+      "date": "2026-12-26",
+      "time": "",
+      "venue": "Gathering Place",
+      "url": "https://www.gatheringplace.org/parkcalendar/"
+    },
+    {
       "name": "TULSA EAGLE TRIVIA W/ NATE AND DREW",
       "date": "2026-12-27",
       "time": "6:00 PM",
@@ -516,13 +495,6 @@
       "time": "11:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
       "url": "https://allsoulschurch.org/visiting"
-    },
-    {
-      "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
-      "date": "2026-12-27",
-      "time": "9:00 PM",
-      "venue": "Elote Cafe & Catering",
-      "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-zhnxa-kpz7y-cs3rm-e6859"
     },
     {
       "name": "Bluegrass Brunch with Johnny Mullenax",

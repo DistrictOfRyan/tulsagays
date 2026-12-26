@@ -1,5 +1,5 @@
 /* Tulsa Gays homepage, v2 (2026-12-11).
-   The same experience as pvgays.com (day tiles, filters that stack, the day's three picks,
+   What it does (day tiles, filters that stack, the day's three picks,
    every event of the week in full, this week's slides), drawn in Tulsa's own look: the carousel's
    "Modern Geometric Deco" brand. #0a0a0a ground, Poiret One headings, #FF1493 neon
    pink, one color per day exactly as on the day slides, an Art Deco fan frieze in place
@@ -38,7 +38,7 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
 .tgv2 .site-header .logo-text .gays{color:var(--pink)}
 .tgv2 .site-header .logo-tagline{font:600 10px/1 var(--label);letter-spacing:.2em;color:var(--muted)}
 .tgv2 .site-header nav a{font-family:var(--label);letter-spacing:.1em}
-/* the nav never clips (ported from pvgays.com): one row beside the wordmark when it fits, and below 1240px a
+/* the nav never clips : one row beside the wordmark when it fits, and below 1240px a
    full-width row under it that scrolls sideways, so every link is always on screen or one swipe away. The
    hamburger is not used here; its markup stays for the other pages. */
 .tgv2 .site-header .header-inner{max-width:calc(var(--max) + 2 * var(--gut));padding:14px var(--gut);gap:var(--s5)}

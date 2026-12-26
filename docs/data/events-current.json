@@ -1,58 +1,58 @@
 [
   {
-    "name": "Midweek Meditation (Zoom only)",
-    "venue": "Shambhala Meditation Center of Tulsa",
-    "date": "2026-12-23",
-    "day_short": "WED",
-    "time": "12:00 PM"
+    "name": "Meditation at the Museum",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-26",
+    "day_short": "SAT",
+    "time": "10:00 AM"
   },
   {
-    "name": "Underwear Night",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-23",
-    "day_short": "WED",
-    "time": "8:00 PM"
+    "name": "Festival Film: Edward Scissorhands (1990)",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-26",
+    "day_short": "SAT",
+    "time": "4:30 PM"
   },
   {
-    "name": "See the Holiday Lights at Guthrie Green",
-    "venue": "Guthrie Green",
-    "date": "2026-12-24",
-    "day_short": "THU",
-    "time": "5:00 PM"
+    "name": "Festival Night Presented by Williams",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-26",
+    "day_short": "SAT",
+    "time": "6:00 PM"
   },
   {
-    "name": "Christmas in Italy Wine Dinner at Duet Restaurant",
-    "venue": "Duet Jazz Restaurant",
-    "date": "2026-12-24",
-    "day_short": "THU",
-    "time": "6:30 PM"
-  },
-  {
-    "name": "Christmas Eve Candlelight Restore Yoga",
-    "venue": "Open Eye Yoga and Healing Space",
-    "date": "2026-12-24",
-    "day_short": "THU",
-    "time": "7:00 PM"
-  },
-  {
-    "name": "CHRISTMAS LATIN NIGHT W/ DJ BLEIZ",
-    "venue": "1338 E 3rd St, Tulsa, OK",
-    "date": "2026-12-25",
-    "day_short": "FRI",
-    "time": "10:00 PM"
-  },
-  {
-    "name": "CHRISTMAS DAY POTLUCK",
-    "venue": "1338 E 3rd St, Tulsa, OK",
-    "date": "2026-12-25",
-    "day_short": "FRI",
-    "time": "3:00 PM"
-  },
-  {
-    "name": "Ho Ho Ho You Think You Can Dance",
-    "venue": "Club Majestic, 124 N Boston Ave",
-    "date": "2026-12-25",
-    "day_short": "FRI",
+    "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
+    "venue": "Elote Cafe & Catering",
+    "date": "2026-12-26",
+    "day_short": "SAT",
     "time": "9:00 PM"
+  },
+  {
+    "name": "Shake It Up Saturday",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "date": "2026-12-26",
+    "day_short": "SAT",
+    "time": "9:00 PM"
+  },
+  {
+    "name": "Festival Film: Batman Returns (1992)",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-27",
+    "day_short": "SUN",
+    "time": "4:30 PM"
+  },
+  {
+    "name": "Festival Night Presented by Williams",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-27",
+    "day_short": "SUN",
+    "time": "6:00 PM"
+  },
+  {
+    "name": "Illuminate 2027: A New Year Vision and Light Experience",
+    "venue": "Open Eye Yoga and Healing Space",
+    "date": "2026-12-27",
+    "day_short": "SUN",
+    "time": "6:30 PM"
   }
 ]

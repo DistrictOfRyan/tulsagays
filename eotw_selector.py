@@ -893,6 +893,111 @@ _LGBTQ_WORD_RE = re.compile(
 )
 
 
+# ---------------------------------------------------------------------------
+# WEEKLY BAR PROGRAMMING IS NEVER THE HEADLINE (the owner 2026-12-23)
+# ---------------------------------------------------------------------------
+# "try not to make bar events that happen every week the event of the week.
+# that's not special at all. do better than that. that was already a rule. try
+# not even to make them the event of the day. fix the algorithm."
+#
+# The 11/23 freshness rule ranked weekly shows LAST, but last is still first
+# when nothing else is in the pool. W52 shipped DRAGNIFICENT (Club Majestic,
+# listed 4 of the last 4 weeks, hero in W48 too) because the week's real
+# specials (CHRISTMAS LATIN NIGHT and the Christmas Day potluck at the Eagle)
+# were Facebook rows nobody could confirm, so the confirmed-first marquee pass
+# saw only the weekly show. tools/eotw_replay.py --check had flagged exactly
+# this as a violation and nothing in the build ran it.
+#
+# So: a weekly bar night only headlines when there is no other drag, queer
+# performance, ticketed-trusted or LGBTQ candidate AND no fresh big citywide
+# event (scraper.welcome.earns_slide_without_being_gay) to lead with instead.
+# main.py's TOP PICK box uses the same test (is_weekly_bar) to sink weekly bar
+# nights below every other gay event and below big citywide events.
+WEEKLY_BAR_VENUE_KEYS = {"tulsa-eagle", "club-majestic", "ybr", "dvl"}
+_BAR_SOURCES = {"bars", "dvl_ig", "tulsa_eagle_ig", "ybr_ig", "club_majestic_ig"}
+_BAR_VENUE_RE = re.compile(
+    r"\b(bar|pub|lounge|tavern|saloon|nightclub|night\s+club|taproom|brewery|brewing)\b", re.I)
+
+
+def is_bar_venue(e: Dict) -> bool:
+    """A bar / nightclub: the city's gay bars by address, a bar source, or a
+    venue line that names itself a bar, pub, lounge, tavern or nightclub."""
+    if (e.get("source") or "").lower() in _BAR_SOURCES:
+        return True
+    venue = e.get("venue") or ""
+    if _venue_key(venue) in WEEKLY_BAR_VENUE_KEYS:
+        return True
+    return bool(_BAR_VENUE_RE.search(venue.split(",")[0]))
+
+
+def is_weekly(e: Dict, fresh=None) -> bool:
+    """Weekly programming: a recurring.py row, a weekly name ("Tuesday
+    Karaoke"), or (with a Freshness) a series listed in 2+ of the last 4 weeks.
+    HHHH, Council Oak and annual landmarks are never 'weekly'."""
+    if _is_hh(e) or _is_council(e) or _is_landmark(e):
+        return False
+    if re.search(r"(?i)\b(monthly|quarterly|annual|yearly)\b", e.get("name") or ""):
+        return False   # its own name says so, even when a feed repeats it
+    if (e.get("source") or "").lower() == "recurring":
+        return True
+    if _STANDING_NAME_RE.search(e.get("name") or ""):
+        return True
+    return bool(fresh) and fresh.info(e)["bucket"] == 4
+
+
+def is_weekly_bar(e: Dict, fresh=None) -> bool:
+    """Weekly programming at a bar: the thing that must not headline."""
+    return is_weekly(e, fresh) and is_bar_venue(e)
+
+
+def rarity(e: Dict, fresh=None) -> int:
+    """How special, for anything that picks one event to lead: 0 a one-off away
+    from the bars, 1 a one-off bar party, 2 weekly but not at a bar, 3 a weekly bar
+    night. 2026-12-25: "I want special events to have more weight ... not just bar
+    events but like actual good events that don't happen all the time"."""
+    return (2 if is_weekly(e, fresh) else 0) + (1 if is_bar_venue(e) else 0)
+
+
+def _big_special(eligible: List[Dict], fresh) -> Optional[Dict]:
+    """The best fresh big citywide event of the week, for a week whose only
+    LGBTQ candidates are weekly bar nights. Not weekly, not a recent hero (bucket
+    0/1), has a date and a building, not kids' programming, not an ongoing
+    exhibition, not already over. Gay-friendliest first (flamingo score)."""
+    try:
+        from scraper.welcome import earns_slide_without_being_gay as _big
+    except Exception:
+        return None
+    try:
+        from content.image_maker import _flamingo_score as _fl
+    except Exception:
+        _fl = lambda _e: 0
+    pool = []
+    for e in eligible:
+        if _eotw_tier(e) is not None or not _has_date(e) or not _has_venue(e):
+            continue
+        if _already_over(e) or is_weekly(e, fresh) or _is_youth_nongay(e):
+            continue
+        nm = (e.get("name") or "").lower()
+        if re.search(r"\bexhibit", nm) and not re.search(r"\b(opening|reception|closing)\b", nm):
+            continue
+        if fresh and fresh.info(e)["bucket"] not in (0, 1):
+            continue
+        try:
+            if not _big(e):
+                continue
+        except Exception:
+            continue
+        try:
+            score = _fl(e)
+        except Exception:
+            score = 0
+        pool.append((-score, _sort_key(e), e))
+    if not pool:
+        return None
+    pool.sort(key=lambda t: (t[0], t[1]))
+    return pool[0][2]
+
+
 def _is_lgbtq_word(e: Dict) -> bool:
     if (e.get("source") or "").lower() in _TRUSTED_LGBTQ_SRCS:
         return True
@@ -1065,8 +1170,21 @@ def select_eotw(events_this_week: List[Dict],
     # fresh, so this never empties a cover the tier ladder would have filled.
     cands = [(e, t) for e in eligible if (t := _eotw_tier(e)) in (2, 3, 4, 5)]
     if cands:
-        return min(cands, key=lambda et: (_already_over(et[0]),)
-                   + _fresh_rank(et[0], et[1], fresh))[0]
+        def _key(et):
+            return (_already_over(et[0]),) + _fresh_rank(et[0], et[1], fresh)
+        # Weekly bar nights headline only as the very last resort (2026-12-23,
+        # see is_weekly_bar): any other candidate first, then a fresh big
+        # citywide event, and only then the weekly show.
+        # A hero that already happened this week stays out first (mid-week
+        # refresh), exactly as before.
+        live = [et for et in cands if not _already_over(et[0])] or cands
+        special = [et for et in live if not is_weekly_bar(et[0], fresh)]
+        if special:
+            return min(special, key=_key)[0]
+        big = _big_special(eligible, fresh)
+        if big is not None:
+            return big
+        return min(cands, key=_key)[0]
 
     # Nothing qualifies — return None so the cover can show a graceful fallback.
     # DO NOT fall back to a random community event.
@@ -1112,6 +1230,9 @@ _PARTNER_NONEVENT_FRAGMENTS = (
     "monthly meeting", "support group", "support meeting", "membership",
     "office hours", "volunteer meeting", "board meeting", "general meeting",
     "weekly meeting", "business meeting",
+    # A partner's business mixer or town hall is real, but it is not the event of
+    # the week or the day (2026-12-25: "actual good events").
+    "networking", "business alliance", "eba ", "town hall",
 )
 
 
@@ -1453,6 +1574,46 @@ def _selftest() -> int:
                   "description": "wto/99 drags you straight into the chaos of seattle"}):
         if _is_drag(_row):
             fails.append(f"non-drag use of 'drag' scored as a drag show: {_row['name']}")
+    # ── Weekly bar nights never headline (the owner 2026-12-23) ─────────────────
+    if not is_weekly_bar(dragn, fr):
+        fails.append("DRAGNIFICENT at Club Majestic, listed 2 of the last 4 weeks, is a weekly bar night")
+    if is_weekly_bar(revue, fr):
+        fails.append("a one-off fundraiser at the Eagle is not weekly bar programming")
+    if is_weekly_bar({"name": "Homo Hotel Happy Hour", "venue": "Mayo Hotel Bar", "date": fri}, fr):
+        fails.append("HHHH is never 'weekly bar' (it rotates and always may lead)")
+    if not is_weekly_bar({"name": "Tulsa Eagle Tuesday Karaoke", "venue": "Tulsa Eagle, 1338 E 3rd St",
+                          "source": "recurring"}, None):
+        fails.append("a recurring.py karaoke night at the Eagle is weekly bar programming")
+    if is_weekly_bar({"name": "Weekly Queer Book Club", "venue": eqc}, fr):
+        fails.append("weekly programming outside a bar is not 'weekly bar'")
+    parade = {"name": "Downtown Tulsa Holiday Parade of Lights", "source": "major_tulsa", "date": sat,
+              "venue": "Downtown Tulsa, Main St", "url": "u", "description": "parade"}
+    _TODAY_SAVED = globals()["_TODAY_OVERRIDE"]
+    try:
+        from datetime import date as _d0
+        globals()["_TODAY_OVERRIDE"] = _d0(2026, 11, 23)
+        try:
+            from scraper.welcome import earns_slide_without_being_gay as _eswbg
+            _parade_big = bool(_eswbg(parade))
+        except Exception:
+            _parade_big = False
+        if _parade_big:
+            _p = select_eotw([dragn, parade], fresh=fr)
+            if not _p or _p["name"] != parade["name"]:
+                fails.append(f"a fresh big citywide event must beat a weekly bar night: {_p and _p['name']}")
+        _p = select_eotw([dragn, revue], fresh=fr)
+        if not _p or _p["name"] != revue["name"]:
+            fails.append(f"a one-off at a bar must beat the weekly bar night: {_p and _p['name']}")
+        stale_series = {"name": "Rainbow Harvest: Free Farmer's Market", "source": "okeq", "date": sat,
+                        "venue": eqc, "url": "u", "description": "groceries"}
+        _p = select_eotw([dragn, stale_series], fresh=fr)
+        if not _p or _p["name"] != stale_series["name"]:
+            fails.append(f"even a recently-used non-bar series beats the weekly bar night: {_p and _p['name']}")
+        if (select_eotw([dragn], fresh=fr) or {}).get("name") != dragn["name"]:
+            fails.append("a week with nothing but the weekly bar night still gets a hero")
+    finally:
+        globals()["_TODAY_OVERRIDE"] = _TODAY_SAVED
+
     global _TODAY_OVERRIDE
     _saved = _TODAY_OVERRIDE
     try:

@@ -1,4 +1,4 @@
-"""The v2 homepage week (2026-12-11): the pvgays.com experience in Tulsa's own look.
+"""The v2 homepage week (2026-12-11): day tiles and filters in Tulsa's own look.
 
 gen_website_html.py calls into this module only when docs/index.html opts in with
 <body class="tgv2">. Every other city page (index.html is NEVER_SYNC) keeps the old
@@ -63,7 +63,7 @@ LEGEND = [
      "gymnastics, wrestling and gun shows. Names a keyword could misread, held to one."),
 ]
 
-# Event types, ported from pvgays.com (merge_week.category) to Tulsa's listings. Read only from the event's own
+# Event types, sorted for Tulsa's listings. Read only from the event's own
 # name, venue and its usable line (never the template copy), first match wins; nothing certain means "other".
 TYPES = {"drag": "Drag", "bar": "Bar nights", "party": "Dance parties", "music": "Live music",
          "stage": "Stage, film and art", "comedy": "Comedy", "games": "Games, trivia and karaoke",
@@ -731,12 +731,33 @@ def _listing(e):
     return not (e.get("time") or "").strip() and bool(_LISTING.search(e.get("name", "") or ""))
 
 
+_CLOSED_NOTICE = re.compile(r"\b(?:closed|closing early|closes? (?:at |early|\d))", re.I)
+
+
+def closed_notice(name):
+    """'OKEQ Close 4pm' is an opening-hours note. It was Christmas Eve's top pick (2026-12-24)."""
+    return bool(_CLOSED_NOTICE.search(name or ""))
+
+
+def one_off_fill(ctx, day, rows, picks, nf, checkable):
+    """A day short of three picks gets real one-offs away from the bars before it gets an empty slot
+    (2026-12-25: "not just bar events but like actual good events that don't happen all the time"). Evening only, 2
+    flamingos or more, with a page a reader can check; the slide deck's own picks go first."""
+    from eotw_selector import rarity
+    deck = [p.get("name") for p in (ctx["featured_by_day"].get(day) or [])]
+    taken = {id(ep[0]) for ep in picks}
+    ok = [e for e in rows if id(e) not in taken and not nf(e) and checkable(e) and ctx["score"](e) == 2
+          and rarity(e, ctx["fresh"]) == 0 and 17 * 60 <= ctx["minutes"](e.get("time")) < 9999]
+    ok.sort(key=lambda e: (e.get("name") not in deck, ctx["minutes"](e.get("time"))))
+    return [(e, {}) for e in ok[:3 - len(picks)]]
+
+
 def day_picks(ctx, day, rows):
     """The day's three, straight from the deck (slide_manifest featured_by_day), each one
     re-checked live, topped up from the day's highest scores if the deck's pick is gone."""
     nf0 = _never_feature()
     offs = ctx.get("off_links") or {}
-    nf = lambda e: nf0(e) or bool(_off_tag(e.get("name", ""))[0]) or (e.get("date", ""), _link(e)) in offs or _listing(e)
+    nf = lambda e: nf0(e) or bool(_off_tag(e.get("name", ""))[0]) or (e.get("date", ""), _link(e)) in offs or _listing(e) or closed_notice(e.get("name", ""))
     by_key = {(e.get("name", ""), e.get("date", "")): e for e in rows}
     picks, seen = [], set()
     eotw = {n.strip().lower() for n, _ in (ctx.get("eotw_keys") or set())}
@@ -775,6 +796,16 @@ def day_picks(ctx, day, rows):
         why.append("no checkable alternative: " + "; ".join(
             f"{display_name(row_title(e))} links only {kind.get(link_rank(_link(e) or ''), 'no page a reader can open')}"
             for e in unchk) + f", and no other {day} row that qualifies has a page a reader can check")
+    from eotw_selector import Freshness, rarity
+    if "fresh" not in ctx:
+        try:
+            ctx["fresh"] = Freshness.for_week(ctx.get("week_key") or __import__("config").current_week_key())
+        except Exception:
+            ctx["fresh"] = None
+    fill = one_off_fill(ctx, day, rows, picks, nf, checkable) if len(picks) < 3 else []
+    if fill:
+        why.append("one-offs away from the bars filling the day: " + "; ".join(display_name(row_title(e)) for e, _ in fill))
+    picks += fill
     if len(picks) < 3:
         n = sum(1 for e in rows if not nf(e) and ctx["score"](e) >= 3)
         one = n == 1
@@ -784,7 +815,11 @@ def day_picks(ctx, day, rows):
     ctx.setdefault("pick_notes", {})[day] = ". ".join(why)
     # the top pick is the strongest of the three: the event of the week first, then the deck's own picks before
     # top-ups, then by score, then by time
-    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, -ctx["score"](ep[0]), ctx["minutes"](ep[0].get("time")),
+    # 2026-12-25: what doesn't happen every week beats what does, whatever its score (a weekly drag night scores 5 and led
+    # every Thursday); the slide deck's own top pick settles a tie, so the page and the slides agree
+    deck_top = next((p.get("name") for p in (ctx["featured_by_day"].get(day) or [])), None)
+    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, ctx["score"](ep[0]) < 3, rarity(ep[0], ctx["fresh"]) // 2,
+                               0 if ep[1] and ep[0].get("name") == deck_top else 1, -ctx["score"](ep[0]), ctx["minutes"](ep[0].get("time")),
                                0 if ep[1] else 1))
     return picks
 
