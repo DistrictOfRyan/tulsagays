@@ -327,11 +327,14 @@ def _has_wrong_weekday(text: str, date_str: str) -> bool:
     return False
 
 
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from identity_terms import OTHER_WORK as _OTHER_WORK  # noqa: E402
+
 _CONTAMINATION_MARKERS = (
-    "other work", "other work", "gmail draft", "mv gmail", "unsent since",
-    "needs william", "needs your send", "go-ahead", "in-session say-so",
-    "review request", "action inbox", "pending-william-actions",
-    "other work", "other work", "send token",
+    *_OTHER_WORK, "gmail draft", "unsent since",
+    "needs your send", "go-ahead", "in-session say-so",
+    "review request", "action inbox", "send token",
 )
 
 
@@ -344,7 +347,7 @@ def _is_contaminated(text: str) -> bool:
     the model can echo fragments of his CRM/action-inbox state instead of
     writing about the event. Caught live 2026-09-11: a weekend-carousel pitch
     for 'Ho You Think You Can Dance' came back as '**Four G2 review request
-    drafts** (Jordan Sappington, Sonia Worden...)' — private other work/other work
+    drafts** (two client names...)' — private other work/other work
     client and draft-ID content, one Friday-autorelease dry-run away from
     shipping to the public Facebook/Instagram feed. Markdown bold is also
     never legitimate voice-pass output (the system prompt never asks for it),

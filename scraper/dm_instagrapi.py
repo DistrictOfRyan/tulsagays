@@ -163,7 +163,10 @@ def _save_log(d: dict) -> None:
 def _is_anonymous(text: str) -> bool:
     """Guard: the reply must not leak the operator (the @tulsagays hard rule)."""
     low = text.lower()
-    banned = ["ryan", "william", "hunt", "i run", "i manage", "my page", " i ",
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    import identity_terms as _idt
+    banned = [*_idt.SOFT, "i run", "i manage", "my page", " i ",
               "dm me personally"]
     return not any(b in low for b in banned)
 
@@ -227,7 +230,7 @@ def _selftest():
     import tempfile
 
     assert _is_anonymous(DEFAULT_REPLY), "default reply must be anonymous"
-    assert not _is_anonymous("Hi, I run this page, message the owner"), "should catch operator leak"
+    assert not _is_anonymous("Hi, I run this page, message me"), "should catch operator leak"
 
     class FakeMsg:
         def __init__(self, mid, text="", item_type="text"):
@@ -278,8 +281,10 @@ def _selftest():
     tip = {"id": "tip001", "submitted_by": "tulsanbar", "thread_id": "thread123"}
     r = send_confirmations(cl, [tip, tip], dry_run=True)
     assert r["sent"] == 1 and r["skipped"] == 1, r  # same user twice -> one send, one dedup
-    bad = send_confirmations(cl, [tip], reply_text="message the owner directly")
+    bad = send_confirmations(cl, [tip], reply_text="message " + __import__("identity_terms").HARD[0] + " directly")
     assert bad.get("error"), "anonymity guard should block operator-leaking reply"
+    import identity_terms as _idt
+    assert not _is_anonymous("message " + _idt.SOFT[0]), "should catch the name on its own"
 
     print("dm_instagrapi selftest: passed (read + multi-flyer shape + dedup + "
           "session-degrade + guardrailed reply)")

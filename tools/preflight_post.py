@@ -131,18 +131,18 @@ def _looks_templated(text):
 # The account is ANONYMOUS — nothing posted may reveal who runs it. Block any
 # operator name or "I run this account" style self-identification.
 # Hard block: full operator names + handles (unambiguous identity leaks).
-IDENTITY_TERMS_HARD = [
-    "the owner", "the owner", "the owner", "the owner",
-    "districtofryan", "owner", "owner", "owner", "the owner",
-]
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+import identity_terms as _idt  # noqa: E402  (the words, stored encoded)
+IDENTITY_TERMS_HARD = _idt.HARD
 # Soft (warn + eyeball): standalone first names / surname — could be a real
-# performer ("scavenger hunt", a DJ named Ryan), so warn rather than block.
-IDENTITY_TERMS_SOFT = ["ryan", "william", "hunt"]
+# performer ("scavenger hunt", a DJ with the same first name), so warn rather than block.
+IDENTITY_TERMS_SOFT = _idt.SOFT
 # Real Tulsa venues/events whose OWN NAME contains a soft identity term. These
 # are verified public places, not the operator, so the soft warning is pure
 # noise on them and buries the warnings that matter. Only the SOFT list is
 # suppressed here — IDENTITY_TERMS_HARD and OPERATOR_PHRASES are never masked,
-# so a genuine leak ("the owner", "I run this") still blocks even inside one of
+# so a genuine leak (the full name, "I run this") still blocks even inside one of
 # these strings. Add a venue ONLY after verifying it exists (The Hunt Club:
 # 224 N Main St, Tulsa — confirmed on downtowntulsa.com 2026-08-10).
 IDENTITY_SOFT_ALLOWLIST = [

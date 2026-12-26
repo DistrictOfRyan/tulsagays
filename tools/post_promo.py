@@ -55,11 +55,18 @@ def day_guard(now: datetime) -> str:
     return ""
 
 
+def _name_in(cap: str) -> bool:
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    import identity_terms
+    return bool(identity_terms.SOFT_RE.search(cap))
+
+
 def caption_problems(cap: str) -> list[str]:
     bad = []
     if "—" in cap:
         bad.append("caption has an em dash")
-    if re.search(r"\b(ryan|william|hunt)\b", cap, re.I) or re.search(r"(^|\s)I\s", cap):
+    if _name_in(cap) or re.search(r"(^|\s)I\s", cap):
         bad.append("caption breaks anonymity (a name or a first-person 'I')")
     if "tulsagays.com" not in cap.lower():
         bad.append("caption has no tulsagays.com")

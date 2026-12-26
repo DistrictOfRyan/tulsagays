@@ -503,8 +503,9 @@ def main():
         return 2
     text = write_caption(d)
     from tools.preflight_post import BANNED_PHRASES
+    import identity_terms
     hit = [p for p in BANNED_PHRASES if isinstance(p, str) and p.lower() in text.lower()]
-    if hit or "\u2014" in text or re.search(r"\b(william|ryan|hunt)\b", text, re.I):
+    if hit or "\u2014" in text or identity_terms.SOFT_RE.search(text):
         print("reel: REFUSED: caption", hit)
         return 2
     video = folder / "reel.mp4"

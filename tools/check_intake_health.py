@@ -11,7 +11,7 @@ comes out the other end.
 
 Chain proven:  Brevo (external infra, NOT the owner's Gmail -> no self-dedup)
   -> events@tulsagays.com (Namecheap forward)
-  -> owner@example.com  (polled via the fleet IMAP token)
+  -> the TIPS_MAILBOX in .env  (polled via the fleet IMAP token)
 
 Each run also verifies (read-only, safe any day):
   - IMAP auth still works (token alive)

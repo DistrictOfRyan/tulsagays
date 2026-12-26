@@ -1,6 +1,6 @@
 """Verify events@tulsagays.com forwarding is LIVE, then publish the site notice.
 
-Run this after the Namecheap forward (events@ -> owner@example.com) is
+Run this after the Namecheap forward (events@ -> the TIPS_MAILBOX in .env) is
 added. It PROVES inbound delivery before publishing the address anywhere (never
 announce a bouncing address to partners), then injects the email-submission
 callout into docs/submit.html and pushes.
@@ -34,7 +34,10 @@ def _imap():
     creds = Credentials.from_authorized_user_file(str(IMAP_TOKEN))
     if creds.expired and creds.refresh_token:
         creds.refresh(Request()); IMAP_TOKEN.write_text(creds.to_json(), encoding="utf-8")
-    auth = f"user=owner@example.com\x01auth=Bearer {creds.token}\x01\x01"
+    import os as _os, sys as _sys
+    _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    from identity_terms import tips_mailbox
+    auth = f"user={tips_mailbox()}\x01auth=Bearer {creds.token}\x01\x01"
     M = imaplib.IMAP4_SSL("imap.gmail.com", 993)
     M.authenticate("XOAUTH2", lambda _: auth.encode())
     return M
@@ -91,7 +94,7 @@ def deploy_site_notice() -> bool:
 def main():
     check_only = "--check" in sys.argv
     if not verify_forwarding():
-        print("\nNext: add the events@ -> owner@example.com forward at Namecheap, then re-run.")
+        print("\nNext: add the events@ -> TIPS_MAILBOX (.env) forward at Namecheap, then re-run.")
         return 2
     # flip the config so the fleet knows inbound is live
     try:

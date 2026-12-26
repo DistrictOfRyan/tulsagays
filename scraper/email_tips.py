@@ -7,7 +7,7 @@ draft_voice_copy -> trusted-auto / unknown-review), with an autoresponder that
 sends the submission instructions back once per sender.
 
 Anonymity (hard rule): the public address is events@tulsagays.com. It is a free
-Namecheap forward -> owner@example.com, so we POLL the owner's Gmail via
+Namecheap forward -> the TIPS_MAILBOX in .env, so we POLL the owner's Gmail via
 IMAP (the token the fleet already uses) and match on the events@ address in the
 To / Delivered-To / Cc headers. Replies go out AS events@tulsagays.com (the
 send_gmail.py "tulsagays" alias account), never his real address.
@@ -41,7 +41,9 @@ INTAKE_ADDR = "events@tulsagays.com"
 # Token moved to the non-synced credentials vault by the 2026-08 secret sweep
 # (no-secrets-on-synced-drives rule); the old .claude/scripts path is dead.
 IMAP_TOKEN = Path.home() / ".credentials" / "oauth" / "token_gmail_imap.json"
-MAILBOX_USER = "owner@example.com"
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(ROOT))
+from identity_terms import tips_mailbox  # noqa: E402
 STATE_FILE = ROOT / "data" / "email_intake_state.json"
 FLYER_DIR = ROOT / "data" / "email_flyers"
 LOOKBACK_DAYS = 10          # matches the Mon-Sun + a buffer window
@@ -77,7 +79,7 @@ def _imap_connect():
         if creds.expired and creds.refresh_token:
             creds.refresh(Request())
             IMAP_TOKEN.write_text(creds.to_json(), encoding="utf-8")
-        auth = f"user={MAILBOX_USER}\x01auth=Bearer {creds.token}\x01\x01"
+        auth = f"user={tips_mailbox()}\x01auth=Bearer {creds.token}\x01\x01"
         M = imaplib.IMAP4_SSL("imap.gmail.com", 993)
         M.authenticate("XOAUTH2", lambda _: auth.encode())
         return M
@@ -186,7 +188,7 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                 continue
             sender = _sender_addr(msg)
             # never ingest our own forwards / bounces / the owner himself as a submitter
-            if sender in (MAILBOX_USER, INTAKE_ADDR) or "mailer-daemon" in sender or "noreply" in sender:
+            if sender in (tips_mailbox(), INTAKE_ADDR) or "mailer-daemon" in sender or "noreply" in sender:
                 seen.add(mid)
                 continue
             # Bulk newsletters are not reader tips (2026-10-21: a FeedSpot digest from

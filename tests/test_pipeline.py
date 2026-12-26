@@ -955,8 +955,8 @@ def test_tulsa_eagle_ig_extraction():
 
 
 def test_anonymity_allowlist():
-    """The account is anonymous, so preflight warns on any standalone 'ryan' /
-    'william' / 'hunt'. Real Tulsa venues carry those words in their own names
+    """The account is anonymous, so preflight warns on any standalone word of
+    the operator's name. Real Tulsa venues carry those words in their own names
     ('The Hunt Club', 224 N Main St), which fired a false warning EVERY week and
     buried the warnings that matter -- W33's real blocker was a Saturday
     duplicate while the alert text led with the Hunt Club flag.
@@ -970,6 +970,7 @@ def test_anonymity_allowlist():
     try:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         from preflight_post import _check_anonymity
+        import identity_terms as idt
     except Exception as e:
         check("preflight_post importable", False, str(e))
         return
@@ -988,8 +989,8 @@ def test_anonymity_allowlist():
 
     # Hard leaks still BLOCK -- including inside an allowlisted venue string.
     for txt, why in (
-        ("This account is run by the owner", "operator full name"),
-        ("Open mic at The Hunt Club, hosted by the owner", "full name beside allowlisted venue"),
+        ("This account is run by " + idt.HARD[0].title(), "operator full name"),
+        ("Open mic at The Hunt Club, hosted by " + idt.HARD[1].title(), "full name beside allowlisted venue"),
         ("I run this account, dm me", "operator self-ID phrase"),
     ):
         e, _ = scan(txt)
@@ -997,8 +998,8 @@ def test_anonymity_allowlist():
 
     # Un-allowlisted soft terms still warn (the guard is not globally disabled).
     for txt, term in (("The hunt for the best taco in Tulsa", "hunt"),
-                      ("DJ Ryan spins at 10", "ryan"),
-                      ("Hosted by the owner, your local drag mother", "william")):
+                      ("DJ %s spins at 10" % idt.SOFT[0].title(), idt.SOFT[0]),
+                      ("Hosted by %s, your local drag mother" % idt.SOFT[1].title(), idt.SOFT[1])):
         _, w = scan(txt)
         check(f"still warns on bare '{term}'", len(w) > 0)
 

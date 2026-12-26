@@ -67,6 +67,8 @@ def send(to_email: str, subject: str, text: str) -> tuple[bool, str]:
 
 if __name__ == "__main__":
     import sys
-    ok, detail = send("owner@example.com",
+    sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
+    from identity_terms import tips_mailbox
+    ok, detail = send(tips_mailbox().replace("@", "+brevoselftest@"),
                       "Brevo send selftest", "Selftest of tools/brevo_send.py")
     print("ok" if ok else "FAIL", detail)
