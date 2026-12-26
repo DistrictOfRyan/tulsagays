@@ -48,7 +48,9 @@ STATE = REPO / "data" / "fb_session.json"
 # ds_user_id is the cookie scraper/instagram_web.py itself gates on; c_user is
 # the Facebook equivalent the group blast needs. Track both, because the
 # 2026-09-02 failure took out BOTH at once and only IG was noticed.
-REQUIRED = {"instagram": "ds_user_id", "facebook": "c_user"}
+# 2026-12-26: Instagram leaves ds_user_id behind when it signs a browser out, so that cookie said OK while the page
+# showed the login chooser. sessionid is the one that goes away.
+REQUIRED = {"instagram": "sessionid", "facebook": "c_user"}
 FIX = "python tools/ig_profile_login.py"
 
 
@@ -208,19 +210,19 @@ def _selftest() -> int:
     print(f"  empty jar            -> ok={v['ok']} :: {v['detail'][:60]}")
 
     # 2. Healthy: both sessions present and unexpired.
-    v = probe(build([(".instagram.com", "ds_user_id", future),
+    v = probe(build([(".instagram.com", "sessionid", future),
                      (".facebook.com", "c_user", future)]))
     ok &= v["ok"]
     print(f"  both present         -> ok={v['ok']} :: {v['detail'][:60]}")
 
     # 3. IG alive, FB gone - the blast breaks while scraping still works.
-    v = probe(build([(".instagram.com", "ds_user_id", future),
+    v = probe(build([(".instagram.com", "sessionid", future),
                      (".instagram.com", "csrftoken", future)]))
     ok &= (not v["ok"] and "facebook" in v["detail"])
     print(f"  facebook missing     -> ok={v['ok']} :: {v['detail'][:60]}")
 
     # 4. Cookies exist but are expired - must NOT read as healthy.
-    v = probe(build([(".instagram.com", "ds_user_id", past),
+    v = probe(build([(".instagram.com", "sessionid", past),
                      (".facebook.com", "c_user", past)]))
     ok &= (not v["ok"] and "instagram" in v["detail"])
     print(f"  expired              -> ok={v['ok']} :: {v['detail'][:60]}")
@@ -234,13 +236,13 @@ def _selftest() -> int:
     exp = time.time() + 86400 * 30
     st = d / "state.json"
     st.write_text(json.dumps({"cookies": [
-        {"name": "ds_user_id", "value": "1", "domain": ".instagram.com", "expires": exp},
+        {"name": "sessionid", "value": "1", "domain": ".instagram.com", "expires": exp},
         {"name": "c_user", "value": "1", "domain": ".facebook.com", "expires": exp}]}), encoding="utf-8")
     v = probe_state(st)
     ok &= v["ok"]
     print(f"  state both present   -> ok={v['ok']} :: {v['detail'][:60]}")
     st.write_text(json.dumps({"cookies": [
-        {"name": "ds_user_id", "value": "1", "domain": ".instagram.com", "expires": exp},
+        {"name": "sessionid", "value": "1", "domain": ".instagram.com", "expires": exp},
         {"name": "datr", "value": "1", "domain": ".facebook.com", "expires": exp}]}), encoding="utf-8")
     v = probe_state(st)
     ok &= (not v["ok"] and "facebook" in v["detail"])
