@@ -12,6 +12,8 @@ What it lists: the website's finished list for the week (data/events/<week>_rend
 row the site dropped, merged or called off. On top of that a row must start at 5 PM or later, name a place, be
 confirmed by its source (tools/truth_status.py, the same rule the slides use), not be cancelled, and not be a service
 or a support meeting. LGBTQ+ rows come first, by the website's own score.
+Closed computer: --hold hands the story to Meta days ahead (~/.claude/scripts/story_ahead.py does the whole week), and
+--publish then only checks that Meta posted it, posting it from here if Meta didn't.
 When it posts: 4 PM to 6 PM Central every day, Thursday before 5 PM. Fridays since 2026-12-25, for this
 story only; everything else keeps the no-Friday rule.
 How: ~/.claude/scripts/bs_story.py through Meta Business Suite (the Graph API can't add a link sticker). If that fails
@@ -20,6 +22,7 @@ before sharing, the story goes out through the Graph API with the address printe
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -256,11 +259,93 @@ def window(now: datetime) -> str:
     return "" if 16 <= now.hour < 18 else f"it is {now:%H:%M} Central; the story goes out between 16:00 and 18:00"
 
 
-def share_with_link(img: Path, frame: str, tags: list) -> dict:
+SLOT = {"picks": 20, "list": 24}  # minutes past 4 PM Central
+
+
+def slot(day: date, frame: str) -> datetime:
+    return datetime(day.year, day.month, day.day, 16, SLOT[frame])
+
+
+def signature(rows, extra) -> str:
+    """Changes when what the story says changes: that is when a held story has to be swapped."""
+    body = [[shown_name(e["name"]), e["time"], e["_venue"], e.get("slide_description") or ""] for e in rows]
+    return hashlib.sha1(json.dumps([body, extra]).encode()).hexdigest()[:16]
+
+
+def save(st: dict, key: str) -> None:
+    """Write this one key into the file as it is now: the hold run and the posting run can overlap."""
+    HOME.mkdir(parents=True, exist_ok=True)
+    now = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    if key in st:
+        now[key] = st[key]
+    else:
+        now.pop(key, None)
+    STATE.write_text(json.dumps(now, indent=1), encoding="utf-8")
+
+
+def bs():
+    sys.path.insert(0, str(BS_STORY.parent))
+    import bs_story
+    return bs_story
+
+
+def settle(st: dict, key: str) -> str:
+    """A story Meta was holding: did it post? '' = it didn't and nothing is held any more, so post it here."""
+    at, now = datetime.fromisoformat(st[key]["held"]), _central_now().replace(tzinfo=None)
+    mid = bs().posted_at("tulsa", at)
+    if mid:
+        st[key].update(id=mid, how="link sticker", at=f"{at:%Y-%m-%dT%H:%M}")
+        save(st, key)
+        return f"POSTED {mid} link sticker by Meta at {at:%H:%M} tags {st[key].get('tags')}"
+    if now < at + timedelta(minutes=6):
+        return f"NOTHING TO DO: Meta is holding it for {at:%H:%M}"
+    if not bs().unhold("tulsa", at):
+        return "FAILED: Meta still lists it as scheduled after its time, look before posting again"
+    if bs().posted_at("tulsa", at):  # it can go out while we look
+        return settle(st, key)
+    st.pop(key)
+    save(st, key)
+    return ""
+
+
+def hold(st, key, day, frame, make, sig, tags) -> int:
+    """2026-12-27: a closed computer must never skip a night. Every story is handed to Meta ahead of time, and Meta posts
+    it whether or not this computer is on. A changed lineup takes the old one down before the new one goes up."""
+    at, now, old = slot(day, frame), _central_now().replace(tzinfo=None), st.get(key) or {}
+    if not APPROVAL.exists():
+        print("REFUSED: the approval is not on file")
+        return 2
+    if old.get("id") or old.get("check"):
+        print("NOTHING TO DO: already posted")
+        return 0
+    if old.get("held") and old.get("sig") in (sig, None):
+        print("HELD already for", old["held"])
+        return 0
+    if at < now + timedelta(minutes=25):  # Meta needs 20 minutes' notice
+        print("NOTHING TO DO: too close to its time, the regular run posts it")
+        return 0
+    if old.get("held"):
+        if not bs().unhold("tulsa", datetime.fromisoformat(old["held"])):
+            print("FAILED: the lineup changed but the held story would not come down:", old["held"])
+            return 1
+        st.pop(key)
+        save(st, key)
+        print("lineup changed: old story taken down")
+    r = share_with_link(make(True), frame, tags, at)
+    if r.get("scheduled") or r.get("exit") == 4:  # exit 4: it may be held, so never schedule a second one
+        st[key] = {"id": None, "held": f"{at:%Y-%m-%dT%H:%M}", "sig": sig, "tags": r.get("mentions") or [], "how": "held by Meta"}
+        save(st, key)
+    print(f"HELD by Meta for {at:%Y-%m-%d %H:%M}" if r.get("scheduled") else f"FAILED: {r.get('error')}")
+    return 0 if r.get("scheduled") else 1
+
+
+def share_with_link(img: Path, frame: str, tags: list, at: datetime | None = None) -> dict:
     cmd = [sys.executable, "-X", "utf8", str(BS_STORY), "--city", "tulsa", "--image", str(img), "--link", LINK + ("tonight" if frame == "picks" else "more-tonight"),
            "--text", "tulsagays.com", "--share"]
     for t in tags[:3]:
         cmd += ["--mention", t]
+    if at:
+        cmd += ["--at", f"{at:%Y-%m-%dT%H:%M}"]
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=540)
         return json.loads((p.stdout or "").strip().splitlines()[-1])
@@ -342,6 +427,7 @@ def main() -> int:
     ap.add_argument("--out")
     ap.add_argument("--plain", action="store_true", help="draw the version without the link sticker")
     ap.add_argument("--publish", action="store_true")
+    ap.add_argument("--hold", action="store_true", help="hand the story for --date to Meta now; Meta posts it on time even if this computer is off")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -354,6 +440,12 @@ def main() -> int:
         if day != now.date() or not APPROVAL.exists():
             print("REFUSED: only today's story can be posted, and only with the approval on file")
             return 2
+        if (st.get(key) or {}).get("held") and not st[key].get("id"):
+            res = settle(st, key)
+            if res:
+                print(res)
+                return 1 if res.startswith("FAILED") else 0
+            print("Meta did not post it, so it goes out from here")
         if key in st:
             print("NOTHING TO DO: already posted today")
             return 0
@@ -372,6 +464,8 @@ def main() -> int:
     tags = tags_for(picks) if a.frame == "picks" else []
     out = Path(a.out) if a.out else Path(tempfile.gettempdir()) / f"tulsagays_{key}.jpg"
     make = (lambda link: draw_picks(rows, total, day, out, link)) if a.frame == "picks" else (lambda link: draw_list(rest, total - 3 - len(rest), day, out, link))
+    if a.hold:
+        return hold(st, key, day, a.frame, make, signature(picks if a.frame == "picks" else rest, [total, tags]), tags)
     make(not a.plain)
     print(f"{key}: {out} | tags: {', '.join('@' + t for t in tags) or 'nobody'}")
     if not a.publish:
@@ -383,7 +477,7 @@ def main() -> int:
     mid, how = r.get("id"), "link sticker"
     if not mid and r.get("exit") == 4:  # it may be live: a second copy is worse than a gap
         st[key] = {"id": None, "check": r.get("error"), "at": now.isoformat(timespec="minutes")}
-        STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+        save(st, key)
         print("FAILED: shared but not seen on Instagram, look before posting again:", r.get("error"))
         return 1
     if not mid:
@@ -394,7 +488,7 @@ def main() -> int:
             print("FAILED:", ex)
             return 1
     st[key] = {"id": mid, "how": how, "tags": r.get("mentions") or [], "at": now.isoformat(timespec="minutes")}
-    STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+    save(st, key)
     print("POSTED", mid, how, "tags", st[key]["tags"])
     return 0
 
