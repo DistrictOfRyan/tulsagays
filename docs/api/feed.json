@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0",
   "city": "Tulsa",
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {
-    "coverage_pct": 97.6,
-    "covered": 41,
+    "coverage_pct": 100.0,
+    "covered": 42,
     "total": 42,
-    "gaps": 1
+    "gaps": 0
   },
-  "source_count": 218,
+  "source_count": 217,
   "event_count": 74,
   "events_source": "data/events/2026-W52_rendered.json",
   "events": [
