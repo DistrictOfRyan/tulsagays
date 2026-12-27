@@ -159,7 +159,7 @@ def run(dry_run: bool = False) -> tuple:
         summary["notes"].append("dry-run: file not written")
         return 0, summary
 
-    week_key = f"{datetime.now().year}-W{datetime.now().isocalendar()[1]:02d}"
+    week_key = f"{datetime.now().isocalendar()[0]}-W{datetime.now().isocalendar()[1]:02d}"
     payload = {
         "extracted_at": datetime.now().isoformat(timespec="seconds"),
         "week": week_key,

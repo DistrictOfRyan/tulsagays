@@ -1055,7 +1055,7 @@ def _normalize_time_str(t: str) -> str:
 def get_week_key(date: datetime = None) -> str:
     if date is None:
         date = datetime.now()
-    return f"{date.year}-W{date.isocalendar()[1]:02d}"
+    return f"{date.isocalendar()[0]}-W{date.isocalendar()[1]:02d}"
 
 
 def save_results(events: List[Dict], week_key: str = None):

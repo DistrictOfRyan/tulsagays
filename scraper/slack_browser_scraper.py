@@ -80,7 +80,7 @@ CHANNEL_LGBTQ    = "CU36YG88K"   # #unite-lgbtq-plus
 def _get_week_key(date: datetime = None) -> str:
     if date is None:
         date = datetime.now()
-    return f"{date.year}-W{date.isocalendar()[1]:02d}"
+    return f"{date.isocalendar()[0]}-W{date.isocalendar()[1]:02d}"
 
 
 def _is_current_week(extracted_at: str) -> bool:

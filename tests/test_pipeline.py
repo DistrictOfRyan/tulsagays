@@ -2343,5 +2343,21 @@ def test_html_entities_never_ship_in_event_names():
     assert events[0] == snapshot
 
 
+def test_week_key_new_year():
+    """January 1 to 3, 2027 belong to 2026-W53. The key once took the calendar year and asked for 2027-W53, which does not exist."""
+    import config
+    from datetime import datetime as real, date
+    from scraper.runner import get_week_key
+    for day, want in ((real(2026, 12, 28), "2026-W53"), (real(2027, 1, 1), "2026-W53"), (real(2027, 1, 3), "2026-W53"), (real(2027, 1, 4), "2027-W01")):
+        fake = type("F", (real,), {"now": classmethod(lambda cls, tz=None, d=day: d)})
+        keep, config.datetime = config.datetime, fake
+        try:
+            assert config.current_week_key() == want, (day, config.current_week_key())
+        finally:
+            config.datetime = keep
+        assert get_week_key(day) == want
+        date.fromisocalendar(int(want[:4]), int(want[-2:]), 1)
+
+
 if __name__ == "__main__":
     main()

@@ -1548,4 +1548,5 @@ def ensure_dirs():
 def current_week_key():
     """Get a key for the current week like '2026-W13'."""
     now = datetime.now()
-    return f"{now.year}-W{now.isocalendar()[1]:02d}"
+    y, w, _ = now.isocalendar()  # the week's own year: Jan 1 to 3, 2027 are still 2026-W53
+    return f"{y}-W{w:02d}"

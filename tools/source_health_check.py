@@ -71,7 +71,7 @@ YIELD_MIN_BASELINE_WEEKS = 2  # source must appear in ≥N history weeks to trig
 def _get_week_key() -> str:
     """Return ISO week string like '2026-W28'."""
     n = datetime.now()
-    return f"{n.year}-W{n.isocalendar()[1]:02d}"
+    return f"{n.isocalendar()[0]}-W{n.isocalendar()[1]:02d}"
 
 
 def load_previous_run() -> dict:
