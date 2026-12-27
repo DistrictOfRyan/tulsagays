@@ -230,8 +230,8 @@ def draw_list(rows, left, day: date, out: Path, link=True) -> Path:
             while size > 28 and d.textlength(name, font=IM._font("poiret", size)) > W - 280 - 60:
                 size -= 2
             f = IM._font("poiret", size)
-            if d.textlength(name, font=f) > W - 280 - 60:
-                raise RuntimeError(f"'{name}' does not fit the list")
+            while d.textlength(name, font=f) > W - 280 - 60 and " " in name:  # one long title must not cost the whole story
+                name = name.rstrip(".").rsplit(" ", 1)[0].rstrip(" -:,&") + "..."
             d.text((280, y + 4), name, font=f, fill=IM.WHITE)
             v = "@ " + e["_venue"]
             while d.textlength(v, font=fv) > W - 280 - 60:
