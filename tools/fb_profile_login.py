@@ -17,11 +17,46 @@ Root cause: ~/.claude/drafts/security/dpapi-2026-10-22.md
 
 Usage: python tools/fb_profile_login.py [--wait MINUTES]
 """
+import json
+import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 VAULT_SCRIPTS = Path.home() / ".claude" / "scripts"
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def groups_owed(today=None, posts=None):
+    """This week's key when the Page post went out but no group got it, else None. Monday to Wednesday only.
+    A dead login costs exactly this step, and the poster never comes back to it (2026-12-28)."""
+    today = today or date.today()
+    if today.weekday() > 2:
+        return None
+    y, w, _ = today.isocalendar()
+    wk = f"{y}-W{w:02d}"
+    folder = (posts or ROOT / "data" / "posts") / wk
+
+    def read(name):
+        try:
+            return json.loads((folder / name).read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+    if read("post_results.json").get("outcome") not in ("OK", "PARTIAL"):
+        return None
+    counts = read("group_blast_results.json").get("counts") or {}
+    return None if any(counts.get(k) for k in ("live", "submitted", "pending")) else wk
+
+
+def post_missed_groups():
+    wk = groups_owed()
+    if not wk:
+        return
+    print(f"This week's group posts were waiting on this login. Posting {wk} to the groups now.", flush=True)
+    subprocess.run([sys.executable, "-u", "posting/group_blast.py", "--week", wk], cwd=str(ROOT), timeout=2400)
 
 
 def main():
@@ -35,7 +70,10 @@ def main():
         print(f"Cannot load {VAULT_SCRIPTS / 'storage_session.py'}: {e}")
         return 2
     print("Log into Facebook in the Chrome window that opens (the account that manages the Tulsa Gays Page).")
-    return storage_session.capture("tulsagays-fb", wait_min=wait)
+    rc = storage_session.capture("tulsagays-fb", wait_min=wait)
+    if rc == 0:
+        post_missed_groups()
+    return rc
 
 
 if __name__ == "__main__":
