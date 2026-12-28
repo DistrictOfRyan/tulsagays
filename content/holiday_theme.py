@@ -21,8 +21,11 @@ hanging from the top corners. finish() paints it last and only on exact backgrou
 pixels kept 3px clear of content, so the no-layout-cost rule above still holds.
 tests/holiday/check_days.py decor proves 0 content pixels change.
 
-Themes live in data/holiday_themes.json. A week is themed by its Thursday, so a
-Nov 30 - Dec 6 deck is a December deck; the week holding 12/31 is New Year's.
+Themes live in data/holiday_themes.json, each with the first and last day it may show.
+the owner 2026-12-28: "we got to make sure that the themes actually match the season."
+So a slide, story or post about ONE day goes by that day (theme_on: Dec 26 is New
+Year's, never Christmas), and only the Monday cover, closing slide and caption go by
+the week's Thursday (theme_for); the week holding 12/31 is New Year's.
   TULSAGAYS_HOLIDAY=off              disable entirely
   TULSAGAYS_HOLIDAY_DATE=YYYY-MM-DD  preview the theme for that date
 """
@@ -42,6 +45,7 @@ _SS = 4  # supersampling factor for crisp thin lines
 
 # Set by image_maker.create_carousel() to the week being rendered.
 _ACTIVE_REF: Optional[date] = None
+_ACTIVE_DAY = False  # True when the whole render is about one day (set_active_day)
 
 
 def _load() -> list:
@@ -74,12 +78,63 @@ def week_thursday(d: date) -> date:
 
 def set_active_week(any_day_in_week: Optional[date]) -> None:
     """Pin the theme to the week being rendered (its Thursday)."""
-    global _ACTIVE_REF
-    _ACTIVE_REF = week_thursday(any_day_in_week) if any_day_in_week else None
+    global _ACTIVE_REF, _ACTIVE_DAY
+    _ACTIVE_REF, _ACTIVE_DAY = (week_thursday(any_day_in_week) if any_day_in_week else None), False
+
+
+def set_active_day(day: Optional[date]) -> None:
+    """Pin the theme to one date: a story, or a post that goes out for one day."""
+    global _ACTIVE_REF, _ACTIVE_DAY
+    _ACTIVE_REF, _ACTIVE_DAY = day, day is not None
+
+
+def _edge(token: str, year: int) -> date:
+    """'12-26' or 'nth:11:3:4+4' as a date in `year`."""
+    rule, _, plus = token.partition("+")
+    entry = {"date": rule} if re.fullmatch(r"\d\d-\d\d", rule) else {"rule": rule}
+    return _day_dates(entry, year)[0] + timedelta(days=int(plus or 0))
+
+
+def in_window(theme: Dict, d: date) -> bool:
+    """Is `d` between the theme's first and last day? A window may cross New Year."""
+    try:
+        a, b = _edge(theme["from"], d.year), _edge(theme["to"], d.year)
+    except (KeyError, IndexError, ValueError):
+        return False
+    return a <= d <= b if a <= b else (d >= a or d <= b)
+
+
+def theme_on(day=None) -> Optional[Dict]:
+    """The theme for one date and nothing else around it (default: the pinned date, else today)."""
+    d = _ref_date(day)
+    if d is None:
+        return None
+    if day is None and _ACTIVE_REF is not None and not _ACTIVE_DAY and not os.environ.get("TULSAGAYS_HOLIDAY_DATE"):
+        d = date.today()  # a week is pinned, not a day
+    for t in _load():
+        if in_window(t, d):
+            return dict(t, _ref=d.isoformat())
+    return None
+
+
+def slide_theme(slide_date: date) -> Optional[Dict]:
+    """The theme for a day slide. The deck being drawn may be next week's, so the weekday is
+    counted from the pinned week when there is one."""
+    if _off():
+        return None
+    if _ACTIVE_REF is not None and not os.environ.get("TULSAGAYS_HOLIDAY_DATE"):
+        slide_date = _ACTIVE_REF - timedelta(days=_ACTIVE_REF.weekday()) + timedelta(days=slide_date.weekday())
+    for t in _load():
+        if in_window(t, slide_date):
+            return dict(t, _ref=slide_date.isoformat())
+    return None
 
 
 def theme_for(ref=None) -> Optional[Dict]:
-    """Theme dict for the date (default: active week, else this week), or None."""
+    """Theme dict for a week's cover, closing slide or caption, by its Thursday (default: the
+    pinned week, else this week), or None. With a day pinned, that day's theme."""
+    if ref is None and _ACTIVE_DAY:
+        return theme_on()
     d = _ref_date(ref)
     if d is None:
         return None
@@ -87,7 +142,7 @@ def theme_for(ref=None) -> Optional[Dict]:
         d = week_thursday(d)
     themes = _load()
     # Week-scoped themes first (the Fourth of July week): only the Mon-Sun deck that
-    # contains the date, so the rest of the month stays plain.
+    # contains the date.
     mon = d - timedelta(days=d.weekday())
     for t in themes:
         for mmdd in t.get("week_of", []):
@@ -100,13 +155,8 @@ def theme_for(ref=None) -> Optional[Dict]:
                 out["_ref"] = d.isoformat()
                 return out
     for t in themes:
-        if d.month in t.get("months", []):
-            until = t.get("until_day")
-            if until and d.day > until:
-                continue
-            out = dict(t)
-            out["_ref"] = d.isoformat()
-            return out
+        if in_window(t, d):
+            return dict(t, _ref=d.isoformat())
     return None
 
 
@@ -602,12 +652,13 @@ def apply_caption_flourish(caption: str, theme: Optional[Dict]) -> str:
 
 
 def season_caption(caption: str, events=None, ref=None, note_dates=None) -> str:
-    """One call for the mid-week / weekend captions: the seasonal emoji on line 1
+    """One call for the mid-week / weekend captions, by the date the post is for (`ref`,
+    default today): the seasonal emoji on line 1
     (skipped when a listed event is a memorial) and, when `note_dates` holds a festive
     holiday, a short 'Thanksgiving is Thursday.' line under the first line."""
     if not caption:
         return caption
-    theme = theme_unless_solemn(theme_for(ref), events)
+    theme = theme_unless_solemn(theme_on(ref), events)
     note = week_note(note_dates)
     if note and note not in caption:
         lines = caption.split("\n")
@@ -625,4 +676,5 @@ if __name__ == "__main__":
     import sys
     for s in sys.argv[1:] or [date.today().isoformat()]:
         t = theme_for(datetime.strptime(s, "%Y-%m-%d").date())
-        print(s, "->", t["key"] if t else None)
+        o = theme_on(datetime.strptime(s, "%Y-%m-%d").date())
+        print(s, "-> day:", o["key"] if o else None, "| week:", t["key"] if t else None)

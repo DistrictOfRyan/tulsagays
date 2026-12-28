@@ -735,7 +735,7 @@ def build_caption(sel: Dict, hashtags: Optional[str] = None,
         _fri = datetime.strptime(sel["friday"], "%Y-%m-%d").date()
         _picks = [e for d in (sel["friday"], sel["saturday"], sel["sunday"])
                   for e in (sel["headlines"].get(d) or [])]
-        caption = _ht.season_caption(caption, _picks, ref=_ht.week_thursday(_fri),
+        caption = _ht.season_caption(caption, _picks, ref=_fri,
                                      note_dates=[sel["friday"], sel["saturday"], sel["sunday"]])
     except (KeyError, ValueError, TypeError):
         pass
@@ -809,6 +809,7 @@ def render(sel: Dict, out_dir: Optional[str] = None) -> List[str]:
     all_picks = [e for d in sel["headlines"].values() for e in d]
     lead = max(all_picks, key=lambda x: x["_score"]) if all_picks else None
 
+    _ht.set_active_day(fri)  # the cover goes by Friday, the day it posts; each day slide by its own date
     images = [make_cover_slide(
         "THIS WEEKEND", date_range, featured_event=lead,
         headline="THIS WEEKEND IN TULSA",
@@ -826,6 +827,7 @@ def render(sel: Dict, out_dir: Optional[str] = None) -> List[str]:
             continue
         images.append(make_day_slide(label.title(), picks,
                                      total_day_events=len(picks)))
+    _ht.set_active_day(None)
 
     return save_carousel(images, out_dir, prefix="weekend")
 

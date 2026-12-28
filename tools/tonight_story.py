@@ -197,11 +197,11 @@ def draw_picks(rows, total, day: date, out: Path, link=True) -> Path:
         if not (e.get("voice_passed") and e.get("voice_source") == "llm"):  # stock copy says nothing: leave the line out
             e.update(slide_description="", description="")
         picks.append(e)
-    HT.set_active_week(day)
+    HT.set_active_day(day)
     try:
         s = IM.make_day_slide(day.strftime("%A"), picks, total_day_events=total)
     finally:
-        HT.set_active_week(None)
+        HT.set_active_day(None)
     lay = IM.LAST_DAY_LAYOUT
     if lay.get("truncated"):
         raise RuntimeError("the picks do not fit the slide")
@@ -216,9 +216,9 @@ def draw_list(rows, left, day: date, out: Path, link=True) -> Path:
     IM._pink_bar(d, 0, height=4)
     y = IM._draw_centered(d, day.strftime("%A").upper(), 24, IM._font("poiret", 68), IM.DAY_ACCENTS.get(day.strftime("%A"), IM.WHITE))
     y = IM._draw_centered(d, f"{day.month}/{day.day}", y + 6, IM._font("segoe-semi", 26), IM.WHITE) + 26
-    HT.set_active_week(day)
+    HT.set_active_day(day)
     try:
-        HT.decorate_corners(im, HT.theme_unless_solemn(HT.theme_for(), rows))
+        HT.decorate_corners(im, HT.theme_unless_solemn(HT.theme_on(), rows))
         rows = sorted(rows, key=lambda e: e["_t"])
         step = min(118, (H - 40 - y) // max(1, len(rows)))
         ft, fv, fn = IM._font("segoe-bold", 30), IM._font("segoe", 25), 44
@@ -241,7 +241,7 @@ def draw_list(rows, left, day: date, out: Path, link=True) -> Path:
         IM._pink_bar(d, H - 4, height=4)
         HT.finish(im)
     finally:
-        HT.set_active_week(None)
+        HT.set_active_day(None)
     return finish(im, "MORE TONIGHT", f"+{left} more on the full list" if left > 0 else "The full list", out, link)
 
 

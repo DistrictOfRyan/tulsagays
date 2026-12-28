@@ -288,7 +288,7 @@ def decor():
     Year's week (incl. the week of 12/31) gets fireworks + confetti, on bare background
     only. Content pixels must match the plain render exactly."""
     bad = []
-    for ref, want in (("2026-12-10", "holidays"), ("2026-12-31", "new_year"), ("2027-01-06", "new_year")):
+    for ref, want in (("2026-12-10", "holidays"), ("2026-12-31", "new_year"), ("2027-01-01", "new_year")):
         on = _render_day("Thursday", ref)
         off = _render_day("Thursday", ref, off=True)
         W, H = on.size

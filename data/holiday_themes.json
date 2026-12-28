@@ -1,6 +1,7 @@
 {
   "_about": "Holiday touch for TulsaGays posts (the owner 2026-11-18: 'give them a little extra special holiday touch when they land on a holiday month. Elegantly classy and minimalist but give it some extra flair'). content/holiday_theme.py reads this. A week is themed by its Thursday (ISO midweek), so a Nov 30 to Dec 6 deck is a December deck. Colors stay inside the TulsaGays palette (no burnt orange, no gold deco lines, no rainbow bars, which are HHHH's look). Every line here ships verbatim: no em dashes, nothing from preflight_post.BANNED_PHRASES. To add a holiday, add an entry; set TULSAGAYS_HOLIDAY=off to disable, TULSAGAYS_HOLIDAY_DATE=YYYY-MM-DD to preview a month.",
-  "_about_week_of": "A theme with week_of (MM-DD list) applies only to the Mon-Sun deck that contains that date, and is checked before the month themes. Used for holidays in months with no month theme (July 4th).",
+  "_about_window": "from / to: the first and last day a theme may appear, both included. Each is MM-DD or a days rule with +n days (nth:11:3:4+4 = the Monday after Thanksgiving). A window may cross New Year. Anything about ONE day (a day slide, a story, the weekend and mid-week posts) uses that day's date; the Monday cover, closing slide and caption use the week's Thursday. Added 2026-12-28: the stories for Dec 26 and 27 still had Christmas ornaments and snow, Valentine's ran to Feb 28, and New Year's ran through the week of Jan 4. tests/holiday/check_season.py walks four years of days.",
+  "_about_week_of": "week_of (MM-DD list): the Monday deck that contains this date gets the theme on its cover and closing slide even when its Thursday is outside the window (July 4th on a Tuesday). Day slides still go by their own date.",
   "_about_days": "days: the holiday's own date gets its name beside the date on that day's slide (e.g. '11/26 · THANKSGIVING') and a nod in the caption prompt. solemn days show their name quietly and drop every festive motif on that slide. Fixed dates use date (MM-DD); rule is easter, easter-47 (Mardi Gras) or nth:MONTH:WEEKDAY:N (WEEKDAY 0=Mon, so nth:11:3:4 is the 4th Thursday of November); dates lists exact days. Hanukkah first-candle dates are from the hebcal.com API (pulled 2026-11-18); Thanksgiving checked against date.nager.at's US holiday list (2026-11-26, 2027-11-25).",
   "_about_decor": "decor (the owner 2026-12-02: 'make sure they're always decorated for the holidays in a classy way ... it doesn't have to be subtle'): every card of a themed week also gets a full-card layer drawn by holiday_theme.finish(), on bare background pixels only, so it never covers text. scatter = snow | confetti | hearts | leaves | sparkles; count = items per 1080x1080 card; hang = ornaments (Christmas baubles from the top corners) | fireworks; colors / ornament_colors stay inside the TulsaGays palette.",
   "days": [
@@ -26,6 +27,7 @@
     {
       "key": "independence_day",
       "week_of": ["07-04"],
+      "from": "07-01", "to": "07-05",
       "label": "Fourth of July",
       "motif": "firework",
       "decor": {"scatter": "confetti", "count": 40, "hang": "fireworks"},
@@ -42,8 +44,7 @@
     {
       "key": "new_year",
       "week_of": ["12-31"],
-      "months": [1],
-      "until_day": 7,
+      "from": "12-26", "to": "01-03",
       "label": "New Year",
       "motif": "sparkle",
       "decor": {"scatter": "confetti", "count": 60, "colors": ["#FF1493", "#80CCFF", "#C0AEFF", "#FFFFFF"], "hang": "fireworks"},
@@ -60,7 +61,7 @@
     },
     {
       "key": "valentines",
-      "months": [2],
+      "from": "02-01", "to": "02-14",
       "label": "Valentine's",
       "motif": "heart",
       "decor": {"scatter": "hearts", "count": 36},
@@ -76,7 +77,7 @@
     },
     {
       "key": "pride",
-      "months": [6],
+      "from": "06-01", "to": "06-30",
       "label": "Pride Month",
       "motif": "pride_sparkle",
       "decor": {"scatter": "sparkles", "count": 50},
@@ -92,7 +93,7 @@
     },
     {
       "key": "halloween",
-      "months": [10],
+      "from": "10-01", "to": "10-31",
       "label": "Spooky Season",
       "motif": "moon",
       "decor": {"scatter": "sparkles", "count": 40, "colors": ["#C0AEFF", "#FFFFFF"]},
@@ -108,7 +109,7 @@
     },
     {
       "key": "friendsgiving",
-      "months": [11],
+      "from": "11-01", "to": "nth:11:3:4+3",
       "label": "Friendsgiving",
       "motif": "leaf",
       "decor": {"scatter": "leaves", "count": 30},
@@ -124,7 +125,7 @@
     },
     {
       "key": "holidays",
-      "months": [12],
+      "from": "nth:11:3:4+4", "to": "12-25",
       "label": "Holiday Season",
       "motif": "snowflake",
       "decor": {"scatter": "snow", "count": 70, "colors": ["#FFFFFF", "#DCEBFF", "#80CCFF"], "hang": "ornaments", "ornament_colors": ["#FF1493", "#80CCFF", "#A8D8A8", "#DCEBFF", "#C0AEFF"]},

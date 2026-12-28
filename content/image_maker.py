@@ -1210,7 +1210,7 @@ def make_day_slide(day_name: str, events: List[Dict],
         y += max(0, header_bottom + tag_room - (y - 10))
     # Memorial dates (TDoR, World AIDS Day) and memorial events keep the slide plain.
     _ht.decorate_corners(img, None if _solemn_day else
-                         _ht.theme_unless_solemn(_ht.theme_for(), all_events))
+                         _ht.theme_unless_solemn(_ht.slide_theme(_day_date), all_events))
 
     # ── Footer reserve (three-line block: FOMO tagline + CTA + site) ────────
     footer_big_h  = _text_height(draw, "SEE ALL AT TULSAGAYS.COM", f_footer_big)
@@ -1749,7 +1749,7 @@ def make_engagement_slide(
     y += 2
     y = _draw_centered(draw, "GAYS", y, f_gays, NEON_PINK)
     _ht.decorate_cover(img, _ht.theme_unless_solemn(
-        _ht.theme_for(), [{"name": headline, "description": f"{subhead or ''} {body}"}]), _wm_top, y)
+        _ht.theme_on(), [{"name": headline, "description": f"{subhead or ''} {body}"}]), _wm_top, y)
     y += 12
 
     # thin accent bar
