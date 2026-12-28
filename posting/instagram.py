@@ -122,37 +122,11 @@ def _enforce_rate_limit() -> None:
 
 
 def humanize_caption(caption: str) -> str:
-    """Apply subtle random variations to a caption to avoid fingerprinting.
+    """The caption, exactly as it was checked and approved.
 
-    - Occasionally add/remove a space before punctuation
-    - Sometimes change capitalization of the first word
-    - Add subtle line-break variations
+    Until 2026-12-28 this scattered random spaces before punctuation and flipped the first letter's
+    case after the caption had passed every check. A post says what was approved, nothing else.
     """
-    if not caption:
-        return caption
-
-    # 20% chance: add or remove a space before a period or exclamation
-    if random.random() < 0.2:
-        for punct in [".", "!", "?"]:
-            if f" {punct}" in caption:
-                caption = caption.replace(f" {punct}", punct, 1)
-                break
-            elif punct in caption and f" {punct}" not in caption:
-                caption = caption.replace(punct, f" {punct}", 1)
-                break
-
-    # 15% chance: toggle case of first character
-    if random.random() < 0.15 and caption[0].isalpha():
-        first = caption[0]
-        caption = (first.lower() if first.isupper() else first.upper()) + caption[1:]
-
-    # 10% chance: add an extra blank line somewhere between existing lines
-    lines = caption.split("\n")
-    if len(lines) > 1 and random.random() < 0.10:
-        idx = random.randint(1, len(lines) - 1)
-        lines.insert(idx, "")
-        caption = "\n".join(lines)
-
     return caption
 
 

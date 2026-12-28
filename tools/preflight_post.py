@@ -287,6 +287,19 @@ def correct_daynames(text, week_key):
     return text, fixes
 
 
+def _check_caption_voice(cap, where, events, errors, warnings):
+    """HARD BLOCK a caption that does not sound like the slides. 2026-12-28: "so uhh who's free Dec 28 -
+    Jan 03??" went live because nothing read the caption for voice; 29 of the year's 30 weekly captions
+    would have been stopped here. The writer runs the same check first, so this should never fire."""
+    try:
+        from content.caption_voice import problems
+        found = problems(cap, events)
+    except Exception as e:
+        warnings.append(f"[caption-voice] check did not run ({e})")
+        return
+    errors.extend(f"[caption-voice] {where} {p}" for p in found)
+
+
 def _check_daynames(text, week_key, where, errors, warnings):
     """HARD BLOCK a caption whose weekday label disagrees with its own date.
 
@@ -953,6 +966,7 @@ def run(week_key=None):
         if "tulsagays.com" not in cleaned.lower():
             errors.append(f"[caption] {os.path.basename(cap_path)} does not mention tulsagays.com — "
                           f"not real post copy (starts: {cleaned[:60]!r})")
+        _check_caption_voice(cleaned, os.path.basename(cap_path), eotw + all_shown, errors, warnings)
 
     # ── ANONYMITY (account must never reveal who runs it) ───────────────
     for e in eotw + all_shown:

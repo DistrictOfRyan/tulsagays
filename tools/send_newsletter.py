@@ -62,6 +62,21 @@ def _esc(s):
     return (s or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+def _opening(week_key, eotw):
+    """The email opens with the same line as the week's post. If that line is missing or would not pass the
+    voice check, it opens with a plain line about the event of the week (2026-12-28: this was a fixed
+    "pov: you actually have plans this week." every Tuesday)."""
+    from content import caption_voice as cv
+    try:
+        cap = json.loads((ROOT / "data" / "posts" / week_key / "all_post.json").read_text(encoding="utf-8"))["caption"]
+        head = cv.opening(cap)
+        if not cv.problems(head):
+            return head
+    except Exception:
+        pass
+    return cv.opening_line(eotw) if eotw.get("name") else "Every LGBTQ+ event in Tulsa this week, hand-picked, sugar."
+
+
 def build_email(week_key):
     man = json.loads((ROOT / "data" / "posts" / week_key / "slide_manifest.json").read_text(encoding="utf-8"))
     eotw = (man.get("eotw") or [{}])[0]
@@ -72,7 +87,7 @@ def build_email(week_key):
     preview = "Your hand-picked LGBTQ+ events for the week. Get off the couch."
 
     parts = ['<div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;color:#222;line-height:1.6">']
-    parts.append('<p style="font-size:18px"><strong>pov: you actually have plans this week.</strong></p>')
+    parts.append(f'<p style="font-size:18px"><strong>{_esc(_opening(week_key, eotw))}</strong></p>')
     # EOTW hero
     if eotw.get("name"):
         parts.append('<div style="border:2px solid #e6007e;border-radius:10px;padding:16px;margin:16px 0">')

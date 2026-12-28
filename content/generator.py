@@ -17,8 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
 try:  # holiday touch (the owner 2026-11-18)
     from content import holiday_theme as _ht
+    from content import caption_voice as _cv
 except ImportError:
     import holiday_theme as _ht
+    import caption_voice as _cv
 
 from anthropic import Anthropic
 
@@ -43,27 +45,9 @@ _HOMO_HOTEL_KEYWORDS = [
     "homo hotel", "homo hotel happy hour",
 ]
 
-# Formats to rotate between so posts don't all look the same
-_POST_FORMATS = [
-    "list",       # bullet-style event rundown
-    "narrative",  # paragraph-style storytelling
-    "hype",       # high-energy, lots of caps and excitement
-    "chill",      # laid-back, conversational
-]
-
-# Hook lines to rotate through (Claude will pick/riff on these)
-_HOOK_TEMPLATES = [
-    "ok tulsa {post_type} plans are HERE",
-    "your {post_type} just got a whole lot gayer",
-    "so uhh who's free {date_range}??",
-    "another week another slate of LGBTQIA+ excellence",
-    "tulsa gays rise up -- {post_type} edition",
-    "we did the homework so you dont have to",
-    "POV: you actually go out this {post_type}",
-    "{post_type} vibes incoming",
-    "who wants plans?? bc we got plans.",
-    "bored? not anymore. {date_range} events below",
-]
+# The caption's voice, its checks and its no-model version live in content/caption_voice.py (2026-12-28).
+# The stock openers and post formats that stood here since March are gone on purpose: they put
+# "so uhh who's free Dec 28 - Jan 03??" on a live post.
 
 
 # ── Helpers ─────────────────────────────────────────────────────────────────
@@ -160,60 +144,6 @@ def _build_events_block(events: list[dict]) -> str:
             parts.append(f"   Source: {ev['source']}")
         lines.append("\n".join(parts))
     return "\n\n".join(lines)
-
-
-# ── System prompt ───────────────────────────────────────────────────────────
-
-_SYSTEM_PROMPT = """\
-You are the social media voice of Tulsa Gays, a local Instagram account that \
-posts LGBTQ+ event roundups for Tulsa, Oklahoma. You are NOT an AI assistant. \
-You are writing AS a member of the Tulsa LGBTQIA+ community who genuinely cares \
-about getting people out to events.
-
-VOICE & TONE RULES (critical -- follow these exactly):
-- Write like a real person texting their group chat about weekend plans
-- Casual, warm, sometimes a lil chaotic. You live here. You go to these events.
-- Okay to start sentences with "and" or "but" or "like"
-- Okay to use sentence fragments
-- Mix short punchy lines with longer ones
-- Use emojis but dont go overboard -- 4-7 total per post max
-- Include 1-2 moments of genuine enthusiasm ("we LOVE this one", "dont sleep on this", "obsessed")
-- Occasionally drop a Tulsa-specific reference (Brookside, the Gathering Place, Cherry Street, 11th & Lewis, Philbrook, etc)
-- Swear lightly if it fits the vibe (hell yeah, damn, etc) but keep it IG-friendly
-- NEVER use em dashes. Not one. Use a comma, a period, or parentheses instead. This is a hard rule.
-
-WORDS/PHRASES YOU MUST NEVER USE (these are AI tells):
-- delve, landscape, tapestry, vibrant, foster, holistic, synergy, leverage
-- "I'd be happy to", "certainly", "absolutely", "it's worth noting"
-- "in conclusion", "furthermore", "however" at the start of sentences
-- "a]rich tapestry", "bustling", "myriad", "plethora"
-- "nestled", "embark", "comprehensive", "paramount"
-- Never use the word "community" more than once per post
-
-HOMO HOTEL HAPPY HOUR RULES (only when HHHH is in the event list provided):
-- When HHHH appears in the events list, it goes first and gets the most hype
-- Describe it with genuine excitement each time but vary the wording
-- Its the signature monthly event -- treat it that way when present
-- When HHHH is NOT in the events list (the user prompt will tell you), DO NOT
-  mention it, do not tease it, do not reference "next month" or "coming up".
-  Promote what's actually happening this week instead.
-
-EVENT FIDELITY RULES (absolute, no exceptions):
-- Only mention events from the list provided in the user prompt
-- Never invent event names, dates, venues, or details
-- Never pull events from memory of past weeks
-- If the events list is short, write a shorter caption, do not pad with fictional events
-
-FORMAT RULES:
-- First line is the hook -- short, punchy, makes people stop scrolling
-- Then the featured event (HHHH if present, otherwise the first event in the list)
-- Then 3-5 other events with date/time/venue on each
-- End with a call to action (tag a friend, save this, see you there, etc)
-- Hashtags go at the very end, separated by a blank line
-
-OUTPUT FORMAT:
-Return ONLY the caption text followed by hashtags. No preamble, no "here's your caption", no explanation. Just the post itself.
-"""
 
 
 # ── Main generation function ────────────────────────────────────────────────
@@ -434,14 +364,6 @@ def generate_post_caption(
     hashtags = _pick_hashtags()
     hashtag_str = " ".join(hashtags)
 
-    # Pick a random format style for variety
-    fmt = random.choice(_POST_FORMATS)
-    hook_template = random.choice(_HOOK_TEMPLATES)
-    hook_hint = hook_template.format(
-        post_type=post_type,
-        date_range=date_range or "this week",
-    )
-
     events_text = _build_events_block(events_for_caption)
 
     if hhhh_this_week:
@@ -458,46 +380,46 @@ def generate_post_caption(
         )
 
     user_prompt = f"""\
-Write an Instagram caption for the Tulsa Gays account.
+Write this week's caption for the Tulsa Gays page.
 
-Post type: {post_type}
-Date range: {date_range or "this week"}
-Style this week: {fmt}
-Hook idea (riff on this, dont copy exactly): {hook_hint}
+Dates covered: {date_range or "this week"}
 
-Here are the events to feature — ONLY mention events that appear in this list. \
-Do NOT invent events, do NOT pull from memory of past weeks, do NOT reference \
-events from other weeks even if you know about them:
+The events (use only these; the list is already in order of importance):
 
 {events_text}
 
-Use these hashtags at the end (include all of them, separated by spaces):
+{hhhh_instruction}
+
+End with these hashtags, all of them, separated by spaces:
 {hashtag_str}
-
-{hhhh_instruction} Don't just list everything -- curate it. Add personality. \
-Make people actually want to go. If an event is not in the list above, do not \
-mention it.
-
-Before the hashtags, add a short closing line that mentions tulsagays.com as \
-where to find the full list of events (every caption must reference \
-tulsagays.com somewhere -- this is a hard requirement, not optional).
 """ + _ht.caption_prompt_note(_season, _week_monday)
 
-    # Try the API call, fall back to template if it fails. Pass the
-    # ALREADY-FILTERED events to the fallback too — without this, fallback
-    # captions include banned events (Lambda Bowling, DRAGNIFICENT) and events
-    # from future weeks (HHHH on a future date).
-    try:
-        caption = _call_claude(user_prompt)
-    except Exception as e:
-        print(f"[generator] Claude API failed, using fallback: {e}")
-        traceback.print_exc()
-        caption = _fallback_caption(
-            events_for_caption, post_type, date_range, hashtag_str
-        )
-        _opener = _ht.fallback_opener(_season)
-        if _opener:
-            caption = _opener + "\n\n" + caption
+    # Written in the slides' voice and checked against it. A draft that slips into slang goes back with
+    # the reasons. If the model is down, or misses three times, the caption is built from the slides' copy.
+    _solemn = _season is None and _ht.theme_for(_week_monday + _td(days=3)) is not None
+    _iso = _week_monday.isocalendar()
+    _recent = _cv.recent_openings(f"{_iso[0]}-W{_iso[1]:02d}")
+    caption, _ask = "", user_prompt
+    for _n in range(3):
+        try:
+            _draft = _call_claude(_ask)
+        except Exception as e:
+            print(f"[generator] Claude API failed: {e}")
+            traceback.print_exc()
+            break
+        if not _draft:
+            break
+        _draft = _strip_llm_preamble(_strip_em_dashes(_draft)).replace("**", "")
+        _bad = _cv.problems(_draft, events_for_caption, need_voice=not _solemn, recent=_recent)
+        if not _bad:
+            caption = _draft
+            break
+        print(f"[generator] caption draft {_n + 1} of 3 refused: {'; '.join(_bad)}")
+        _ask = (user_prompt + "\nYour last draft was refused. Fix every one of these and write the whole "
+                "caption again:\n- " + "\n- ".join(_bad) + "\n\nThe refused draft:\n" + _draft)
+    if not caption:
+        print("[generator] no usable model caption, building it from the slides' own copy")
+        caption = _cv.fallback_caption(events_for_caption, hashtag_str, note=_ht.fallback_opener(_season) or "")
 
     caption = _strip_em_dashes(caption)
     caption = _strip_llm_preamble(caption)
@@ -715,7 +637,7 @@ def _call_claude(user_prompt: str) -> str:
     Prefers the local CLI (subscription credits) over the API (billable).
     Falls back to API only if CLI fails AND a key is configured.
     """
-    cli_out = _call_claude_cli(user_prompt, _SYSTEM_PROMPT)
+    cli_out = _call_claude_cli(user_prompt, _cv.system_prompt())
     if cli_out:
         return cli_out
     if not config.ANTHROPIC_API_KEY:
@@ -724,7 +646,7 @@ def _call_claude(user_prompt: str) -> str:
     message = client.messages.create(
         model="claude-sonnet-5-5",
         max_tokens=1200,
-        system=_SYSTEM_PROMPT,
+        system=_cv.system_prompt(),
         messages=[{"role": "user", "content": user_prompt}],
     )
     return message.content[0].text.strip()
@@ -1643,69 +1565,6 @@ def _rule_based_enrich_all(events: list[dict]) -> list[dict]:
     return events
 
 
-# ── Fallback template (no API needed) ──────────────────────────────────────
-
-def _fallback_caption(
-    events: list[dict],
-    post_type: str,
-    date_range: str,
-    hashtag_str: str,
-) -> str:
-    """Generate a basic caption when the API is unavailable."""
-    lines = []
-
-    # Hook
-    hooks = [
-        f"your {post_type} plans just got gayer",
-        f"tulsa lgbtqia+ events for {date_range or 'this week'}",
-        f"stuff to do {date_range or 'this week'} -- gay edition",
-    ]
-    lines.append(random.choice(hooks).upper())
-    lines.append("")
-
-    # Find Homo Hotel event ONLY if it's actually in this week's filtered list.
-    # Do NOT fabricate it when absent — that put W23's HHHH in the W22 caption.
-    hh_events = [e for e in events if "homo hotel" in (e.get("name") or "").lower()]
-    if hh_events:
-        hh = hh_events[0]
-        lines.append(f"HOMO HOTEL HAPPY HOUR {hh.get('date', '')}")
-        if hh.get("time"):
-            lines.append(f"{hh['time']} @ {hh.get('venue', 'the usual spot')}")
-        lines.append("you already know. be there.")
-        lines.append("")
-
-    # Other events (up to 5) — events are already pre-sorted LGBTQ-first by
-    # generate_post_caption(), so taking the top 5 gives us the most relevant.
-    others = [e for e in events if "homo hotel" not in (e.get("name") or "").lower()]
-    for ev in others[:5]:
-        name = ev.get("name", "Event")
-        date = ev.get("date", "")
-        time_ = ev.get("time", "")
-        venue = ev.get("venue", "")
-        detail = f"{name}"
-        if date:
-            detail += f" -- {date}"
-        if time_:
-            detail += f" @ {time_}"
-        if venue:
-            detail += f" ({venue})"
-        lines.append(detail)
-
-    lines.append("")
-    ctas = [
-        "tag someone who needs plans",
-        "save this for later -- you'll thank us",
-        "see yall out there",
-        "drop a comment if youre going to any of these",
-    ]
-    lines.append(random.choice(ctas))
-
-    lines.append("")
-    lines.append(hashtag_str)
-
-    return "\n".join(lines)
-
-
 # ── Test harness ────────────────────────────────────────────────────────────
 
 def _test():
@@ -1798,10 +1657,7 @@ def _test():
     print("TESTING FALLBACK (simulating API failure)")
     print("=" * 60)
 
-    fallback = _fallback_caption(
-        fake_events, "weekend", "Apr 2 - Apr 6",
-        " ".join(_pick_hashtags()),
-    )
+    fallback = _cv.fallback_caption(fake_events, " ".join(_pick_hashtags()))
     print("\n--- FALLBACK CAPTION ---")
     print(fallback)
 

@@ -1735,33 +1735,14 @@ def _categorize_events(events):
 
 
 def _fallback_caption(events, post_type, date_range):
-    """Generate a simple caption without the API."""
-    period = "this week" if post_type == "weekday" else "this weekend"
-    lines = [f"Here's what's happening {period} in Tulsa! ({date_range})\n"]
-
-    # Always lead with Homo Hotel
-    homo = [e for e in events if "homo" in e.get("source", "").lower() or "homo" in e.get("name", "").lower()]
-    if homo:
-        h = homo[0]
-        lines.append(f"HOMO HOTEL HAPPY HOUR")
-        lines.append(f"{h.get('date', '')} | {h.get('time', '')}")
-        lines.append(f"{h.get('venue', '')}")
-        lines.append(f"{h.get('description', '')}\n")
-
-    # Other events
-    other = [e for e in events if e not in homo][:5]
-    for event in other:
-        lines.append(f"{event['name']}")
-        lines.append(f"{event.get('date', '')} | {event.get('time', '')} @ {event.get('venue', '')}")
-        if event.get("url"):
-            lines.append(f"{event['url']}")
-        lines.append("")
-
-    # Hashtags
-    hashtags = random.sample(config.HASHTAGS, min(15, len(config.HASHTAGS)))
-    lines.append("\n" + " ".join(hashtags))
-
-    return "\n".join(lines)
+    """The caption when the writer itself crashed: this week's real events in the slides' own copy."""
+    from content.caption_voice import fallback_caption
+    monday = datetime.now().date() - timedelta(days=datetime.now().weekday())
+    week = {(monday + timedelta(days=n)).isoformat() for n in range(7)}
+    picks = [e for e in events if str(e.get("date"))[:10] in week and not e.get("never_feature")
+             and not e.get("hide_from_site")]
+    tags = random.sample(config.HASHTAGS, min(10, len(config.HASHTAGS)))
+    return fallback_caption(picks, " ".join(tags))
 
 
 if __name__ == "__main__":
