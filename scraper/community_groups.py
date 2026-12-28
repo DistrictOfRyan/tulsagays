@@ -341,23 +341,9 @@ class CommunityGroupsScraper(BaseScraper):
                     priority=2,
                 ))
 
-            # Equality Business Alliance: last Thursday, 6-7:30pm
-            # Find last Thursday of the month
-            import calendar
-            last_day = calendar.monthrange(d.year, d.month)[1]
-            last_date = datetime(d.year, d.month, last_day)
-            while last_date.weekday() != 3:  # Thursday
-                last_date -= timedelta(days=1)
-            if d.date() == last_date.date():
-                events.append(self.make_event(
-                    name="Equality Business Alliance Networking Mixer",
-                    date=date_str,
-                    time="6:00 PM - 7:30 PM",
-                    venue="Dennis R. Neill Equality Center, 621 E 4th St",
-                    description="Monthly LGBTQ+ business networking mixer. Make connections, build community, grow your business.",
-                    url="https://okeq.org/eba/",
-                    priority=2,
-                ))
+            # Equality Business Alliance: no generated row. This used to add a "last Thursday, 6 PM" mixer every month,
+            # including 2026-12-31, when the Center closes at 4. okeq.org/eba says the networking events are quarterly, and
+            # the real ones (2026-09-10, 2026-11-12) come from OKEQ's own calendar through okeq_calendar.py.
 
             # OkEq Gender Outreach Support: every Wednesday, 7-9pm
             if day_of_week == 2:

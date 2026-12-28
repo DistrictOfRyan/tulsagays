@@ -226,6 +226,22 @@ _DAY_FULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 _DAY_SHORT = ["Mon", "Tues", "Wed", "Thurs", "Fri", "Sat", "Sun"]
 
 
+def _near_week(week_key, month, day):
+    """The date a bare "1/3" means in this week's caption: the one closest to the week. The year used to be the
+    Monday's, so 2026-W53's "Sunday 1/3" (2027) was read as 2026 and "corrected" to Saturday (2026-12-28)."""
+    monday = _week_range(week_key)[0]
+    monday = monday.date() if hasattr(monday, "date") else monday
+    days = []
+    for y in (monday.year - 1, monday.year, monday.year + 1):
+        try:
+            days.append(date(y, month, day))
+        except ValueError:
+            continue
+    if not days:
+        raise ValueError("no such day")
+    return min(days, key=lambda d: abs((d - monday).days))
+
+
 def correct_daynames(text, week_key):
     """-> (text, fixes). Rewrite a caption's day name to match the date next to
     it, using the same patterns _check_daynames blocks on (2026-10-27).
@@ -256,13 +272,13 @@ def correct_daynames(text, week_key):
 
     def _slash(m):
         try:
-            return _swap(m, m.group(1), date(year, int(m.group(2)), int(m.group(3))))
+            return _swap(m, m.group(1), _near_week(week_key, int(m.group(2)), int(m.group(3))))
         except ValueError:
             return m.group(0)
 
     def _month(m):
         try:
-            return _swap(m, m.group(1), date(year, _MONTHS[m.group(2).lower()], int(m.group(3))))
+            return _swap(m, m.group(1), _near_week(week_key, _MONTHS[m.group(2).lower()], int(m.group(3))))
         except (ValueError, KeyError):
             return m.group(0)
 
@@ -299,7 +315,7 @@ def _check_daynames(text, week_key, where, errors, warnings):
     for m in _DN_SLASH.finditer(text):
         said, mm, dd = m.group(1).lower(), int(m.group(2)), int(m.group(3))
         try:
-            actual = date(year, mm, dd)
+            actual = _near_week(week_key, mm, dd)
         except ValueError:
             continue
         if actual.weekday() != _DAYNAMES[said]:
@@ -309,7 +325,7 @@ def _check_daynames(text, week_key, where, errors, warnings):
     for m in _DN_MONTH.finditer(text):
         said, mon_s, dd = m.group(1).lower(), m.group(2).lower(), int(m.group(3))
         try:
-            actual = date(year, _MONTHS[mon_s], dd)
+            actual = _near_week(week_key, _MONTHS[mon_s], dd)
         except (ValueError, KeyError):
             continue
         if actual.weekday() != _DAYNAMES[said]:

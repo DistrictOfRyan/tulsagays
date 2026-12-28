@@ -105,11 +105,38 @@ def override_venue_mismatch(event):
     return (confirmed, actual or "(blank)")
 
 
+def drop_wrong_rows(events):
+    """Remove rows that name a real event on a day it is not happening, and building-closed notices.
+
+    An override with `only_date` says the event happens on that date and on no other day of its month. One with
+    `not_on` lists dates a weekly night is replaced by something else (DRAGNIFICENT on New Year's Eve). On 2026-12-28 the
+    site listed Homo Hotel Happy Hour on Fri Jan 1 although it had moved to Jan 8: the generator skipped Jan 1, but a row
+    saved in upcoming_events.json before the move and OKEQ's standing "first Friday" listing both brought it back. The
+    same saved list brought back "OKEQ Close 4pm", which the calendar scraper already refuses."""
+    from scraper.okeq_calendar import _NOT_EVENT_RX
+    rules = [o for o in _load_doc().get("overrides", []) if o.get("match")]
+    moved = [o for o in rules if o.get("only_date")]
+    off = [o for o in rules if o.get("not_on")]
+    kept = []
+    for ev in events:
+        low, day = (ev.get("name") or "").lower(), (ev.get("date") or "")[:10]
+        if ev.get("source") == "okeq" and _NOT_EVENT_RX.search(low):
+            logger.info("[wrong-row] dropped closing notice %r on %s", ev.get("name"), day)
+        elif any(o["match"].lower().strip() in low and day[:7] == o["only_date"][:7] and day != o["only_date"] for o in moved):
+            logger.info("[wrong-row] dropped %r on %s: it moved", ev.get("name"), day)
+        elif any(o["match"].lower().strip() in low and day in o["not_on"] for o in off):
+            logger.info("[wrong-row] dropped %r on %s: not happening that night", ev.get("name"), day)
+        else:
+            kept.append(ev)
+    return kept
+
+
 def apply_venue_overrides(events):
     """Overwrite venue (and optional time/url) on any event matching an override
     whose scope covers the event's date. Tags the event `venue_override_applied`
     and records the prior value in `venue_override_from`. Mutates and returns the
     same list."""
+    events[:] = drop_wrong_rows(events)
     overrides = _load_doc().get("overrides", [])
     if not overrides:
         return events

@@ -255,6 +255,15 @@ def _fb_og(html: str) -> dict:
     return parse_og(_html.unescape(m.group(1)))
 
 
+def _names_local_place(ev: dict, metro: set) -> bool:
+    """True when our own row places the event in the metro, or a person checked it at its source."""
+    if (ev.get("human_verified") or {}).get("evidence_url"):
+        return True
+    where = " ".join(str(ev.get(k) or "") for k in ("name", "venue", "address", "city")).lower()
+    known = list(getattr(config, "GAY_VENUE_SIGNATURES", None) or []) + list(getattr(config, "COMMUNITY_PARTNER_KEYWORDS", None) or [])
+    return any(re.search(r"\b%s\b" % re.escape(c), where) for c in list(metro) + ["oklahoma"]) or any(str(k).lower() in where for k in known)
+
+
 def _page_text(html: str) -> str:
     t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html or "", flags=re.S | re.I)
     t = _html.unescape(re.sub(r"<[^>]+>", " ", t))
@@ -273,7 +282,19 @@ def verdict_from_source(ev: dict, html: str, url: str, metro: set) -> dict:
     if FB_EVENT_RE.search(url):
         og = _fb_og(html)
         if not og or not og.get("year"):
+            # Facebook shows many events its login page now; fb_event_truth keeps the cards it could read.
+            try:
+                from tools.fb_event_truth import card_city
+                og = card_city(url, live=False) or og
+            except Exception:
+                pass
+        if not og or not og.get("year"):
             out["reason"] = "Facebook served no event metadata (private/limited/removed)"
+            if not _names_local_place(ev, metro):
+                # Nothing says this is in Tulsa, and Facebook's event search returns other cities. On 2026-12-28
+                # the site listed two events that were in another country.
+                out["verdict"] = "foreign_city"
+                out["reason"] = "Facebook shows no city for this and our listing names no Tulsa-area address"
             return out
         src = date(og["year"], og["month"], og["day"])
         out["src_date"] = src.isoformat()
@@ -816,6 +837,11 @@ def main() -> int:
         return 2
     container, events = _events_container(path)
     only = _shown_keys(week) if a.only_shown else None
+    try:
+        from tools.fb_event_truth import prime
+        prime(events)
+    except Exception as e:
+        print(f"[truth] Facebook cards not read: {type(e).__name__}: {str(e)[:120]}")
     res = audit(events, workers=a.workers, only=only)
     fixes = apply_fixes(res) if a.fix else None
     if a.fix and any(fixes.values()):

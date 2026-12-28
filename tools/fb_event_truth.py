@@ -155,10 +155,17 @@ def parse_og(desc: str) -> dict:
     return out
 
 
+_LOGIN_PAGE_RE = re.compile(r"Ve publicaciones|See posts, photos")
+
+
 def _load_cache() -> dict:
+    """Saved cards, without the login page. From 2026-12-12 Facebook answered some event links with its login page, and
+    that text was saved as the event's card for 30 days, so the wrong-city check passed two out-of-town events onto
+    the Tulsa site on 2026-12-28. 15 of the 42 saved cards were the login page."""
     try:
         with open(CACHE_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+            return {u: c for u, c in json.load(f).items()
+                    if not (isinstance(c, dict) and _LOGIN_PAGE_RE.search(c.get("desc") or ""))}
     except Exception:
         return {}
 
@@ -182,14 +189,37 @@ def fetch_og(url: str, timeout: int = 25) -> str:
             h = urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "replace")
             m = (re.search(r'<meta[^>]+property="og:description"[^>]+content="([^"]*)"', h)
                  or re.search(r'<meta[^>]+content="([^"]*)"[^>]+property="og:description"', h))
-            if m:
+            if m and not _LOGIN_PAGE_RE.search(html.unescape(m.group(1))):
                 return html.unescape(m.group(1))
-            last = "no og:description in response"
+            last = "Facebook answered with its login page" if m else "no og:description in response"
         except Exception as e:
             last = f"{type(e).__name__}: {e}"
     if last:
         raise RuntimeError(last)
     return ""
+
+
+def prime(events) -> int:
+    """Save a card for every Facebook event link in `events` that has none, read logged out. The Monday truth check
+    calls this first, so a wrong city is caught before the website is published. Never read these pages with the saved
+    Facebook login: on 2026-12-28 about eight signed-in passes in ten minutes ended with Facebook signing it out, and
+    that login also posts to the groups."""
+    import time as _time
+    cache, now = _load_cache(), _time.time()
+    links = [str(u) for e in events for u in [e.get("url") or ""] + list(e.get("source_urls") or [])]
+    want = {"https://www.facebook.com/events/%s/" % m.group(1) for m in map(FB_EVENT_RE.search, links) if m}
+    want = [u for u in sorted(want) if now - (cache.get(u) or {}).get("ts", 0) > CACHE_TTL_DAYS * 86400]
+    got = {}
+    for u in want:
+        try:
+            got[u] = fetch_og(u, timeout=12)
+        except Exception:
+            continue
+    if got:
+        cache = _load_cache()  # again: another job may have saved cards while this one was reading
+        cache.update({u: {"ts": now, "desc": d} for u, d in got.items() if d})
+        _save_cache(cache)
+    return len(got)
 
 
 def card_city(url: str, live: bool = True, timeout: int = 12) -> dict:

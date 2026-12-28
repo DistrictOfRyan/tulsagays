@@ -2,7 +2,7 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-28T10:59:49Z",
+  "generated_at": "2026-12-28T12:05:02Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
@@ -16,7 +16,7 @@
       "city": "Tulsa, OK"
     },
     {
-      "name": "GAYmes Night",
+      "name": "GAYmes Night: The Last One of 2026",
       "date": "2026-12-28",
       "time": "8:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",

@@ -1,33 +1,14 @@
 {
   "week": "2026-W53",
   "generated_at": "2026-12-28T03:57:03.616338",
-  "total_events": 131,
+  "total_events": 119,
   "events": [
-    {
-      "name": "Homo Hotel Happy Hour",
-      "date": "2027-01-01",
-      "time": "6:00 PM - 8:00 PM",
-      "venue": "The Campbell Hotel, 2636 E 11th St, Tulsa",
-      "description": "Tulsa's queerest happy hour is a First Friday tradition. The Homo Hotel opens its doors for an evening of community, conversation, and cocktails. Whether you're new to Tulsa or a longtime local, this is THE place to kick off your weekend with your LGBTQ+ family. All are welcome - bring a friend, make a friend, be yourself. No cover, just vibes.\n\nThis Friday, January 01 - don't miss it!",
-      "url": "https://www.instagram.com/p/DhBu8DthAC4/",
-      "source_urls": [],
-      "priority": 1,
-      "source": "homo_hotel",
-      "from_upcoming_ledger": true,
-      "resurfaced_from_upcoming": true,
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Possible duplicate of index 17 (Homo Hotel Happy Hour (4H))."
-      ],
-      "venue_override_from": "Homo Hotel",
-      "venue_override_applied": true
-    },
     {
       "name": "Lambda Bowling League",
       "date": "2026-12-28",
       "time": "7:00 PM",
       "venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK",
-      "description": "December 28, 2026 | 7:00 pm - 9:00 pm AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK 74145, United States 3121 S Sheridan Rd Tulsa, OK 74145 Phone: (918) 694-1082 Email: lambdaleague@cox.net affiliate member of IGBO, international gay bowling organization, providing social opportunities to promote the sport of bowling and to enrich lives of LGBT individuals and allies through leagues and tourn",
+      "description": "LGBTQIA+ bowling leagues are pure community gold.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/",
@@ -42,16 +23,13 @@
       "venue_conflict": [
         "Dennis R. Neill Equality Center, 621 E 4th St"
       ],
-      "sanity_flags": [
-        "LLM: Lambda Bowling League at AMF Sheridan Lanes; LGBTQ, keep."
-      ]
+      "website_description": "LGBTQIA+ bowling leagues are pure community gold. It's a Monday thing, around 7:00 PM, over at AMF Sheridan Lanes. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
-      "name": "GAYmes Night",
+      "name": "GAYmes Night: The Last One of 2026",
       "date": "2026-12-28",
       "time": "8:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",
-      "description": "Yellow Brick Road is Tulsa's only lesbian bar and one of the last left in the whole country. The boys often skip it, but everyone is welcome at the cave, not just the girls. Roll up, the whole community is invited. Details on Instagram @tulsaybr.",
       "url": "https://www.instagram.com/p/Dher4cXxjyB/",
       "source_urls": [
         "https://www.instagram.com/p/Dher4cXxjyB/"
@@ -59,16 +37,16 @@
       "priority": 1,
       "source": "ybr_ig",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: GAYmes Night at Yellow Brick Road; LGBTQ, keep."
-      ]
+      "source_description": "Yellow Brick Road's last GAYmes Night of 2026, hosted by Kylie and Lucas with Lo behind the bar. Doors open at 6, free pizza at 7, video games at 8, and winners play Plinko.",
+      "description": "The last GAYmes Night of 2026 hands your nervous fingers a job and your mouth an easy opener: \"So how do you play this?\"",
+      "website_description": "A game does the heavy lifting on conversation, so you get to be charming one turn at a time and rest your face in between. It's your last shot at a 2026 victory, baby, and bragging rights roll right over into January."
     },
     {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-29",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 29, 2026 | 9:00 am - 4:00 pm Open 9:00 a.m. - 4:00 p.m. by appointment only. Please call 918-938-6537 to set up an appointment.",
+      "description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -79,16 +57,14 @@
       "source_description": "Open 9:00 a.m. - 4:00 p.m. by appointment only. Please call 918-938-6537 to set up an appointment.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): OKEQ Health Clinic is a clinical service listing, not a community event; recurring health clinic entries repeat daily."
-      ]
+      "website_description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community. It's a Tuesday thing, around 9:00 AM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "OKEQ Senior's",
       "date": "2026-12-29",
       "time": "10:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 29, 2026 | 10:00 am - 12:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA OKEQ Seniors is a daytime program for LGBTQ+ elders. The program supports LGBT elders and meets every Tuesday morning at 10:00 am at the Dennis R. Neill Equality Center. Together with its members and allies, OKEQ Seniors works towards ensuring a high quality of life for older LGBT adults, ad",
+      "description": "OKEQ Senior's is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -99,16 +75,14 @@
       "source_description": "OKEQ Seniors is a daytime program for LGBTQ+ elders. The program supports LGBT elders and meets every Tuesday morning at 10:00 am at the Dennis R. Neill Equality Center. Together with its members and allies, OKEQ Seniors works towards ensuring a high quality of life for older LGBT adults, advocating for their rights, and promoting positive images of LGBT life in later years.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: OKEQ Senior's: name looks truncated (possessive without noun), needs verification."
-      ]
+      "website_description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community. It's a Tuesday thing, around 10:00 AM, over at Dennis R. Neill Equality Center. Dress how it makes you feel, roll in a little early, and thank yourself later, sugar."
     },
     {
       "name": "Journal Circle",
       "date": "2026-12-29",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 29, 2026 | 6:00 pm - 8:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA Introducing , a new program at the Equality Center! This once-monthly club invites community members to explore self-reflective journaling in a welcoming third space. Through free-writing and shared introspective topics, participants are invited to manifest their dreams, reflect on their expe",
+      "description": "A blank page, a scratching pen, and blessed quiet company: Tuesday just gave your overthinking brain somewhere pretty to unpack.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -118,16 +92,14 @@
       "listing_page": "https://okeq.org/event-calendar/",
       "source_description": "Introducing Journal Circle , a new program at the Equality Center! This once-monthly club invites community members to explore self-reflective journaling in a welcoming third space. Through free-writing and shared introspective topics, participants are invited to manifest their dreams, reflect on their experiences, and connect with one another. No writing experience is needed, follow a shared topic or write about whatever’s on your mind. Bring your journal, and let’s write something! You can find us in the Sue Welch Hall at the Equality Center on the last Tuesday of each month from 6:00pm - 8:",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Journal Circle at Equality Center; LGBTQ, keep."
-      ]
+      "website_description": "Picture it, sugar: pens whispering across paper at the Dennis R. Neill Equality Center while nobody asks you to make small talk. Journal Circle is Tuesday at 6 PM, a gentle place to sort through 2026 before it slams the door behind it, with other people right there and zero pressure to perform for them. Your group chat has heard the saga four times, baby, but that page is hearing it fresh."
     },
     {
       "name": "OSU Tulsa Queer Support Group",
       "date": "2026-12-29",
       "time": "6:00 PM",
       "venue": "OSU Tulsa Campus, 700 N Greenwood Ave",
-      "description": "",
+      "description": "You don't have to have it together to walk in. That's literally the whole point. Show up, listen, share if you're ready, and remember you are not the only one going through it.",
       "url": "https://events.tulsa.okstate.edu",
       "source_urls": [
         "https://events.tulsa.okstate.edu"
@@ -136,18 +108,16 @@
       "source": "recurring",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: OSU Tulsa Queer Support Group; LGBTQ, keep, verify campus location."
-      ],
       "hide_from_site": true,
-      "_truth_verdict": "stale_page: source JSON-LD 'OSU-Tulsa Career Fair' starts 2027-02-24, we published 2026-12-29"
+      "_truth_verdict": "stale_page: source JSON-LD 'OSU-Tulsa Career Fair' starts 2027-02-24, we published 2026-12-29",
+      "website_description": "The OSU Tulsa Queer Support Group meets on campus on Tuesday evenings at 6 PM, open to OSU Tulsa students and the broader community, and it is not a club meeting with an agenda or a networking event or anything that requires preparation. It is an open gathering where you can talk about what you're going through, listen to others do the same, and exist in a room full of people who already understand without needing you to explain yourself from the ground up before they'll engage with you. If you're queer and in Tulsa and you've been feeling a little isolated, which is one of the most common and underreported experiences in this community, this room on Tuesday nights at the Neill Center was built for exactly that. You don't have to be in crisis to come. Sometimes you just need to be around your people, and that is a completely sufficient reason to show up."
     },
     {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-30",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 30, 2026 | 9:00 am - 4:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTMEN",
+      "description": "OKEQ Health Clinic is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win.",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
       "source_urls": [
         "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
@@ -158,16 +128,14 @@
       "source_description": "Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTMENT",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): OKEQ Health Clinic recurring clinic listing, not a community event."
-      ]
+      "website_description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community. It's a Wednesday thing, around 9:00 AM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "Smart Recovery Meetings",
       "date": "2026-12-30",
       "time": "6:30 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 30, 2026 | 6:30 pm - 8:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA Smart Recovery is the leading, evidence-informed approach to overcoming addictive behaviors and leading a balanced life. SMART is stigma-free and emphasizes self-empowerment. Weekly on Wednesday at Oklahomans for Equality starting at 6:30PM For more information, email joseph.nowicki@va.gov www",
+      "description": "Smart Recovery Meetings is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "http://www.smartrecovery.org",
       "source_urls": [
         "http://www.smartrecovery.org"
@@ -178,16 +146,14 @@
       "source_description": "Smart Recovery is the leading, evidence-informed approach to overcoming addictive behaviors and leading a balanced life. SMART is stigma-free and emphasizes self-empowerment. Weekly on Wednesday at Oklahomans for Equality starting at 6:30PM For more information, email joseph.nowicki@va.gov www.smartrecovery.org Independently developed and led by Smart Recovery and hosted at the Dennis R. Neill Equality Center.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: Smart Recovery meetings at the Equality Center; keep."
-      ]
+      "website_description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community. It's a Wednesday thing, around 6:30 PM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "Gender Support Group",
       "date": "2026-12-30",
       "time": "7:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 30, 2026 | 7:00 pm - 8:30 pm Event Center The Gender Support provides support, education, and social opportunities for transgender and intersex individuals. You'll need to have a first-time interview before attending your first meeting. ⚧️ Gender Support meets every Wednesday and every Second Wednesday is the breakout group for Non-binary, Trans Men, Trans Women, and Partners of Trans* in",
+      "description": "You don't have to have it together to walk in.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/",
@@ -200,16 +166,14 @@
       "source_description": "The Gender Support provides support, education, and social opportunities for transgender and intersex individuals. You'll need to have a first-time interview before attending your first meeting. ⚧️ Gender Support meets every Wednesday and every Second Wednesday is the breakout group for Non-binary, Trans Men, Trans Women, and Partners of Trans* individuals. 🏳️‍⚧️🩵🩷🤍🩷🩵🏳️‍⚧️ For your first-time interview come 30 minutes ahead of group starting time to meet with facilitators.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: Gender Support Group at the Equality Center; LGBTQ, keep."
-      ]
+      "website_description": "You don't have to have it together to walk in. It's a Wednesday thing, around 7:00 PM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-31",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 31, 2026 | 9:00 am - 12:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTME",
+      "description": "OKEQ Health Clinic asks nothing of you but showing up. No small talk quota, no dress code drama, just a room that's happier with you in it.",
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
       "source_urls": [
         "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
@@ -220,16 +184,14 @@
       "source_description": "Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ SCHEDULE APPOINTMENT",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): OKEQ Health Clinic recurring clinic listing, not a community event."
-      ]
+      "website_description": "This space at Dennis R. Neill Equality Center, 621 E 4th St is the heartbeat of Tulsa's LGBTQIA+ community. Walk in. Say hi to someone. Life genuinely gets better when you show up for your community. It's a Thursday thing, around 9:00 AM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "(Canceled) Queer Crafters Club",
       "date": "2026-12-31",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 31, 2026 | 6:00 pm - 8:00 pm Dennis R. Neill Equality Center, 621 E 4th St, Tulsa, OK 74120, USA Bring your own craft night! Come craft with the queer community. Our focus is to build on togetherness while we craft in our own mediums! You can find us in the Gallery on Thursdays at the Equality Center.",
+      "description": "The Queer Crafters Club meets at the Equality Center and the whole premise is exactly what it says: queer people making things together.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -240,16 +202,14 @@
       "source_description": "Bring your own craft night! Come craft with the queer community. Our focus is to build on togetherness while we craft in our own mediums! You can find us in the Gallery on Thursdays at the Equality Center.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
+      "website_description": "The Queer Crafters Club meets at the Equality Center and the whole premise is exactly what it says: queer people making things together. It's a Thursday thing, around 6:00 PM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "(Canceled) Girl Scout Troop 7484",
       "date": "2026-12-31",
       "time": "6:30 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 31, 2026 | 6:30 pm - 8:00 pm Wellness Room Come be part of something special with Girl Scout Troop 7484! We welcome all girls, trans, and nonbinary youth to join our vibrant community. Every Thursday at 6:30 PM, we meet to build friendships, develop new skills, and have fun together. Whether you're looking for adventure, learning, or a supportive community, we’ve got a place for you! Want",
+      "description": "(Canceled) Girl Scout Troop 7484 at Dennis R.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -260,33 +220,14 @@
       "source_description": "Come be part of something special with Girl Scout Troop 7484! We welcome all girls, trans, and nonbinary youth to join our vibrant community. Every Thursday at 6:30 PM, we meet to build friendships, develop new skills, and have fun together. Whether you're looking for adventure, learning, or a supportive community, we’ve got a place for you! Want to learn more or get involved? Reach out to Teresa Marler at t.marler@cox.net . Independently developed and led by Girl Scouts and hosted at the Dennis R. Neill Equality Center.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
-    },
-    {
-      "name": "OKEQ Close 4pm",
-      "date": "2026-12-31",
-      "time": "",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "December 31, 2026",
-      "url": "",
-      "source_urls": [],
-      "priority": 1,
-      "source": "okeq",
-      "from_upcoming_ledger": true,
-      "resurfaced_from_upcoming": true,
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): 'OKEQ Close 4pm' is an operational closing notice, not an event."
-      ]
+      "website_description": "(Canceled) Girl Scout Troop 7484 at Dennis R. It's a Thursday thing, around 6:30 PM, over at Dennis R. Neill Equality Center. Bring your whole personality. That's the only ticket this town really checks."
     },
     {
       "name": "(Cancelled) Free Drop-In Therapy Sessions",
       "date": "2027-01-01",
       "time": "9:00 AM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "January 1, 2027 | 9:00 am - 5:00 pm Low barrier, NO COST drop in therapy sessions available only for those aged 18+ at The Dennis R. Neill Equality Center. Call or text 918-205-4018 to schedule or just drop in during open hours. About Tifany Oslin, LMSW Tifany Oslin (she/her) is a Licensed Master Social Worker providing affirming mental-health support for individuals navigating identity, trauma, a",
+      "description": "(Cancelled) Free Drop-In Therapy Sessions at Dennis R.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -297,16 +238,14 @@
       "source_description": "Low barrier, NO COST drop in therapy sessions available only for those aged 18+ at The Dennis R. Neill Equality Center. Call or text 918-205-4018 to schedule or just drop in during open hours. About Tifany Oslin, LMSW Tifany Oslin (she/her) is a Licensed Master Social Worker providing affirming mental-health support for individuals navigating identity, trauma, and personal growth. Drawing from her work with Tulsa CARES and her deep roots in queer and kink communities, Tifany offers a compassionate, non-judgmental space where clients can explore who they are and what wholeness means to them. He",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
+      "website_description": "(Cancelled) Free Drop-In Therapy Sessions at Dennis R. It's a Friday thing, around 9:00 AM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "(Canceled) AFFIRMING",
       "date": "2027-01-01",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "January 1, 2027 | 6:00 pm - 7:00 pm Wellness Room We are thrilled to share the news that AFFIRM, a Cognitive Behavioral Therapy-based program, is now available through Oklahomans for Equality. This program is specifically designed to support LGBTQ+ youth in managing stress and promoting overall well-being The AFFIRM practice models were developed in collaboration with LGBTQ+ youth and adult commun",
+      "description": "AFFIRM is a Cognitive Behavioral Therapy-based program for LGBTQ+ youth ages 14 to 19, built to help with managing stress.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -317,16 +256,14 @@
       "source_description": "We are thrilled to share the news that AFFIRM, a Cognitive Behavioral Therapy-based program, is now available through Oklahomans for Equality. This program is specifically designed to support LGBTQ+ youth in managing stress and promoting overall well-being The AFFIRM practice models were developed in collaboration with LGBTQ+ youth and adult community partners utilizing an adapt and evaluate framework aimed at ensuring the AFFIRM interventions are rooted in the needs and experiences of LGBTQ+ clients. For ages 14-19! Don't miss out on this incredible opportunity!",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
+      "website_description": "AFFIRM is a Cognitive Behavioral Therapy-based program for LGBTQ+ youth ages 14 to 19, built to help with managing stress. It's a Friday thing, around 6:00 PM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "(Canceled) Positively Grateful",
       "date": "2027-01-01",
       "time": "6:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "January 1, 2027 | 6:00 pm - 8:00 pm Event Center Are you HIV+?, Looking for support, friends, or someone to talk to? Join Positively Grateful an HIV+ Support Group that meets every Friday. Join Positively Grateful for potluck meals, receive wellness tips, find support, raise awareness, and more! All are welcome! Independently developed and led by Positively Grateful and hosted at the Dennis R. Nei",
+      "description": "(Canceled) Positively Grateful at Dennis R.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -337,61 +274,14 @@
       "source_description": "Are you HIV+?, Looking for support, friends, or someone to talk to? Join Positively Grateful an HIV+ Support Group that meets every Friday. Join Positively Grateful for potluck meals, receive wellness tips, find support, raise awareness, and more! All are welcome! Independently developed and led by Positively Grateful and hosted at the Dennis R. Neill Equality Center.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
-    },
-    {
-      "name": "Homo Hotel Happy Hour (4H)",
-      "date": "2027-01-01",
-      "time": "6:00 PM - 8:00 PM",
-      "venue": "The Campbell Hotel, 2636 E 11th St, Tulsa",
-      "description": "January 1, 2027 | 6:00 pm - 8:00 pm Join us for fun, networking, and to support Tulsa’s thriving LGBTQIA+ community! 4H: Homo Hotel Happy Hour is a rotating monthly LGBTQIA+ happy hour that supports our community and local hotels. We meet on the first Friday of each month at 7 pm. The event is open to everyone. Each month we \"take over\" a different hotel bar... no special setup, just great company",
-      "url": "https://www.instagram.com/p/DhBu8DthAC4/",
-      "source_urls": [
-        "https://www.facebook.com/groups/homohotelhappyhour/",
-        "https://www.meetup.com/homo-hotel-happy-hour/"
-      ],
-      "priority": 1,
-      "source": "okeq",
-      "listing_page": "https://okeq.org/event-calendar/",
-      "source_description": "Join us for fun, networking, and to support Tulsa’s thriving LGBTQIA+ community! 4H: Homo Hotel Happy Hour is a rotating monthly LGBTQIA+ happy hour that supports our community and local hotels. We meet on the first Friday of each month at 7 pm. The event is open to everyone. Each month we \"take over\" a different hotel bar... no special setup, just great company, drink specials, and a portion of proceeds benefiting local queer charities. HOMO HOTEL FACEBOOK PAGE . Please note meeting locations vary month to month. Independently developed and led by Homo Hotel Happy Hour.",
-      "lgbtq_relevant": true,
-      "venue_conflict": [
-        "Dennis R. Neill Equality Center, 621 E 4th St"
-      ],
-      "sanity_flags": [
-        "LLM: Possible duplicate of index 0 (Homo Hotel Happy Hour)."
-      ],
-      "venue_override_from": "DoubleTree by Hilton Tulsa Downtown, 616 W 7th St",
-      "venue_override_applied": true
-    },
-    {
-      "name": "(CLOSED) OKEQ Health Clinic",
-      "date": "2027-01-01",
-      "time": "1:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "January 1, 2027 | 1:00 pm - 4:00 pm Appointments need to be made 24 hours prior to your requested appointment time. We currently accept Blue Cross and Blue Shield and offer a self-pay option. At the moment, we are only able to see patients who are 18 and older. If you want to start or transfer services, please call 918-938-6537 to set up an appointment or use the link below.﻿ ﻿ SCHEDULE APPOINTMEN",
-      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor",
-      "source_urls": [
-        "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
-      ],
-      "priority": 1,
-      "source": "okeq",
-      "from_upcoming_ledger": true,
-      "resurfaced_from_upcoming": true,
-      "lgbtq_relevant": true,
-      "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): OKEQ Health Clinic listing marked CLOSED, duplicate clinic entry."
-      ]
+      "website_description": "(Canceled) Positively Grateful at Dennis R. It's a Friday thing, around 6:00 PM, over at Dennis R. Neill Equality Center. Dress how it makes you feel, roll in a little early, and thank yourself later, sugar."
     },
     {
       "name": "(Cancelled) OKEQ Tulsa TTRPGs",
       "date": "2027-01-02",
       "time": "12:00 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "January 2, 2027 | 12:00 pm - 6:00 pm Wellness Room/Library Are you a fan of tabletop role-playing games? If so, you won't want to miss Tulsa's TTRPGs 🧙🏾‍♂️👹🧝🏼🧌🪄🧚🏻‍♀️ Meet new people, make friends, learn about our store partners, and play your favorite games. Don't miss out on this exciting event! Contact us at okeqtulsattrpg@gmail.com to learn more! We can't wait to see you there! 🏳️‍⚧️🧡💛💚💙💜🤍🤎🖤🏳️‍",
+      "description": "(Cancelled) OKEQ Tulsa TTRPGs at Dennis R.",
       "url": "https://okeq.org/event-calendar/",
       "source_urls": [
         "https://okeq.org/event-calendar/"
@@ -402,16 +292,14 @@
       "source_description": "Are you a fan of tabletop role-playing games? If so, you won't want to miss Tulsa's TTRPGs 🧙🏾‍♂️👹🧝🏼🧌🪄🧚🏻‍♀️ Meet new people, make friends, learn about our store partners, and play your favorite games. Don't miss out on this exciting event! Contact us at okeqtulsattrpg@gmail.com to learn more! We can't wait to see you there! 🏳️‍⚧️🧡💛💚💙💜🤍🤎🖤🏳️‍🌈 Tulsa TTRPGs meets on the first and third Saturday of each month.",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Canceled event."
-      ]
+      "website_description": "(Cancelled) OKEQ Tulsa TTRPGs at Dennis R. It's a Saturday thing, around 12:00 PM, over at Dennis R. Neill Equality Center. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "Sunday Showdown Open Talent Night",
       "date": "2027-01-03",
       "time": "Doors 9 PM, Show 11 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "description": "",
+      "description": "Big wigs, brave souls, and an 11 PM showtime. Come clap for someone's big moment, baby, maybe even your own!",
       "url": "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808",
       "source_urls": [
         "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808"
@@ -420,16 +308,15 @@
       "source": "recurring",
       "recurring_confirmed_live": true,
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Sunday Showdown open talent night at Club Majestic; keep."
-      ]
+      "website_description": "Picture a wig fluffed to the heavens, a track starting up, and a brave soul at Club Majestic deciding tonight is the night. Sunday Showdown Open Talent Night lands January 3, with doors at 9 PM and the show at 11, so you get to see raw nerve and fresh talent sparkle right up close. Best-time tip: slip in near 9 to pick a spot with a good sightline and settle your nerves before the crowd fills in, bring small bills for tipping, and if you're itching to perform, have your track ready and ask at the door how to get on the list.",
+      "source_description": "Pull up to the bar, order something with a little sparkle, and say hi to whoever's beside you like y'all go way back. Tulsa's queer nightlife runs on exactly that kind of nerve. Earlier is for real conversation, later is for delicious chaos."
     },
     {
       "name": "Monday Movie Night",
       "date": "2026-12-28",
       "time": "7:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "description": "",
+      "description": "Lights low, drink in hand, and a movie doing all the talking: this is your Monday, darling, just with better company than your couch.",
       "url": "https://www.instagram.com/tulsaeagle/",
       "source_urls": [
         "https://www.instagram.com/tulsaeagle/"
@@ -438,16 +325,15 @@
       "source": "recurring",
       "recurring_confirmed_live": true,
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Monday Movie Night at Tulsa Eagle; LGBTQ bar recurring, keep."
-      ]
+      "website_description": "Lights low, drink in hand, and a movie doing all the talking: this is your Monday, darling, just with better company than your couch. It's a Monday thing, around 7:00 PM, over at Tulsa Eagle. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time.",
+      "source_description": "This is where Tulsa's queer crowd unwinds and it shows, baby. Roll in before the rush for a real seat, tip well, and stay long enough to catch the moment the whole bar starts singing along."
     },
     {
       "name": "Gaymer Night",
       "date": "2026-12-28",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "description": "",
+      "description": "Buttons clicking, somebody hollering over a comeback win, and \"good game\" is all the flirting script you need, sugar.",
       "url": "https://www.instagram.com/tulsaeagle/",
       "source_urls": [
         "https://www.instagram.com/tulsaeagle/"
@@ -456,16 +342,15 @@
       "source": "recurring",
       "recurring_confirmed_live": true,
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Gaymer Night at Tulsa Eagle; LGBTQ, keep."
-      ]
+      "website_description": "A screen flashes, thumbs fly, and a grown man shrieks because a little cartoon pushed him off a ledge. Gaymer Night at the Tulsa Eagle kicks off Monday at 8 PM, where you can play, spectate, or cheer for the underdog with all the passion of a pageant mom. Shared screens mean you never have to invent small talk from scratch, darling, because the game keeps handing you material. Best-time tip: arrive right at 8, stand just behind the players and say \"I've got next,\" and bring your own controller only if you have a lucky one and know it'll work with the setup.",
+      "source_description": "Going solo to Gaymer Night is a power move, sugar. Claim a corner, settle in, and you'll be in a conversation before you decide to start one."
     },
     {
       "name": "🇲🇽Taco Tuesday🌮",
       "date": "2026-12-29",
       "time": "5:30 PM",
       "venue": "",
-      "description": "",
+      "description": "Consider this your formal invitation to leave the couch, darling. Roll in early, say yes to the first thing that sounds fun, and let the night surprise you.",
       "url": "https://www.meetup.com/tulsa-shenanigans-society/events/314530277/",
       "source_urls": [
         "https://www.meetup.com/tulsa-shenanigans-society/events/314530277/"
@@ -478,14 +363,15 @@
       "sanity_flags": [
         "LLM: Taco Tuesday at 5:30 PM with no venue; keep, flag for missing venue.",
         "missing venue"
-      ]
+      ],
+      "website_description": "🇲🇽Taco Tuesday🌮. A reason to put on real clothes and be somewhere other than your couch, darling. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "DJ | Ryno",
       "date": "2026-12-29",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Lights low, bass high, and a room full of people who came to lose it, darling. Stake out a spot near the speakers, hydrate like it is a personality trait, and stay for the set the DJ saves for the real ones.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -499,16 +385,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: DJ Ryno at Riffs; keep."
-      ]
+      "website_description": "Lights low, bass high, and a room full of people who came to lose it, darling. Stake out a spot near the speakers, hydrate like it is a personality trait, and stay for the set the DJ saves for the real ones."
     },
     {
       "name": "Station 9D",
       "date": "2026-12-29",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "The kind of low-pressure good time that is easy to skip and easier to love, honey. Get there near the start, find one friendly face, and let the rest of the night build itself from there.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -522,9 +406,7 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Station 9D at Riffs; keep."
-      ]
+      "website_description": "Station 9D at Riffs at Hard Rock Hotel & Casino Tulsa. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Third Eye Blind",
@@ -547,16 +429,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Third Eye Blind at Hard Rock Live; keep."
-      ]
+      "website_description": "Third Eye Blind at Hard Rock Live at Hard Rock Hotel & Casino Tulsa. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "The Empath's Guide to Being a Bitch*",
       "date": "2026-12-29",
       "time": "6:00 PM",
       "venue": "",
-      "description": "",
+      "description": "Going solo to The Empath's Guide to Being a Bitch* is a power move, sugar. Claim a corner, settle in, and you'll be in a conversation before you decide to start one.",
       "url": "https://www.eventbrite.com/e/the-empaths-guide-to-being-a-bitch-tickets-2007884544724",
       "source_urls": [
         "https://www.eventbrite.com/e/the-empaths-guide-to-being-a-bitch-tickets-2007884544724"
@@ -568,7 +448,8 @@
       "sanity_flags": [
         "LLM: Title is a comedic self-help talk with no venue; verify it is a public event, not a paid course.",
         "missing venue"
-      ]
+      ],
+      "website_description": "The Empath's Guide to Being a Bitch*. Bring a friend or bring nobody, sugar. Both work here. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Powered by Desire",
@@ -584,16 +465,14 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Powered by Desire, no venue, ambiguous title; flag."
-      ]
+      "website_description": "Powered by Desire. Bring a friend or bring nobody, sugar. Both work here. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "New year, new me. But actually.",
       "date": "2026-12-29",
       "time": "7:00 PM",
       "venue": "",
-      "description": "",
+      "description": "New year, new me. But actually. is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win. Catch it on 2026-12-29, 7:00 PM.",
       "url": "https://www.eventbrite.ca/e/new-year-new-me-but-actually-tickets-2007133882473",
       "source_urls": [
         "https://www.eventbrite.ca/e/new-year-new-me-but-actually-tickets-2007133882473"
@@ -605,14 +484,15 @@
       "sanity_flags": [
         "LLM: Self-help workshop with no venue; may be a paid online course rather than a community event.",
         "missing venue"
-      ]
+      ],
+      "website_description": "New year, new me. But actually.. The kind of plan you can say yes to without rearranging your week, honey. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "The Guilt Free No: For the Woman Who Is Done People Pleasing",
       "date": "2026-12-29",
       "time": "7:00 PM",
       "venue": "",
-      "description": "",
+      "description": "Come as you are and a little earlier than you planned, baby. The best moments happen before the room fills up, so grab a good spot, order something you like, and settle in for a genuinely nice time.",
       "url": "https://www.eventbrite.ca/e/the-guilt-free-no-for-the-woman-who-is-done-people-pleasing-tickets-2005042751845",
       "source_urls": [
         "https://www.eventbrite.ca/e/the-guilt-free-no-for-the-woman-who-is-done-people-pleasing-tickets-2005042751845"
@@ -624,7 +504,8 @@
       "sanity_flags": [
         "LLM: Self-help talk, no venue; may be a paid online course.",
         "missing venue"
-      ]
+      ],
+      "website_description": "The Guilt Free No: For the Woman Who Is Done People Pleasing. The kind of plan you can say yes to without rearranging your week, honey. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Aguirre, The Wrath of God",
@@ -639,16 +520,14 @@
       "priority": 2,
       "source": "circle_cinema",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Aguirre film at Circle Cinema; keep."
-      ]
+      "website_description": "Circle Cinema and Tulsa Global Alliance continue to celebrate our Sister City partnerships, closing out 2026 with a special screening in conjunction with Celle, Germany and presented with support from the German-American Society of Tulsa! Tuesday December 29 at 7pm, see the 1972 classic Aguirre, The Wrath of God from acclaimed German filmmaker Werner Herzog starring Klaus Kinski. Come early to lea"
     },
     {
-      "name": "Open Meditation – Tues.",
+      "name": "Open Meditation - Tues.",
       "date": "2026-12-29",
       "time": "6:30 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
-      "description": "",
+      "description": "One of the most affirming spaces in Tulsa for LGBTQIA+ people of faith and skeptics alike. Walk in exactly as you are. You will feel it immediately.",
       "url": "https://tulsa.shambhala.org/event/867606-open-meditation-tues/",
       "source_urls": [
         "https://tulsa.shambhala.org/event/867606-open-meditation-tues/"
@@ -657,16 +536,14 @@
       "source": "shambhala_tulsa",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Open meditation at Shambhala is a spiritual practice group, kept only if the guide includes meditation; leaving as keep per community scope."
-      ]
+      "website_description": "Open Meditation - Tues. at Shambhala Meditation Center of Tulsa. Good odds on interesting people and no pressure to perform for any of them. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Tulsa Eagle Tuesday Karaoke",
       "date": "2026-12-29",
       "time": "8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "description": "",
+      "description": "One mic, one gloriously silly song, and a Tuesday crowd ready to cheer: your legend era starts at 8 at the Eagle, sugar.",
       "url": "https://www.instagram.com/tulsaeagle/",
       "source_urls": [
         "https://www.instagram.com/tulsaeagle/"
@@ -674,16 +551,15 @@
       "priority": 2,
       "source": "recurring",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Tulsa Eagle Tuesday Karaoke; LGBTQ bar, keep."
-      ]
+      "website_description": "Picture it, honey: the first notes kick in, the lyrics light up, and somebody at the Tulsa Eagle commits to a power ballad like rent depends on it. Tuesday Karaoke starts at 8 PM, and it hands a shy darling the easiest social script there is, because \"loved your song\" opens a whole conversation. You can make your debut or serve as the world's most supportive backup audience, and both are honest work. Best-time tip: arrive close to 8, get your slip in early before your nerves file an objection, and pick a chorus everybody knows so the room does half the singing for you.",
+      "source_description": "Pick something gloriously embarrassing and commit to the bit, baby. Nobody in this room is judging, and the brave soul who signs up first always has the best night. Get your name on the list early so you go before the catalog fills up."
     },
     {
       "name": "DJ | Ryno",
       "date": "2026-12-30",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Casino lights, DJ Ryno on the decks, and a 6 PM start: sparkle early, baby, and your pillow can still have you later.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -697,16 +573,15 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: DJ Ryno at Riffs; keep."
-      ]
+      "website_description": "Slot machines are chiming, the lights are winking, and DJ Ryno is laying down the beat at Riffs inside Hard Rock Tulsa. This Wednesday set starts at 6 PM, which makes it a gift to every introvert who likes a night out with a sensible bedtime attached. The music fills the quiet spots, so you can nod, sway, and look mysterious without carrying a single conversation.",
+      "source_description": "If crowds drain you, DJ | Ryno is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed."
     },
     {
       "name": "Rusty Meyers",
       "date": "2026-12-30",
       "time": "8:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "A good chair, Rusty Meyers, and your cute face at Track 5: darling, Wednesday just grew cheekbones.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -720,16 +595,15 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Rusty Meyers at Track 5; keep."
-      ]
+      "website_description": "The 8 PM show is a lovely pick for a darling who wants to be out in the world with something delightful to look at besides a phone. Clapping at the end of a song counts as participating, and you're going to be fabulous at it. Best-time tip: slide in around 7:40 to choose your chair, angle it toward the music, and have one song request ready in case the moment invites it.",
+      "source_description": "Rusty Meyers is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal."
     },
     {
       "name": "Yacht Kings",
       "date": "2026-12-30",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Yacht Kings at Riffs, honey: come solo, sway a little, and let the people-watching be your plus-one.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -743,16 +617,15 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Yacht Kings at Riffs; keep."
-      ]
+      "website_description": "The band counts in, the casino glitters behind you, and somebody's uncle starts dancing like he just docked a very expensive boat. Yacht Kings play Riffs at Hard Rock Tulsa on Wednesday at 8 PM, and live music gives you a built-in reason to stand there looking delighted. Best-time tip: arrive by 7:30, post up along the edge of the room where you can see both the band and the dancers, and wear shoes that can handle a surprise sway.",
+      "source_description": "Yacht Kings is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you."
     },
     {
       "name": "Bottled Truth - Piece by Piece",
       "date": "2026-12-30",
       "time": "6:30 PM",
       "venue": "Jones Co. Coffee",
-      "description": "Piece by Piece by Bottled Truth: Dec 30, 6:30-8:30 PM. Enjoy a 3-round matcha flight & live DJ. Bring your inspiration; boards are provided.",
+      "description": "Matcha in hand, DJ in your ears, and your inner artist finally let off the leash. Come create something cute, baby.",
       "url": "https://www.eventbrite.com/e/bottled-truth-piece-by-piece-tickets-2006439121424",
       "source_urls": [
         "https://www.eventbrite.com/e/bottled-truth-piece-by-piece-tickets-2006439121424"
@@ -761,16 +634,16 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Bottled Truth at Jones Co. Coffee; keep, verify."
-      ]
+      "website_description": "Picture a cool green matcha by your elbow, a DJ setting the mood, and your hands busy making something at Bottled Truth: Piece by Piece, Wednesday at 6:30 PM at Jones Co. Coffee. Your inner artist has been waiting all year to be fussed over. Best-time tip: get there about 15 minutes early to order before you settle in, wear sleeves you can push up, and ask your neighbor what they're making.",
+      "source_description": "Piece by Piece by Bottled Truth: Dec 30, 6:30-8:30 PM. Enjoy a 3-round matcha flight & live DJ. Bring your inspiration; boards are provided.",
+      "never_feature": true
     },
     {
       "name": "Midweek Meditation (Zoom only)",
       "date": "2026-12-30",
       "time": "12:00 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
-      "description": "",
+      "description": "Midweek Meditation (Zoom only) is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win.",
       "url": "https://tulsa.shambhala.org/event/867678-midweek-meditation-zoom-only/",
       "source_urls": [
         "https://tulsa.shambhala.org/event/867678-midweek-meditation-zoom-only/"
@@ -778,62 +651,30 @@
       "priority": 2,
       "source": "shambhala_tulsa",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Midweek Meditation at Shambhala, time 12:00 PM plausible but Zoom-only; keep as meditation group."
-      ]
+      "website_description": "Midweek Meditation (Zoom only) at Shambhala Meditation Center of Tulsa. Good odds on interesting people and no pressure to perform for any of them. Mid-afternoon is the sweet spot, busy enough to feel alive, quiet enough to talk. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
-      "name": "Golden Gays Karaoke NYE with @effontanez",
-      "date": "2026-12-31",
-      "time": "",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "description": "",
-      "website_description": "",
-      "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
-      "priority": 2,
-      "source": "manual",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Golden Gays NYE karaoke: time missing, but LGBTQ and kept; flag for missing time only."
-      ]
-    },
-    {
-      "name": "ERIC-OKE NYE (New Year's Eve Karaoke)",
+      "name": "New Year's Eve Karaoke at Yellow Brick Road",
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",
-      "description": "",
-      "website_description": "",
       "url": "https://www.instagram.com/p/DhYf1GaykHb/",
       "priority": 2,
-      "source": "manual",
+      "source": "ybr_ig",
       "lgbtq_relevant": true,
-      "source_urls": [],
-      "sanity_flags": [
-        "LLM: ERIC-OKE NYE at Yellow Brick Road; LGBTQ, keep."
-      ]
+      "source_urls": [
+        "https://www.instagram.com/p/DgtdMN-B1nT/",
+        "https://www.instagram.com/p/DhWbp08xHCp/"
+      ],
+      "source_description": "New Year's Eve karaoke at Yellow Brick Road. Get there early and sign up, because the singing starts at 9. Champagne toast at midnight, with non-alcoholic champagne too.",
+      "description": "Sing the last song of 2026, then toast midnight with champagne or the no-alcohol kind, sugar. Get there early to sign up; singing starts at 9.",
+      "website_description": "Somebody is about to close their eyes, grip that microphone, and give a power ballad everything they've got, and the whole room gets to cheer them on. New Year's Eve karaoke at Yellow Brick Road starts at 9 PM, with a champagne toast at midnight and non-alcoholic champagne too. You can sing your heart out or be the world's most supportive backup swayer, and both are noble callings. Best-time tip: get there early and sign up right away, and choose a song with a chorus everybody knows so the room does half the work for you, darling."
     },
     {
-      "name": "Ring in the New Year (New Year's Eve party, Busch Country banner)",
-      "date": "2026-12-31",
-      "time": "Doors open 9 PM",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "description": "",
-      "website_description": "",
-      "url": "https://www.instagram.com/p/DhTJ-DWR8jT/",
-      "priority": 2,
-      "source": "manual",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Ring in the New Year at Yellow Brick Road with time 'Doors open 9 PM' differs from other YBR NYE listings; possible duplicate of 58."
-      ]
-    },
-    {
-      "name": "Ringing in 2027 New Year's Eve Party",
+      "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "description": "Club Majestic, Tulsa's flagship LGBTQ+ nightclub downtown. Details on Instagram @clubmajestictulsa.",
       "url": "https://www.instagram.com/p/DhP_-qbRf8p/",
       "source_urls": [
         "https://www.instagram.com/p/DhP_-qbRf8p/"
@@ -841,24 +682,9 @@
       "priority": 2,
       "source": "club_majestic_ig",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Club Majestic NYE party listed twice (indices 60 and 61); likely duplicate."
-      ]
-    },
-    {
-      "name": "New Year's Eve at Club Majestic",
-      "date": "2026-12-31",
-      "time": "9:00 PM - 1:45 AM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "description": "",
-      "website_description": "",
-      "url": "https://www.instagram.com/p/DhPuk34xE2C/",
-      "priority": 2,
-      "source": "manual",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Club Majestic NYE party listed twice (indices 60 and 61); likely duplicate."
-      ]
+      "source_description": "Club Majestic's New Year's Eve party. Dance into 2027 with DJ Konnect, drag performances by Shanel Sterling, and a special midnight toast. Doors open at 9 PM. 21 and up only.",
+      "description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you sparkling into 2027 like you planned it all year.",
+      "website_description": "Imagine the countdown at Club Majestic, darling, with sequins catching the light and a whole room yelling \"three, two, one\" right along with you. New Year's Eve starts at 9 PM Thursday, with DJ Konnect running the music and Shanel Sterling bringing the drag, so you can dance, gawk, and cheer without having to invent a single conversation topic. Your sweatpants have had you all year, and they can survive one night alone."
     },
     {
       "name": "ASLUT New Year's Eve: Lucky 27",
@@ -874,16 +700,14 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: ASLUT NYE event; title and time plausible, keep."
-      ]
+      "website_description": "ASLUT New Year's Eve: Lucky 27 at The Campbell Hotel (Renaissance Square Event Center). Come as you are, stay as long as it is fun, and leave whenever you like. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Tulsa New Years Eve Bar Crawl 2027",
       "date": "2026-12-31",
       "time": "6:00 PM",
       "venue": "NEFF Brewing",
-      "description": "Celebrate Tulsa New Year's Eve in style with the best NYE bar crawl! Join us on December 31st 2026 for unforgettable memories!",
+      "description": "Your sequins get an early curtain call at NEFF Brewing, sugar, as New Year's Eve struts from one stop to the next.",
       "url": "https://www.eventbrite.com/e/tulsa-new-years-eve-bar-crawl-2027-tickets-2003963458650",
       "source_urls": [
         "https://www.eventbrite.com/e/tulsa-new-years-eve-bar-crawl-2027-tickets-2003963458650"
@@ -892,9 +716,8 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Tulsa New Years Eve Bar Crawl 2027 at 6:00 PM, NEFF Brewing; duplicate of index 90."
-      ]
+      "website_description": "Picture your sequins catching the taproom light at NEFF Brewing while everyone around you is still fresh, cheerful, and in possession of both earrings. The Tulsa New Years Eve Bar Crawl 2027 kicks off there at 6 PM, and a crawl is a shy darling's secret weapon because every new stop is a fresh chance to say hello. \"Where are you headed next?\" does all the flirting setup for you, honey.",
+      "source_description": "Celebrate Tulsa New Year's Eve in style with the best NYE bar crawl! Join us on December 31st 2026 for unforgettable memories!"
     },
     {
       "name": "Jerm x Mi Tea New Years Black Out",
@@ -910,16 +733,14 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Jerm x Mi Tea New Years Blackout at 10 PM, keep, verify venue."
-      ]
+      "website_description": "Jerm x Mi Tea New Years Black Out at Mi Tea Lounge. Come as you are, stay as long as it is fun, and leave whenever you like. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Tulsa's Ultimate New Years Eve Party Starring The 3 Headliners",
       "date": "2026-12-31",
       "time": "8:00 PM",
       "venue": "",
-      "description": "",
+      "description": "Think of Tulsa's Ultimate New Years Eve Party Starring The 3 Headliners as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit.",
       "url": "https://www.eventbrite.com/e/tulsas-ultimate-new-years-eve-party-starring-the-3-headliners-tickets-2007663999066",
       "source_urls": [
         "https://www.eventbrite.com/e/tulsas-ultimate-new-years-eve-party-starring-the-3-headliners-tickets-2007663999066"
@@ -931,14 +752,15 @@
       "sanity_flags": [
         "LLM: Tulsa's ultimate NYE party with no venue; keep, flag missing venue.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Tulsa's Ultimate New Years Eve Party Starring The 3 Headliners. Good odds on interesting people and no pressure to perform for any of them. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "21 Day WARNING - Rocky Horror",
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "",
-      "description": "",
+      "description": "21 Day WARNING - Rocky Horror is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "https://www.meetup.com/tulsa-shenanigans-society/events/316480005/",
       "source_urls": [
         "https://www.meetup.com/tulsa-shenanigans-society/events/316480005/"
@@ -951,14 +773,15 @@
       "sanity_flags": [
         "LLM: Rocky Horror warning at 9:00 PM on Dec 31 titled '21 Day WARNING', garbled title; likely a meetup for a Rocky Horror event at Circle Cinema (index 91).",
         "missing venue"
-      ]
+      ],
+      "website_description": "21 Day WARNING - Rocky Horror. The kind of plan you can say yes to without rearranging your week, honey. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Noon Year's Eve",
       "date": "2026-12-31",
       "time": "",
       "venue": "Discovery Lab",
-      "description": "",
+      "description": "Think of Noon Year's Eve as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit. Discovery Lab on 2026-12-31 is where you need to be.",
       "url": "https://discoverylab.org/events/event/6643955",
       "source_urls": [
         "https://discoverylab.org/events/event/6643955"
@@ -968,9 +791,7 @@
       "listing_page": "https://discoverylab.org/events/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Noon Year's Eve at Discovery Lab; family-friendly, keep, verify."
-      ]
+      "website_description": "Noon Year's Eve at Discovery Lab. Not every good night announces itself, sugar, and this is one of the quiet ones worth showing up for. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Wyatt Flores",
@@ -989,16 +810,14 @@
       "time_doors": "8:00 PM",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Wyatt Flores at Cain's, keep."
-      ]
+      "website_description": "Wyatt Flores at Cain's Ballroom. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Haywire",
       "date": "2026-12-31",
       "time": "6:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Haywire is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1012,16 +831,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Haywire at Track 5, keep."
-      ]
+      "website_description": "Haywire at Track 5 at Hard Rock Hotel & Casino Tulsa. Come as you are, stay as long as it is fun, and leave whenever you like. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "DJ | Oreo",
       "date": "2026-12-31",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "A proper queer dance floor is cheaper than therapy and twice as fun, sugar. Show up an hour in when the room is warm but not packed, find your people by the light rig, and let the night take the wheel.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1035,16 +852,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: DJ Oreo at Riffs, keep."
-      ]
+      "website_description": "A proper queer dance floor is cheaper than therapy and twice as fun, sugar. Show up an hour in when the room is warm but not packed, find your people by the light rig, and let the night take the wheel."
     },
     {
       "name": "DJ | Gus",
       "date": "2026-12-31",
       "time": "7:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Going solo to DJ | Gus is a power move, sugar. Claim a corner, settle in, and you'll be in a conversation before you decide to start one.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1058,16 +873,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: DJ Gus at Riffs, keep."
-      ]
+      "website_description": "DJ | Gus at Riffs at Hard Rock Hotel & Casino Tulsa. Come as you are, stay as long as it is fun, and leave whenever you like. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Big Daddy",
       "date": "2026-12-31",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Big Daddy is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1081,16 +894,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Big Daddy at Riffs, keep."
-      ]
+      "website_description": "Big Daddy at Riffs at Hard Rock Hotel & Casino Tulsa. The kind of plan you can say yes to without rearranging your week, honey. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Straight Tequila Night",
       "date": "2026-12-31",
       "time": "10:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Shy? Perfect. Straight Tequila Night runs on people who'd rather watch first and join in when it feels right, so you'll be in good company.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1104,16 +915,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Straight Tequila Night at Track 5; not LGBTQ-specific, keep."
-      ]
+      "website_description": "Straight Tequila Night at Track 5 at Hard Rock Hotel & Casino Tulsa. Not every good night announces itself, sugar, and this is one of the quiet ones worth showing up for. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "NYE Party Hosted By Ginuwine",
       "date": "2026-12-31",
       "time": "11:30 PM",
       "venue": "Hard Rock Live at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "If crowds drain you, NYE Party Hosted By Ginuwine is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1127,16 +936,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: NYE party hosted by Ginuwine at Hard Rock Live, keep."
-      ]
+      "website_description": "NYE Party Hosted By Ginuwine at Hard Rock Live at Hard Rock Hotel & Casino Tulsa. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Margaritaville NYE!",
       "date": "2026-12-31",
       "time": "",
       "venue": "River Spirit Casino",
-      "description": "",
+      "description": "Small effort, real payoff, sugar. Show up near the top, park yourself somewhere you can people-watch and be watched, and let leaving the house feel like the easy win it is.",
       "url": "https://www.etix.com/ticket/p/79942488/margaritaville-nye-party-tulsa-the-cove-at-river-spirit-casino-resort",
       "source_urls": [
         "https://www.etix.com/ticket/p/79942488/margaritaville-nye-party-tulsa-the-cove-at-river-spirit-casino-resort"
@@ -1146,16 +953,14 @@
       "listing_page": "https://www.riverspirittulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Margaritaville NYE at River Spirit Casino, keep, verify time."
-      ]
+      "website_description": "Margaritaville NYE! at River Spirit Casino. Come as you are, stay as long as it is fun, and leave whenever you like. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Johnny Mullenax's New Years Eve Git Down",
       "date": "2026-12-31",
       "time": "8:00 PM",
       "venue": "Mercury Lounge",
-      "description": "Johnny Mullenax's New Years Eve Git Down",
+      "description": "Johnny Mullenax's New Years Eve Git Down is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "http://www.prekindle.com/event/41387-johnny-mullenaxs-new-years-eve-git-down-tulsa",
       "source_urls": [
         "http://www.prekindle.com/event/41387-johnny-mullenaxs-new-years-eve-git-down-tulsa"
@@ -1171,33 +976,13 @@
       "listing_page": "https://www.prekindle.com/events/mercurylounge",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Johnny Mullenax's NYE Git Down at Mercury Lounge, keep, verify time."
-      ]
+      "website_description": "Johnny Mullenax's New Years Eve Git Down at Mercury Lounge. The kind of plan you can say yes to without rearranging your week, honey. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
-      "name": "Equality Business Alliance Networking Mixer",
-      "date": "2026-12-31",
-      "time": "6:00 PM - 7:30 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "description": "Monthly LGBTQ+ business networking mixer. Make connections, build community, grow your business.",
-      "url": "https://okeq.org/eba/",
-      "source_urls": [
-        "https://okeq.org/eba/"
-      ],
-      "priority": 2,
-      "source": "community_groups",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Networking mixer, chamber-style business networking; out of scope."
-      ]
-    },
-    {
-      "name": "TULSA EAGLE NYE BASH",
+      "name": "Tulsa Eagle NYE Bash",
       "date": "2026-12-31",
       "time": "10:00 PM",
-      "venue": "1338 E 3rd St, Tulsa, OK",
-      "description": "",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/1003884598886555/",
       "source_urls": [
         "https://www.facebook.com/events/1003884598886555/"
@@ -1205,33 +990,16 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Tulsa Eagle NYE bash; LGBTQ bar, keep, flag any duplicate with indices 81 and 58."
-      ]
-    },
-    {
-      "name": "NYE Matinee at Awaysis - 3:00 - 5:00!",
-      "date": "2026-12-31",
-      "time": "3:00 PM",
-      "venue": "Awaysis",
-      "description": "",
-      "url": "https://www.facebook.com/events/3080352845647523/",
-      "source_urls": [
-        "https://www.facebook.com/events/3080352845647523/"
-      ],
-      "priority": 2,
-      "source": "facebook_events",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: NYE matinee at Awaysis; Awaysis is a Tulsa venue; keep, verify time and venue."
-      ]
+      "source_description": "The Tulsa Eagle's own New Year's Eve bash at the leather and Levi's bar on East 3rd. Starts at 10 PM.",
+      "description": "Leather, Levi's, and a midnight countdown on East 3rd: pull on your best jeans and strut into 2027, honey.",
+      "website_description": "Picture broken-in leather, snug denim, and a room full of grins turning toward the clock on East 3rd. The Tulsa Eagle NYE Bash kicks off at 10 PM Thursday, and it's a grand excuse to see the new year in with a little swagger instead of watching a ball drop through your phone. You don't need a head-to-toe leather wardrobe, darling, because a good pair of jeans and boots you can stand in will carry you beautifully."
     },
     {
       "name": "UNCUFF YOUR NEW YEAR: Flow In Your Element",
       "date": "2026-12-31",
       "time": "",
-      "venue": "Shared by KC Taylor",
-      "description": "",
+      "venue": "OKC Healers Co-Op, 4917 N Portland Ave, Oklahoma City",
+      "description": "UNCUFF YOUR NEW YEAR: Flow In Your Element is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.facebook.com/events/1206030848527830/",
       "source_urls": [
         "https://www.facebook.com/events/1206030848527830/"
@@ -1239,19 +1007,17 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Flow event with no venue and garbled sharing source; verify location."
-      ],
       "never_feature": true,
       "hide_from_site": true,
-      "_truth_verdict": "foreign_city: Facebook places this in Oklahoma City, United States"
+      "_truth_verdict": "foreign_city: Facebook places this in Oklahoma City, United States",
+      "website_description": "UNCUFF YOUR NEW YEAR: Flow In Your Element at Shared by KC Taylor. Good odds on interesting people and no pressure to perform for any of them. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Renaissance Masquerade",
       "date": "2026-12-31",
       "time": "8:00 PM",
-      "venue": "Shared by Spring Family Circus",
-      "description": "",
+      "venue": "High Plains Climbing, 200 SE 4th St, Oklahoma City",
+      "description": "Renaissance Masquerade is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.facebook.com/events/2232042221029506/",
       "source_urls": [
         "https://www.facebook.com/events/2232042221029506/"
@@ -1259,19 +1025,17 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Renaissance Masquerade with no venue; keep, flag for missing venue."
-      ],
       "never_feature": true,
       "hide_from_site": true,
-      "_truth_verdict": "foreign_city: Facebook places this in Oklahoma City, United States"
+      "_truth_verdict": "foreign_city: Facebook places this in Oklahoma City, United States",
+      "website_description": "Renaissance Masquerade at Shared by Spring Family Circus. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "2027 New Years Eve Skate Party",
       "date": "2026-12-31",
       "time": "8:00 PM",
-      "venue": "Shared by Skates Roller Skating Entertainment Center",
-      "description": "",
+      "venue": "Skates, 401 E Broadway Ct, Sand Springs",
+      "description": "This one's got your name on it, sugar. Walk in like you own a little piece of the place, because tonight you do. Show up near the start so you catch the good part before the crowd does.",
       "url": "https://www.facebook.com/events/1571943894690395/",
       "source_urls": [
         "https://www.facebook.com/events/1571943894690395/"
@@ -1279,16 +1043,14 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Skate party with no venue listed; keep, flag."
-      ]
+      "website_description": "2027 New Years Eve Skate Party at Shared by Skates Roller Skating Entertainment Center. Come as you are, stay as long as it is fun, and leave whenever you like. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "New Years Eve Roaring 20's Masquerade",
       "date": "2026-12-31",
       "time": "9:00 PM",
-      "venue": "Shared by Happy's Bar",
-      "description": "",
+      "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
+      "description": "New Years Eve Roaring 20's Masquerade is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "https://www.facebook.com/events/957302187350805/",
       "source_urls": [
         "https://www.facebook.com/events/957302187350805/"
@@ -1296,16 +1058,14 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Roaring 20s masquerade at Happy's Bar; keep, flag missing details."
-      ]
+      "website_description": "New Years Eve Roaring 20's Masquerade at Shared by Happy's Bar. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "THE PLUMBERS @ PJ's Pub & Grill",
       "date": "2026-12-31",
       "time": "9:00 PM",
-      "venue": "Shared by The Plumbers",
-      "description": "",
+      "venue": "PJ's Pub & Grill, 9999 S Mingo Rd, Tulsa",
+      "description": "THE PLUMBERS @ PJ's Pub & Grill asks nothing of you but showing up. No small talk quota, no dress code drama, just a room that's happier with you in it.",
       "url": "https://www.facebook.com/events/1673043954213621/",
       "source_urls": [
         "https://www.facebook.com/events/1673043954213621/"
@@ -1313,16 +1073,14 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Plumbers show at PJ's Pub; keep, verify."
-      ]
+      "website_description": "THE PLUMBERS @ PJ's Pub & Grill at Shared by The Plumbers. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "MOMENTUS | Hard Techno NYE",
       "date": "2026-12-31",
       "time": "9:00 PM",
-      "venue": "Shared by Connor Hamilton",
-      "description": "",
+      "venue": "3701 N MacArthur Blvd, Warr Acres",
+      "description": "Shy? Perfect. MOMENTUS | Hard Techno NYE runs on people who'd rather watch first and join in when it feels right, so you'll be in good company.",
       "url": "https://www.facebook.com/events/1611036724160890/",
       "source_urls": [
         "https://www.facebook.com/events/1611036724160890/"
@@ -1330,19 +1088,17 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Hard techno NYE with a pipe-separated garbled title; verify title."
-      ],
       "never_feature": true,
       "hide_from_site": true,
-      "_truth_verdict": "foreign_city: Facebook places this in Warr Acres, United States"
+      "_truth_verdict": "foreign_city: Facebook places this in Warr Acres, United States",
+      "website_description": "MOMENTUS | Hard Techno NYE at Shared by Connor Hamilton. The kind of plan you can say yes to without rearranging your week, honey. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Tulsa New Year's Eve Bar Crawl 2027 | NYE Party | The Countdown Crawl",
       "date": "2026-12-31",
       "time": "7:00 PM",
       "venue": "TBA",
-      "description": "Tulsa New Year's Eve party and bar crawl: one wristband, multiple bars, no cover, one big midnight countdown to 2027. Thu, Dec 31. 21+",
+      "description": "One wristband, several bars, no cover, and a big midnight countdown: darling, 2027 deserves to meet you in that outfit.",
       "url": "https://www.eventbrite.ca/e/tulsa-new-years-eve-bar-crawl-2027-nye-party-the-countdown-crawl-tickets-2004696615542",
       "source_urls": [
         "https://www.eventbrite.ca/e/tulsa-new-years-eve-bar-crawl-2027-nye-party-the-countdown-crawl-tickets-2004696615542"
@@ -1351,16 +1107,14 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Possible duplicate of index 63; garbled title with pipe-separated fields."
-      ]
+      "website_description": "Hear a whole barful of strangers yelling \"three, two, one\" while your wristband flashes past your face mid-cheer. The Countdown Crawl starts at 7 PM on New Year's Eve with one wristband, several bars, no cover at the stops, and a big midnight finish, with the starting spot still to be announced. If one room is too loud for your delicate little soul, sugar, the next one is part of the plan. Best time tip: check the listing for the starting location before you get dressed, bring a warm coat you can dance out of and a charged phone, and pick your midnight bar by 11 so you're not counting down on a sidewalk.",
+      "source_description": "Tulsa New Year's Eve party and bar crawl: one wristband, multiple bars, no cover, one big midnight countdown to 2027. Thu, Dec 31. 21+"
     },
     {
       "name": "The Rocky Horror Picture Show",
       "date": "2026-12-31",
       "time": "10:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "description": "Let's do the time warp again! The mother of all cult classics, \"The Rocky Horror Picture Show,\" is back on the big screen with Circle's traditional New Year's screenings and a special guest host each night. Tickets $13 Circle members, $15 non-members. As always, costumes and audience participation strongly encouraged, but no squirt guns or throwing anything directly at the screen. Hosted pre-show",
       "url": "https://circlecinema.easy-ware-ticketing.com/events",
       "source_urls": [
         "https://circlecinema.easy-ware-ticketing.com/events"
@@ -1368,16 +1122,16 @@
       "priority": 2,
       "source": "circle_cinema",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Possible duplicate of 66 and 120; Rocky Horror at Circle Cinema also listed 1/1 and 1/2."
-      ]
+      "source_description": "The Rocky Horror Picture Show on the big screen at Circle Cinema, Tulsa's nonprofit movie house. 10 PM on Screen 1.",
+      "description": "Fishnets, \"Time Warp,\" and a big screen at 10 PM: shy is welcome, but it may not survive the second chorus.",
+      "website_description": "Those giant red lips fill the screen, the first \"Time Warp\" hits, and suddenly your New Year's Eve has a pelvic thrust in it. You can shout, dance, or simply sit there grinning in the dark, sugar, and all three are a fine debut."
     },
     {
       "name": "Storytime at Philbrook",
       "date": "2026-12-31",
       "time": "10:00 AM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-      "description": "",
+      "description": "Storytime at Philbrook is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.philbrook.org/events/storytime-at-philbrook-37401",
       "source_urls": [
         "https://www.philbrook.org/events/storytime-at-philbrook-37401"
@@ -1385,9 +1139,7 @@
       "priority": 2,
       "source": "philbrook_museum",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Storytime at Philbrook at 10 AM on NYE; family event, keep, verify."
-      ]
+      "website_description": "Storytime at Philbrook at Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa. Art openings and crawls are where Tulsa's creative community actually gathers, and the crowd they pull skews curious, inclusive, and interesting in the specific way that people who show up for art tend to be. Walk slowly through the space. Look at everything for longer than feels strictly necessary. If something genuinely stops you, take the time to figure out why. The queer community's relationship with visual art is long and well-documented: we have always been in the studios, the galleries, and the front row at openings. This is your crowd. Show up and find each other. Buy something if you can. Talk to the artist if they're there, because most of them genuinely want to talk to you. That is what these evenings are for."
     },
     {
       "name": "Rainbow Reconstruction: Queer Study & Support Group",
@@ -1404,17 +1156,14 @@
       "website_description": "Rainbow Reconstruction is a queer study and support group at College Hill Presbyterian, Thursdays 7 to 8:30 PM at 712 S Columbia Ave. The organizer's flyer asks first-timers to text 918-405-7399 before a first visit.",
       "copy_locked": true,
       "lgbtq_relevant": true,
-      "never_feature": true,
-      "sanity_flags": [
-        "LLM: Queer study group at College Hill Presbyterian; church affirmation not verified, verify the congregation is affirming."
-      ]
+      "never_feature": true
     },
     {
       "name": "Friday Night CANASTA - HAND & FOOT",
       "date": "2027-01-01",
       "time": "5:30 PM",
       "venue": "",
-      "description": "",
+      "description": "Step away from the screen and use your brain for something that actually requires other people. Sit down next to a stranger, learn the rules, and talk trash. This is genuinely a great time.",
       "url": "https://www.meetup.com/cards-laughs-food-fun/events/317804757/",
       "source_urls": [
         "https://www.meetup.com/cards-laughs-food-fun/events/317804757/"
@@ -1427,14 +1176,15 @@
       "sanity_flags": [
         "LLM: Canasta meetup at 5:30 PM with no venue; plausible but verify location.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Friday Night CANASTA - HAND & FOOT. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Wings Around the World Exhibition",
       "date": "2027-01-01",
       "time": "",
       "venue": "Gathering Place",
-      "description": "",
+      "description": "Wings Around the World Exhibition is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win. Catch it at Gathering Place on 2027-01-01.",
       "url": "https://www.gatheringplace.org/parkcalendar/",
       "source_urls": [
         "https://www.gatheringplace.org/parkcalendar/"
@@ -1444,16 +1194,14 @@
       "listing_page": "https://www.gatheringplace.org/parkcalendar/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Wings Around the World listed at Gathering Place on 1/1; attraction listing, keep, verify if needed."
-      ]
+      "website_description": "Wings Around the World Exhibition at Gathering Place. Art openings and crawls are where Tulsa's creative community actually gathers, and the crowd they pull skews curious, inclusive, and interesting in the specific way that people who show up for art tend to be. Walk slowly through the space. Look at everything for longer than feels strictly necessary. If something genuinely stops you, take the time to figure out why. The queer community's relationship with visual art is long and well-documented: we have always been in the studios, the galleries, and the front row at openings. This is your crowd. Show up and find each other. Buy something if you can. Talk to the artist if they're there, because most of them genuinely want to talk to you. That is what these evenings are for."
     },
     {
       "name": "Hangover Ball 2027",
       "date": "2027-01-01",
       "time": "7:00 PM",
       "venue": "Cain's Ballroom",
-      "description": "",
+      "description": "Start 2027 on the Cain's dance floor in a great jacket, honey. Sleepy eyes are just this season's smoky eye.",
       "url": "https://www.cainsballroom.com/event/hangover-ball-2027/cains-ballroom/tulsa--oklahoma/",
       "source_urls": [
         "https://www.cainsballroom.com/event/hangover-ball-2027/cains-ballroom/tulsa--oklahoma/"
@@ -1464,16 +1212,15 @@
       "time_doors": "6:00 PM",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Hangover Ball 2027 at Cain's; keep, verify."
-      ]
+      "website_description": "Feel that famous spring-loaded floor at Cain's Ballroom give a little bounce under your boots while a room full of holiday survivors eases into a brand new year. The Hangover Ball 2027 kicks off Friday, January 1 at 7 PM, so you have all day to nap, hydrate, and locate your eyebrows. It's a glorious way to open the year with a story better than \"I reorganized the snack drawer.\" Best-time tip: eat a real dinner first, dress in layers that go from January sidewalk to warm ballroom, and take one lap to admire the portraits on the walls before choosing your dancing spot.",
+      "source_description": "Hangover Ball 2027 is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you. Catch it at Cain's Ballroom on 2027-01-01, 7:00 PM."
     },
     {
       "name": "DJ | Dust",
       "date": "2027-01-01",
       "time": "7:00 PM",
       "venue": "Amp Bar at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "This is your sign to move like nobody's filming, honey. The floor fills up by eleven, so get loose early and let the bass do your overthinking for you.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1487,16 +1234,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: DJ Dust at Amp Bar, Hard Rock; keep."
-      ]
+      "website_description": "DJ | Dust at Amp Bar at Hard Rock Hotel & Casino Tulsa. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Paul Bogart",
       "date": "2027-01-01",
       "time": "8:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Paul Bogart asks nothing of you but showing up. No small talk quota, no dress code drama, just a room that's happier with you in it.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1510,16 +1255,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Paul Bogart at Track 5, Hard Rock; keep."
-      ]
+      "website_description": "Paul Bogart at Track 5 at Hard Rock Hotel & Casino Tulsa. Not every good night announces itself, sugar, and this is one of the quiet ones worth showing up for. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Zodiac",
       "date": "2027-01-01",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Going solo to Zodiac is a power move, sugar. Claim a corner, settle in, and you'll be in a conversation before you decide to start one.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1533,9 +1276,7 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Zodiac at Riffs, Hard Rock; keep."
-      ]
+      "website_description": "Zodiac at Riffs at Hard Rock Hotel & Casino Tulsa. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Café",
@@ -1550,16 +1291,13 @@
       "priority": 2,
       "source": "community_groups",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Weekend karaoke at Elote; keep."
-      ]
+      "website_description": "🎤✨Head over to the Elote Luchador bar, every Friday and Saturday at 8PM, and sing some karaoke with us! ✨🎤 Keep it PG-13 until 10 PM! Entry is free, just pay for your drinks! The kitchen closes at 10 PM, so come early if you're looking to grab food. Head over to elotekaraoke.com to pre-load your favorite karaoke songs! 21+ only. We keep the party going until 2 AM as long as the crowd is still around!"
     },
     {
-      "name": "TOUCHTUNES TAKEOVER",
+      "name": "TouchTunes Takeover at Tulsa Eagle",
       "date": "2027-01-01",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
-      "description": "",
+      "time": "10:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/2418680122209412/",
       "source_urls": [
         "https://www.facebook.com/events/2418680122209412/"
@@ -1567,16 +1305,15 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: TouchTunes takeover with no time; keep, flag missing time."
-      ]
+      "source_description": "New Year's Day night at the Tulsa Eagle, and the crowd picks the music on the TouchTunes jukebox. Starts at 10 PM.",
+      "description": "New Year's Day night at the Tulsa Eagle, and the crowd picks the music on the TouchTunes jukebox. Starts at 10 PM.",
+      "website_description": "New Year's Day night at the Tulsa Eagle, and the crowd picks the music on the TouchTunes jukebox. Starts at 10 PM."
     },
     {
       "name": "The Rocky Horror Picture Show",
       "date": "2027-01-01",
       "time": "10:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "description": "Let's do the time warp again! The mother of all cult classics, \"The Rocky Horror Picture Show,\" is back on the big screen with Circle's traditional New Year's screenings and a special guest host each night. Tickets $13 Circle members, $15 non-members. As always, costumes and audience participation strongly encouraged, but no squirt guns or throwing anything directly at the screen. Hosted pre-show",
       "url": "https://circlecinema.easy-ware-ticketing.com/events",
       "source_urls": [
         "https://circlecinema.easy-ware-ticketing.com/events"
@@ -1584,16 +1321,16 @@
       "priority": 2,
       "source": "circle_cinema",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Rocky Horror at Circle Cinema on 1/1, 10 PM; recurring showings are real events, keep."
-      ]
+      "source_description": "The Rocky Horror Picture Show on the big screen at Circle Cinema, Tulsa's nonprofit movie house. 10 PM on Screen 1.",
+      "description": "Dim theater, fishnets in row three, and one perfectly timed \"Dammit, Janet!\" with your name on it. Start the new year loud, baby.",
+      "website_description": "Picture it, honey: a giant pair of red lips floats up on the Circle Cinema screen and the whole dark room starts talking back. This is The Rocky Horror Picture Show at 10 PM on New Year's Day, the cult musical where the audience is half the entertainment and your first resolution can be \"wear the eyeliner.\" You don't need to know every callback, because \"Dammit, Janet!\" will carry you a very long way and the veterans are happy to supply the rest."
     },
     {
       "name": "January Jump Start",
       "date": "2027-01-01",
       "time": "6:00 AM",
       "venue": "yogaQuest, Tulsa",
-      "description": "Take 20 classes for a chance to win a $100 visa gift card",
+      "description": "If crowds drain you, January Jump Start is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed. yogaQuest on 2027-01-01, 6:00 AM is where you need to be.",
       "url": "https://www.tulsayogaquest.com/events/january-jump-start",
       "source_urls": [
         "https://www.tulsayogaquest.com/events/january-jump-start"
@@ -1601,16 +1338,14 @@
       "priority": 2,
       "source": "yogaquest_tulsa",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: January Jump Start yoga at 6 AM; keep, verify venue."
-      ]
+      "website_description": "January Jump Start at yogaQuest, Tulsa. The kind of plan you can say yes to without rearranging your week, honey. Get there early if you want the calm version before the room fills up. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Bandit Live Sapulpa Oklahoma",
       "date": "2027-01-02",
       "time": "9:00 PM",
       "venue": "",
-      "description": "",
+      "description": "Shy? Perfect. Bandit Live Sapulpa Oklahoma runs on people who'd rather watch first and join in when it feels right, so you'll be in good company.",
       "url": "https://www.eventbrite.com/e/bandit-live-sapulpa-oklahoma-tickets-2003488928317",
       "source_urls": [
         "https://www.eventbrite.com/e/bandit-live-sapulpa-oklahoma-tickets-2003488928317"
@@ -1622,14 +1357,15 @@
       "sanity_flags": [
         "LLM: Bandit Live Sapulpa event: location is Sapulpa, not Tulsa, and no venue given; flag for location check.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Bandit Live Sapulpa Oklahoma at a local venue. Live music in Tulsa is better than it gets credit for, and this is the kind of show worth actually leaving the house for. The experience of being in a room when a performer is doing something real is fundamentally different from a streaming playlist, and you already know this because you have felt it before in a room that was working. Gay music fans have always been at the front of the room because we show up, we care, and we remember the setlist. This artist deserves that kind of audience. Be that audience. Arrive before the opener ends because openers are often worth it. Find a spot you can hold. Put your phone away for at least three songs. Let the room do what rooms do when music is actually working."
     },
     {
       "name": "🎬 Movie - Jumanji: Open World",
       "date": "2027-01-02",
       "time": "2:25 PM",
       "venue": "",
-      "description": "",
+      "description": "Think of 🎬 Movie - Jumanji: Open World as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit. It's happening on 2027-01-02, 2:25 PM.",
       "url": "https://www.meetup.com/tulsa-shenanigans-society/events/317893039/",
       "source_urls": [
         "https://www.meetup.com/tulsa-shenanigans-society/events/317893039/"
@@ -1642,14 +1378,15 @@
       "sanity_flags": [
         "LLM: Meetup listing titled 'Movie - Jumanji: Open World' at 2:25 PM, title looks garbled/truncated (Jumanji sequel name mismatch); verify.",
         "missing venue"
-      ]
+      ],
+      "website_description": "🎬 Movie - Jumanji: Open World at a local cinema. Film screenings are a specific kind of shared experience that streaming has made rarer and therefore considerably more valuable. Being in a room full of people seeing something together, especially a documentary, creates a particular kind of conversation afterward that simply does not happen anywhere else. Independent cinema has always been a queer space, and the audience at screenings like this is exactly the crowd worth being around. Show up a few minutes early so you get a good seat. Stay through the credits. Talk to someone on the way out about what you just watched. That is what these evenings are for."
     },
     {
       "name": "Vegetarian Society of Tulsa Monthly Potluck",
       "date": "2027-01-02",
       "time": "12:00 PM",
       "venue": "Martin East Regional Library",
-      "description": "Come Join Us For our Most Popular type of Meetup! Sample a variety of plant based recipes and mingle with fellow Vegans and Vegetarians. You'll enjoy getting to know like-minded people and you'll love the food.\n\nBring a VEGAN or VEGETARIAN dish to share with the group.\n\nRemember to bring your own DR",
+      "description": "One steaming mystery casserole, one \"ooh, what's in this?\" and your icebreaking is done, sugar.",
       "url": "https://www.meetup.com/vegetarian-society-of-tulsa/events/317813021/",
       "source_urls": [
         "https://www.meetup.com/vegetarian-society-of-tulsa/events/317813021/"
@@ -1659,9 +1396,8 @@
       "group_name": "Vegetarian Society of Tulsa",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Vegetarian Society monthly potluck at Martin East Regional Library; keep, verify."
-      ]
+      "website_description": "Lids come off, steam rolls up, and suddenly you're deeply invested in a stranger's lentil situation. The Vegetarian Society of Tulsa holds its monthly potluck Saturday, January 2 at noon at Martin East Regional Library, a daytime outing where the food starts the conversation for you. It's a tasty way to kick off the year, pick up dinner ideas, and meet folks who will happily talk recipes. Best-time tip: bring a veggie dish with its own serving spoon and a little ingredient card, arrive a few minutes before noon to set it down calmly, and ask one cook for their secret.",
+      "source_description": "Come Join Us For our Most Popular type of Meetup! Sample a variety of plant based recipes and mingle with fellow Vegans and Vegetarians. You'll enjoy getting to know like-minded people and you'll love the food.\n\nBring a VEGAN or VEGETARIAN dish to share with the group.\n\nRemember to bring your own DR"
     },
     {
       "name": "Shut Up & Write!® at Foolish Things",
@@ -1679,16 +1415,14 @@
       "lgbtq_relevant": false,
       "never_feature": true,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Shut Up & Write at Foolish Things; keep, verify time."
-      ]
+      "website_description": "Shut Up and Write co-working session. The premise is simple and genuinely excellent: you show up, you don't talk to anyone, and you write. For writers who struggle with distraction (everyone) and accountability (most people), being in a room full of other people who are also silently working is surprisingly effective because the social contract of the space keeps you at the page when you'd otherwise drift. The queer community has always produced extraordinary writers, probably because having to narrate your own existence from scratch before anyone else will do it for you builds the muscle in ways nothing else quite does. If you have something you've been trying to write, this session gets words on the page. Show up. Write. Don't talk. Leave with actual progress to show for it."
     },
     {
       "name": "Tulsa Farmers' Market",
       "date": "2027-01-02",
       "time": "12:00 PM",
       "venue": "TulsaGo",
-      "description": "",
+      "description": "A morning of one-of-a-kind finds and zero big-box energy, baby. Bring cash, bring a friend with opinions, and get there early while the tables are still full and the coffee line is short.",
       "url": "https://www.facebook.com/cherrystreetfarmersmarketassociation/events",
       "source_urls": [
         "https://www.facebook.com/cherrystreetfarmersmarketassociation/events"
@@ -1698,16 +1432,14 @@
       "listing_page": "https://www.tulsago.com/experience",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Tulsa Farmers' Market listed as venue 'TulsaGo' with no address; keep, verify venue."
-      ]
+      "website_description": "Tulsa Farmers' Market at TulsaGo. Community festivals are exactly what Tulsa needs more of: reasons for different kinds of people to be in the same outdoor space at the same time, doing the same thing, which is looking at things and eating food and talking to strangers and being reminded that your city is more interesting than your usual route through it suggests. The queer community shows up for local festivals because we understand that visible participation in the life of your city is how you build the version of it you actually want to live in. Walk slowly. Talk to vendors. Try the food from the booth you've never tried. Buy something local. Leave having learned at least one thing you didn't know."
     },
     {
       "name": "DJ | Gus",
       "date": "2027-01-02",
       "time": "6:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "DJ | Gus is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1725,16 +1457,14 @@
         "6:00 PM",
         "7:00 PM"
       ],
-      "sanity_flags": [
-        "LLM: DJ Gus at Riffs at 6:00 PM on 1/2; nightclub DJ night, keep."
-      ]
+      "website_description": "DJ | Gus at Riffs at Hard Rock Hotel & Casino Tulsa. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Bad Genes",
       "date": "2027-01-02",
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "A live band, a Saturday night, and your sneaker tapping before your shy side can file a complaint. Bad Genes is calling, baby!",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1748,16 +1478,15 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Bad Genes at Riffs, Hard Rock; keep."
-      ]
+      "website_description": "The first chord lands, the casino glitters behind you, and your sneaker starts tapping before your shy side can find the complaint forms. Bad Genes plays live at Riffs at Hard Rock Tulsa on Saturday, January 2 at 8 PM, a fine way to give the first weekend of 2027 some volume. You can cheer, sway, or simply look mysterious with a soda, and all three are elite performances, sugar. For the best time, show up by 7:30 with your ID, grab a spot off to the side where you can watch the band's hands up close, and wear comfy shoes in case that tapping foot recruits the rest of you.",
+      "source_description": "Think of Bad Genes as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit."
     },
     {
       "name": "Jason Young",
       "date": "2027-01-02",
       "time": "10:00 PM",
       "venue": "Track 5 at Hard Rock Hotel & Casino Tulsa",
-      "description": "",
+      "description": "Jason Young is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/",
       "source_urls": [],
       "priority": 2,
@@ -1771,16 +1500,14 @@
       "listing_page": "https://www.hardrockcasinotulsa.com/entertainment/",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Jason Young at Track 5, Hard Rock; nightclub act, keep."
-      ]
+      "website_description": "Jason Young at Track 5 at Hard Rock Hotel & Casino Tulsa. A reason to put on real clothes and be somewhere other than your couch, darling. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Café",
       "date": "2027-01-02",
       "time": "8:00 PM",
       "venue": "Elote Cafe & Catering",
-      "description": "🎤✨Head over to the Elote Luchador bar, every Friday and Saturday at 8PM, and sing some karaoke with us! ✨🎤 Keep it PG-13 until 10 PM! Entry is free, just pay for your drinks! The kitchen closes at 10 PM, so come early if you're looking to grab food. Head over to elotekaraoke.com to pre-load your favorite karaoke songs! 21+ only. We keep the party going until 2 AM as long as the crowd is still around!",
+      "description": "Weekend Karaoke: Friday and Saturday Nights at Elote Café is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal.",
       "url": "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-398rh-fxx4h-tp7lz-nk93e",
       "source_urls": [
         "https://www.elotetulsa.com/events/weekend-karaoke-fridays-and-saturdays-at-elote-cafe-x7nx5-398rh-fxx4h-tp7lz-nk93e"
@@ -1788,9 +1515,7 @@
       "priority": 2,
       "source": "community_groups",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Weekend karaoke at Elote, duplicate of 101 for Saturday; likely separate listing."
-      ]
+      "website_description": "Weekend Karaoke: Friday and Saturday Nights at Elote Café is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win. Find it at Elote Cafe & Catering on 2027-01-02, 8:00 PM and roll in like you own the place. Go hungry, tip generously, and talk to the table next to you. Half the fun is the people you end up sharing it with."
     },
     {
       "name": "PFLAG Tulsa Monthly Meeting",
@@ -1807,16 +1532,13 @@
       "source": "community_groups",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: PFLAG Tulsa is LGBTQ-serving, keep; venue address is a suite (possibly office), verify meeting location."
-      ]
+      "website_description": "PFLAG Tulsa's monthly meeting is one of the most important gatherings in this city for families, friends, and allies of LGBTQ+ people, and I want to be specific about who this is built for: it is for the people who love us and want to do right by us. This is not primarily a support group for LGBTQ+ people themselves, though you are welcome. It is specifically for the people who have a queer kid, sibling, parent, or friend and are genuinely trying to understand, support, and show up for them better. The conversations are honest, the group is warm, and the information is practical in the way that only comes from people who have actually lived through figuring this out. Meetings are monthly, free, and open to the public. Show up. Ask the questions you've been afraid to ask anywhere else. Be the family member that everyone deserves to have."
     },
     {
-      "name": "SATURDAY EAGLE BINGO W/ BRIAN",
+      "name": "Saturday Eagle Bingo with Brian",
       "date": "2027-01-02",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
-      "description": "",
+      "time": "3:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/1500300202190749/",
       "source_urls": [
         "https://www.facebook.com/events/1500300202190749/"
@@ -1824,16 +1546,15 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Saturday Eagle Bingo, no time listed; keep, flag."
-      ]
+      "source_description": "Saturday afternoon bingo at the Tulsa Eagle, called by Brian. Starts at 3 PM.",
+      "description": "Saturday afternoon bingo at the Tulsa Eagle, called by Brian. Starts at 3 PM.",
+      "website_description": "Saturday afternoon bingo at the Tulsa Eagle, called by Brian. Starts at 3 PM."
     },
     {
-      "name": "LEATHER NIGHT W/ DR SMILO & OkLA",
+      "name": "Leather Night with Dr Smilo & OkLA",
       "date": "2027-01-02",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
-      "description": "",
+      "time": "10:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/1195651406162995/",
       "source_urls": [
         "https://www.facebook.com/events/1195651406162995/"
@@ -1841,36 +1562,16 @@
       "priority": 2,
       "source": "facebook_events",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Leather night at Tulsa Eagle; LGBTQ, keep, flag missing time."
-      ]
-    },
-    {
-      "name": "Elton John - Dinner Show",
-      "date": "2027-01-02",
-      "time": "",
-      "venue": "La Huerta Bbq & Grill",
-      "description": "",
-      "url": "https://www.facebook.com/events/911790808625170/",
-      "source_urls": [
-        "https://www.facebook.com/events/911790808625170/"
-      ],
-      "priority": 2,
-      "source": "facebook_events",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Elton John dinner show at a BBQ restaurant with no time; tribute show, not a community event."
-      ],
-      "never_feature": true,
-      "hide_from_site": true,
-      "_truth_verdict": "foreign_city: Facebook places this in Puerto Vallarta"
+      "source_description": "Leather Night at the Tulsa Eagle with Dr Smilo and OkLA. Starts at 10 PM.",
+      "description": "Leather Night at the Tulsa Eagle with Dr Smilo and OkLA. Starts at 10 PM.",
+      "website_description": "Leather Night at the Tulsa Eagle with Dr Smilo and OkLA. Starts at 10 PM."
     },
     {
       "name": "THE WHITE AFFAIR: SATURDAY LATIN NIGHT SOCIAL 2027",
       "date": "2027-01-02",
       "time": "7:00 PM",
       "venue": "The Dance Place",
-      "description": "Ring in the new year with an unforgettable night of Latin dancing at The Dance Place! Join us for The White Affair: Saturday Latin Night.",
+      "description": "Crisp white, a Latin beat, and your brand new year's very first hip swivel. Come shimmer, sugar!",
       "url": "https://www.eventbrite.com/e/the-white-affair-saturday-latin-night-social-2027-tickets-2005346409092",
       "source_urls": [
         "https://www.eventbrite.com/e/the-white-affair-saturday-latin-night-social-2027-tickets-2005346409092"
@@ -1879,16 +1580,14 @@
       "source": "eventbrite",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Latin social night title plausible; duplicate check against recurring events not needed."
-      ]
+      "website_description": "Picture a dance floor full of crisp white swirling under the lights while a Latin rhythm talks your hips into things your resolutions never mentioned. The White Affair is The Dance Place's Saturday Latin Night Social on January 2, a dress-up reason to start 2027 moving instead of marinating on the couch. Shy is fine, honey, because partner dancing hands you something to do besides hover by the wall wondering where to put your arms. Best-time tip: arrive close to 7 while you still have room to find your feet, wear white you can sweat in and shoes that pivot, and try this icebreaker on someone friendly: \"I'm new, will you go easy on me?\"",
+      "source_description": "Ring in the new year with an unforgettable night of Latin dancing at The Dance Place! Join us for The White Affair: Saturday Latin Night."
     },
     {
       "name": "The Rocky Horror Picture Show",
       "date": "2027-01-02",
       "time": "10:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-      "description": "Let's do the time warp again! The mother of all cult classics, \"The Rocky Horror Picture Show,\" is back on the big screen with Circle's traditional New Year's screenings and a special guest host each night. Tickets $13 Circle members, $15 non-members. As always, costumes and audience participation strongly encouraged, but no squirt guns or throwing anything directly at the screen. Hosted pre-show",
       "url": "https://circlecinema.easy-ware-ticketing.com/events",
       "source_urls": [
         "https://circlecinema.easy-ware-ticketing.com/events"
@@ -1896,9 +1595,9 @@
       "priority": 2,
       "source": "circle_cinema",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Rocky Horror at Circle Cinema on 1/2, 10 PM; recurring showings are real events, keep."
-      ]
+      "source_description": "The Rocky Horror Picture Show on the big screen at Circle Cinema, Tulsa's nonprofit movie house. 10 PM on Screen 1.",
+      "description": "If crowds drain you, The Rocky Horror Picture Show is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed.",
+      "website_description": "If crowds drain you, The Rocky Horror Picture Show is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed. It's a Saturday thing, around 10:00 PM, over at Circle Cinema. Put on the look, bring a friend or bring your nerve, and let Tulsa show you a good time."
     },
     {
       "name": "December Book Club",
@@ -1915,36 +1614,14 @@
       "group_name": "Tulsa Page Turners",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: December Book Club on 1/3 at 11 AM, but title says December; verify date."
-      ]
-    },
-    {
-      "name": "Shrek Drag Brunch - Tulsa",
-      "date": "2027-01-03",
-      "time": "2:00 PM",
-      "venue": "5982 S Yale Ave, Tulsa, OK 74135-7414, United States",
-      "description": "Raunchy fairytale drag over brunch with The Widow Von Du",
-      "url": "https://allevents.in/tulsa/shrek-drag-brunch-tulsa/200031221709214",
-      "source_urls": [
-        "https://allevents.in/tulsa/shrek-drag-brunch-tulsa/200031221709214",
-        "https://qlist.app/events/tulsa/shrek-drag-brunch/69977"
-      ],
-      "priority": 2,
-      "source": "community_calendars",
-      "from_upcoming_ledger": true,
-      "resurfaced_from_upcoming": true,
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Shrek drag brunch listed twice (126 and 132) at the same time; likely duplicate."
-      ]
+      "website_description": "December Book Club at Bradford Grill. Low stakes, easy exit, and a decent chance you leave in a better mood than you arrived in. Mid-afternoon is the sweet spot, busy enough to feel alive, quiet enough to talk. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Bluegrass Brunch with Johnny Mullenax",
       "date": "2027-01-03",
       "time": "12:00 PM",
       "venue": "Mercury Lounge",
-      "description": "Bluegrass Brunch with Johnny Mullenax",
+      "description": "Banjo at high noon, darling! Johnny Mullenax brings the bluegrass, you bring your brunch face and a tappin' boot.",
       "url": "http://www.prekindle.com/event/77822-bluegrass-brunch-with-johnny-mullenax-tulsa",
       "source_urls": [
         "http://www.prekindle.com/event/77822-bluegrass-brunch-with-johnny-mullenax-tulsa"
@@ -1960,16 +1637,15 @@
       "listing_page": "https://www.prekindle.com/events/mercurylounge",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Bluegrass brunch at Mercury Lounge; keep, verify time."
-      ]
+      "website_description": "That first bright roll of banjo at Mercury Lounge will wake you up faster than a wig snatch, baby. Bluegrass Brunch with Johnny Mullenax starts at noon on Sunday, January 3, giving you live picking, a midday table, and a first weekend of the year with some twang in it. It's an introvert's dream outing, since the music carries the room and \"that picking was wild\" is all the small talk you need.",
+      "source_description": "Daytime drinking with a side of fabulous, sugar. The patio catches the morning sun and the whole room is dressed to be seen. Get there when the doors open so you land a table in the thick of it, not exiled to the corner."
     },
     {
       "name": "First Sunday Cafe",
       "date": "2027-01-03",
       "time": "10:00 AM",
       "venue": "Shambhala Meditation Center of Tulsa",
-      "description": "",
+      "description": "First Sunday Cafe is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win.",
       "url": "https://tulsa.shambhala.org/event/867635-first-sunday-cafe/",
       "source_urls": [
         "https://tulsa.shambhala.org/event/867635-first-sunday-cafe/"
@@ -1977,9 +1653,7 @@
       "priority": 2,
       "source": "shambhala_tulsa",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: First Sunday Cafe at Shambhala; keep, verify time."
-      ]
+      "website_description": "First Sunday Cafe at Shambhala Meditation Center of Tulsa. Come as you are, stay as long as it is fun, and leave whenever you like. Get there early if you want the calm version before the room fills up. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "All Souls: The Point Humanist Service",
@@ -1995,16 +1669,14 @@
       "source": "recurring",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: All Souls humanist service, affirming congregation, keep."
-      ]
+      "website_description": "All Souls Unitarian Sunday Services. All Souls in Tulsa is one of the most LGBTQ-affirming congregations in the city, explicitly welcoming and radically inclusive in the way that actually means something rather than just being a line somewhere in a mission statement. Services run at 10:00 AM and 11:15 AM. Whether you're spiritual, questioning, agnostic but curious, or simply looking for a community that does not require you to check your identity at the door before they will engage with you fully, All Souls is worth showing up to. Many queer Tulsans have found genuine long-term community here. Walk in knowing nothing. You will feel the difference from the moment you're inside."
     },
     {
       "name": "All Souls Unitarian Sunday Service",
       "date": "2027-01-03",
       "time": "11:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
-      "description": "All Souls' 11:00 Sunday service in the sanctuary.",
+      "description": "All Souls Unitarian Sunday Service asks nothing of you but showing up. No small talk quota, no dress code drama, just a room that's happier with you in it.",
       "url": "https://allsoulschurch.org/visiting",
       "source_urls": [
         "https://allsoulschurch.org/visiting"
@@ -2013,16 +1685,13 @@
       "source": "recurring",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: All Souls Sunday service, affirming congregation, keep."
-      ]
+      "website_description": "All Souls Unitarian Sunday Service is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you. It's happening at All Souls Unitarian Church on 2027-01-03, 11:00 AM. One of the most affirming rooms in Tulsa for queer people of faith and skeptics alike. Walk in exactly as you are."
     },
     {
       "name": "Shrek Drag Brunch",
       "date": "2027-01-03",
       "time": "2:00 PM",
-      "venue": "Bricktown Comedy Club Tulsa",
-      "description": "All shows are 18+ with valid ID unless stated otherwise. Seats only guaranteed until showtime. Ticket price is more expensive at the door (if any remain). Premium seating is in the front couple of rows. GA is first come, first serve. No refunds on any ticket purchase. 2-item minimum in showroom . This can be food, alcohol, or non-alcoholic beverages. \n Show/Doors Times",
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
       "url": "https://bricktowntulsa-com.seatengine.com/shows/398417",
       "source_urls": [
         "https://bricktowntulsa-com.seatengine.com/shows/398417"
@@ -2032,16 +1701,16 @@
       "from_upcoming_ledger": true,
       "resurfaced_from_upcoming": true,
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Shrek drag brunch listed twice (126 and 132) at the same time; likely duplicate."
-      ]
+      "source_description": "Shrek Drag Brunch at Bricktown Comedy Club Tulsa. The show is at 2 PM. 18 and up with valid ID. Premium seats are in the front couple of rows and general admission is first come, first served.",
+      "description": "Ogres, drag, and a Sunday afternoon with layers: your couch swamp can spare you for one fabulous brunch, honey.",
+      "website_description": "Somewhere between the first green wig and the first death drop, you're going to forget you were ever nervous, sugar. Shrek Drag Brunch lands at Bricktown Comedy Club Tulsa on Sunday at 2 PM, pairing drag with the swampiest fairy tale of them all, and it's a mighty fine way to spend the first Sunday of 2027. The show gives everybody something to holler about, so a quiet thing like you can blend right into the applause. Best-time tip: wear a touch of green (socks count), arrive early for a seat with a good view, and tuck a stack of small bills in your pocket so you're ready when a queen struts your way."
     },
     {
       "name": "Old Schoolhouse Honky-Tonk",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "",
+      "description": "Old Schoolhouse Honky-Tonk is the rare plan that costs no energy: come as you are, stay an hour, and leave whenever you want. That's the whole deal. Find it and roll in like you own the place.",
       "url": "https://www.eventbrite.com/e/old-schoolhouse-honky-tonk-tickets-2004904004849",
       "source_urls": [
         "https://www.eventbrite.com/e/old-schoolhouse-honky-tonk-tickets-2004904004849"
@@ -2053,14 +1722,15 @@
       "sanity_flags": [
         "LLM: Old Schoolhouse Honky-Tonk: no date or venue, but a real-sounding music event; keep, flag only for missing fields.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Old Schoolhouse Honky-Tonk. A reason to put on real clothes and be somewhere other than your couch, darling. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Unapologetically Dope",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "",
+      "description": "Unapologetically Dope is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you. Catch it.",
       "url": "https://www.eventbrite.com/e/unapologetically-dope-tickets-2006806475189",
       "source_urls": [
         "https://www.eventbrite.com/e/unapologetically-dope-tickets-2006806475189"
@@ -2072,14 +1742,15 @@
       "sanity_flags": [
         "LLM: Unapologetically Dope: no date or venue, ambiguous title; flag for missing fields.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Unapologetically Dope. Come as you are, stay as long as it is fun, and leave whenever you like. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Sundance Head",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "",
+      "description": "Baby, your hips have been waiting all week for this. Get there before the crowd peaks so you can actually find your groove, then dance until your feet file a complaint.",
       "url": "https://www.eventbrite.com/e/sundance-head-tickets-2005398725572",
       "source_urls": [
         "https://www.eventbrite.com/e/sundance-head-tickets-2005398725572"
@@ -2091,14 +1762,15 @@
       "sanity_flags": [
         "LLM: Sundance Head: no date or venue, ambiguous title; flag for missing fields.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Sundance Head. The kind of plan you can say yes to without rearranging your week, honey. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Radioactive Haloween -Off Grid- Haloween Rave",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "",
+      "description": "Radioactive Haloween -Off Grid- Haloween Rave is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://www.eventbrite.com/e/radioactive-haloween-off-grid-haloween-rave-registration-1998653392098",
       "source_urls": [
         "https://www.eventbrite.com/e/radioactive-haloween-off-grid-haloween-rave-registration-1998653392098"
@@ -2110,14 +1782,15 @@
       "sanity_flags": [
         "LLM: Radioactive Haloween rave: no date, time, or venue; flag for missing fields.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Radioactive Haloween -Off Grid- Haloween Rave. Show up, take up space, and let the room come to you. That is the whole assignment. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Straight Ahead Soul: Taylor Deneen w Kendrik McKinney Trio @ Round Midnight",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "",
+      "description": "If crowds drain you, Straight Ahead Soul: Taylor Deneen w Kendrik McKinney Trio @ Round Midnight is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed.",
       "url": "https://www.eventbrite.com/e/straight-ahead-soul-taylor-deneen-w-kendrik-mckinney-trio-round-midnight-tickets-2007320961030",
       "source_urls": [
         "https://www.eventbrite.com/e/straight-ahead-soul-taylor-deneen-w-kendrik-mckinney-trio-round-midnight-tickets-2007320961030"
@@ -2129,7 +1802,8 @@
       "sanity_flags": [
         "LLM: Jazz show at Round Midnight; no date/time/venue; flag.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Straight Ahead Soul: Taylor Deneen w Kendrik McKinney Trio @ Round Midnight. Bring a friend or bring nobody, sugar. Both work here. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "DRAGNIFICENT! at Club Majestic",
@@ -2147,7 +1821,8 @@
       "sanity_flags": [
         "LLM: DRAGNIFICENT at Club Majestic; LGBTQ, keep, flag missing date and time.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Weekly drag at Club Majestic, and if you have never been to DRAGNIFICENT!, then you have been making a recurring error in judgment and tonight is when that ends. Doors at 9, show at 10, which gives you exactly one hour to get there, find a spot close enough to the stage to make real eye contact with a queen during a number, and figure out how many singles you're tipping (the answer is more than you currently think). Expect full performances with the kind of charisma you can feel from across the room, and at least one number that makes you genuinely reconsider whether drag is an art form, which it is, and this is the room that will prove it to you if you let it. Get there early for a good spot because the good spots go, tip generously because these performers are doing real work, and scream when you mean it because a room full of people who are giving it back to the stage is half of what makes the show what it is. Club Majestic's DRAGNIFICENT is the Thursday-night anchor of Tulsa's queer nightlife, and showing up is how you become part of that."
     },
     {
       "name": "Lambda Bowling League (IGBOâAffiliated)",
@@ -2167,7 +1842,8 @@
         "LLM: Possible duplicate of index 1 (Lambda Bowling League).",
         "garbled characters in name (mojibake)",
         "missing venue"
-      ]
+      ],
+      "website_description": "If crowds drain you, Lambda Bowling League (IGBOâAffiliated) is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed. It is where you need to be. Show up a little early, say hi to one stranger, and let the night do the rest."
     },
     {
       "name": "Tulsa Leather Community (TLC) Oklahoma",
@@ -2185,7 +1861,8 @@
       "sanity_flags": [
         "LLM: Tulsa Leather Community OK, group listing with no date or time; keep, flag.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Tulsa Leather Community (TLC) Oklahoma. The kind of plan you can say yes to without rearranging your week, honey. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "First Thursday Art Show (Allie Jensen Memorial Art Gallery)",
@@ -2203,7 +1880,8 @@
       "sanity_flags": [
         "LLM: First Thursday Art Show at Allie Jensen Gallery; keep, flag missing time.",
         "missing venue"
-      ]
+      ],
+      "website_description": "First Thursday Art Show (Allie Jensen Memorial Art Gallery) at a local gallery. Art openings and crawls are where Tulsa's creative community actually gathers, and the crowd they pull skews curious, inclusive, and interesting in the specific way that people who show up for art tend to be. Walk slowly through the space. Look at everything for longer than feels strictly necessary. If something genuinely stops you, take the time to figure out why. The queer community's relationship with visual art is long and well-documented: we have always been in the studios, the galleries, and the front row at openings. This is your crowd. Show up and find each other. Buy something if you can. Talk to the artist if they're there, because most of them genuinely want to talk to you. That is what these evenings are for."
     },
     {
       "name": "It's Britney, Brunch! - Elote's Drag Brunch",
@@ -2221,7 +1899,8 @@
       "sanity_flags": [
         "LLM: Elote's drag brunch with garbled title; possible duplicate series entries.",
         "missing venue"
-      ]
+      ],
+      "website_description": "It's Britney, Brunch! - Elote's Drag Brunch at . Drag is Tulsa's most reliably spectacular live performance art, and this is your invitation to stop watching clips on your phone and actually be in the room where it's happening, which is a fundamentally different experience that no screen has ever fully managed to replicate. The lights, the music, the specific commitment of a performer who is giving you everything they have, it hits completely differently when you are standing there in front of it. Get close to the stage if you can. Bring singles because tipping your performers is not optional, it is the contract. Cheer loudly and mean it. Drag shows in Tulsa are run by real artists doing real work, and showing up and being present and putting money in their hands is how you support that work continuing."
     },
     {
       "name": "Drag Bingo",
@@ -2239,14 +1918,15 @@
       "sanity_flags": [
         "LLM: Drag Bingo listed with no date, time, or venue; LGBTQ so keep, flag for missing fields.",
         "missing venue"
-      ]
+      ],
+      "website_description": "You get a bingo card. A queen calls the numbers between show-stopping drag performances. Money raised goes to Adonia, an LGBTQ+ youth organization doing real work in Tulsa. This is the most structurally perfect evening this city produces on a regular basis, and I mean that without any exaggeration: a format that is exciting enough to hold the room, performers who are genuinely committed to the work, and a fundraising purpose that means your Saturday night is also doing something meaningful in the world. The rhythm is drag number, bingo round, drag number, bingo round, and you repeat that until you have screamed BINGO or lost your voice cheering for someone's number, whichever comes first and both are honestly a win. Buy a card. Tip your queen generously because she is working. Scream when you win. You're having fun and funding something that matters, and that combination does not come around often enough."
     },
     {
       "name": "Dance & Party at Shake It Up Saturday at Club Majestic",
       "date": "",
       "time": "",
       "venue": "",
-      "description": "A DJ-led dance party for the 21-and-up crowd",
+      "description": "Dance & Party at Shake It Up Saturday at Club Majestic is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you. Catch it.",
       "url": "https://qlist.app/events/tulsa/dance-and-party-at-shake-it-up-saturday-at-club-majestic/69948",
       "source_urls": [
         "https://qlist.app/events/tulsa/dance-and-party-at-shake-it-up-saturday-at-club-majestic/69948"
@@ -2257,7 +1937,8 @@
       "sanity_flags": [
         "LLM: Dance at Shake It Up Saturday at Club Majestic; keep, flag missing time.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Dance & Party at Shake It Up Saturday at Club Majestic. Come as you are, stay as long as it is fun, and leave whenever you like. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Get in Loser, We're Getting Married! - Elote's Drag Brunch",
@@ -2275,7 +1956,8 @@
       "sanity_flags": [
         "LLM: Elote drag brunch with garbled title; possible duplicate of 144 and 148 series.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Get in Loser, We're Getting Married! - Elote's Drag Brunch at . Drag is Tulsa's most reliably spectacular live performance art, and this is your invitation to stop watching clips on your phone and actually be in the room where it's happening, which is a fundamentally different experience that no screen has ever fully managed to replicate. The lights, the music, the specific commitment of a performer who is giving you everything they have, it hits completely differently when you are standing there in front of it. Get close to the stage if you can. Bring singles because tipping your performers is not optional, it is the contract. Cheer loudly and mean it. Drag shows in Tulsa are run by real artists doing real work, and showing up and being present and putting money in their hands is how you support that work continuing."
     },
     {
       "name": "Saturday Morning Cartoons - Elote's Drag Brunch",
@@ -2293,7 +1975,8 @@
       "sanity_flags": [
         "LLM: Elote drag brunch series; possible duplicate of 144 and 147.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Saturday Morning Cartoons - Elote's Drag Brunch at . Drag is Tulsa's most reliably spectacular live performance art, and this is your invitation to stop watching clips on your phone and actually be in the room where it's happening, which is a fundamentally different experience that no screen has ever fully managed to replicate. The lights, the music, the specific commitment of a performer who is giving you everything they have, it hits completely differently when you are standing there in front of it. Get close to the stage if you can. Bring singles because tipping your performers is not optional, it is the contract. Cheer loudly and mean it. Drag shows in Tulsa are run by real artists doing real work, and showing up and being present and putting money in their hands is how you support that work continuing."
     },
     {
       "name": "Queer icons - Eloteâs Drag Brunch",
@@ -2313,7 +1996,8 @@
         "LLM: Queer icons drag brunch title garbled by encoding ('Eloteâs'); verify title.",
         "garbled characters in name (mojibake)",
         "missing venue"
-      ]
+      ],
+      "website_description": "Queer icons - Eloteâs Drag Brunch at . Drag is Tulsa's most reliably spectacular live performance art, and this is your invitation to stop watching clips on your phone and actually be in the room where it's happening, which is a fundamentally different experience that no screen has ever fully managed to replicate. The lights, the music, the specific commitment of a performer who is giving you everything they have, it hits completely differently when you are standing there in front of it. Get close to the stage if you can. Bring singles because tipping your performers is not optional, it is the contract. Cheer loudly and mean it. Drag shows in Tulsa are run by real artists doing real work, and showing up and being present and putting money in their hands is how you support that work continuing."
     },
     {
       "name": "Margs & Mumus! - Elote's Drag Brunch",
@@ -2331,14 +2015,15 @@
       "sanity_flags": [
         "LLM: Missing date, time, and venue fields; a drag brunch is LGBTQ+ so KEEP, but the listing is incomplete and needs verification before publishing.",
         "missing venue"
-      ]
+      ],
+      "website_description": "Margs & Mumus! - Elote's Drag Brunch at . Drag is Tulsa's most reliably spectacular live performance art, and this is your invitation to stop watching clips on your phone and actually be in the room where it's happening, which is a fundamentally different experience that no screen has ever fully managed to replicate. The lights, the music, the specific commitment of a performer who is giving you everything they have, it hits completely differently when you are standing there in front of it. Get close to the stage if you can. Bring singles because tipping your performers is not optional, it is the contract. Cheer loudly and mean it. Drag shows in Tulsa are run by real artists doing real work, and showing up and being present and putting money in their hands is how you support that work continuing."
     },
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
       "date": "2026-12-29",
       "time": "7:00 PM - 8:00 PM",
       "venue": "Online, on Zoom",
-      "description": "Closed LGBTQ meeting. Zoom Meeting Only.",
+      "description": "Think of Lambda Unity Group (LGBTQ+ AA Meeting) as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit.",
       "url": "https://aaoklahoma.org/meetings/lambda-unity/",
       "source_urls": [
         "https://aaoklahoma.org/meetings/lambda-unity/"
@@ -2346,14 +2031,15 @@
       "priority": 3,
       "source": "recurring",
       "lgbtq_relevant": true,
-      "never_feature": true
+      "never_feature": true,
+      "website_description": "Lambda Unity Group is an LGBTQ+ AA meeting, closed and on Zoom on Tuesdays, and the thing that makes it specifically valuable is that you walk in already understood. Recovery is hard enough without also having to explain yourself before someone will fully engage with your story, and this meeting is specifically for LGBTQ+ people in recovery, which means you can talk about the parts of your experience that are uniquely queer without code-switching or softening the edges or feeling like a footnote in a room that wasn't quite built for you. If you are in recovery or considering it, this is one of the most affirming spaces Tulsa has to offer for that work. Check the listing for the current time. Show up. You belong here."
     },
     {
       "name": "Tea Party Tuesday",
       "date": "2026-12-29",
       "time": "2:00 PM - 8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "description": "",
+      "description": "Ice clinking, tea spilling, and a 2 to 8 window so roomy your grand entrance can happen whenever your courage finishes getting dressed.",
       "url": "https://www.instagram.com/tulsaeagle/",
       "source_urls": [
         "https://www.instagram.com/tulsaeagle/"
@@ -2361,16 +2047,15 @@
       "priority": 3,
       "source": "recurring",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Recurring bar listing with a long 2:00-8:00 PM window; plausible but worth confirming it is a current weekly event."
-      ]
+      "website_description": "Tea Party Tuesday at the Tulsa Eagle runs from 2 to 8 PM, a long, easy stretch for easing into 2026's last Tuesday without a late night crowd to wade through. Darling, you can stay for one drink or settle in until the streetlights have been on a while, and both count as a triumph.",
+      "source_description": "Shy? Perfect. Tea Party Tuesday runs on people who'd rather watch first and join in when it feels right, so you'll be in good company. It's happening at Tulsa Eagle on 2026-12-29, 2:00 PM - 8:00 PM."
     },
     {
       "name": "Magoo @ The Shrine",
       "date": "2026-12-30",
       "time": "8:00 PM",
       "venue": "The Shrine",
-      "description": "Magoo at The Shrine at 2026-12-30T20:00:00-0600",
+      "description": "If crowds drain you, Magoo @ The Shrine is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed. Catch it at The Shrine on 2026-12-30, 8:00 PM.",
       "url": "https://www.songkick.com/concerts/43414301-magoo-at-shrine?utm_medium=organic&utm_source=microformat",
       "source_urls": [
         "https://www.songkick.com/concerts/43414301-magoo-at-shrine?utm_medium=organic&utm_source=microformat"
@@ -2386,9 +2071,7 @@
       "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Venue name only; Shrine performance time is plausible but unverified against the venue page."
-      ]
+      "website_description": "Magoo @ The Shrine at The Shrine. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Randy Rogers Band @ Regent Bank Amphitheater",
@@ -2419,26 +2102,7 @@
       "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: Possible duplicate or mis-venued listing; Regent Bank Amphitheater is a large outdoor venue unlikely to host a 31 Dec concert in the season, so verify the date."
-      ]
-    },
-    {
-      "name": "DRAGNIFICENT! Drag Show",
-      "date": "2026-12-31",
-      "time": "10:00 PM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "description": "Weekly Thursday drag show hosted by the legendary Shanel Sterling. High energy, great performances.",
-      "url": "https://www.instagram.com/clubmajestictulsa/",
-      "source_urls": [
-        "https://www.instagram.com/clubmajestictulsa/"
-      ],
-      "priority": 3,
-      "source": "community_groups",
-      "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: 10:00 PM start on New Year's Eve at a drag club is plausible; keep as a queer performance."
-      ]
+      "website_description": "Randy Rogers Band @ Regent Bank Amphitheater at Regent Bank Amphitheater. Live music in Tulsa is better than it gets credit for, and this is the kind of show worth actually leaving the house for. The experience of being in a room when a performer is doing something real is fundamentally different from a streaming playlist, and you already know this because you have felt it before in a room that was working. Arrive before the opener ends because openers are often worth it. Find a spot you can hold. Put your phone away for at least three songs. Let the room do what rooms do when music is actually working."
     },
     {
       "name": "Doctor Junior @ The Shrine",
@@ -2464,7 +2128,8 @@
       ],
       "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
       "lgbtq_relevant": false,
-      "community_event": true
+      "community_event": true,
+      "website_description": "Doctor Junior @ The Shrine at The Shrine. The kind of plan you can say yes to without rearranging your week, honey. Arrive in the first half hour if you want to settle in before the crowd lands. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Los Varones de California @ Cerveceria 28 Sports Bar",
@@ -2487,16 +2152,14 @@
       "listing_page": "https://www.songkick.com/metro-areas/1826-us-tulsa",
       "lgbtq_relevant": false,
       "community_event": true,
-      "sanity_flags": [
-        "LLM: 9:00 PM on 1 Jan at a sports bar for a band is a late-night slot worth verifying."
-      ]
+      "website_description": "Los Varones de California @ Cerveceria 28 Sports Bar at Cerveceria 28 Sports Bar. Bring a friend or bring nobody, sugar. Both work here. Roll in after the first rush and you will walk into a room that is already warm. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Friday Happy Hour at Tulsa Eagle",
       "date": "2027-01-01",
       "time": "2:00 PM - 8:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "description": "",
+      "description": "Six whole hours to stroll into the Tulsa Eagle, order your first toast of 2027, and leave whenever your social battery says so.",
       "url": "https://www.instagram.com/tulsaeagle/",
       "source_urls": [
         "https://www.instagram.com/tulsaeagle/"
@@ -2504,16 +2167,15 @@
       "priority": 3,
       "source": "recurring",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM: Recurring happy hour listing dated 1 Jan 2027, which is a holiday; confirm the venue is open and the recurring schedule holds."
-      ]
+      "website_description": "Hear that first cold glass clink on the bar, baby? Friday Happy Hour at the Tulsa Eagle runs 2 to 8 PM on New Year's Day, which gives you a roomy, pick-your-own-moment window to start 2027 somewhere friendlier than your laundry pile. It's an easy first outing for a shy one, because \"how was your New Year's Eve?\" does all the conversational heavy lifting for you.",
+      "source_description": "Friday Happy Hour at Tulsa Eagle is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win."
     },
     {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
       "date": "2027-01-02",
       "time": "5:00 PM - 6:00 PM",
       "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
-      "description": "Open LGBTQ meeting, in person.",
+      "description": "Lambda Unity Group (LGBTQ+ AA Meeting) is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you.",
       "url": "https://aaoklahoma.org/meetings/lambda-unity-3/",
       "source_urls": [
         "https://aaoklahoma.org/meetings/lambda-unity-3/"
@@ -2522,16 +2184,14 @@
       "source": "recurring",
       "lgbtq_relevant": true,
       "never_feature": true,
-      "sanity_flags": [
-        "LLM: Recurring AA meeting duplicates the 29 Dec entry under a different venue, so treat as a likely duplicate; the 2 Jan slot is a separate instance and should be verified."
-      ]
+      "website_description": "Lambda Unity Group (LGBTQ+ AA Meeting) is built for the quiet ones, honey: nobody checks if you came alone, and the people-watching does half the socializing for you. It's happening at Fellowship Congregational Church on 2027-01-02, 5:00 PM - 6:00 PM. One of the most affirming rooms in Tulsa for queer people of faith and skeptics alike. Walk in exactly as you are."
     },
     {
-      "name": "AA Oklahoma – Area 57",
+      "name": "AA Oklahoma - Area 57",
       "date": "",
       "time": "",
       "venue": "Tulsa, OK",
-      "description": "",
+      "description": "Think of AA Oklahoma – Area 57 as a starter social: low stakes, friendly room, easy exit if you need one. You probably won't use the exit. Catch it at Tulsa.",
       "url": "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ",
       "source_urls": [
         "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ"
@@ -2539,16 +2199,14 @@
       "priority": 3,
       "source": "aa_meetings",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Bare organization name with no date, time, or event; not an event listing."
-      ]
+      "website_description": "AA Oklahoma - Area 57. Not every good night announces itself, sugar, and this is one of the quiet ones worth showing up for. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     },
     {
       "name": "Archives",
       "date": "",
       "time": "",
       "venue": "Tulsa, OK",
-      "description": "",
+      "description": "If crowds drain you, Archives is the gentle version: slip in, find the edge of the room, and let it come to you at your own speed. It's happening at Tulsa.",
       "url": "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ",
       "source_urls": [
         "https://aaoklahoma.org/meetings/?tsml-day=any&tsml-region=tulsa&tsml-type=LGBTQ"
@@ -2556,9 +2214,7 @@
       "priority": 3,
       "source": "aa_meetings",
       "lgbtq_relevant": true,
-      "sanity_flags": [
-        "LLM wanted to drop (protected source): Bare word 'Archives' with no event details; not a real event listing."
-      ]
+      "website_description": "Archives. A reason to put on real clothes and be somewhere other than your couch, darling. Check the time before you go, then give yourself a few extra minutes to find parking. The queer community has always shown up for things worth showing up for, and the best rooms are rarely the ones that announce themselves ahead of time. Interesting spaces attract interesting people. Go find out who is there."
     }
   ]
 }

@@ -206,6 +206,27 @@ def cmd_verify(week=None):
 # came first, so it won the merge, the deck carried a row truth_status could not
 # confirm by (name, date), and the confirmed-first Event of the Week picker fell
 # back to a weaker pick while the website (separate dedup) headlined the show.
+def _plain(text):
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower().replace("'", "").replace("\u2019", "")).strip()
+
+
+def _pinned_names(week_key):
+    """Names pinned as this week's cover events in data/manual_eotw.json."""
+    try:
+        with open(os.path.join(config.DATA_DIR, "manual_eotw.json"), encoding="utf-8") as f:
+            pins = json.load(f).get(week_key) or []
+        return [_plain(p.get("match")) for p in pins if isinstance(p, dict) and p.get("match")]
+    except Exception:
+        return []
+
+
+def _different_address(a, b):
+    """True when two differently named rows give two different street addresses."""
+    st = [re.search(r'\b(\d{2,5})\s+[A-Za-z]', (e.get('venue') or '')) for e in (a, b)]
+    name = [re.sub(r'\W+', ' ', (e.get('name') or '').lower()).strip() for e in (a, b)]
+    return bool(st[0] and st[1]) and st[0].group(1) != st[1].group(1) and name[0] != name[1]
+
+
 def _dedup_day(ev_list, confirmed=None):
     def _norm(s):
         return re.sub(r'\W+', ' ', (s or '').lower()).strip()
@@ -297,6 +318,12 @@ def _dedup_day(ev_list, confirmed=None):
                 # Suppression is a decision, so honour it here too: it must not
                 # be quietly undone by a name-similarity heuristic.
                 if bool(_ex.get('never_feature')) != bool(ev.get('never_feature')):
+                    continue
+                # A lookalike name at a different street address is a different
+                # event (2026-12-28: "GAYmes Night" at Yellow Brick Road merged
+                # into "Gaymer Night" at the Eagle, and Monday was left with two
+                # events, which blocked the post). An identical name still merges.
+                if _different_address(ev, _ex):
                     continue
                 if _ex.get('date', '') == date and (
                         _fuzzy_same(ev.get('name', ''), _ex.get('name', ''))
@@ -542,8 +569,17 @@ def cmd_generate(post_type="weekday"):
         print(f"  [truth] caption pool not narrowed ({_cte})")
     try:
         from content.generator import generate_post_caption
-        result = generate_post_caption(_caption_events, post_type, date_range)
-        caption = result["caption"]
+        # The cover's pinned events must be in the caption, and Instagram shows "**bold**" as asterisks
+        # (2026-12-28: one build dropped the Sunday headliner and starred every event name).
+        _pins = _pinned_names(week_key)
+        _caption_events = sorted(_caption_events, key=lambda e: not any(p in _plain(e.get("name")) for p in _pins))
+        for _try in range(3):
+            result = generate_post_caption(_caption_events, post_type, date_range)
+            caption = result["caption"].replace("**", "")
+            _missing = [p for p in _pins if any(w not in _plain(caption) for w in p.split() if len(w) > 3)]
+            if not _missing:
+                break
+            print(f"  [caption] left out the cover event {_missing}; attempt {_try + 1} of 3")
         category_events = result["category_events"]
         print(f"Caption generated ({len(caption)} chars)")
         # A day name that contradicts its own date HARD-blocks preflight; the date
@@ -1026,7 +1062,8 @@ def cmd_generate(post_type="weekday"):
             _own_queer_signal = any(k in (e.get("name") or "").lower() for k in (
                 "drag", "queer", "gay", "lgbt", "pride", "trans", "lesbian", "dyke",
                 "sapphic", "bi-con", "bicon", "homo", "gaymer", "ball", "cabaret",
-                "burlesque", "talent night", "open talent", "showcase", "revue"))
+                "burlesque", "talent night", "open talent", "showcase", "revue",
+                "rocky horror"))
             return _is_lgbtq_strict(e) and not _own_queer_signal and _flamingo(e) < 4
 
         def _civic(e):

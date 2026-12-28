@@ -59,6 +59,9 @@ ORG_GUIDE_OVERRIDE = {
 }
 
 
+from scraper.venue_overrides import drop_wrong_rows  # noqa: E402
+
+
 def _aggregate_events(org, weeks=16):
     """Every distinct event matching this org's aliases across recent history."""
     aliases = [a.lower() for a in org.get("aliases", []) if a] + [org["name"].lower()]
@@ -71,8 +74,9 @@ def _aggregate_events(org, weeks=16):
         except Exception:
             continue
         events = data.get("events", []) if isinstance(data, dict) else data
-        for e in events:
-            if not isinstance(e, dict):
+        # Moved dates and closing notices never belong on a profile (2026-12-28: the Homo Hotel page said Jan 1, not Jan 8).
+        for e in drop_wrong_rows([x for x in events if isinstance(x, dict)]):
+            if e.get("hide_from_site"):
                 continue
             blob = (str(e.get("name", "")) + " " + str(e.get("venue", ""))).lower()
             if any(a in blob for a in aliases):

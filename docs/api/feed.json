@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 217,
-  "event_count": 84,
+  "event_count": 79,
   "events_source": "data/events/2026-W53_rendered.json",
   "events": [
     {
@@ -28,7 +28,7 @@
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
-      "name": "GAYmes Night",
+      "name": "GAYmes Night: The Last One of 2026",
       "date": "2026-12-28",
       "time": "8:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",
@@ -189,46 +189,25 @@
       "url": "https://www.songkick.com/concerts/43414301-magoo-at-shrine?utm_medium=organic&utm_source=microformat"
     },
     {
-      "name": "OKE NYE (New Year's Eve Karaoke)",
+      "name": "New Year's Eve Karaoke at Yellow Brick Road",
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "Yellow Brick Road, 2630 E 15th St",
       "url": "https://www.instagram.com/p/DhYf1GaykHb/"
     },
     {
-      "name": "Ring in the New Year (New Year's Eve party, Busch Country banner)",
-      "date": "2026-12-31",
-      "time": "Doors open 9 PM",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "url": "https://www.instagram.com/p/DhTJ-DWR8jT/"
-    },
-    {
-      "name": "Ringing in 2027 New Year's Eve Party",
+      "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
       "url": "https://www.instagram.com/p/DhP_-qbRf8p/"
     },
     {
-      "name": "New Year's Eve at Club Majestic",
-      "date": "2026-12-31",
-      "time": "9:00 PM - 1:45 AM",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://www.instagram.com/p/DhPuk34xE2C/"
-    },
-    {
-      "name": "TULSA EAGLE NYE BASH",
+      "name": "Tulsa Eagle NYE Bash",
       "date": "2026-12-31",
       "time": "10:00 PM",
-      "venue": "1338 E 3rd St, Tulsa, OK",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/1003884598886555/"
-    },
-    {
-      "name": "Golden Gays Karaoke NYE with @effontanez",
-      "date": "2026-12-31",
-      "time": "",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "url": "https://www.instagram.com/p/DgtdMN-B1nT/"
     },
     {
       "name": "OKEQ Health Clinic",
@@ -238,18 +217,11 @@
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
-      "name": "Equality Business Alliance Networking Mixer",
+      "name": "2027 New Years Eve Skate Party",
       "date": "2026-12-31",
-      "time": "6:00 PM - 7:30 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://okeq.org/eba/"
-    },
-    {
-      "name": "OKEQ Close 4pm",
-      "date": "2026-12-31",
-      "time": "",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": ""
+      "time": "8:00 PM",
+      "venue": "Skates, 401 E Broadway Ct, Sand Springs",
+      "url": "https://www.facebook.com/events/1571943894690395/"
     },
     {
       "name": "Storytime at Philbrook",
@@ -257,13 +229,6 @@
       "time": "10:00 AM",
       "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
       "url": "https://www.philbrook.org/events/storytime-at-philbrook-37401"
-    },
-    {
-      "name": "NYE Matinee at Awaysis - 3:00 - 5:00!",
-      "date": "2026-12-31",
-      "time": "3:00 PM",
-      "venue": "Awaysis",
-      "url": "https://www.facebook.com/events/3080352845647523/"
     },
     {
       "name": "Tulsa New Years Eve Bar Crawl 2027",
@@ -322,6 +287,20 @@
       "url": "https://www.cainsballroom.com/event/wyatt-flores-3/cains-ballroom/tulsa--oklahoma/"
     },
     {
+      "name": "New Years Eve Roaring 20's Masquerade",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
+      "url": "https://www.facebook.com/events/957302187350805/"
+    },
+    {
+      "name": "THE PLUMBERS @ PJ's Pub & Grill",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "venue": "PJ's Pub & Grill, 9999 S Mingo Rd, Tulsa",
+      "url": "https://www.facebook.com/events/1673043954213621/"
+    },
+    {
       "name": "ASLUT New Year's Eve: Lucky 27",
       "date": "2026-12-31",
       "time": "10:00 PM",
@@ -378,25 +357,11 @@
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
-      "name": "Homo Hotel Happy Hour",
+      "name": "TouchTunes Takeover at Tulsa Eagle",
       "date": "2027-01-01",
-      "time": "6:00 PM - 8:00 PM",
-      "venue": "The Campbell Hotel, 2636 E 11th St, Tulsa",
-      "url": "https://www.instagram.com/p/DhBu8DthAC4/"
-    },
-    {
-      "name": "TOUCHTUNES TAKEOVER",
-      "date": "2027-01-01",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
+      "time": "10:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/2418680122209412/"
-    },
-    {
-      "name": "(CLOSED) OKEQ Health Clinic",
-      "date": "2027-01-01",
-      "time": "1:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
       "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Café",
@@ -469,6 +434,13 @@
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
+      "name": "Saturday Eagle Bingo with Brian",
+      "date": "2027-01-02",
+      "time": "3:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.facebook.com/events/1500300202190749/"
+    },
+    {
       "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
       "date": "2027-01-02",
       "time": "5:00 PM - 6:00 PM",
@@ -483,17 +455,10 @@
       "url": "https://tulsapflag.org/"
     },
     {
-      "name": "SATURDAY EAGLE BINGO W/ BRIAN",
+      "name": "Leather Night with Dr Smilo & OkLA",
       "date": "2027-01-02",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
-      "url": "https://www.facebook.com/events/1500300202190749/"
-    },
-    {
-      "name": "LEATHER NIGHT W/ DR SMILO & OkLA",
-      "date": "2027-01-02",
-      "time": "",
-      "venue": "1338 E 3rd St, Tulsa, OK",
+      "time": "10:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "https://www.facebook.com/events/1195651406162995/"
     },
     {
@@ -553,11 +518,11 @@
       "url": "https://circlecinema.easy-ware-ticketing.com/events"
     },
     {
-      "name": "Shrek Drag Brunch - Tulsa",
+      "name": "Shrek Drag Brunch",
       "date": "2027-01-03",
       "time": "2:00 PM",
-      "venue": "5982 S Yale Ave, Tulsa, OK 74135-7414, United States",
-      "url": "https://allevents.in/tulsa/shrek-drag-brunch-tulsa/200031221709214"
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+      "url": "https://bricktowntulsa-com.seatengine.com/shows/398417"
     },
     {
       "name": "Sunday Showdown Open Talent Night",

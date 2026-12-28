@@ -367,6 +367,7 @@ _STRICT_LGBTQ_KW = {
     # car "drag racing". (the owner 2026-06-15: feature gay ones.)
     "drag show", "drag queen", "drag king", "drag brunch", "drag night",
     "drag bingo", "drag ball", "drag pageant", "drag revue", "drag performance",
+    "rocky horror",   # the midnight-movie shadow cast; a vegetarian potluck outranked it (2026-12-28)
     "dragnificent", "drags", "two-spirit", "two spirit", "pflag",
     "okeq", "oklahomans for equality", "equality center",
     "dennis r. neill", "dennis r neill",
