@@ -113,7 +113,14 @@ def _check(page_ctx):
     return True, "c_user + xs present"
 
 
+# Why the last _visit could not reach a verdict ("" when it did). A page that never loaded
+# says nothing about the login; callers must not report it as a logout.
+last_error = ""
+
+
 def _visit(timeout_s, keep_warm):
+    global last_error
+    last_error = ""
     if not state_path():
         return False
     try:
@@ -150,7 +157,8 @@ def _visit(timeout_s, keep_warm):
                 except Exception as e:
                     print(f"[group_session] session live, re-save skipped: {type(e).__name__}: {e}")
             return ok
-        except Exception:
+        except Exception as e:
+            last_error = f"{type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}"[:200]
             return False
         finally:
             b.close()

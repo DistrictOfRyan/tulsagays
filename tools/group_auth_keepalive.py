@@ -12,6 +12,9 @@ self-heal — only a human login can. In that case it:
     daily Telegram pusher surfaces to the owner with lead time BEFORE Monday.
 
 Exit 0 = session healthy (refreshed). Exit 3 = dead (human re-auth needed).
+Exit 4 = Facebook could not be loaded after 3 tries: the login is unknown, not dead,
+so no flag and no re-auth note (2026-12-27 15:00: a network drop filed a false
+"login expired" card; the same session was healthy at the next look).
 """
 import sys
 import time
@@ -22,7 +25,10 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from tools import group_session  # noqa: E402
 from tools.group_session import refresh, AUTH_PATH  # noqa: E402
+
+TRIES, RETRY_WAIT_S = 3, 20   # 3 x 45s page timeout + 2 waits fits the task's 300s limit
 
 DEAD_FLAG = ROOT / "data" / "GROUP_AUTH_DEAD.flag"
 PENDING = Path.home() / ".claude" / "pending-william-actions.md"
@@ -59,7 +65,13 @@ def main():
         print("[keepalive] no saved session (data/fb_session.json) - run tools/fb_profile_login.py once.")
         _flag_dead()
         return 3
-    ok = refresh()
+    for i in range(TRIES):
+        ok = refresh()
+        if ok or not group_session.last_error:
+            break                       # a real verdict: logged in, or Facebook showed a login page
+        print(f"[keepalive] try {i + 1}/{TRIES}: Facebook did not load ({group_session.last_error})")
+        if i + 1 < TRIES:
+            time.sleep(RETRY_WAIT_S)
     if ok:
         # Session healthy: clear any stale dead-flag.
         if DEAD_FLAG.exists():
@@ -69,6 +81,9 @@ def main():
                 pass
         print(f"[keepalive] session healthy, cookies refreshed ({datetime.now():%Y-%m-%d %H:%M})")
         return 0
+    if group_session.last_error:
+        print(f"[keepalive] login UNKNOWN, Facebook unreachable: {group_session.last_error}"[:150])
+        return 4
     print("[keepalive] session DEAD - human re-auth required")
     _flag_dead()
     return 3
