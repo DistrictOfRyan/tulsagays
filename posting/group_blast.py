@@ -50,8 +50,10 @@ POSTED_STATUSES = ("live", "pending", "submitted", "removed", "declined")
 CONFIRM_WINDOW_MIN = 30
 # A content-view entry reads "Tulsa Gays | posted to | <group> | 13 minutes ago | ...".
 # Older entries render an obfuscated timestamp, so only a fresh post matches.
-_FRESH_ENTRY = re.compile(r"posted to \| [^|]+\| (just now|a minute ago|"
-                          r"(\d+) (seconds?|secs?|minutes?|mins?) ago) \|")
+# 2026-12-28: the label grew a short form and a link ("24m, 24 minutes ago, view post"), so this matched nothing
+# and every live post since W50 was logged only as "submitted". Both wordings match now.
+_FRESH_ENTRY = re.compile(r"posted to \| [^|]+\| (?:[^,|]{1,12}, )?(just now|a minute ago|"
+                          r"(\d+) (seconds?|secs?|minutes?|mins?) ago)(?:, view post)? \|")
 
 
 def _gate(image_paths) -> None:
