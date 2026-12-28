@@ -1,58 +1,58 @@
 [
   {
-    "name": "Meditation at the Museum",
-    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-    "date": "2026-12-26",
-    "day_short": "SAT",
-    "time": "10:00 AM"
+    "name": "Monday Movie Night",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-28",
+    "day_short": "MON",
+    "time": "7:00 PM"
   },
   {
-    "name": "Festival Film: Edward Scissorhands (1990)",
-    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-    "date": "2026-12-26",
-    "day_short": "SAT",
-    "time": "4:30 PM"
+    "name": "GAYmes Night",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "date": "2026-12-28",
+    "day_short": "MON",
+    "time": "8:00 PM"
   },
   {
-    "name": "Festival Night Presented by Williams",
-    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-    "date": "2026-12-26",
-    "day_short": "SAT",
+    "name": "Gaymer Night",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-28",
+    "day_short": "MON",
+    "time": "8:00 PM"
+  },
+  {
+    "name": "Tea Party Tuesday",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-29",
+    "day_short": "TUE",
+    "time": "2:00 PM - 8:00 PM"
+  },
+  {
+    "name": "Journal Circle",
+    "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+    "date": "2026-12-29",
+    "day_short": "TUE",
     "time": "6:00 PM"
   },
   {
-    "name": "Weekend Karaoke: Friday and Saturday Nights at Elote Cafe",
-    "venue": "Elote Cafe & Catering",
-    "date": "2026-12-26",
-    "day_short": "SAT",
-    "time": "9:00 PM"
+    "name": "Aguirre, The Wrath of God",
+    "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
+    "date": "2026-12-29",
+    "day_short": "TUE",
+    "time": "7:00 PM"
   },
   {
-    "name": "Shake It Up Saturday",
-    "venue": "Club Majestic, 124 N Boston Ave",
-    "date": "2026-12-26",
-    "day_short": "SAT",
-    "time": "9:00 PM"
+    "name": "Tulsa Eagle Tuesday Karaoke",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-29",
+    "day_short": "TUE",
+    "time": "8:00 PM"
   },
   {
-    "name": "Festival Film: Batman Returns (1992)",
-    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-    "date": "2026-12-27",
-    "day_short": "SUN",
-    "time": "4:30 PM"
-  },
-  {
-    "name": "Festival Night Presented by Williams",
-    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
-    "date": "2026-12-27",
-    "day_short": "SUN",
-    "time": "6:00 PM"
-  },
-  {
-    "name": "Illuminate 2027: A New Year Vision and Light Experience",
-    "venue": "Open Eye Yoga and Healing Space",
-    "date": "2026-12-27",
-    "day_short": "SUN",
-    "time": "6:30 PM"
+    "name": "Midweek Meditation (Zoom only)",
+    "venue": "Shambhala Meditation Center of Tulsa",
+    "date": "2026-12-30",
+    "day_short": "WED",
+    "time": "12:00 PM"
   }
 ]
