@@ -267,7 +267,8 @@ def slot(day: date, frame: str) -> datetime:
 
 
 def signature(rows, extra) -> str:
-    """Changes when what the story says changes: that is when a held story has to be swapped."""
+    """Changes when what the story says changes: that is when a held story has to be swapped. The "N more" counter is left
+    out: a count moving by one is not worth taking a story down for."""
     body = [[shown_name(e["name"]), e["time"], e["_venue"], e.get("slide_description") or ""] for e in rows]
     return hashlib.sha1(json.dumps([body, extra]).encode()).hexdigest()[:16]
 
@@ -326,8 +327,9 @@ def hold(st, key, day, frame, make, sig, tags) -> int:
         return 0
     if old.get("held"):
         if not bs().unhold("tulsa", datetime.fromisoformat(old["held"])):
-            print("FAILED: the lineup changed but the held story would not come down:", old["held"])
-            return 1
+            far = at > now + timedelta(hours=24)  # retried every two hours; a late swap is only a failure once it's close
+            print("WAITING, will retry:" if far else "FAILED:", "the lineup changed but the held story would not come down:", old["held"])
+            return 0 if far else 1
         st.pop(key)
         save(st, key)
         print("lineup changed: old story taken down")
@@ -465,7 +467,7 @@ def main() -> int:
     out = Path(a.out) if a.out else Path(tempfile.gettempdir()) / f"tulsagays_{key}.jpg"
     make = (lambda link: draw_picks(rows, total, day, out, link)) if a.frame == "picks" else (lambda link: draw_list(rest, total - 3 - len(rest), day, out, link))
     if a.hold:
-        return hold(st, key, day, a.frame, make, signature(picks if a.frame == "picks" else rest, [total, tags]), tags)
+        return hold(st, key, day, a.frame, make, signature(picks if a.frame == "picks" else rest, tags), tags)
     make(not a.plain)
     print(f"{key}: {out} | tags: {', '.join('@' + t for t in tags) or 'nobody'}")
     if not a.publish:
