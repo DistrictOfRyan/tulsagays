@@ -86,7 +86,16 @@ def replay(weeks, chain=True):
         rows = _week_rows(wk)
         fresh = S.Freshness.for_week(wk, history_override=sim if chain else None)
         pins = S.load_manual_eotw(wk)
-        picks = S.select_eotw_list(rows, week_key=wk, confirmed=_confirmed_for(wk), fresh=fresh)
+        # Judge each week as the Monday deck build saw it (2026-12-23): without
+        # this, replaying the CURRENT week mid-week drops anything earlier in the
+        # week as "already over" (_already_over), so the replay saw a different
+        # candidate pool from the one production picked from.
+        _saved_today = S._TODAY_OVERRIDE
+        S._TODAY_OVERRIDE = S._week_monday(wk)
+        try:
+            picks = S.select_eotw_list(rows, week_key=wk, confirmed=_confirmed_for(wk), fresh=fresh)
+        finally:
+            S._TODAY_OVERRIDE = _saved_today
         sim[wk] = picks
         new = [_slim(p, fresh, pinned=bool(pins)) for p in picks]
         report[wk] = {"candidates": len(rows),

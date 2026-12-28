@@ -428,6 +428,49 @@ def run(week_key=None):
         if frag and not any(frag in (e.get("name", "").lower()) for e in eotw):
             errors.append(f"[events] manual EOTW '{frag}' was pinned but is not in the cover EOTW set")
 
+    # WEEKLY BAR NIGHT AS EVENT OF THE WEEK (the owner 2026-12-23: "try not to
+    # make bar events that happen every week the event of the week. that's not
+    # special at all."). W52 shipped DRAGNIFICENT, a show listed in 4 of the
+    # last 4 weeks, and tools/eotw_replay.py --check had already flagged it; no
+    # gate ran that check before posting. An auto-picked weekly bar night is a
+    # BLOCK when the current selector would pick something else from the same
+    # week (the deck was built by older logic, or by hand); it is only a WARN
+    # when the selector itself has nothing better (a thin week keeps a hero).
+    try:
+        import eotw_selector as _es
+        _pins = bool(manifest.get("manual_eotw_keys"))
+        _fresh = _es.Freshness.for_week(week_key)
+        _wb = [e for e in eotw if not _pins and _es.is_weekly_bar(e, _fresh)]
+        if _wb:
+            _rows = []
+            _ap = os.path.join(config.DATA_DIR, "events", f"{week_key}_all.json")
+            if os.path.exists(_ap):
+                _raw = json.load(open(_ap, encoding="utf-8"))
+                _rows = [r for r in (_raw.get("events") if isinstance(_raw, dict) else _raw) or []
+                         if isinstance(r, dict) and _es._in_week(r, week_key)]
+            try:
+                from tools.truth_status import load as _tload
+                _conf = _tload(week_key).featurable
+            except Exception:
+                _conf = None
+            # Judged as a regenerate would pick NOW (real today), so a mid-week
+            # refresh is never blocked by a special that already happened.
+            _now = _es.select_eotw_list(_rows, week_key=week_key, confirmed=_conf, fresh=_fresh) if _rows else []
+            _better = [p for p in _now if not _es.is_weekly_bar(p, _fresh)]
+            for e in _wb:
+                _why = _fresh.info(e)["reason"]
+                if _better:
+                    errors.append(
+                        f"[events] Event of the Week '{e.get('name')}' is a weekly bar night ({_why}); "
+                        f"the selector picks '{_better[0].get('name')}' from this week instead. "
+                        f"Regenerate the deck (main.py generate) so the cover leads with it.")
+                else:
+                    warnings.append(
+                        f"[events] Event of the Week '{e.get('name')}' is a weekly bar night ({_why}); "
+                        f"nothing else this week qualified, so it stays as the last resort.")
+    except Exception as _wbe:
+        warnings.append(f"[events] weekly-bar EOTW check could not run ({_wbe})")
+
     # FINAL DECK REVIEW — rule layer (the owner 2026-07-08/09). One shared
     # implementation in tools/final_deck_review.py, re-run LIVE on every gate
     # check so a signal added after Monday's generate still retroactively
