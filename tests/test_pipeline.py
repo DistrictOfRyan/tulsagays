@@ -424,6 +424,13 @@ def test_w40_top_pick_quality():
     check("'Tulsa Pagan Pride Day' is not Super Gay", _flamingo_score(pagan) < 4)
     check("real Pride still gay", es._is_lgbtq_strict(ev("Miami NEOK Pride", "Riverview Park")) is True)
     check("lone 12:00 AM is an all-day marker", clean_time("12:00 AM") == "")
+    from content.textclean import doors_time
+    for raw, want, doors in (("Doors 9 PM, Show 11 PM", "11:00 PM", "9:00 PM"),
+                             ("Doors 9:00pm, Showtime 9:30pm", "9:30 PM", "9:00 PM"),
+                             ("Doors 9pm, Show 9:30pm-10:30pm", "9:30 PM - 10:30 PM", "9:00 PM"),
+                             ("Sign-up 8pm, show 9pm", "9:00 PM", ""), ("Doors 6:30 PM", "6:30 PM", ""),
+                             ("2:00 PM - 8:00 PM", "2:00 PM - 8:00 PM", ""), ("Check listing for time", "", "")):
+        check(f"{raw!r} starts {want!r}, doors {doors!r}", (clean_time(raw), doors_time(raw)) == (want, doors))
     check("'Discover events' is a junk name", _is_junk_name("Discover events"))
     check("'Little Garden Explorers' is youth programming",
           es._is_youth_nongay(ev("Little Garden Explorers", "Philbrook Museum of Art")) is True)

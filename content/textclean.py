@@ -78,6 +78,24 @@ _TIME_RE = re.compile(r"(\d{1,2}):(\d{2})\s*([ap])\.?m\.?", re.I)
 _NARROW_SPACES = (" ", " ", " ")
 
 
+_BARE_HOUR = re.compile(r"(?<![\d:])(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", re.I)
+_DOORS_SHOW = re.compile(r"\b(?:doors?|sign-?ups?)\b(?P<doors>.*?)\bshow(?:s|\s?time)?\b(?P<show>.*\d.*)$", re.I)
+
+
+def _bare_hours(s: str) -> str:
+    """"11 PM" -> "11:00 PM", "9:30pm-10:30pm" -> "9:30 PM - 10:30 PM", '' when no hour is stated."""
+    t = list(dict.fromkeys(f"{int(h)}:{m or '00'} {ap.upper()}M" for h, m, ap in _BARE_HOUR.findall(s)))
+    return " - ".join(t[:2])
+
+
+def doors_time(raw: Optional[str]) -> str:
+    """The doors time of "Doors 9 PM, Show 11 PM" ("9:00 PM"), else ''. The show is the start (see clean_time)."""
+    m = _DOORS_SHOW.search(raw or "")
+    if not m or not re.search(r"\bdoors?\b", raw or "", re.I) or not _bare_hours(m["show"]):
+        return ""
+    return _bare_hours(m["doors"]).split(" - ")[0]
+
+
 def clean_time(raw: Optional[str]) -> str:
     """Repair concatenated time strings. Returns '' when nothing is recoverable.
 
@@ -89,6 +107,11 @@ def clean_time(raw: Optional[str]) -> str:
         s = s.replace(ch, " ")
     if not s:
         return ""
+    # "Doors 9 PM, Show 11 PM" starts at 11. It used to come back empty (no H:MM, over 20 characters), so the
+    # Sunday Showdown read "TBA" on the site in 32 weekly lists; "Doors 9:00pm, Showtime 9:30pm" read as a range.
+    ds = _DOORS_SHOW.search(s)
+    if ds and _bare_hours(ds["show"]):
+        return _bare_hours(ds["show"])
     found = _TIME_RE.findall(s)
     if not found:
         # Bare 24-hour or unparseable: keep only if short and not a digit run.

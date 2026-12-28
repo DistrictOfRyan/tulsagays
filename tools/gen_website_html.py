@@ -101,9 +101,12 @@ except Exception:
 # (content/textclean.py) so the website, the slides and the weekend carousel
 # cannot drift apart again. Done once, up front, so no downstream path (cards,
 # schema.org JSON-LD, share pages, og/meta tags) can emit an artifact.
-from content.textclean import clean_time as _tc_time, scrub_copy as _tc_copy,     is_junk_venue as _tc_junk_venue
+from content.textclean import clean_time as _tc_time, scrub_copy as _tc_copy, \
+    is_junk_venue as _tc_junk_venue, doors_time as _tc_doors
 for _e in events:
     if _e.get('time'):
+        if _tc_doors(_e['time']):  # the show is the start; the doors time goes on its tag, as in 4e
+            _e['time_doors'] = _tc_doors(_e['time'])
         _e['time'] = _tc_time(_e['time'])
     if _e.get('venue') and _tc_junk_venue(_e['venue']):
         # "Shared by The Imperial Court All Oklahoma, Inc." is not a venue, but it names who is
