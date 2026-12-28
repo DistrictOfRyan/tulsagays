@@ -64,8 +64,8 @@ def _esc(s):
 
 def _opening(week_key, eotw):
     """The email opens with the same line as the week's post. If that line is missing or would not pass the
-    voice check, it opens with a plain line about the event of the week (2026-12-28: this was a fixed
-    "pov: you actually have plans this week." every Tuesday)."""
+    voice check, it opens with a plain line about the event of the week (2026-12-28: until then
+    every Tuesday opened with the same fixed line of internet slang)."""
     from content import caption_voice as cv
     try:
         cap = json.loads((ROOT / "data" / "posts" / week_key / "all_post.json").read_text(encoding="utf-8"))["caption"]
