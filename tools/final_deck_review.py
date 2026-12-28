@@ -222,6 +222,19 @@ def _llm_call(prompt: str) -> str:
 
 
 _LLM_ERROR_TYPES = {"duplicate", "cancelled"}
+_CANCEL_WORDS = re.compile(r"(?i)\b(cancel+ed|cancel+ation|postponed|rescheduled|called off|no longer happening)\b")
+
+
+def _llm_blocks(kind, event) -> bool:
+    """Does this reviewer verdict stop the post? "Cancelled" does only when the event's own listing says so. On
+    2026-12-28 it called The Rocky Horror Picture Show cancelled because "date is identical to every other slot's
+    date", ten minutes after passing the same row, and that guess alone blocked Monday's post."""
+    if kind != "cancelled":
+        return kind in _LLM_ERROR_TYPES
+    return any(_CANCEL_WORDS.search(str((event or {}).get(k) or ""))
+               for k in ("name", "description", "website_description", "source_description"))
+
+
 _LLM_TYPES = {"duplicate", "cancelled", "recurring_filler", "better_pick"}
 
 
@@ -279,9 +292,10 @@ def llm_pass(manifest: dict, max_alternates: int = 10) -> tuple:
         for i in issues:
             slot = str(i.get("slot") or "?")
             try:
-                nm = evs[int(slot.lstrip("Ff"))].get("name")
+                ev = evs[int(slot.lstrip("Ff"))]
+                nm = ev.get("name")
             except (ValueError, IndexError):
-                nm = slot
+                ev, nm = None, slot
             swap = ""
             sw = str(i.get("swap_with") or "")
             try:
@@ -290,7 +304,7 @@ def llm_pass(manifest: dict, max_alternates: int = 10) -> tuple:
                 pass
             line = (f"[final-llm] {day} {i.get('type')}: '{nm}' — "
                     f"{(i.get('why') or '')[:160]}{swap}")
-            (errors if i.get("type") in _LLM_ERROR_TYPES else warnings).append(line)
+            (errors if _llm_blocks(i.get("type"), ev) else warnings).append(line)
     return errors, warnings, day_reports
 
 
@@ -408,7 +422,13 @@ def _selftest() -> int:
     errs, _ = deterministic_pass({"eotw": [cancelled], "featured_by_day": {}, "all_shown": []})
     check("cancelled EOTW blocks", any("EOTW is CANCELLED" in e for e in errs))
 
-    print(f"\n[{'OK' if not fails else 'X'}] selftest: {5 - len(fails)}/5 passed")
+    check("a 'cancelled' guess with nothing in the listing only warns",
+          not _llm_blocks("cancelled", {"name": "The Rocky Horror Picture Show", "description": "Fishnets at 10 PM"}))
+    check("a 'cancelled' verdict the listing backs still blocks",
+          _llm_blocks("cancelled", {"name": "Rocky Horror", "source_description": "This screening has been cancelled."}))
+    check("a duplicate verdict still blocks", _llm_blocks("duplicate", {}))
+
+    print(f"\n[{'OK' if not fails else 'X'}] selftest: {8 - len(fails)}/8 passed")
     return 1 if fails else 0
 
 
