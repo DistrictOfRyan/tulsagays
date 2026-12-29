@@ -130,11 +130,41 @@ def _cut(kind, cx, cy, r, col, ground):
         d = (f"M{cx:.1f} {cy + r * .85:.1f}C{cx - r * 1.5:.1f} {cy - r * .1:.1f} {cx - r * .7:.1f} {cy - r * 1.15:.1f} {cx:.1f} {cy - r * .35:.1f}"
              f"C{cx + r * .7:.1f} {cy - r * 1.15:.1f} {cx + r * 1.5:.1f} {cy - r * .1:.1f} {cx:.1f} {cy + r * .85:.1f}Z")
         return f'<path d="{d}" fill="{ground}"/>'
+    if kind == "snow":
+        d = ""
+        for k in range(6):
+            a = k * math.pi / 3
+            u, v = math.cos(a), math.sin(a)
+            d += f"M{cx:.1f} {cy:.1f}L{cx + r * u:.1f} {cy + r * v:.1f}"
+            for side in (.7, -.7):
+                d += f"M{cx + r * .55 * u:.1f} {cy + r * .55 * v:.1f}L{cx + r * .55 * u + r * .38 * math.cos(a + side):.1f} {cy + r * .55 * v + r * .38 * math.sin(a + side):.1f}"
+        return f'<path d="{d}" stroke="{ground}" stroke-width="{r * .15:.1f}" stroke-linecap="round" fill="none"/>'
+    if kind == "tree":
+        p = lambda a, b: f"{cx + a * r:.1f} {cy + b * r:.1f}"
+        d = f"M{p(0, -1.08)}L{p(.52, -.36)}L{p(.28, -.36)}L{p(.72, .22)}L{p(.4, .22)}L{p(.92, .8)}L{p(.17, .8)}L{p(.17, 1.12)}L{p(-.17, 1.12)}L{p(-.17, .8)}L{p(-.92, .8)}L{p(-.4, .22)}L{p(-.72, .22)}L{p(-.28, -.36)}L{p(-.52, -.36)}Z"
+        return f'<path d="{d}" fill="{ground}"/>'
+    if kind == "ghost":
+        p = lambda a, b: f"{cx + a * r:.1f} {cy + b * r:.1f}"
+        d = f"M{p(-.76, 1)}V{cy - r * .2:.1f}A{r * .76:.1f} {r * .84:.1f} 0 0 1 {p(.76, -.2)}V{cy + r:.1f}L{p(.38, .7)}L{p(0, 1)}L{p(-.38, .7)}Z"
+        return f'<path d="{d}" fill="{ground}"/><circle cx="{cx - r * .28:.1f}" cy="{cy - r * .2:.1f}" r="{r * .13:.1f}" fill="{col}"/><circle cx="{cx + r * .28:.1f}" cy="{cy - r * .2:.1f}" r="{r * .13:.1f}" fill="{col}"/>'
+    if kind == "moon":
+        return f'<path d="M{cx + r * .5:.1f} {cy - r * .86:.1f}A{r:.1f} {r:.1f} 0 1 0 {cx + r * .5:.1f} {cy + r * .86:.1f}A{r * .92:.1f} {r * .92:.1f} 0 0 1 {cx + r * .5:.1f} {cy - r * .86:.1f}Z" fill="{ground}"/>'
+    if kind == "bat":
+        p = lambda a, b: f"{cx + a * r:.1f} {cy + b * r:.1f}"
+        half = lambda s: f"L{p(.16 * s, -.42)}L{p(.3 * s, -.1)}Q{p(.74 * s, -.62)} {p(1.18 * s, -.42)}Q{p(.98 * s, -.02)} {p(1.02 * s, .3)}Q{p(.74 * s, .06)} {p(.52 * s, .36)}Q{p(.26 * s, .16)} {p(0, .62)}"
+        return f'<path d="M{p(0, -.2)}{half(1)}Z" fill="{ground}"/><path d="M{p(0, -.2)}{half(-1)}Z" fill="{ground}"/>'
+    if kind == "leaf":
+        p = lambda a, b: f"{cx + a * r:.1f} {cy + b * r:.1f}"
+        return (f'<path d="M{p(0, -1.05)}C{p(.95, -.5)} {p(.85, .5)} {p(0, .8)}C{p(-.85, .5)} {p(-.95, -.5)} {p(0, -1.05)}Z" fill="{ground}"/>'
+                f'<path d="M{p(0, -.6)}L{p(0, 1.1)}M{p(0, .1)}L{p(.42, -.25)}M{p(0, .1)}L{p(-.42, -.25)}M{p(0, .48)}L{p(.4, .16)}M{p(0, .48)}L{p(-.4, .16)}" stroke="{col}" stroke-width="{r * .1:.1f}" fill="none"/>'
+                f'<path d="M{p(0, .74)}L{p(0, 1.14)}" stroke="{ground}" stroke-width="{r * .15:.1f}" stroke-linecap="round"/>')
     return f'<path d="{star(cx, cy, r)}" fill="{ground}"/>'
 
 
-CUTS = {"": ["derrick", "star", "66", "star"], "hearts": ["heart", "derrick", "heart", "66"], "pride": ["heart", "star", "66", "heart"],
-        "stars": ["star", "burst", "66", "star"]}
+# the season's own shapes, by the theme names in data/holiday_themes.json; the plain string is Tulsa's: derrick, star, Route 66
+CUTS = {"": ["derrick", "star", "66", "star"], "valentines": ["heart", "derrick", "heart", "66"], "pride": ["heart", "star", "66", "heart"],
+        "independence_day": ["star", "burst", "66", "star"], "halloween": ["ghost", "moon", "bat", "moon"],
+        "friendsgiving": ["leaf", "derrick", "leaf", "66"], "holidays": ["tree", "snow", "star", "snow"]}
 
 
 def flags(width=1080, n=12, height=130, year=None, theme="", ground=NIGHT, seed=0, cls="flags"):
@@ -156,12 +186,17 @@ def flags(width=1080, n=12, height=130, year=None, theme="", ground=NIGHT, seed=
 
 
 def season_flags(day):
-    """(year, theme) for a day: the new year is spelled out Dec 26 to Jan 3, hearts in February, pride in June, stars at the Fourth."""
-    if (day.month, day.day) >= (12, 26):
-        return day.year + 1, ""
-    if (day.month, day.day) <= (1, 3):
-        return day.year, ""
-    return None, {2: "hearts" if day.day <= 14 else "", 6: "pride", 7: "stars" if day.day <= 5 else ""}.get(day.month, "")
+    """(year, theme) for a day, from the one calendar every holiday touch uses (content/holiday_theme.py): the new year is
+    spelled out, and each season hangs its own shapes."""
+    try:
+        sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[2]))
+        from content import holiday_theme as HT
+        key = (HT.theme_on(day) or {}).get("key") or ""
+    except Exception:  # noqa: BLE001
+        key = ""
+    if key == "new_year":
+        return day.year + (day.month == 12), ""
+    return None, key
 
 
 if __name__ == "__main__":
@@ -170,7 +205,7 @@ if __name__ == "__main__":
     page = (f'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="{FONTS}"><style>:root{{{VARS}}}body{{margin:0;background:var(--night);color:var(--cream);'
             'font:400 18px var(--sans);width:1200px}.r{display:flex;gap:40px;align-items:flex-end;padding:30px}.pk{color:var(--pink)}'
             '.sh{display:inline-flex;align-items:center;gap:10px}.sh i{display:inline-flex;margin-right:3px;color:var(--line-2)}.sh i.on{color:var(--pink)}.sh svg{width:24px;height:31px}</style>'
-            f'{flags(1200, 14, 120, year=y, theme=t)}{flags(1200, 14, 120)}<div class="r"><span class="pk" style="height:640px">{statue().replace("<svg ", "<svg style=height:640px ", 1)}</span>'
+            f'{flags(1200, 14, 120, year=y, theme=t)}{"".join(flags(1200, 12, 118, theme=k) for k in CUTS)}<div class="r"><span class="pk" style="height:640px">{statue().replace("<svg ", "<svg style=height:640px ", 1)}</span>'
             + "".join(f'<span style="color:{c}">{icon().replace("<svg ", f"<svg style=height:{h}px ", 1)}</span>' for h, c in ((200, CREAM), (96, PINK), (48, CREAM), (34, PINK), (21, PINK), (16, PINK)))
             + "</div><div class=r>" + "".join(score(n) for n in (5, 4, 3)) + "</div>")
     open(sys.argv[1] if len(sys.argv) > 1 else "kit.html", "w", encoding="utf-8").write(page)

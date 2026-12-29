@@ -124,15 +124,16 @@ def shown_name(name: str) -> str:
     return best or n
 
 
-def tonight(day: date):
-    """(problems, rows best first, how many evening rows the website has)."""
+def rows_from(day: date, start: int = EVENING):
+    """(problems, the day's rows we may show that start at `start` or later, how many the website has). morning_story.py
+    asks from an earlier hour; the rules are the same."""
     wk = week_key(day)
     p = ROOT / "data" / "events" / f"{wk}_rendered.json"
     if not p.exists():
         return [f"the website list for {wk} is missing"], [], 0
     ev = [e for e in json.loads(p.read_text(encoding="utf-8"))["events"] if e.get("date") == day.isoformat()]
     ts, site = truth_status.load(wk), scores(wk)
-    evening = [e for e in ev if EVENING <= IM._parse_event_time(e.get("time", "")) < 9999 and not R._is_clearly_not_lgbtq(e)]
+    evening = [e for e in ev if start <= IM._parse_event_time(e.get("time", "")) < 9999 and not R._is_clearly_not_lgbtq(e)]
     rows = []
     for e in evening:
         text = f"{e.get('name', '')} {e.get('venue', '')}"
@@ -146,11 +147,19 @@ def tonight(day: date):
         if not (ts.featurable(e) or (s >= 4 and confirmed_live(e))):
             continue
         rows.append(dict(e, _site_score=s, _venue=venue, _t=IM._parse_event_time(e["time"])))
+    return [], rows, len(evening)
+
+
+def tonight(day: date):
+    """(problems, rows best first, how many evening rows the website has)."""
+    problems, rows, total = rows_from(day)
+    if problems:
+        return problems, [], 0
     # What doesn't happen every week goes first, then LGBTQ+ first, then the earlier start (2026-12-25: special events
     # carry more weight than the weekly nights). A 1- or 2-flamingo one-off never jumps ahead of a gay night.
     # At most two rows per venue, and the three picks come from three venues.
     try:
-        fresh = Freshness.for_week(wk)
+        fresh = Freshness.for_week(week_key(day))
     except Exception:
         fresh = None
     rows.sort(key=lambda e: (e["_site_score"] < 3 or rarity(e, fresh) >= 2, -e["_site_score"],
@@ -167,82 +176,34 @@ def tonight(day: date):
     # The box: a one-off away from the bars, then a one-off bar party, then a weekly night; small straight filler last.
     first.sort(key=lambda e: rarity(e, fresh) if e["_site_score"] >= 3 else 3.5)
     out = first + more
-    return [], out, len(evening)
+    return [], out, total
 
 
-def canvas():
-    from PIL import Image
-    return Image.new("RGB", (1080, 1920), IM.BG)
+def card(e, name="", why=None) -> dict:
+    """One event as content/brand/scenes.py wants it. Stock copy says nothing, so only the line written for this event is shown."""
+    own = e.get("voice_passed") and e.get("voice_source") == "llm"
+    return dict(title=name or shown_name(e["name"]), venue=re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"]), time=re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower(),
+                why=(IM.clean_text(e.get("slide_description") or "") if own else "") if why is None else why, score=e["_site_score"])
 
 
-def finish(slide, title: str, sub: str, out: Path, link: bool) -> Path:
-    """A square slide in the house look on a story canvas, with room under it for tags and the link sticker."""
-    from PIL import ImageDraw
-    im = canvas()
-    im.paste(slide, (0, 296))
-    d = ImageDraw.Draw(im)
-    IM._draw_centered(d, title, 176, IM._font("poiret", 96), IM.NEON_PINK)
-    if sub:
-        IM._draw_centered(d, sub, 1508, IM._font("segoe-semi", 30), IM.LIGHT_GRAY)
-    if not link:
-        IM._draw_centered(d, "tulsagays.com", 1590, IM._font("poiret", 68), IM.WHITE)
-    im.save(out, "JPEG", quality=93)
+def picks_story(day: date, title: str, foot: str, cards: list, out: Path, link: bool) -> Path:
+    """Three picks in start-time order. The box is on the day's best one, wherever it falls."""
+    from content.brand import scenes
+    order = sorted(range(len(cards)), key=lambda i: cards[i][0])
+    blocks = [("lead", cards[i][1], "Top pick", 62) if i == 0 else ("row", cards[i][1]) for i in order]
+    scenes.story(day, title, f"{day:%A}, {day:%B} {day.day}", blocks, foot, out, link, tagged=True)
     return out
 
 
 def draw_picks(rows, total, day: date, out: Path, link=True) -> Path:
-    picks = []
-    for e in rows[:3]:
-        e = dict(e, name=shown_name(e["name"]))
-        if not (e.get("voice_passed") and e.get("voice_source") == "llm"):  # stock copy says nothing: leave the line out
-            e.update(slide_description="", description="")
-        picks.append(e)
-    HT.set_active_day(day)
-    try:
-        s = IM.make_day_slide(day.strftime("%A"), picks, total_day_events=total)
-    finally:
-        HT.set_active_day(None)
-    lay = IM.LAST_DAY_LAYOUT
-    if lay.get("truncated"):
-        raise RuntimeError("the picks do not fit the slide")
-    return finish(s, "TONIGHT", "Everything else tonight", out, link)
+    return picks_story(day, "Tonight", "Everything else tonight", [(e["_t"], card(e)) for e in rows[:3]], out, link)
 
 
 def draw_list(rows, left, day: date, out: Path, link=True) -> Path:
-    from PIL import Image, ImageDraw
-    im = Image.new("RGB", IM.SIZE, IM.BG)
-    d = ImageDraw.Draw(im)
-    W, H = IM.SIZE
-    IM._pink_bar(d, 0, height=4)
-    y = IM._draw_centered(d, day.strftime("%A").upper(), 24, IM._font("poiret", 68), IM.DAY_ACCENTS.get(day.strftime("%A"), IM.WHITE))
-    y = IM._draw_centered(d, f"{day.month}/{day.day}", y + 6, IM._font("segoe-semi", 26), IM.WHITE) + 26
-    HT.set_active_day(day)
-    try:
-        HT.decorate_corners(im, HT.theme_unless_solemn(HT.theme_on(), rows))
-        rows = sorted(rows, key=lambda e: e["_t"])
-        step = min(118, (H - 40 - y) // max(1, len(rows)))
-        ft, fv, fn = IM._font("segoe-bold", 30), IM._font("segoe", 25), 44
-        for e in rows:
-            t = re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower()
-            tw = d.textlength(t, font=ft)
-            d.text((248 - tw, y + 14), t, font=ft, fill=IM.NEON_PINK)
-            name, size = shown_name(e["name"]), fn
-            while size > 28 and d.textlength(name, font=IM._font("poiret", size)) > W - 280 - 60:
-                size -= 2
-            f = IM._font("poiret", size)
-            while d.textlength(name, font=f) > W - 280 - 60 and " " in name:  # one long title must not cost the whole story
-                name = name.rstrip(".").rsplit(" ", 1)[0].rstrip(" -:,&") + "..."
-            d.text((280, y + 4), name, font=f, fill=IM.WHITE)
-            v = "@ " + e["_venue"]
-            while d.textlength(v, font=fv) > W - 280 - 60:
-                v = v.rsplit(" ", 1)[0]
-            d.text((282, y + 58), v, font=fv, fill=IM.NEON_PINK if e["_site_score"] >= 4 else IM.LIGHT_GRAY)
-            y += step
-        IM._pink_bar(d, H - 4, height=4)
-        HT.finish(im)
-    finally:
-        HT.set_active_day(None)
-    return finish(im, "MORE TONIGHT", f"+{left} more on the full list" if left > 0 else "The full list", out, link)
+    from content.brand import scenes
+    rows = sorted(rows, key=lambda e: e["_t"])
+    scenes.story(day, "More tonight", f"{day:%A}, {day:%B} {day.day}", [("row", card(e)) for e in rows], f"+{left} more on the full list" if left > 0 else "The full list", out, link)
+    return out
 
 
 def tags_for(rows) -> list:
@@ -270,7 +231,8 @@ def signature(rows, extra) -> str:
     """Changes when what the story says changes: that is when a held story has to be swapped. The "N more" counter is left
     out: a count moving by one is not worth taking a story down for."""
     body = [[shown_name(e["name"]), e["time"], e["_venue"], e.get("slide_description") or ""] for e in rows]
-    return hashlib.sha1(json.dumps([body, extra]).encode()).hexdigest()[:16]
+    from content.brand.scenes import LOOK  # a new look swaps the stories Meta is already holding
+    return hashlib.sha1(json.dumps([body, extra, LOOK]).encode()).hexdigest()[:16]
 
 
 def save(st: dict, key: str) -> None:

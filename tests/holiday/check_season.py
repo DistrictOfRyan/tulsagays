@@ -80,7 +80,7 @@ ht.set_active_week(None)
 # 4. the pieces that are about one day ask for that day, and no old month rule is left in the file
 src = {f: open(os.path.join(ROOT, f), encoding="utf-8").read() for f in
        ("tools/tonight_story.py", "content/image_maker.py", "tools/weekend_carousel.py", "data/holiday_themes.json")}
-if "set_active_week(" in src["tools/tonight_story.py"] or src["tools/tonight_story.py"].count("set_active_day(day)") != 2:
+if "set_active_week(" in src["tools/tonight_story.py"] or src["tools/tonight_story.py"].count("scenes.story(day, ") != 2:
     bad.append("tonight_story.py does not pin the theme to its own day")
 if "_ht.slide_theme(_day_date)" not in src["content/image_maker.py"]:
     bad.append("the day slides do not use their own date")

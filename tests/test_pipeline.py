@@ -1426,8 +1426,10 @@ def test_moving_top_pick_box():
     check("day slide lists events in start-time order", times == sorted(times), str(times))
     check("box follows the pick to the last row (10 PM show after 6 and 7 PM)",
           lay["feat_idx"] == 2 and lay["order"][2] is pick, str(lay["feat_idx"]))
-    check("TOP PICK label sits fully above the box border",
-          lay["tag_glyph"][1] < lay["box"][0] - 1, f"{lay['tag_glyph']} vs {lay['box']}")
+    # since the 2026-12-28 look the label is a solid tab pinned over the border, so the border can't run through the words
+    check("TOP PICK label is a tab over the box's top border, clear of the event's name",
+          lay["tag_plate"][0] < lay["box"][0] < lay["tag_plate"][1] < lay["box"][0] + 30, f"{lay['tag_plate']} vs {lay['box']}")
+    check("the slide is the current look, not the plain fallback", lay.get("look") == "2026-12-28", str(lay.get("look")))
     check("label plate clears the event above it",
           lay["tag_plate"][0] > lay["spans"][1][1], f"{lay['tag_plate']} vs {lay['spans'][1]}")
     check("nothing runs into the footer", not lay["truncated"])

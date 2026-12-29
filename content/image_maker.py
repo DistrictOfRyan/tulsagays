@@ -648,7 +648,7 @@ def _parse_event_time(time_str: str) -> int:
 LAST_COVER: Dict = {}
 
 
-def make_cover_slide(post_type: str, date_range: str,
+def _plain_cover_slide(post_type: str, date_range: str,
                      featured_event: Optional[Dict] = None,
                      tagline: Optional[str] = None,
                      upcoming_event: Optional[Dict] = None,
@@ -1131,7 +1131,7 @@ def _measure_events_height(draw, all_events: List[Dict], header_y: int,
     return y
 
 
-def make_day_slide(day_name: str, events: List[Dict],
+def _plain_day_slide(day_name: str, events: List[Dict],
                    also_happening: Optional[List[Dict]] = None,
                    total_day_events: int = 0) -> Image.Image:
     """Day slide: ALL events in a flowing layout with ○ ○ ○ separators.
@@ -1393,7 +1393,7 @@ def make_day_slide(day_name: str, events: List[Dict],
     return img
 
 
-def make_closing_slide() -> Image.Image:
+def _plain_closing_slide() -> Image.Image:
     """Slide 10: CTA. DM us, follow, linktr.ee."""
     img = Image.new("RGB", SIZE, BG)
     draw = ImageDraw.Draw(img)
@@ -1693,7 +1693,7 @@ def save_carousel(images: List[Image.Image], output_dir: str,
     return paths
 
 
-def make_engagement_slide(
+def _plain_engagement_slide(
     headline: str,
     body: str,
     post_type: str = "community",   # "community" | "lastminute" | "spotlight"
@@ -1786,6 +1786,112 @@ def make_engagement_slide(
 
     _ht.finish(img)  # full-card holiday decoration, background pixels only
     return img
+
+
+# ── The look of 2026-12-28 ────────────────────────────────────────────────────
+# The owner picked bold type, flags and the Golden Driller (content/brand/). What a slide SAYS is still decided here;
+# content/brand/slides.py draws it. If a drawing fails (no fonts, no browser), the plain slide above it goes out instead,
+# with a printed warning, so a Monday never loses its deck to a picture.
+
+def _card(ev: Dict, name_key: str = "name") -> Dict:
+    t = re.split(r"\s*[-\u2013]\s*", ev.get("time") or "")[0]
+    show = re.search(r"show[^0-9]*(\d{1,2}(?::\d\d)?\s*[AaPp]\.?[Mm])", ev.get("time") or "", re.I)  # "Doors 9 PM, Show 11 PM"
+    t = (show.group(1) if show else t).replace(":00", "").replace(" ", "").replace(".", "").lower()
+    return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))),
+            "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev)}
+
+
+def _week_day(day_name: str):
+    from datetime import timedelta
+    today = _ht.preview_today() or datetime.now().date()
+    return today + timedelta(days=["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].index(day_name) - today.weekday())
+
+
+def _event_day(events, fallback):
+    try:
+        return datetime.strptime(next(e["date"] for e in events if e and e.get("date")), "%Y-%m-%d").date()
+    except Exception:
+        return fallback
+
+
+def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[List[Dict]] = None,
+                   total_day_events: int = 0) -> Image.Image:
+    """The day in start-time order, with the TOP PICK box on the day's best event wherever it falls (events[0] is the pick)."""
+    rows = [e for e in list(events) + list(also_happening or []) if not _is_garbage(e)][:4]
+    pick = rows[0] if rows else None
+    order = sorted(rows, key=lambda e: _parse_event_time(e.get("time", "")))
+    at = next((i for i, e in enumerate(order) if e is pick), 0)
+    day = _event_day(rows, _week_day(day_name))
+    if f"{day:%A}" != day_name:
+        day = _week_day(day_name)
+    try:
+        from content.brand import slides as _look
+        solemn = _ht.is_solemn_day(day) or any(_ht.is_solemn(e) for e in rows)
+        img, m = _look.day_slide(day, [_card(e) for e in order], at if rows else -1, max(0, total_day_events - len(events)), _ht.day_label(day), solemn)
+    except Exception as ex:  # noqa: BLE001
+        print(f"[look] WARNING: {day_name} drawn plain: {ex}")
+        return _plain_day_slide(day_name, events, also_happening, total_day_events)
+    LAST_DAY_LAYOUT.clear()
+    if rows:
+        LAST_DAY_LAYOUT.update({"day": day_name, "order": order, "feat_idx": at, "box": tuple(m["box"]), "tag_glyph": tuple(m["tag"]), "tag_plate": tuple(m["tag"]),
+                                "header_bottom": m["head"], "spans": [tuple(s) for s in m["spans"]], "content_bottom": m["foot"], "look": "2026-12-28", "size": m.get("k"),
+                                "truncated": not m["fits"] or m["spans"][-1][1] > m["foot"]})
+        if LAST_DAY_LAYOUT["truncated"]:
+            _record_layout_issue(day_name.lower(), "the day's events do not fit the slide")
+    return img
+
+
+def make_cover_slide(post_type: str, date_range: str, featured_event: Optional[Dict] = None, tagline: Optional[str] = None,
+                     upcoming_event: Optional[Dict] = None, featured_events: Optional[List[Dict]] = None, headline: Optional[str] = None,
+                     feature_label: Optional[str] = None, footer_note: Optional[str] = None, week_events: Optional[List[Dict]] = None) -> Image.Image:
+    """Slide 1. headline / feature_label / footer_note let the same cover front something other than the week."""
+    plain = lambda: _plain_cover_slide(post_type, date_range, featured_event, tagline, upcoming_event, featured_events, headline, feature_label, footer_note, week_events)
+    feats = ([e for e in (featured_events or []) if e and not _is_garbage(e)] or ([featured_event] if featured_event and not _is_garbage(featured_event) else []))[:2]
+    if not feats:
+        return plain()
+    try:
+        from content.brand import slides as _look
+        day = _event_day(feats + list(week_events or []), datetime.now().date())
+        solemn = any(_ht.is_solemn(e) for e in feats)
+        theme = _ht.theme_unless_solemn(_ht.theme_for(), feats)
+        words = tagline or ("This week we show up for each other." if solemn else _ht.pick_line(theme, "taglines", events=week_events)
+                            or COVER_TAGLINES[datetime.now().isocalendar()[1] % len(COVER_TAGLINES)])
+        foot = footer_note or _ht.pick_line(theme, "footer_note", events=week_events) or "Hundreds of fabulous events this week \u00b7 visit to see the full list"
+        cards = [dict(_card(e, "cover_name"), when=" \u00b7 ".join(x for x in (_event_day([e], day).strftime("%a"), _card(e)["when"]) if x)) for e in feats]
+        img, m = _look.cover(day, headline or "Your LGBTQIA+ week in Tulsa", date_range, words, feature_label or "Event of the week", cards, foot, solemn)
+    except Exception as ex:  # noqa: BLE001
+        print(f"[look] WARNING: cover drawn plain: {ex}")
+        return plain()
+    if not m["fits"]:
+        _record_layout_issue("cover", "the event of the week does not fit its box")
+    LAST_COVER.clear()
+    LAST_COVER.update({"tagline": words, "footer": foot})
+    return img
+
+
+def make_closing_slide() -> Image.Image:
+    try:
+        from content.brand import slides as _look
+        theme = _ht.theme_for()
+        return _look.closing(_ht._ref_date(None) or datetime.now().date(), _ht.pick_line(theme, "closing_line") or "Hundreds of fabulous events this week in Tulsa.")[0]
+    except Exception as ex:  # noqa: BLE001
+        print(f"[look] WARNING: closing slide drawn plain: {ex}")
+        return _plain_closing_slide()
+
+
+def make_engagement_slide(headline: str, body: str, post_type: str = "community", subhead: Optional[str] = None) -> Image.Image:
+    """One 1080x1080 card for a mid-week post: community, lastminute or spotlight."""
+    try:
+        from content.brand import slides as _look
+        label = {"community": "Community", "lastminute": "Last minute", "spotlight": "Spotlight"}.get(post_type, "Tulsa Gays")
+        solemn = _ht.is_solemn({"name": headline, "description": f"{subhead or ''} {body}"})
+        img, m = _look.card(datetime.now().date(), label, clean_text(headline), clean_text(subhead or ""), clean_text(body), solemn)
+        if not m["fits"]:
+            raise RuntimeError("the text does not fit")
+        return img
+    except Exception as ex:  # noqa: BLE001
+        print(f"[look] WARNING: card drawn plain: {ex}")
+        return _plain_engagement_slide(headline, body, post_type, subhead)
 
 
 # ── CLI test ──────────────────────────────────────────────────────────────
