@@ -1125,7 +1125,7 @@ _VOICE_BANK = {
         "Daytime drinking with a side of fabulous, sugar. The patio catches the morning sun "
         "and the whole room is dressed to be seen. Get there when the doors open so you land "
         "a table in the thick of it, not exiled to the corner.",
-        "Carbs, cocktails, and a crowd that treats a Sunday like a runway, honey. Come with an "
+        "Carbs, cocktails, and a crowd that treats brunch like a runway, honey. Come with an "
         "appetite and a compliment ready for a stranger. Early birds get the good booth and "
         "the first round before the line wraps the block.",
         "The kind of brunch where the tea is hot and so is the coffee, darling. Sit near the "
@@ -1157,7 +1157,7 @@ _VOICE_BANK = {
         "enough to actually hear the person next to you, grab a stool with a view of the door, "
         "and let the regulars fold you in.",
         "Neon, cheap-enough drinks, and a jukebox with excellent taste, sugar. Post up at the "
-        "bar, buy a stranger's next round, and watch a quiet Tuesday turn into a story. "
+        "bar, buy a stranger's next round, and watch a quiet night turn into a story. "
         "Earlier for talking, later for trouble.",
         "This is where Tulsa's queer crowd unwinds and it shows, baby. Roll in before the rush "
         "for a real seat, tip well, and stay long enough to catch the moment the whole bar "

@@ -288,6 +288,12 @@ def preview_today() -> Optional[date]:
         return None
 
 
+# Labels ending in one of these are already a full verb phrase ("Hanukkah
+# begins"); appending "is {weekday}" doubles the verb ("Hanukkah begins is
+# Friday."). Those labels take the weekday directly: "Hanukkah begins Friday."
+_LABEL_ALREADY_VERBED = {"begins", "starts"}
+
+
 def week_note(dates) -> Optional[str]:
     """'Halloween is Saturday.' for festive holidays among `dates` (caption line)."""
     seen, bits = set(), []
@@ -301,7 +307,12 @@ def week_note(dates) -> Optional[str]:
         seen.add(dd)
         for e in day_holidays(dd):
             if not e.get("solemn"):
-                bits.append(f"{e['label']} is {dd.strftime('%A')}.")
+                label = e["label"]
+                last_word = label.rsplit(" ", 1)[-1].lower()
+                if last_word in _LABEL_ALREADY_VERBED:
+                    bits.append(f"{label} {dd.strftime('%A')}.")
+                else:
+                    bits.append(f"{label} is {dd.strftime('%A')}.")
     return " ".join(bits) or None
 
 
