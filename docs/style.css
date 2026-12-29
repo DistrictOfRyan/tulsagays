@@ -4,29 +4,29 @@
    design system (styles.refero.design): high-contrast monochrome
    structure, loud condensed headlines, quiet editorial UI text, full
    pill buttons, soft 8px image/card frames. One chromatic accent:
-   TulsaGays flamingo pink. Event content carries the rest of the color.
+   Tulsa Gays pink. Event content carries the rest of the color.
    Replaces the Art Deco base + Flamingo Noir overlay (single layer now).
    ════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap');
 
 /* ── Tokens ── */
 :root {
     /* Surfaces (monochrome ladder) */
-    --bg: #0a0a0b;
-    --bg-secondary: #101012;
-    --bg-card: #121214;
-    --bg-card-hover: #17171a;
-    --line: #232326;          /* hairline borders do the separating */
-    --line-strong: #38383c;
+    --bg: #0b0a0f;
+    --bg-secondary: #100e15;
+    --bg-card: #15131b;
+    --bg-card-hover: #1b1823;
+    --line: #25212d;          /* hairline borders do the separating */
+    --line-strong: #363140;
 
     /* Ink */
-    --text-primary: #ffffff;
-    --text-secondary: #cfcfd3;
-    --text-muted: #8e8e95;
+    --text-primary: #f6efe4;
+    --text-secondary: #d9d2c7;
+    --text-muted: #a29aa9;
     --dark-gray: #a9a9af;     /* legacy alias, used for descriptions */
 
-    /* THE accent - flamingo pink, used sparingly like a neon sign */
+    /* THE accent - pink, used sparingly like a neon sign */
     --tg-pink:   #FF2D6F;
     --tg-pink12: rgba(255, 45, 111, 0.12);
     --tg-pink20: rgba(255, 45, 111, 0.20);
@@ -38,7 +38,7 @@
     --peacock: var(--tg-pink);
     --burnt-orange: var(--tg-pink);
     --hunter-green: var(--tg-pink);
-    --cream: #ffffff;
+    --cream: #f6efe4;
 
     /* Day accent colors (wayfinding - kept) */
     --day-mon: #8BA888;
@@ -59,7 +59,7 @@
 
     /* Type */
     --font-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
-    --font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-ui: 'Hanken Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
     --track-ui: 0.01em;       /* slightly loose, editorial */
     --track-label: 0.14em;    /* all-caps labels breathe */
 
@@ -135,10 +135,11 @@ body::before {
     text-transform: uppercase;
     white-space: nowrap;
 }
-.logo-text::before { content: '🦩'; font-size: 0.8em; margin-right: 8px; vertical-align: middle; display: inline-block; }
-.logo-text .tulsa { color: #ffffff; }
+body { font-synthesis: none; }
+.logo-text::before { content: ''; display: inline-block; width: .92em; height: 1.2em; margin-right: 8px; vertical-align: -.2em; background: url(images/driller.svg) center/contain no-repeat; }
+.logo-text .tulsa { color: var(--cream); }
 .logo-text .gays { color: var(--tg-pink); }
-.logo-flamingo { height: 1.2rem; width: auto; vertical-align: middle; margin: 0 -4px 0 -3px; opacity: 0.85; }
+.logo-driller { display: none; }
 .logo-tagline {
     font-size: 0.65rem;
     color: var(--text-muted);

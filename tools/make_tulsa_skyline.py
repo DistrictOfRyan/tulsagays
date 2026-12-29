@@ -162,48 +162,7 @@ for x in range(8, 140, 13):
     ink(seg((x, y), (x + 3, y - 7), 2), 0.45, 1, 0.2)
 ink(seg((0, GROUND), (BRIDGE_X0, GROUND)), 1.0)
 
-DL, DR, DT = (150, 206), (172, 186), 204          # derrick legs: base x, top x
-ink(seg((DL[0], GROUND), (DR[0], DT)), 1.1)
-ink(seg((DL[1], GROUND), (DR[1], DT)), 1.1)
-levels = [GROUND - k * 31 for k in range(0, 7)] + [DT]
-
-
-def leg_x(y, side):
-    t = (GROUND - y) / (GROUND - DT)
-    return DL[side] + (DR[side] - DL[side]) * t
-
-
-for ya, yb in zip(levels, levels[1:]):
-    ink(seg((leg_x(yb, 0), yb), (leg_x(yb, 1), yb)), 0.6, 1, 0.3)
-    ink(seg((leg_x(ya, 0), ya), (leg_x(yb, 1), yb)), 0.45, 1, 0.3)
-    ink(seg((leg_x(ya, 1), ya), (leg_x(yb, 0), yb)), 0.45, 1, 0.3)
-box(167, 194, 191, DT, 0.9)
-ink(seg((179, 194), (179, 176)), 0.8)
-poly([(179, 176), (194, 181), (179, 186)], 0.7)
-
-# the Golden Driller: hard hat, belt buckle, one hand on the derrick
-ink(arc(256, 239, 10, 0, 360, 20), 1.0)
-ink(arc(256, 234, 12, 180, 360, 16), 1.1)
-ink(seg((240, 234), (272, 234)), 1.1)
-ink(seg((252, 249), (252, 256)), 0.8)
-ink(seg((260, 249), (260, 256)), 0.8)
-ink([(236, 258)] + bez((236, 258), (238, 275), (240, 288), (241, 300), 10)[1:], 1.1)
-ink([(278, 258)] + bez((278, 258), (276, 275), (273, 288), (272, 300), 10)[1:], 1.1)
-ink(seg((236, 258), (278, 258)), 1.0)
-ink(seg((240, 300), (273, 300)), 1.0)
-ink(seg((240, 306), (273, 306)), 1.0)
-box(252, 299, 261, 307, 0.8)
-ink(seg((240, 306), (233, GROUND)), 1.1)
-ink(seg((254, 322), (248, GROUND)), 1.0)
-ink(seg((259, 322), (265, GROUND)), 1.0)
-ink(seg((273, 306), (281, GROUND)), 1.1)
-ink(bez((254, 322), (255, 318), (258, 318), (259, 322), 6), 0.9)
-for bx in (228, 262):
-    ink(seg((bx, GROUND - 1), (bx + 21, GROUND - 1)), 1.3)
-ink([(237, 262), (217, 240), (189, 220)], 1.1)
-ink([(242, 272), (222, 250), (193, 228)], 1.0)
-ink([(278, 262), (292, 282), (275, 300)], 1.1)
-ink([(274, 270), (284, 283), (272, 293)], 0.9)
+# the Golden Driller and his derrick stand in front of this drawing, big and pink: content/brand/kit.py statue()
 
 # ---------------- downtown -----------------
 box(588, 300, 676, GROUND)                         # Philtower base
@@ -314,11 +273,11 @@ for y in range(418, 512, 20):
 svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMax slice" '
        'class="tg-skyline" aria-hidden="true" focusable="false">',
        '<defs><radialGradient id="tgSun" cx="420" cy="392" r="420" gradientUnits="userSpaceOnUse">'
-       '<stop offset="0" stop-color="#ff5fa2" stop-opacity=".22"/>'
-       '<stop offset=".5" stop-color="#b9a6ff" stop-opacity=".07"/>'
-       '<stop offset="1" stop-color="#b9a6ff" stop-opacity="0"/></radialGradient></defs>',
+       '<stop offset="0" stop-color="#ff9466" stop-opacity=".22"/>'
+       '<stop offset=".5" stop-color="#ff7a59" stop-opacity=".07"/>'
+       '<stop offset="1" stop-color="#ff7a59" stop-opacity="0"/></radialGradient></defs>',
        # colors live in the file so it works as a plain <img> (the homepage loads it that way)
-       '<style>.occlude path{fill:#0a0a0a}.ink path{stroke:#f3e9f2;stroke-opacity:.62}</style>',
+       '<style>.occlude path{fill:#120d17}.ink path{stroke:#f6efe4;stroke-opacity:.6}</style>',
        f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#tgSun)"/>',
        '<g class="occlude">' + "".join(f'<path d="{d}"/>' for d in fills) + "</g>",
        '<g class="ink" fill="none" stroke-linecap="round" stroke-linejoin="round">']

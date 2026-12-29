@@ -1822,8 +1822,8 @@ def test_round5_review_locks():
     src = open(os.path.join(ROOT, "tools", "gen_website_html.py"), encoding="utf-8").read()
     check("R5-3 the /e/ page and the old card loop both link through best_link",
           src.count("_sl.best_link(") >= 3 and "next((u for u in source_urls if u), '')" not in src)
-    check("R5-3 the /e/ page shows the homepage's flamingo label, not 'LGBTQ+ Event'",
-          "N of 5 flamingos" in src or "of 5 flamingos:" in src)
+    check("R5-3 the /e/ page shows the homepage's driller label, not 'LGBTQ+ Event'",
+          "of 5 drillers:" in src)
 
     # 4 copy: the enrichment model's voice never ships, and a field it wrote is dropped whole
     check("R5-4 a drag-mother endearment is the model's voice", sl.generator_voice("Come early, sugar.") == "persona")

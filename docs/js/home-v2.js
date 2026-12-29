@@ -1,4 +1,4 @@
-/* Tulsa Gays homepage, v2 (2026-12-11): day tiles, search, type chips and a flamingo
+/* Tulsa Gays homepage, v2 (2026-12-11): day tiles, search, type chips and a driller
    score that stack, the day's three picks, and every event of the week in full (no
    fold, no "show more"). Drawn in Tulsa's look.
    Loaded right before the page's own inline script, which still does the Tonight /
@@ -167,7 +167,7 @@
       if (ct) ct.textContent = String(n);
       b.classList.toggle("zero", !n && !on);
     });
-    // the flamingo key dims the scores the minimum leaves out
+    // the driller key dims the scores the minimum leaves out
     Array.prototype.forEach.call(document.querySelectorAll("#flkey .flk"), function (li) {
       var m = li.className.match(/\bs(\d)\b/);
       li.classList.toggle("dim", !!m && +m[1] < min);

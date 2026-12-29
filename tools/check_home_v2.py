@@ -56,7 +56,7 @@ def deck_misses(rendered, featured_by_day):
 def hooks():
     h = open(INDEX, encoding="utf-8").read()
     bad = []
-    need = ['<body class="tgv2"', 'href="home.css"', "Poiret+One", "<!-- EVENTS-START -->", "<!-- EOTW-START -->",
+    need = ['<body class="tgv2"', 'href="home.css"', "family=Anton", "<!-- FLAGS -->", "<!-- /FLAGS -->", "<!-- EVENTS-START -->", "<!-- EOTW-START -->",
             "<!-- EOTW-END -->", "<!-- DATE-RANGE -->", "<!-- /DATE-RANGE -->", "<!-- UPDATED -->", "<!-- /UPDATED -->",
             "<!-- COVERAGE -->", "<!-- /COVERAGE -->", "<!-- STATS -->", "<!-- /STATS -->", "data-nl-inline",
             "data-nl-link", "<footer", "gps-preferred-source", "function shareEvent(btn)", "function _slugify(s)",

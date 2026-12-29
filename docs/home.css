@@ -1,12 +1,6 @@
-/* Tulsa Gays homepage, v2 (2026-12-11).
-   What it does (day tiles, filters that stack, the day's three picks,
-   every event of the week in full, this week's slides), drawn in Tulsa's own look: the carousel's
-   "Modern Geometric Deco" brand. #0a0a0a ground, Poiret One headings, #FF1493 neon
-   pink, one color per day exactly as on the day slides, an Art Deco fan frieze in place
-   of PV's papel picado, a pen-sketched Tulsa skyline, and drawn flamingos for the score.
-   Loaded only by docs/index.html, after style.css. Every rule is scoped to body.tgv2
-   so the shared stylesheet and the other pages are untouched. No gold deco lines,
-   burnt orange or rainbow bars (HHHH's look). */
+/* Tulsa Gays homepage. The look is the last block, THE 2026-12-28 LOOK: Anton, a serif italic, cream and pink, flags
+   and the Golden Driller, all from content/brand/kit.py. Loaded only by docs/index.html, after style.css, and every
+   rule is scoped to body.tgv2. No gold lines, burnt orange or rainbow bars (HHHH's look). */
 body.tgv2{
   --ink:#0a0a0a; --ink-2:#0f0e12; --panel:#131217; --panel-2:#19171e; --line:#24222a; --line-2:#36333d;
   --white:#ffffff; --text:#e6e3ea; --soft:#cccccc; --muted:#98939f; --faint:#8a8592;
@@ -687,3 +681,71 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
 .tgv2 .ev .tag-soldout{margin-left:8px;margin-right:0}
 .tgv2 .wdym{margin:0;font-size:14px;color:var(--soft)}
 .tgv2 .wdym button{font:inherit;color:var(--pink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+
+
+/* ===== THE 2026-12-28 LOOK: Anton, serif italic, cream and pink, flags, and the Golden Driller (content/brand/kit.py) ===== */
+body.tgv2{
+  --ink:#0b0a0f; --ink-2:#100e15; --panel:#15131b; --panel-2:#1b1823; --line:#25212d; --line-2:#363140;
+  --white:#f6efe4; --text:#d9d2c7; --soft:#d9d2c7; --muted:#a29aa9; --faint:#8f899b;
+  --pink:#FF2D6F; --pink-hi:#ff4f86; --pink-btn:#E0205F; --pink-btn-hi:#FF2D6F;
+  --lav:#f6efe4; --sky:#f6efe4; --rose:#f6efe4; --peri:#f6efe4; --orchid:#f6efe4; --ice:#f6efe4;
+  --deco:"Anton","Arial Narrow",Impact,sans-serif; --label:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Hanken Grotesk","Segoe UI",system-ui,sans-serif; --serif:"Cormorant Garamond","Iowan Old Style",Georgia,serif;
+}
+.tgv2 .site-header{background:rgba(11,10,15,.92)}
+.tgv2 .site-header .logo-text{display:flex;align-items:center;gap:7px;font-size:25px;letter-spacing:.01em}
+.tgv2 .site-header .logo-text .mark{width:23px;height:30px;color:var(--pink);flex:none}
+.tgv2 .site-header .logo-tagline{letter-spacing:.14em}
+.tgv2 .fl svg{width:15px;height:20px}
+.tgv2 .fl b{letter-spacing:.12em}
+.tgv2 .hero{background:radial-gradient(52% 38% at 24% 80%,rgba(255,148,102,.30),rgba(255,148,102,0) 70%),radial-gradient(60% 44% at 72% 84%,rgba(255,45,111,.20),rgba(255,45,111,0) 70%),linear-gradient(180deg,#0b0a0f 0%,#110e19 26%,#221324 54%,#36182a 72%,#160f19 88%,#0b0a0f 100%)}
+.tgv2 .tgflags{display:block;width:100%;height:auto;min-width:900px;margin-left:50%;transform:translateX(-50%)}
+.tgv2 .hero-inner{padding-top:var(--s5);max-width:1000px}
+.tgv2 .eyebrow{font:600 12px/1.6 var(--label);letter-spacing:.3em;color:var(--pink);padding:0}
+.tgv2 .eyebrow::after{display:none}
+.tgv2 h1.wordmark{flex-direction:row;gap:.2em;margin:var(--s4) 0 0;font-size:clamp(84px,14.5vw,190px)}
+.tgv2 h1.wordmark .tw,.tgv2 h1.wordmark .gw{font-size:inherit;line-height:1;letter-spacing:0}
+.tgv2 h1.wordmark .bar{display:none}
+.tgv2 .hero-inner{display:flex;flex-direction:column;align-items:center}
+.tgv2 .hero .date-range{order:3;font:600 13px/1 var(--label);letter-spacing:.2em;color:var(--white);border:1px solid rgba(246,239,228,.22);border-radius:999px;padding:12px 20px;margin:var(--s5) 0 0;background:rgba(11,10,15,.35)}
+.tgv2 .hero .tagline{order:2;font:italic 500 clamp(24px,2.7vw,34px)/1.2 var(--serif);color:var(--white);margin-top:var(--s4);text-wrap:balance}
+.tgv2 .ctas{order:4}.tgv2 .hero .answer-bluf{order:5;font-weight:500!important}.tgv2 .hero .freshness-note{order:6}
+.tgv2 .btn{letter-spacing:.12em}
+.tgv2 .site-header .logo-text::before{content:none;display:none}
+.tgv2 .site-header .logo-tagline{padding-left:30px}
+.tgv2 .site-header .logo-area{padding-left:0}
+.tgv2 .ctas .btn:not(.solid){border-color:rgba(246,239,228,.34);background:rgba(11,10,15,.45)}
+.tgv2 .skyline{opacity:.6;height:clamp(200px,22vw,320px)}
+.tgv2 .hero .driller{position:absolute;z-index:1;bottom:10px;right:max(4px,calc(50% - 640px));height:clamp(330px,31vw,420px);width:auto;color:var(--pink);filter:drop-shadow(0 0 30px rgba(255,45,111,.28))}
+.tgv2 h1.wordmark .mstat{display:none}
+.tgv2 h2.h{text-transform:uppercase;letter-spacing:.005em;line-height:1.08}
+.tgv2 h2.h em{font:italic 600 1.1em/1 var(--serif);text-transform:none;letter-spacing:0}
+.tgv2 .eotw-box .badge{font-size:18px;color:var(--pink);background:linear-gradient(var(--ink) 50%,var(--panel) 50%)}
+.tgv2 .eotw-box h3,.tgv2 .dpick h4{text-transform:uppercase;line-height:1.14}
+.tgv2 .day-tab .dd{text-transform:uppercase}
+@media (max-width:1180px){
+  .tgv2 .hero .driller{display:none}
+  .tgv2 h1.wordmark .mstat{display:block;height:1.05em;width:auto;color:var(--pink)}
+}
+@media (max-width:760px){
+  .tgv2 h1.wordmark{display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:center;justify-content:center;font-size:clamp(76px,24vw,130px)}
+  .tgv2 h1.wordmark .tw{grid-area:1/1}.tgv2 h1.wordmark .gw{grid-area:2/1;justify-self:start}
+  .tgv2 h1.wordmark .mstat{grid-area:1/2/3/3;height:2em}
+  .tgv2 .tgflags{min-width:800px}
+}
+
+/* the header stays short: the event of the week shows on a laptop's first screen, and a phone reaches Saturday's first row fast */
+.tgv2 .hero-inner{padding-top:var(--s2)}
+.tgv2 .tgflags{margin-bottom:-10px}
+.tgv2 h1.wordmark{font-size:clamp(84px,11.6vw,158px);margin-top:var(--s2)}
+.tgv2 .hero .tagline{margin-top:var(--s2);font-size:clamp(22px,2.3vw,30px)}
+.tgv2 .hero .date-range{margin-top:var(--s4);padding:10px 18px}
+.tgv2 .ctas{margin-top:var(--s4)}
+.tgv2 .hero .answer-bluf{margin-top:var(--s4)!important}
+.tgv2 .hero .driller{height:clamp(330px,29vw,400px)}
+@media (max-width:760px){
+  .tgv2 h1.wordmark{font-size:clamp(64px,20.5vw,120px)}
+  .tgv2 .tgflags{min-width:680px;margin-bottom:-6px}
+  .tgv2 .hero .date-range{margin-top:12px;padding:9px 14px;font-size:12px;letter-spacing:.14em}
+  .tgv2 .hero .tagline{font-size:22px;margin-top:6px}
+}

@@ -1192,6 +1192,13 @@ if _inject_start != -1 and _inject_end != -1:
     _new_html = _html[:_inject_start] + result + '\n\n\n        ' + _html[_inject_end:]
     with open(_idx_path, 'w', encoding='utf-8') as _f:
         _f.write(_new_html)
+    if '<!-- FLAGS -->' in _new_html:  # the flags across the top spell the new year, or show the month's shapes
+        from content.brand import kit as _kit
+        _fy, _ft = _kit.season_flags(datetime.now().date())
+        _new_html = re.sub(r'<!-- FLAGS -->.*?<!-- /FLAGS -->', lambda _m: '<!-- FLAGS -->' + _kit.flags(
+            1600, 18, 140, year=_fy, theme=_ft, cls='tgflags') + '<!-- /FLAGS -->', _new_html, count=1, flags=re.S)
+        with open(_idx_path, 'w', encoding='utf-8') as _f:
+            _f.write(_new_html)
     print(f"Injected into docs/index.html (replaced chars {_inject_start}-{_inject_end})")
 else:
     print(f"[warn] Could not find injection boundaries in index.html")
@@ -1595,7 +1602,7 @@ def _render_event_page(p):
         # the generator's copy ("This one's got your name on it, sugar"). Now it says what the homepage says.
         _pev = p['ev']
         _sc = max(1, min(5, int(_flamingo_score(_pev) or 1)))
-        _eyebrow = f"Tulsa Gays &middot; {_sc} of 5 flamingos: {_hv2.LABELS[_sc]}"
+        _eyebrow = f"Tulsa Gays &middot; {_sc} of 5 drillers: {_hv2.LABELS[_sc]}"
         # the row's best live link; never its dead one (round 7: Modest Mouse's share page linked Cain's 410)
         p = dict(p, desc=(_hv2_ctx.get('lines') or {}).get(id(_pev), '') or '',
                  url=_sl.best_link(_pev) or ('' if _sl.is_dead(p.get('url')) else p.get('url')))

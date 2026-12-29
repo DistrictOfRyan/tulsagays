@@ -5,10 +5,10 @@ gen_website_html.py calls into this module only when docs/index.html opts in wit
 markup, so syncing tools/ to another city cannot change its homepage.
 
 What it writes, inside the generator's existing regions:
-  EVENTS region  day tiles, search and flamingo filters that stack, a live count, a
-                 flamingo legend at the filter, the day's three picks (the slide deck's
+  EVENTS region  day tiles, search and driller filters that stack, a live count, a
+                 driller legend at the filter, the day's three picks (the slide deck's
                  own featured_by_day), every event of every day in a time-blocked agenda
-                 with nothing folded away, this week's slides, and the full flamingo scale.
+                 with nothing folded away, this week's slides, and the full driller scale.
   EOTW region    the event of the week as the cover slide's pink box.
   STATS region   four counts, each computed from the week's data.
 
@@ -31,14 +31,8 @@ LABELS = ["", "Mostly straight", "General interest", "LGBTQ-friendly", "Very LGB
 BLOCKS = [("Morning", "Before noon"), ("Afternoon", "Noon to 5pm"), ("Evening", "5pm to 9pm"),
           ("Late", "9pm and later"), ("All day", ""), ("Time not posted", "")]
 
-# The drawn flamingo (never the emoji). One symbol, used by every score on the page.
-SYMBOL = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'
-          '<symbol id="tgfl" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-linecap="round" '
-          'stroke-linejoin="round"><path d="M7.4 14.2C7.9 11.6 12.6 10.9 16.3 11.8c2.1.5 3.6 1.5 4.9 2.6-2.9.6-4.1 '
-          '3-8 3.5-3.6.4-6.1-1.4-5.8-3.7z" fill="currentColor" stroke="none"/><path d="M8.6 13.2C5.8 11 5.9 8.3 '
-          '8 6.8c2-1.4 3-2.9 1.7-4.2" stroke-width="1.7"/><circle cx="9.9" cy="2.6" r="1.45" fill="currentColor" '
-          'stroke="none"/><path d="M8.7 2.4 6.6 3.4 6.4 5.2" stroke-width="1.3"/><path d="M13.2 17.6V30.5" '
-          'stroke-width="1.3"/><path d="M13.6 18.2l3.1 3.6-3.3 1.6" stroke-width="1.2"/></symbol></svg>')
+# The Golden Driller, one symbol for every score on the page. He is drawn in content/brand/kit.py (never an emoji).
+from content.brand.kit import SYMBOL  # noqa: E402
 
 # What each score means, read off tools/gen_website_html.py _flamingo_score (and FLAMINGO_RULES.md): it scores the
 # event's name and venue, in this order, and stops at the first match. (n, the short key by the filter, the full line)
@@ -156,11 +150,11 @@ def event_image(e, docs_dir=""):
     return ""
 
 
-def flamingos(score, label=True):
+def drillers(score, label=True):
     n = max(1, min(5, int(score or 1)))
-    g = "".join(f'<svg class="{"on" if i < n else "off"}" aria-hidden="true"><use href="#tgfl"/></svg>' for i in range(5))
+    g = "".join(f'<svg class="{"on" if i < n else "off"}" aria-hidden="true"><use href="#tgdr"/></svg>' for i in range(5))
     lab = f"<b>{LABELS[n]}</b>" if label else ""
-    return (f'<span class="fl s{n}" title="{n} of 5 flamingos: {LABELS[n]}" aria-label="{n} of 5 flamingos, '
+    return (f'<span class="fl s{n}" title="{n} of 5 drillers: {LABELS[n]}" aria-label="{n} of 5 drillers, '
             f'{LABELS[n]}">{g}{lab}</span>')
 
 
@@ -742,7 +736,7 @@ def closed_notice(name):
 def one_off_fill(ctx, day, rows, picks, nf, checkable):
     """A day short of three picks gets real one-offs away from the bars before it gets an empty slot
     (2026-12-25: "not just bar events but like actual good events that don't happen all the time"). Evening only, 2
-    flamingos or more, with a page a reader can check; the slide deck's own picks go first."""
+    drillers or more, with a page a reader can check; the slide deck's own picks go first."""
     from eotw_selector import rarity
     deck = [p.get("name") for p in (ctx["featured_by_day"].get(day) or [])]
     taken = {id(ep[0]) for ep in picks}
@@ -809,7 +803,7 @@ def day_picks(ctx, day, rows):
     if len(picks) < 3:
         n = sum(1 for e in rows if not nf(e) and ctx["score"](e) >= 3)
         one = n == 1
-        why.append(f"{len(picks)} of 3: only {n} {day} row{'' if one else 's'} score{'s' if one else ''} 3 flamingos or more "
+        why.append(f"{len(picks)} of 3: only {n} {day} row{'' if one else 's'} score{'s' if one else ''} 3 drillers or more "
                    f"and {'is' if one else 'are'} a night out, not a service, a support meeting, a standing deal or an "
                    "unconfirmed listing")
     ctx.setdefault("pick_notes", {})[day] = ". ".join(why)
@@ -893,7 +887,7 @@ _VENUE_WORDS = [(r"yellow brick", "ybr"), (r"club majestic|124 n boston", "majes
 
 
 def search_terms(e, typ, score, line, venue_bits):
-    """What a row answers to in the search box: what it shows, plus what its type is called, its flamingo label,
+    """What a row answers to in the search box: what it shows, plus what its type is called, its driller label,
     its host and what people call its venue. Not the type chip's label: "Games, trivia and karaoke" made every games
     row answer to "karaoke" (round 7)."""
     place = " ".join(venue_bits).lower()
@@ -959,7 +953,7 @@ def _row(ctx, e, rank, is_eotw):
     if len(shows) > 1:  # "Shows at 9:30 PM and 11:00 PM": the club posted two (round 5)
         run += f'<span class="tag-run tag-shows">Shows at {esc(", ".join(shows[:-1]))} and {esc(shows[-1])}</span>'
     tag = (('<span class="pick">Event of the week</span>' if is_eotw else "")
-           + ('<span class="tag-q" title="Four or five flamingos">LGBTQ+</span>' if score >= 4 else "")
+           + ('<span class="tag-q" title="Four or five drillers">LGBTQ+</span>' if score >= 4 else "")
            + (f'<span class="tag-off">{esc(off)}</span>' if off else ""))
     img = event_image(e, ctx.get("docs_dir", ""))
     # the flyer sits in a fixed 72px box with its size in the markup, so nothing moves when it loads
@@ -984,7 +978,7 @@ def _row(ctx, e, rank, is_eotw):
             f'<div class="bd">{tag}<a class="title event-name" href="{href}"{ext}>{esc(display_name(shown))}</a>'
             + at
             + (f'<p class="ln event-description">{esc(line)}</p>' if line else "")
-            + f'</div><div class="rt">{th}{flamingos(score)}'
+            + f'</div><div class="rt">{th}{drillers(score)}'
             f'<button class="share-btn sh" type="button" onclick="shareEvent(this)" data-title="{esc(short_title(shown_title(e), 80))}" '
             f'data-text="{esc(share)}" aria-label="Share {esc(display_name(shown)[:60])}" title="Share">{SHARE_ICON}</button></div></li>')
 
@@ -1006,7 +1000,7 @@ def render_week(ctx):
     out = [SYMBOL, '<section class="s wk" id="week" aria-labelledby="week-h"><div class="wrap">',
            '<div class="shead"><span class="snum">The week</span>'
            '<h2 class="h" id="week-h">The week in Tulsa, <em>day by day</em></h2>'
-           f'<p class="kicker">All {total} events, {lgbtq} of them LGBTQ+ by name, venue or organizer (four flamingos and '
+           f'<p class="kicker">All {total} events, {lgbtq} of them LGBTQ+ by name, venue or organizer (four drillers and '
            'up). The days still ahead come first, and the filters stack.</p></div>']
     # a build that is late on Monday leaves last week's list up: the page's script shows this once the week is over
     # (round 6: at Mon 10:00 every day read as past and the kicker still said "today first")
@@ -1032,16 +1026,16 @@ def render_week(ctx):
     chips = [f'<button class="chip on" type="button" data-c="" aria-pressed="true">All types<span class="c">{total}</span></button>']
     chips += [f'<button class="chip" type="button" data-c="{k}" aria-pressed="false">{TYPES[k]}<span class="c">{tc[k]}</span></button>'
               for k in kinds]
-    key = "".join(f'<li class="flk s{n}">{flamingos(n, label=False)}<b>{LABELS[n]}</b><span class="flm">{short}</span></li>'
+    key = "".join(f'<li class="flk s{n}">{drillers(n, label=False)}<b>{LABELS[n]}</b><span class="flm">{short}</span></li>'
                   for n, short, _ in LEGEND)
     out.append('<div class="tools" id="wtools">'
                '<div class="trow"><label class="sr" for="wq">Search this week</label>'
                '<input id="wq" class="search" type="search" autocomplete="off" '
                'placeholder="Search the week: drag, karaoke, a bar\'s name">'
-               '<label class="sr" for="wmin">Minimum flamingo score</label><select id="wmin" class="select">'
-               '<option value="0">Any flamingo score</option><option value="3">3 and up: LGBTQ-friendly or more</option>'
+               '<label class="sr" for="wmin">Minimum driller score</label><select id="wmin" class="select">'
+               '<option value="0">Any driller score</option><option value="3">3 and up: LGBTQ-friendly or more</option>'
                '<option value="4">4 and up: Very LGBTQIA+ or more</option><option value="5">5 only: Super gay</option></select></div>'
-               '<div class="flkey-wrap"><p class="flkey-h" id="flkey-h">What the flamingos mean</p>'
+               '<div class="flkey-wrap"><p class="flkey-h" id="flkey-h">What the drillers mean</p>'
                f'<ol class="flkey" id="flkey" aria-labelledby="flkey-h">{key}</ol></div>'
                '<div class="chips" id="wtypes" role="group" aria-label="Type of event">' + "".join(chips) + "</div>"
                f'<div class="wstat"><p class="wcount" id="wcount" role="status" aria-live="polite">Showing all <b>{total}</b> events</p>'
@@ -1084,7 +1078,7 @@ def render_week(ctx):
                          f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
                          + (f'<div class="at">{v}</div>' if v else "")
                          + (f'<p>{esc(desc)}</p>' if desc else "")
-                         + f'<div class="bot">{flamingos(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
+                         + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
         out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}"{"" if d == first else " hidden"}>'
                    f'<div class="dp-head"><h3>{d}: <small>{("our pick", "our two picks", "our three picks")[len(cards) - 1]}</small></h3>'
                    f'<span class="sub">Picked from {len(rows)} events on {dates[d].strftime("%b")} {dates[d].day}</span></div>'
@@ -1126,7 +1120,7 @@ def render_week(ctx):
         for b, span in BLOCKS:
             if b not in groups:
                 continue
-            # a band reads in start-time order; the four- and five-flamingo rows carry an LGBTQ+ badge instead of
+            # a band reads in start-time order; the four- and five-driller rows carry an LGBTQ+ badge instead of
             # jumping the queue (round 7: an 11 AM row sat above the 8 AM ones; round 6 had sorted them to the top)
             lst = sorted(groups[b], key=lambda e: (ctx["minutes"](e.get("time")), rank[id(e)]))
             span_html = f"<span>{span}</span>" if span else ""
@@ -1139,20 +1133,20 @@ def render_week(ctx):
         out.append("</section>")
     out.append("</div>")
     out.append(_notes(ctx))
-    out.append('<p class="empty" id="wnone" hidden>Nothing matches. Try a shorter word, another type or a lower flamingo '
+    out.append('<p class="empty" id="wnone" hidden>Nothing matches. Try a shorter word, another type or a lower driller '
                'score, or <button class="linkish" type="button" data-clear>clear all filters</button>.'
                + (' Some places had nothing dated this week, and some rows sit outside the count: see '
                   '<a href="#notes">the notes under the list</a>.' if 'class="side-notes"' in out[-1] else "") + '</p>')
-    out.append('<p class="note">Every listing links to the page it came from. The flamingos score how queer an event is, '
+    out.append('<p class="note">Every listing links to the page it came from. The drillers score how queer an event is, '
                'not how good it is (<a href="#score">how the score works</a>). Missing something? '
                '<a href="submit.html">Submit an event</a>.</p>')
     out.append("</div></section>")
     out.append(render_gallery(ctx))
     out.append('<section class="s" id="score" aria-labelledby="score-h"><div class="wrap"><div class="shead">'
-               '<span class="snum">The score</span><h2 class="h" id="score-h">Five <em>flamingos</em></h2>'
+               '<span class="snum">The score</span><h2 class="h" id="score-h">Five <em>drillers</em></h2>'
                '<p class="kicker">Every event gets one to five for how queer it is, read from its name and its venue. '
                'The first rule that fits sets the score, starting from five.</p></div><div class="legend">'
-               + "".join(f'<div class="tier">{flamingos(n, label=False)}<h3>{LABELS[n]}</h3><p>{esc(t)}</p></div>'
+               + "".join(f'<div class="tier">{drillers(n, label=False)}<h3>{LABELS[n]}</h3><p>{esc(t)}</p></div>'
                          for n, _, t in LEGEND)
                + "</div></div></section>")
     return "\n".join(out)
@@ -1372,7 +1366,7 @@ def render_eotw(e, ctx):
             + f'><span class="badge">Event of the week</span>'
             f'<div class="l"><h3>{_titled(name, esc)}</h3><span class="at">{where}</span>'
             f'<span class="when">{when}</span>{runs_html}{desc_html}'
-            f'<div class="foot">{flamingos(ctx["score"](e))}{link}</div></div>'
+            f'<div class="foot">{drillers(ctx["score"](e))}{link}</div></div>'
             f'<div class="r">{stub}{addr_html}</div>{eotw_next(e, nights, ctx)}</div></div>\n        ')
 
 
