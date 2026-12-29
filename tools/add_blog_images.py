@@ -25,8 +25,8 @@ ARTICLE_IMAGES = {
         "inline": [
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Woody_Guthrie_Center_Tulsa_OK20220414_150921835.jpg",
-                "alt": "Brady Arts District Tulsa 3rd Street gay bar Tulsa Eagle neighborhood",
-                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Brady Arts District, 3rd Street — the Tulsa Eagle is a short walk from here",
+                "alt": "Tulsa Arts District Tulsa 3rd Street gay bar Tulsa Eagle neighborhood",
+                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Tulsa Arts District, 3rd Street — the Tulsa Eagle is a short walk from here",
                 "size": "right"
             },
             {
@@ -109,8 +109,8 @@ ARTICLE_IMAGES = {
         "inline": [
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Woody_Guthrie_Center.jpg",
-                "alt": "Brady Arts District Tulsa Oklahoma 3rd Street LGBTQ nightlife gay bars queer community hub",
-                "caption": "Photo: Peter Greenberg / CC BY-SA 3.0 (Wikimedia Commons) — Brady Arts District — your first stop for getting plugged in",
+                "alt": "Tulsa Arts District Tulsa Oklahoma 3rd Street LGBTQ nightlife gay bars queer community hub",
+                "caption": "Photo: Peter Greenberg / CC BY-SA 3.0 (Wikimedia Commons) — Tulsa Arts District — your first stop for getting plugged in",
                 "size": "right"
             },
             {
@@ -199,8 +199,8 @@ ARTICLE_IMAGES = {
             },
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Woody_Guthrie_Center_Tulsa_OK20220414_150921835.jpg",
-                "alt": "Woody Guthrie Center Brady Arts District Tulsa Oklahoma LGBTQ arts community cultural venue",
-                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Brady Arts District, where Tulsa's arts community lives",
+                "alt": "Woody Guthrie Center Tulsa Arts District Tulsa Oklahoma LGBTQ arts community cultural venue",
+                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Tulsa Arts District, where Tulsa's arts community lives",
                 "size": "right"
             },
             {
