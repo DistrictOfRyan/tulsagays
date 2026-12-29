@@ -44,7 +44,7 @@ def build_section(partners):
         f"        <!-- Businesses listed here are paying Featured Partners ($50–75/mo).\n"
         f"             To add a partner: edit data/featured_partners.json and run\n"
         f"             python tools/inject_featured_partners.py\n"
-        f"             Contact: hello@tulsagays.com -->\n"
+        f"             Contact: events@tulsagays.com -->\n"
         f'        <div class="featured-partners-section" id="featuredPartners" style="display:{display}">\n'
         f'            <div class="featured-partners-label">Featured Partners</div>{cards_block}'
         f"        </div>\n\n"
