@@ -34,5 +34,9 @@ jobs:
         # stdlib and the import chain dies with ModuleNotFoundError (red since the
         # 2026-06-21 graphic-gate wiring added top-level PIL into the verify path).
         run: pip install -r requirements.txt
+      - name: Install the browser the slides are drawn with
+        # content/brand draws the slides, stories and Reel in Chromium. Without it the
+        # maker falls back to the plain look and the look tests fail (red 2026-12-28).
+        run: pip install playwright && python -m playwright install --with-deps chromium
       - name: Run verify_all (syntax gate + regression suite)
         run: python verify_all.py
