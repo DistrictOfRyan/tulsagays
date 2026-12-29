@@ -16,7 +16,7 @@ import json
 import sys
 import urllib.request
 import urllib.error
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -77,32 +77,48 @@ def _opening(week_key, eotw):
     return cv.opening_line(eotw) if eotw.get("name") else "Every LGBTQ+ event in Tulsa this week, hand-picked, sugar."
 
 
+def _day(iso):
+    """'2026-12-31' as 'Thursday, December 31'."""
+    try:
+        d = date.fromisoformat(iso)
+        return f"{d:%A, %B} {d.day}"
+    except ValueError:
+        return iso
+
+
 def build_email(week_key):
     man = json.loads((ROOT / "data" / "posts" / week_key / "slide_manifest.json").read_text(encoding="utf-8"))
     eotw = (man.get("eotw") or [{}])[0]
     by_day = man.get("featured_by_day", {})
+    today = date.today().isoformat()
     DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
     subj = f"This week in queer Tulsa: {eotw.get('name', 'your LGBTQ+ calendar')}"
     preview = "Your hand-picked LGBTQ+ events for the week. Get off the couch."
 
     parts = ['<div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;color:#222;line-height:1.6">']
+    # the site's look since 2026-12-28: black plate, big type, the Golden Driller (apple-touch-icon.png is his picture)
+    parts.append('<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0f;border-radius:10px"><tr>'
+                 '<td style="padding:18px 20px;font-family:Anton,Impact,\'Arial Narrow\',sans-serif;font-size:36px;line-height:1.05;letter-spacing:.01em">'
+                 '<a href="https://www.tulsagays.com/" style="text-decoration:none;color:#f6efe4">TULSA <span style="color:#FF2D6F">GAYS</span></a></td>'
+                 '<td align="right" style="padding:10px 20px"><img src="https://www.tulsagays.com/apple-touch-icon.png" width="56" height="56" alt="The Golden Driller" style="display:block;border-radius:10px"></td>'
+                 '</tr></table>')
     parts.append(f'<p style="font-size:18px"><strong>{_esc(_opening(week_key, eotw))}</strong></p>')
     # EOTW hero
     if eotw.get("name"):
-        parts.append('<div style="border:2px solid #e6007e;border-radius:10px;padding:16px;margin:16px 0">')
-        parts.append('<div style="color:#e6007e;font-size:12px;letter-spacing:.1em;text-transform:uppercase">Event of the Week</div>')
+        parts.append('<div style="border:2px solid #d81b5c;border-radius:10px;padding:16px;margin:16px 0">')
+        parts.append('<div style="color:#d81b5c;font-size:12px;letter-spacing:.1em;text-transform:uppercase">Event of the Week</div>')
         parts.append(f'<h2 style="margin:6px 0">{_esc(eotw.get("shown_name") or eotw.get("name"))}</h2>')
-        when = " · ".join(x for x in [eotw.get("date", ""), eotw.get("time", "")] if x)
+        when = " · ".join(x for x in [_day(eotw.get("date", "")), eotw.get("time", "")] if x)
         ven = (eotw.get("venue") or "").split(",")[0].strip()
         parts.append(f'<p style="color:#666;margin:2px 0">{_esc(when)}{" · " + _esc(ven) if ven else ""}</p>')
         parts.append(f'<p>{_esc(eotw.get("website_description") or eotw.get("description") or "")}</p>')
         if (eotw.get("url") or "").startswith("http"):
-            parts.append(f'<a href="{_esc(eotw["url"])}" style="color:#e6007e">Tickets / info &rarr;</a>')
+            parts.append(f'<a href="{_esc(eotw["url"])}" style="color:#d81b5c">Tickets / info &rarr;</a>')
         parts.append('</div>')
     # day-by-day featured
     for day in DAYS:
-        evs = by_day.get(day, [])
+        evs = [e for e in by_day.get(day, []) if (e.get("date") or "9") >= today]  # it goes out on Tuesday: Monday is over
         if not evs:
             continue
         parts.append(f'<h3 style="border-bottom:1px solid #eee;padding-bottom:4px;margin-top:22px">{day}</h3>')
@@ -116,7 +132,7 @@ def build_email(week_key):
                 line += f' <span style="color:#888">· {_esc(meta)}</span>'
             parts.append(f'<p style="margin:8px 0">{line}<br>'
                          f'<span style="color:#444">{_esc(e.get("description",""))}</span></p>')
-    parts.append(f'<p style="margin-top:26px"><a href="{SITE}" style="background:#e6007e;color:#fff;'
+    parts.append(f'<p style="margin-top:26px"><a href="{SITE}" style="background:#d81b5c;color:#fff;'
                  f'padding:10px 18px;border-radius:6px;text-decoration:none">See every event at tulsagays.com &rarr;</a></p>')
     parts.append('<p style="color:#999;font-size:12px;margin-top:24px">You\'re getting this because you '
                  'wanted Tulsa\'s queer calendar in your inbox. Pace yourself, hydrate, look out for each other.</p>')
@@ -192,6 +208,11 @@ def content_guard(week_key):
 
 def main():
     args = sys.argv[1:]
+    # With no option this makes a real draft in Kit, so a mistyped option must stop here (2026-12-28: "--help" made one).
+    odd = [x for i, x in enumerate(args) if x not in ("--send", "--dry-run", "--force", "--week") and not (i and args[i - 1] == "--week")]
+    if odd:
+        print(f"unknown option {odd}. Use --dry-run (nothing is made), --send, --force, --week <2026-W53>, or nothing for a draft.")
+        return 2
     send = "--send" in args
     dry_run = "--dry-run" in args
     force = "--force" in args

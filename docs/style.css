@@ -756,3 +756,14 @@ button:focus-visible,
     .venue-grid { grid-template-columns: 1fr; }
     .lew-event .lew-venue { white-space: normal; max-width: 45%; }
 }
+
+/* 2026-12-28, the page details: the thin bar under a heading is pink like everything else; the "In this guide" box is a
+   <nav> too, so the phone menu's height rule must leave it alone; every form box matches, whatever its type. */
+.rainbow-gradient { background: var(--tg-pink); }
+nav.toc-box { width: auto; max-height: none; overflow: visible; }
+nav.toc-box ul { display: block; padding: 0 0 0 1.1rem; }
+nav.toc-box a { font-size: .95rem; letter-spacing: 0; text-transform: none; white-space: normal; }
+form input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=hidden]), form select, form textarea {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid rgba(246,239,228,.22); border-radius: 10px;
+    background: #16161d; color: var(--cream); font: 400 1rem/1.4 var(--font-ui);
+}

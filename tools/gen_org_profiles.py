@@ -160,7 +160,7 @@ def render_org(org, events):
 <meta property="og:type" content="website"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="Tulsa Gays">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<link href="https://fonts.googleapis.com/css2?family=Poiret+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 {_schema(org, events, url)}
 {GA}

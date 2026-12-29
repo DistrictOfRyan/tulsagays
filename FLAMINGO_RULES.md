@@ -1,5 +1,7 @@
 # Tulsa Gays — Flamingo Scoring Rules
 
+> Since 2026-12-28 the score is drawn as 1 to 5 Golden Drillers. "Flamingo" stays the name in the code and in these rules.
+
 The flamingo score (1–5) reflects how gay/LGBTQ+ an event is. It's displayed on the website
 and used to sort slides. These rules are the source of truth — do not re-litigate them each week.
 

@@ -12,65 +12,63 @@ The signature monthly event. Art Deco, classy, campy.
 
 ## TULSA GAYS Brand
 
-### Style: Modern Geometric Deco
-Clean, bold, trendy. Poiret One font gives Art Deco DNA but the white+pink palette keeps it fresh and Instagram-native.
+### Style: bold type, flags and the Golden Driller (since 2026-12-28)
 
-### Color Palette
+The owner picked this look on 2026-12-28 and approved it live. It replaced the Poiret One "Geometric Deco" look and the
+flamingo. Everything is drawn from `content/brand/`, so change it there and nowhere else:
+
+| File | What it holds |
+|------|---------------|
+| `kit.py` | colors, fonts, the Driller, the string of flags, the 1 to 5 score |
+| `scenes.py` | stories and the weekly Reel |
+| `slides.py` | the weekly slides (cover, days, closing, mid-week card) |
+| `make_assets.py` | favicons, share image, profile picture, Facebook cover |
+| `prove.py` | draws one of each for real and says whether the look is on it |
+
+The site's own copy is the last block of `docs/home.css` and `docs/style.css`.
+
+### Colors
 
 | Color | Hex | Usage |
 |-------|-----|-------|
-| Background | `#0a0a0a` | All slides, blog, profiles |
-| White | `#FFFFFF` | "TULSA", "T" monogram, primary text, tagline |
-| Neon Pink | `#FF1493` | "GAYS", "G" monogram, accent bar, links, highlights |
-| Light Gray | `#cccccc` | Secondary text, descriptions |
-| Gray | `#888888` | Muted text, timestamps |
-| Dark Gray | `#555555` | Subtle dividers |
+| Night | `#0b0b0f` | main background |
+| Surface | `#16161d` | cards and boxes |
+| Cream | `#f6efe4` | main text; also a full background on some days |
+| Pink | `#FF2D6F` | "GAYS", tags, times; also a full background on some days |
 
-### Typography
+Cards take turns: night, pink, cream. No gold, no burnt orange and no rainbow bars (that is the HHHH brand).
 
-| Element | Font | Weight | Size | Color |
-|---------|------|--------|------|-------|
-| "T" / "G" monogram | Poiret One | thickened (stroke 2.5px) | 180pt | White / Neon Pink |
-| "TULSA" / "GAYS" | Poiret One | thickened (stroke 1.2px) | 52pt | White / Neon Pink |
-| Tagline | Segoe UI | Semibold (600) | 18pt | White |
-| "THIS WEEK" | Poiret One | thickened | 50pt | Neon Pink |
-| Date range | Segoe UI Light | 300 | 34pt | White |
-| Day headers | Poiret One | thickened | 44pt | Day accent color |
-| Event names | Segoe UI Bold | 700 | 30-32pt | White |
-| Event time/date | Segoe UI | 400 | 21-22pt | Gray |
-| Event venue | Segoe UI | 400 | 21-22pt | Neon Pink |
-| Descriptions | Segoe UI | 400 | 18-19pt | Light Gray |
-| Brand footer | Poiret One | thickened | 20pt | White + Neon Pink |
+### Type
 
-### Decorative Elements
+| Element | Font |
+|---------|------|
+| Names, days, headings, times | Anton, capitals |
+| Event names in lists, sentences | Hanken Grotesk |
+| Dates and one-line asides | Cormorant Garamond italic |
 
-- **Accent bar**: 3px neon pink line under "TULSA GAYS" text
-- **No top/bottom colored bars** (that's the HHHH brand)
-- **No diamond ornaments** (that's the HHHH brand)
-- **Rainbow stripe**: 3px six-color rainbow — used sparingly on day slides only
+### The Golden Driller
+
+Always the full figure, one color, hand on his derrick, TULSA on his belt. Traced from a photo of the statue. He stands on the
+skyline at the bottom right of a card; on the cover and the closing slide he is large. He never covers a word.
+The score is 1 to 5 small Drillers with its name: Super gay, Very LGBTQIA+, LGBTQ-friendly, General interest, Mostly straight.
+
+### The string of flags
+
+It hangs across the top of everything and carries the season, read from `data/holiday_themes.json`:
+the year around New Year's, hearts in early February and June, stars in July, ghosts, moons and bats in October, leaves in November,
+trees and snowflakes in December, and derricks, stars and Route 66 shields the rest of the year.
+**A memorial day (Trans Day of Remembrance, World AIDS Day) hangs no flags.**
+
+### Rules
+
+- The day's events run in start-time order; the box with the TOP PICK tab sits on the best one, wherever it falls.
+- A time on a picture is the start of the show, the same as on the website.
+- Text never drops below what reads on a phone: if a day does not fit, it shows fewer descriptions, not smaller type.
+- If a drawing fails, the plain slide goes out and prints a `[look] WARNING`. Fix it before the next post.
+- One exception: the Council Oak slide (`content/org_spotlight.py`) keeps that chorus's own flyer look.
 
 ### Tagline
 "Tulsa's queer event guide."
-
-### Cover Slide Taglines (rotate weekly on carousel)
-1. "Nothing to do in Tulsa? Sounds like a straight person problem."
-2. "There's only nothing to do in Tulsa if you're boring."
-3. "Bored in Tulsa? That's a straight-people problem."
-4. "You said there's nothing to do? Girl, keep up."
-5. "Boring people say Tulsa is boring. We stay booked."
-6. "Tulsa has nothing to do? You're just not invited to the right things."
-
-### Day Slide Accent Colors
-
-| Day | Accent |
-|-----|--------|
-| Monday | Sage `#8BA888` |
-| Tuesday | Lavender `#9B8EC4` |
-| Wednesday | Soft Gold `#B8860B` |
-| Thursday | Dusty Rose `#C4848B` |
-| Friday | Neon Pink `#FF1493` |
-| Saturday | Lavender `#9B8EC4` |
-| Sunday | Ice Blue `#64B5F6` |
 
 ---
 

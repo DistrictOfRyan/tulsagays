@@ -284,7 +284,7 @@ ELEVATION_CSS = """
 
         /* ── Google Maps ── */
         .venue-maps { margin: 2.5rem 0; }
-        .venue-maps-title { font-family: 'Cinzel',serif; font-size: 1.1rem; color: var(--gold,#f59e0b); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(155,30,95,0.3); }
+        .venue-maps-title { font-family: Anton,Impact,sans-serif; font-size: 1.1rem; color: var(--gold,#f59e0b); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(155,30,95,0.3); }
         .venue-map-item { margin-bottom: 1.5rem; }
         .venue-map-name { font-size: 0.85rem; color: var(--text-muted,#888); margin-bottom: 0.4rem; }
 
@@ -305,7 +305,7 @@ ELEVATION_CSS = """
             background: var(--bg-card,#111); border: 1px solid rgba(155,30,95,0.3);
             padding: 1.25rem 1.5rem; margin: 2.5rem 0;
         }
-        .lew-title { font-family: 'Cinzel',serif; font-size: 1rem; color: var(--gold,#f59e0b); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.75rem; }
+        .lew-title { font-family: Anton,Impact,sans-serif; font-size: 1rem; color: var(--gold,#f59e0b); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 0.75rem; }
         .lew-event { display: flex; gap: 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.88rem; }
         .lew-event:last-child { border-bottom: none; }
         .lew-day { color: var(--gold,#f59e0b); min-width: 40px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; padding-top: 0.1rem; }
@@ -319,9 +319,9 @@ ELEVATION_CSS = """
             background: linear-gradient(135deg,#1a0a2e 0%,#0a0a1a 100%);
             border: 1px solid rgba(155,30,95,0.4); padding: 1.5rem; text-align: center; margin: 2.5rem 0;
         }
-        .ncta-title { font-family: 'Poiret One',sans-serif; font-size: 1.4rem; color: #FF1493; margin-bottom: 0.4rem; }
+        .ncta-title { font-family: Anton,Impact,sans-serif; font-size: 1.4rem; color: #FF1493; margin-bottom: 0.4rem; }
         .ncta-sub { color: var(--text-muted,#888); font-size: 0.9rem; margin-bottom: 1rem; }
-        .ncta-btn { display: inline-block; background: #FF1493; color: #fff !important; padding: 0.6rem 1.4rem; font-family: 'Cinzel',serif; font-size: 0.8rem; letter-spacing: 1.5px; text-transform: uppercase; border: none !important; border-radius: 2px; }
+        .ncta-btn { display: inline-block; background: #FF1493; color: #fff !important; padding: 0.6rem 1.4rem; font-family: Anton,Impact,sans-serif; font-size: 0.8rem; letter-spacing: 1.5px; text-transform: uppercase; border: none !important; border-radius: 2px; }
         .ncta-btn:hover { opacity: 0.85; }
 
         /* ── Submit CTA ── */
@@ -335,7 +335,7 @@ ELEVATION_CSS = """
 
         /* ── Related posts ── */
         .related-posts { margin: 2.5rem 0; }
-        .related-label { font-family: 'Cinzel',serif; font-size: 0.8rem; color: var(--text-muted,#888); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem; }
+        .related-label { font-family: Anton,Impact,sans-serif; font-size: 0.8rem; color: var(--text-muted,#888); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem; }
         .related-card {
             display: block; background: var(--bg-card,#111); border: 1px solid rgba(155,30,95,0.2);
             padding: 0.85rem 1rem; margin-bottom: 0.5rem; text-decoration: none !important; border-left: 3px solid var(--gold,#f59e0b);
