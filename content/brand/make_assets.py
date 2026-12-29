@@ -34,9 +34,10 @@ def art():
         '<div style="margin-top:28px;font:600 22px var(--sans);letter-spacing:.2em;color:var(--pink)">TULSAGAYS.COM</div></div>', ".d{height:470px}")
     yield "profile", 1080, 1080, page(1080, 1080, f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:34px">{s}'
         f'<div class="wm" style="font-size:196px;line-height:1.06">{WM.format(gap="<br>")}</div></div>', ".d{height:470px}")
-    yield "cover", 1640, 624, page(1640, 624, kit.flags(1640, 18, 130) + sky + f'<div style="position:absolute;right:250px;bottom:18px">{s}</div>'
-        f'<div style="position:absolute;left:250px;top:200px"><div class="wm" style="font-size:176px">{WM.format(gap=" ")}</div>'
-        '<div class="tag" style="font-size:42px;margin-top:22px">Your weekly guide to queer Tulsa</div></div>', ".d{height:440px}")
+    # Facebook's phone app keeps only the middle 57% of a cover (x 353-1288) and puts the profile circle over x 593-1047 from y 264 down,
+    # so the driller stands clear of both and there are no words to cut off: the profile picture and the page name already say it
+    yield "cover", 1640, 624, page(1640, 624, kit.flags(1640, 18, 130) + sky.replace("opacity:.75", "opacity:.95")
+        + f'<div style="position:absolute;left:1038px;bottom:66px">{s}</div>', ".d{height:312px}")
 
 
 def main():
