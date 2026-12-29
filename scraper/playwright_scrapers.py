@@ -1409,34 +1409,26 @@ class PhilbrookMuseumScraper(PlaywrightBaseScraper):
 class WOMPAScraper(PlaywrightBaseScraper):
     """WOMPA - Event Venue & Creative Community, Tulsa.
 
-    URL is a Wix-hosted JS app (app.wompatulsa.com) — requires Playwright.
+    WOMPA migrated off its GoodBarber app (api.goodbarber.net now returns
+    410 "The source is disabled"; app.wompatulsa.com DNS is dead too) onto a
+    WordPress site running The Events Calendar plugin. Primary path is that
+    plugin's REST API (clean JSON, no DOM fragility); DOM scrape of the real
+    /events/ page is the fallback if the API ever goes away.
     WOMPA is a trusted community venue; ALL events are returned (no LGBTQ filter).
     """
 
     source_name = "wompa_tulsa"
     BASE_URL = "https://wompatulsa.com"
-    EVENTS_URL = "https://app.wompatulsa.com/events-1/c/0"
-    DEFAULT_VENUE = "WOMPA, 108 N Boston Ave, Tulsa"
+    EVENTS_URL = "https://wompatulsa.com/events/"
+    TRIBE_API = "https://wompatulsa.com/wp-json/tribe/events/v1/events"
+    DEFAULT_VENUE = "WOMPA, 3306 Charles Page Blvd, Tulsa"
     PRIORITY = 1
 
-    # WOMPA's site (app.wompatulsa.com) is a GoodBarber app, NOT Wix. Events are
-    # served as JSON from the GoodBarber content API — far more reliable than
-    # scraping the JS-rendered DOM (the old Wix selectors never matched and the
-    # scraper silently returned 0 even when events existed). App id + events
-    # section id were extracted from the page's gb-app-state blob.
-    GOODBARBER_APP_ID = "3682793"
-    GOODBARBER_EVENTS_SECTION = "60857482"
-    GOODBARBER_API = (
-        "https://api.goodbarber.net/front/get_items/"
-        "{app}/{section}/?category_index=0"
-    )
-
     def scrape(self) -> List[Dict]:
-        """Fetch WOMPA events from the GoodBarber JSON API (with DOM fallback)."""
+        """Fetch WOMPA events from the Events Calendar REST API (with DOM fallback)."""
         import requests as _requests
         import html as _html
         import re as _re
-        from datetime import datetime, timezone
 
         headers = {
             "User-Agent": (
@@ -1446,91 +1438,74 @@ class WOMPAScraper(PlaywrightBaseScraper):
             ),
             "Accept": "application/json",
         }
-        url = self.GOODBARBER_API.format(
-            app=self.GOODBARBER_APP_ID, section=self.GOODBARBER_EVENTS_SECTION
-        )
         raw_items: List[Dict] = []
-        pages = 0
+        page = 1
         try:
-            while url and pages < 5:
-                resp = _requests.get(url, headers=headers, timeout=20)
+            while page <= 5:
+                resp = _requests.get(
+                    self.TRIBE_API, headers=headers, timeout=20,
+                    params={"page": page, "per_page": 50},
+                )
                 if resp.status_code != 200:
                     logger.warning(
-                        f"[{self.source_name}] GoodBarber API status "
-                        f"{resp.status_code} for {url}"
+                        f"[{self.source_name}] Tribe Events API status "
+                        f"{resp.status_code} for page {page}"
                     )
                     break
                 data = resp.json()
-                items = data.get("items") or []
+                items = data.get("events") or []
                 raw_items.extend(items)
-                pages += 1
-                url = data.get("next_page") if items else None
+                if len(items) < 50 or page >= data.get("total_pages", 1):
+                    break
+                page += 1
         except Exception as e:
             logger.error(
-                f"[{self.source_name}] GoodBarber API failed ({e}); "
+                f"[{self.source_name}] Tribe Events API failed ({e}); "
                 "falling back to DOM scrape"
             )
             return self._scrape_dom_fallback()
 
         if not raw_items:
             logger.info(
-                f"[{self.source_name}] GoodBarber events section empty "
-                "(0 items); WOMPA has no events posted right now"
+                f"[{self.source_name}] Tribe Events API returned 0 items; "
+                "falling back to DOM scrape"
             )
-            return []
-
-        logger.debug(
-            f"[{self.source_name}] GoodBarber first-item keys: "
-            f"{list(raw_items[0].keys())}"
-        )
+            return self._scrape_dom_fallback()
 
         def _strip(s) -> str:
             return _html.unescape(_re.sub(r"<[^>]+>", " ", str(s or ""))).strip()
 
-        def _gb_date(val):
-            """GoodBarber dates: unix ts (s or ms) or ISO string -> (date, time)."""
-            if val in (None, "", 0, "0"):
-                return "", ""
-            try:
-                iv = int(float(val))
-                if iv > 10_000_000_000:  # milliseconds -> seconds
-                    iv //= 1000
-                dt = datetime.fromtimestamp(iv, tz=timezone.utc)
-                return dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M")
-            except (ValueError, TypeError):
-                s = str(val)
-                if "T" in s:
-                    return _parse_iso_datetime(s)
-                return BaseScraper.parse_date_flexible(s), ""
-
         events: List[Dict] = []
         for it in raw_items:
-            name = _strip(it.get("title") or it.get("name"))
+            name = _strip(it.get("title"))
             if not name or len(name) < 3:
                 continue
 
+            start_details = it.get("start_date_details") or {}
             date_str, time_str = "", ""
-            for dk in ("startDate", "start_date", "date", "start",
-                       "beginDate", "timestamp", "when"):
-                if it.get(dk):
-                    date_str, time_str = _gb_date(it.get(dk))
-                    if date_str:
-                        break
+            if start_details:
+                try:
+                    date_str = (
+                        f"{int(start_details['year']):04d}-"
+                        f"{int(start_details['month']):02d}-"
+                        f"{int(start_details['day']):02d}"
+                    )
+                    time_str = f"{int(start_details['hour']):02d}:{int(start_details['minutes']):02d}"
+                except (KeyError, ValueError, TypeError):
+                    date_str, time_str = "", ""
+            if not date_str and it.get("start_date"):
+                date_str, time_str = _parse_iso_datetime(
+                    str(it["start_date"]).replace(" ", "T")
+                )
 
-            venue = (it.get("placeName") or it.get("place_name")
-                     or it.get("address") or it.get("location"))
-            if isinstance(venue, dict):
-                venue = venue.get("address") or venue.get("name")
-            venue = _strip(venue) or self.DEFAULT_VENUE
+            venue_obj = it.get("venue") or {}
+            venue = _strip(venue_obj.get("venue")) if isinstance(venue_obj, dict) else ""
+            if venue and venue_obj.get("address"):
+                venue = f"{venue}, {_strip(venue_obj.get('address'))}"
+            venue = venue or self.DEFAULT_VENUE
 
-            description = _strip(
-                it.get("text") or it.get("content")
-                or it.get("subtitle") or it.get("description")
-            )[:500]
-
-            url_ = it.get("url") or it.get("link") or ""
-            if url_ and not str(url_).startswith("http"):
-                url_ = self.BASE_URL + str(url_)
+            description = _strip(it.get("description") or it.get("excerpt"))[:500]
+            url_ = it.get("url") or it.get("website") or ""
 
             events.append(self.make_event(
                 name=name,
@@ -1545,22 +1520,20 @@ class WOMPAScraper(PlaywrightBaseScraper):
         # No LGBTQ filter — WOMPA is a trusted community venue, all events relevant
         logger.info(
             f"[{self.source_name}] Found {len(events)} events via "
-            "GoodBarber API (no filter applied)"
+            "Tribe Events API (no filter applied)"
         )
         return events
 
     def _scrape_dom_fallback(self) -> List[Dict]:
-        """Legacy DOM scrape (kept as a fallback if the API path fails)."""
+        """DOM scrape of the real wompatulsa.com/events/ page (Events Calendar plugin)."""
         from bs4 import BeautifulSoup
 
         html = self.fetch_page_js(
             self.EVENTS_URL,
             wait_for_selector=(
-                "[data-hook='events-widget-event-card'], "
-                "[data-hook='list-item'], "
-                "[class*='eventsGallery'], "
-                "[class*='event-list'], "
-                "article, [class*='event']"
+                ".tribe-events-calendar-list__event, "
+                ".tribe-events-list-event, "
+                ".type-tribe_events, article, [class*='event']"
             ),
             timeout=25000,
         )
@@ -1570,77 +1543,20 @@ class WOMPAScraper(PlaywrightBaseScraper):
 
         soup = BeautifulSoup(html, "html.parser")
 
-        # Try JSON-LD first
         events = self._extract_json_ld_from_soup(soup, self.DEFAULT_VENUE, self.PRIORITY)
         if events:
             logger.info(f"[{self.source_name}] JSON-LD: {len(events)} events")
             return events
 
-        # Wix Events widget selectors (Wix has changed these over time — try all)
-        containers = (
-            soup.select("[data-hook='events-widget-event-card']")
-            or soup.select("[data-hook='list-item']")
-            or soup.select("[class*='evGallery-item']")
-            or soup.select("[class*='evWidget-item']")
-            or soup.select("[class*='event-list-item']")
-            or soup.select("[class*='eventCard']")
-            or soup.select("article[class*='event']")
-            or soup.select("li[class*='event']")
-        )
-
-        logger.debug(f"[{self.source_name}] Found {len(containers)} candidate containers")
-
-        for container in containers[:30]:
-            name_el = container.select_one(
-                "h1, h2, h3, h4, "
-                "[data-hook='event-title'], "
-                "[class*='title'], "
-                "[class*='name']"
-            )
-            if not name_el:
-                continue
-            name = name_el.get_text(strip=True)
-            if not name or len(name) < 4:
-                continue
-
-            link_el = container.find("a", href=True)
-            url = ""
-            if link_el:
-                href = link_el["href"]
-                url = href if href.startswith("http") else self.BASE_URL + href
-
-            date_str, time_str = "", ""
-            time_el = container.select_one(
-                "time[datetime], "
-                "[data-hook='event-scheduled-date'], "
-                "[class*='date'], "
-                "[class*='Date']"
-            )
-            if time_el:
-                raw = time_el.get("datetime", "") or time_el.get_text(strip=True)
-                if raw and "T" in raw:
-                    date_str, time_str = _parse_iso_datetime(raw)
-                else:
-                    date_str = BaseScraper.parse_date_flexible(raw)
-
-            desc_el = container.select_one(
-                "p, [data-hook='event-description'], [class*='description'], [class*='excerpt']"
-            )
-            description = desc_el.get_text(strip=True)[:500] if desc_el else ""
-
-            events.append(self.make_event(
-                name=name,
-                date=date_str,
-                time=time_str,
-                venue=self.DEFAULT_VENUE,
-                description=description,
-                url=url,
-                priority=self.PRIORITY,
-            ))
+        events = self._extract_tribe_events(soup)
 
         # No LGBTQ filter — WOMPA is a trusted community venue, all events relevant
         logger.info(f"[{self.source_name}] Found {len(events)} events (no filter applied)")
         return events
+
+    def _extract_tribe_events(self, soup) -> List[Dict]:
+        """Same Events Calendar markup as okeq.org, so reuse that reader."""
+        return OKEQPlaywrightScraper._extract_tribe_events(self, soup)
 
 
 class OKEQPlaywrightScraper(PlaywrightBaseScraper):
