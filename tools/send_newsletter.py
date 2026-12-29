@@ -118,7 +118,10 @@ def build_email(week_key):
         parts.append('</div>')
     # day-by-day featured
     for day in DAYS:
-        evs = [e for e in by_day.get(day, []) if (e.get("date") or "9") >= today]  # it goes out on Tuesday: Monday is over
+        # a week can have two Events of the Week and the box above holds one: the other opens its own day (W53, Shrek Drag Brunch)
+        more = [e for e in (man.get("eotw") or [])[1:] if _day(e.get("date", "")).startswith(day)
+                and e.get("name") not in {x.get("name") for x in by_day.get(day, [])}]
+        evs = [e for e in more + by_day.get(day, []) if (e.get("date") or "9") >= today]  # it goes out on Tuesday: Monday is over
         if not evs:
             continue
         parts.append(f'<h3 style="border-bottom:1px solid #eee;padding-bottom:4px;margin-top:22px">{day}</h3>')
