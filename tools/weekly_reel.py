@@ -300,7 +300,56 @@ def inspect(p):
 
 
 # ------------------------------------------------------------------------- Instagram
-def upload(video, text):
+UPLOAD_FITS = 5_000_000  # bytes the second try may use
+
+
+def shrink(video, limit=UPLOAD_FITS):
+    """The same picture and sound in at most `limit` bytes (two passes, so the size is planned, not guessed)."""
+    if video.stat().st_size <= limit:
+        return video
+    secs = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)], capture_output=True, text=True, check=True).stdout)
+    rate = int(limit * 8 * .95 / secs) - 128_000
+    out = video.with_name(video.stem + "-upload.mp4")
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        x = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-c:v", "libx264", "-b:v", str(rate), "-preset", "medium", "-profile:v", "high", "-pix_fmt", "yuv420p", "-g", "60",
+             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-passlogfile", f"{tmp}/p"]
+        subprocess.run([*x, "-pass", "1", "-an", "-f", "null", "-"], check=True, timeout=120)
+        subprocess.run([*x, "-pass", "2", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out)], check=True, timeout=120)
+    return out
+
+
+def send_in_pieces(uri, token, video, piece=1_000_000):
+    """The file in pieces that each finish in a second or two; Instagram joins them after the last one.
+
+    2026-12-29: one whole request was refused with HTTP 400 "Request processing failed" whenever it took over about 30 seconds (32 to 71 s), whatever
+    the size, and went through under 18 s. The same 4.9 MB file sent in pieces reached FINISHED at 12:24 and was refused whole a minute later.
+    One open connection keeps the pieces on one server; "Maximum accepted offset: N" (HTTP 412) means it lost some, so start again from N.
+    """
+    import requests
+    data, at, bad = video.read_bytes(), 0, 0
+    with requests.Session() as line:
+        while True:
+            part = data[at:at + piece]
+            try:
+                up = line.post(uri, headers={"Authorization": f"OAuth {token}", "offset": str(at), "file_size": str(len(data))}, data=part, timeout=180)
+            except requests.RequestException:
+                up = None
+            if up is not None and up.status_code == 206 and at + len(part) < len(data):  # that piece is in, send the next
+                at += len(part)
+                continue
+            if up is not None and up.ok:
+                return up
+            bad += 1
+            if bad > 4:
+                if up is None:
+                    raise RuntimeError(f"no answer from Instagram at byte {at}")
+                return up
+            lost = re.search(r"Maximum accepted offset: (\d+)", up.text) if up is not None else None
+            at = int(lost.group(1)) if lost else at
+            time.sleep(3 * bad)
+
+
+def upload(video, text, tries=2):
     """Uploads the bytes straight to Instagram and waits until it has processed them. Nothing is public yet."""
     import requests
     import tools.post_weekly as pw
@@ -308,11 +357,12 @@ def upload(video, text):
                                                               "thumb_offset": "900", "access_token": pw.PAGE_TOKEN}, timeout=60).json()
     if "id" not in r:
         raise RuntimeError((r.get("error") or {}).get("message", "no container"))
-    size = video.stat().st_size
-    with open(video, "rb") as fh:
-        up = requests.post(r["uri"], headers={"Authorization": f"OAuth {pw.PAGE_TOKEN}", "offset": "0", "file_size": str(size)}, data=fh, timeout=600)
+    up = send_in_pieces(r["uri"], pw.PAGE_TOKEN, video)
     if not up.ok or not up.json().get("success"):
-        raise RuntimeError(f"upload refused, HTTP {up.status_code}")
+        if tries > 1:  # nothing is public yet, so retrying cannot double post
+            print(f"reel: upload refused, HTTP {up.status_code}: {up.text[:200]}; trying again with a smaller file")
+            return upload(shrink(video), text, tries - 1)
+        raise RuntimeError(f"upload refused, HTTP {up.status_code}: {up.text[:200]}")
     stop = time.time() + 300
     while time.time() < stop:
         s = requests.get(f"{pw.API_BASE}/{r['id']}", params={"fields": "status_code,status", "access_token": pw.PAGE_TOKEN}, timeout=60).json()

@@ -67,6 +67,12 @@ def send(to_email: str, subject: str, text: str) -> tuple[bool, str]:
 
 if __name__ == "__main__":
     import sys
+    # 2026-12-15: a bare run (even `--help`) used to fire this selftest. Now it
+    # sends only when asked for by name.
+    if sys.argv[1:] != ["selftest"]:
+        print("usage: python brevo_send.py selftest   (sends one test to the owner's own +brevoselftest address)")
+        print("import send(to_email, subject, text) to send anything else")
+        sys.exit(0)
     sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))))
     from identity_terms import tips_mailbox
     ok, detail = send(tips_mailbox().replace("@", "+brevoselftest@"),

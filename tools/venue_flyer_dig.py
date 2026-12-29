@@ -23,6 +23,7 @@ Usage:
 """
 import argparse
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -94,8 +95,21 @@ def _caption_conflict(event_date: str, caption_dates: set) -> bool:
     return bool(same_month) and event_date not in same_month
 
 
+VISION_STATS = {"calls": 0, "failed": 0, "last_error": ""}
+
+
+def _vision_fail(msg: str) -> list:
+    # 2026-12-21 sunday-ops: a failed read used to return [] exactly like "no events",
+    # so the 12/21 01:06 dig reported 0 candidates (avg ~20/wk) as a SUCCESS.
+    VISION_STATS["failed"] += 1
+    VISION_STATS["last_error"] = msg[:200]
+    print(f"    [vision] FAILED: {msg[:200]}")
+    return []
+
+
 def _vision_events(image_path: str, venue: str, post_date: str, caption: str) -> list:
     """Run `claude` vision on a flyer image and return a list of event dicts."""
+    VISION_STATS["calls"] += 1
     claude_bin = shutil.which("claude") or r"C:\Users\willi\.local\bin\claude"
     env = os.environ.copy()
     for k in list(env):
@@ -122,16 +136,17 @@ def _vision_events(image_path: str, venue: str, post_date: str, caption: str) ->
                            input=prompt, capture_output=True, text=True, timeout=240, env=env,
                            encoding="utf-8", errors="replace")  # captions carry emoji; cp1252 crashed stdin (2026-09-15)
     except Exception as e:
-        print(f"    [vision] error: {e}")
-        return []
+        return _vision_fail(f"error: {e}")
+    if r.returncode != 0:
+        return _vision_fail(f"rc={r.returncode} {(r.stdout or '')[:120]} {(r.stderr or '')[:120]}")
     out = (r.stdout or "").strip()
     if out.startswith("```"):
         out = out.split("```")[1].lstrip("json").strip() if "```" in out[3:] else out.strip("`")
     try:
         data = json.loads(out)
-        return data if isinstance(data, list) else []
+        return data if isinstance(data, list) else _vision_fail(f"non-list: {out[:120]}")
     except Exception:
-        return []
+        return _vision_fail(f"non-JSON output: {out[:160]}")
 
 
 def _graph_posts(handle: str, limit: int = 12) -> list:
@@ -238,6 +253,26 @@ def run_dig(source_names: list, days: int = 21) -> dict:
     return payload
 
 
+def _name_words(name: str) -> set:
+    w = re.sub(r"'s\b", "", (name or "").lower())
+    return {t for t in re.findall(r"[a-z0-9]+", w) if t not in {"the", "a", "with", "and", "at", "of"}}
+
+
+def _rephrased_dupe(name: str, date: str, url: str, manual: list) -> bool:
+    """2026-12-21 sunday-ops: vision words the same flyer differently each week, so the
+    exact (name, date) check let 'Elote's Holiday Dinner & Drag Show' and 'Elote Holiday
+    Dinner & Drag Show' (same reel, same date) both into manual_events. Same date + same
+    post URL + mostly the same words = the same event."""
+    a = _name_words(name)
+    for m in manual:
+        if m.get("date") != date or not url or m.get("url") != url:
+            continue
+        b = _name_words(m.get("name", ""))
+        if a and b and len(a & b) / min(len(a), len(b)) >= 0.6:
+            return True
+    return False
+
+
 def promote_candidates() -> dict:
     """Move FUTURE-dated dig captures into data/manual_events.json (the site's
     trusted manual feed), deduped. Only future events, only from the trusted
@@ -260,7 +295,7 @@ def promote_candidates() -> dict:
         name, date = (e.get("name") or "").strip(), e.get("date")
         if not name or not date or date < today:
             continue
-        if (name.lower(), date) in have:
+        if (name.lower(), date) in have or _rephrased_dupe(name, date, e.get("url", ""), manual):
             continue
         manual.append({
             "name": name, "date": date, "time": e.get("time", ""),
@@ -290,6 +325,12 @@ def _selftest() -> int:
     assert not _caption_conflict("2026-12-14", set())   # no caption date: trust vision
     assert _caption_dates("New Year's Eve party Dec 31st", "2026-12-20") == {"2026-12-31"}
     assert _caption_dates("see you January 9", "2026-12-20") == {"2027-01-09"}
+    _m = [{"name": "Elote's Holiday Dinner & Drag Show", "date": "2026-12-26", "url": "u1"}]
+    assert _rephrased_dupe("Elote Holiday Dinner & Drag Show", "2026-12-26", "u1", _m)
+    assert not _rephrased_dupe("Elote Holiday Dinner & Drag Show", "2026-12-27", "u1", _m)
+    assert not _rephrased_dupe("Bingo Night", "2026-12-26", "u1", _m)
+    assert _rephrased_dupe("Golden Gays NYE Karaoke with @effontanez", "2026-12-31", "u2",
+                           [{"name": "Golden Gays Karaoke NYE with @effontanez", "date": "2026-12-31", "url": "u2"}])
     print("venue_flyer_dig selftest OK")
     return 0
 
@@ -307,6 +348,13 @@ def main():
     srcs = list(VENUES) if a.all else ([a.venue] if a.venue else ["ybr_ig"])
     res = run_dig(srcs, a.days)
     print(f"\n{res['count']} candidate dated events -> {CANDIDATES.name}")
+    vs = VISION_STATS
+    print(f"vision reads: {vs['calls']} calls, {vs['failed']} failed")
+    if vs["calls"] and vs["failed"] * 2 >= vs["calls"]:
+        print(f"VISION BROKEN: {vs['failed']}/{vs['calls']} flyer reads failed; last: {vs['last_error']}")
+        if a.promote:
+            promote_candidates()
+        sys.exit(3)
     for e in res["events"]:
         print(f"  {e.get('date')} | {e.get('name')} @ {e.get('venue','')[:25]}")
     if a.promote:

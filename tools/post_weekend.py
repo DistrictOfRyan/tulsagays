@@ -45,6 +45,32 @@ def _results_path(week: str) -> Path:
     return Path(config.DATA_DIR) / "posts" / week / "weekend_post_results.json"
 
 
+_COPY_FIELDS = ("description", "website_description")
+
+
+def _copy_key(e) -> str:
+    return "|".join(str(e.get(k) or "") for k in ("date", "time", "name", "venue"))
+
+
+def _reuse_reviewed_copy(sel, path: Path, max_age_s: int = 3 * 3600) -> bool:
+    """Apply the dry run's copy. False if it is missing, stale, or the lineup moved."""
+    try:
+        if datetime.now().timestamp() - path.stat().st_mtime > max_age_s:
+            return False
+        saved = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    shown = [e for d in sel["headlines"].values() for e in d]
+    if {_copy_key(e) for e in shown} != set(saved):
+        return False
+    for e in shown:
+        for f, v in saved[_copy_key(e)].items():
+            if v is not None:
+                e[f] = v
+        e.pop("slide_description", None)
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dry-run", action="store_true",
@@ -80,8 +106,20 @@ def main() -> int:
         print(f"[SKIP] Only {shown} weekend events after filtering. Not posting.")
         return 0
 
-    if not args.no_voice:
+    # The voice pass is an LLM call, so running it again on the live run would
+    # publish copy nobody reviewed. The dry run saves its copy; a live run
+    # within 3 hours over the same lineup reuses it word for word (2026-12-25).
+    copy_file = results_file.parent / "weekend" / "reviewed_copy.json"
+    if not args.no_voice and not args.dry_run and _reuse_reviewed_copy(sel, copy_file):
+        print("[voice] reusing the copy reviewed in the dry run")
+    elif not args.no_voice:
         stats = wc.voice_pass(sel, budget_s=args.voice_budget)
+        if args.dry_run:
+            copy_file.parent.mkdir(parents=True, exist_ok=True)
+            copy_file.write_text(json.dumps(
+                {_copy_key(e): {f: e.get(f) for f in _COPY_FIELDS}
+                 for d in sel["headlines"].values() for e in d},
+                indent=2), encoding="utf-8")
         print(f"[voice] {stats.get('llm', 0)} LLM / {stats.get('rule', 0)} rule "
               f"of {stats.get('total', 0)}")
 

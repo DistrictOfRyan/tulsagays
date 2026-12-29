@@ -548,6 +548,10 @@ def _selftest():
 
 
 def main(argv=None):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # tip037 crashed review on U+202F
+    except Exception:
+        pass
     ap = argparse.ArgumentParser(description="Paste-in DM event tip intake (review-first).")
     ap.add_argument("--selftest", action="store_true", help="run internal tests and exit")
     sub = ap.add_subparsers(dest="cmd")

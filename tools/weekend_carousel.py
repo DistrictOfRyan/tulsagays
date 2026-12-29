@@ -156,6 +156,18 @@ def _clean_venue(raw: str) -> str:
     return v
 
 
+def _caption_venue(raw: str) -> str:
+    """Venue for the caption. A bare street address becomes the business name
+    the slides already show (2026-12-25: the caption said "1338 E 3rd St" where
+    the slide said Tulsa Eagle)."""
+    v = _clean_venue(raw)
+    if v[:1].isdigit():
+        for addr, name in getattr(config, "VENUE_NAME_MAP", {}).items():
+            if addr in v.lower():
+                return name
+    return v
+
+
 # Time repair and copy scrubbing live in ONE place (content/textclean.py) so
 # the carousel, the website generator and the slide renderer cannot drift.
 from content import textclean as _tc  # noqa: E402
@@ -499,7 +511,23 @@ def select(events: List[Dict],
     # better record survives elsewhere in the pool); a flagged malformed
     # venue has its venue field cleared rather than shipping the time-leak
     # text as if it were an address.
-    pool = [e for e in pool if not _sanity_flagged_duplicate(e)]
+    # Only drop a flagged duplicate when a partner (same date + venue) actually
+    # survives in the pool. On 2026-12-18 "Escandalo Christmas" (Club Majestic,
+    # Fri 9:30) was flagged a duplicate of a plain "Escandalo" record that was
+    # not in the pool, so BOTH vanished and Friday shipped with zero queer events.
+    def _partner_survives(e: Dict) -> bool:
+        v = _norm(e.get("venue") or "")
+        n = _norm(e.get("name") or "").strip()
+        for o in pool:
+            if o is e or o.get("date") != e.get("date") or _sanity_flagged_duplicate(o):
+                continue
+            ov = _norm(o.get("venue") or "")
+            on = _norm(o.get("name") or "").strip()
+            if (v and ov == v) or (n and on and (on in n or n in on)):
+                return True
+        return False
+    pool = [e for e in pool
+            if not (_sanity_flagged_duplicate(e) and _partner_survives(e))]
     for e in pool:
         if _sanity_flagged_malformed_venue(e):
             e["venue"] = ""
@@ -678,7 +706,7 @@ def _fmt_when(e: Dict) -> str:
     except Exception:
         day = ""
     time = clean_time(e.get("time"))
-    venue = _clean_venue(e.get("venue"))
+    venue = _caption_venue(e.get("venue"))
     bits = [b for b in (day, time, venue) if b]
     return ", ".join(bits)
 
@@ -716,7 +744,7 @@ def build_caption(sel: Dict, hashtags: Optional[str] = None,
     weeklies = sel.get("weeklies") or []
     if weeklies:
         names = ", ".join(
-            f"{w.get('name','').strip()} ({_clean_venue(w.get('venue')) or 'Tulsa'})"
+            f"{w.get('name','').strip()} ({_caption_venue(w.get('venue')) or 'Tulsa'})"
             for w in weeklies[:4])
         lines.append(f"Running like always: {names}.")
         lines.append("")
@@ -1000,6 +1028,8 @@ def _selftest() -> int:
     # Junk venue scrub (the 'in 5 days' leakage seen in W31 data)
     check(_clean_venue("in 5 days") == "", "relative-date venue junk scrubbed")
     check(_clean_venue("Club Majestic") == "Club Majestic", "real venue preserved")
+    check(_caption_venue("1338 E 3rd St, Tulsa, OK") == "Tulsa Eagle",
+          "caption names the bar, not its street address")
 
     # Sanity-flagged records (the real W45 Jeffrey Keller / Corey Holcomb bug):
     # a flagged duplicate is dropped, a flagged malformed venue is cleared.
@@ -1023,6 +1053,15 @@ def _selftest() -> int:
     sat_names = [e.get("name") for e in sanity_sel["headlines"].get(s, [])]
     check("Jeffrey Keller at Bricktown Comedy Club - Tulsa" not in sat_names,
           "flagged duplicate dropped from Saturday lineup")
+    # 2026-12-18: a flagged duplicate whose partner is NOT in the pool stays.
+    orphan_sel = select([
+        {"name": "Escandalo Christmas", "venue": "Club Majestic, 124 N Boston Ave",
+         "date": f, "time": "9:30 PM", "source": "club_majestic_ig",
+         "sanity_flags": ["LLM: Same venue, date and 9:30 PM start as #92 Escandalo; possible duplicate"]},
+        {"name": "Some Concert", "venue": "Cain's Ballroom", "date": f, "time": "8:00 PM"},
+    ], today=datetime(2026, 7, 31))
+    check("Escandalo Christmas" in [e.get("name") for e in orphan_sel["headlines"].get(f, [])],
+          "orphan duplicate flag (partner absent) is kept")
     sun_picks = sanity_sel["headlines"].get(u, [])
     corey = next((e for e in sun_picks if "Corey Holcomb" in (e.get("name") or "")), None)
     check(corey is not None and corey.get("venue") == "",

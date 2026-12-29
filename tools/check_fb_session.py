@@ -188,9 +188,12 @@ def main():
             _t.sleep(3)
             html = page.content()
         except Exception as e:
+            # 2026-12-14: a page that will not load is an error (exit 2), not an expired login.
+            # Exiting 1 here filed a "re-login to Facebook" card for the owner on a 03:06 network
+            # timeout while the session was valid all along.
             print(f"ERROR: Could not load facebook.com: {e}")
             browser.close()
-            sys.exit(1)
+            sys.exit(2)
 
         sample = html[:5000].lower()
         marker_hit = any(m in sample for m in LOGIN_MARKERS)

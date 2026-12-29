@@ -67,6 +67,14 @@ OK, JUNK, DEAD, SKIP = "OK", "JUNK", "DEAD", "SKIP"
 # path is proven, nothing is scheduled (a farmers market off-season, a campus club
 # between terms). Not broken, so not DEAD, and never handed to auto-repair.
 IDLE = "IDLE"
+# DOWN (2026-12-28, F-7330): the venue's OWN server answers 5xx. Bricktown Comedy Club Tulsa read
+# "newly broken" for two nights while its host (SeatEngine) returned 500/503 "queue full" for every
+# visitor, and auto-repair burned attempts re-deriving a page that was not being served. Nothing here
+# to repair, so DOWN never alerts and never reaches auto-repair. After DOWN_GRACE_DAYS it goes back to
+# DEAD, and because DOWN keeps the last measured status, that flip alerts once.
+DOWN = "DOWN"
+DOWN_GRACE_DAYS = 5
+SERVER_ERRORS = (500, 502, 503, 504)
 
 
 def _is_dated(ev: dict) -> bool:
@@ -298,6 +306,23 @@ MUST_SOURCES = {
 }
 
 
+def _ig_posts_read(source: str, health: dict = None, now=None) -> int:
+    """Posts the last scrape actually read for an Instagram source, 0 if unknown or older than 3 days.
+
+    2026-12-24: ybr_ig read DEAD in Christmas week while the scrape had read all 12 of its posts and
+    none announced an event. Posts read + 0 events = IDLE (a quiet week); 0 posts read stays DEAD.
+    """
+    try:
+        if health is None:
+            health = json.loads((ROOT / "data" / "ig_scrape_health.json").read_text(encoding="utf-8"))
+        age = (now or datetime.now()) - datetime.strptime(health["checked_at"], "%Y-%m-%d %H:%M")
+        if health.get("fetch_failed") or age.total_seconds() > 3 * 86400:
+            return 0
+        return int(health["per_venue"][source]["posts"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def _check_must_sources() -> list:
     """Current week's scrape must contain >=1 event from every must-source."""
     import config as _cfg
@@ -313,10 +338,12 @@ def _check_must_sources() -> list:
             counts[s] = counts.get(s, 0) + 1
         for s, why in MUST_SOURCES.items():
             n = sum(v for k, v in counts.items() if str(k).startswith(s))
+            posts = 0 if n else _ig_posts_read(s)
             rows.append({
                 "source": f"must:{s}", "raw": n, "dated": n,
-                "status": OK if n else DEAD,
-                "error": "" if n else f"0 events in {wk} from MUST-scrape source ({why})",
+                "status": OK if n else IDLE if posts else DEAD,
+                "error": "" if n else f"0 events in {wk} from MUST-scrape source ({why})"
+                                      + (f"; {posts} posts read, none announce an event" if posts else ""),
                 "url": "",
             })
     except FileNotFoundError:
@@ -350,8 +377,8 @@ def run(full: bool = False, quick: bool = False, skip_rendered: bool = False,
 
 def _prev_status(row: dict) -> str:
     """The status a row stands for in the next run's regression diff. A source
-    skipped for time keeps the last status it was actually measured at."""
-    if row.get("status") == SKIP and row.get("last_status"):
+    skipped for time, or whose own site is down, keeps the last status it was actually measured at."""
+    if row.get("status") in (SKIP, DOWN) and row.get("last_status"):
         return row["last_status"]
     return row.get("status", "")
 
@@ -373,7 +400,7 @@ def _load_prev() -> dict:
 def _write_health(results: list, now: str, meta: dict = None):
     HEALTH_FILE.parent.mkdir(parents=True, exist_ok=True)
     summary = {s: sum(1 for r in results if r["status"] == s)
-               for s in (OK, JUNK, DEAD, IDLE, SKIP)}
+               for s in (OK, JUNK, DEAD, DOWN, IDLE, SKIP)}
     body = {"checked_at": now, "summary": summary}
     body.update(meta or {})
     body["results"] = results
@@ -394,6 +421,45 @@ def _network_up() -> bool:
         return True
     except Exception:
         return False
+
+
+def _http_status(url: str) -> int:
+    """Status code of one plain GET, 0 when nothing answered."""
+    import requests
+    try:
+        with requests.get(url, timeout=12, stream=True, headers={"User-Agent": "Mozilla/5.0"}) as resp:
+            return resp.status_code
+    except requests.RequestException:
+        return 0
+
+
+def mark_down(results: list, prev_rows: dict, now: datetime, http_status=None, pause: float = 5) -> list:
+    """Relabel DEAD rows whose site answers 5xx twice. Returns the relabelled rows."""
+    http_status = http_status or _http_status
+    down = []
+    for r in results:
+        url = r.get("url") or ""
+        if r["status"] != DEAD or not url.startswith("http"):
+            continue
+        code = http_status(url)
+        if code not in SERVER_ERRORS:
+            continue
+        time.sleep(pause)
+        code = http_status(url)
+        if code not in SERVER_ERRORS:
+            continue
+        old = prev_rows.get(r["source"], {})
+        since = old.get("down_since") or now.strftime("%Y-%m-%d")
+        r["down_since"] = since
+        days = (now - datetime.strptime(since, "%Y-%m-%d")).days
+        r["error"] = f"the site itself returns HTTP {code} since {since}"
+        if days >= DOWN_GRACE_DAYS:
+            r["error"] += f" ({days} days: check for a new address)"
+            continue
+        r["status"] = DOWN
+        r["last_status"] = _prev_status(old) if old else OK
+        down.append(r)
+    return down
 
 
 def network_guard(regressions: list, net_up=None) -> tuple:
@@ -461,6 +527,12 @@ def _selftest() -> int:
     row["last_status"] = OK
     ck("a skipped source keeps its last measured status", _prev_status(row) == OK)
     ck("a measured row reports its own status", _prev_status({"status": DEAD}) == DEAD)
+    _t = datetime(2026, 12, 24, 8, 0)
+    _h = {"checked_at": "2026-12-23 17:26", "fetch_failed": False, "per_venue": {"ybr_ig": {"posts": 12, "events": 0}}}
+    ck("IG posts read this scrape count", _ig_posts_read("ybr_ig", _h, _t) == 12)
+    ck("a venue not in the scrape reads 0", _ig_posts_read("okeq", _h, _t) == 0)
+    ck("a stale IG scrape reads 0", _ig_posts_read("ybr_ig", {**_h, "checked_at": "2026-12-18 17:26"}, _t) == 0)
+    ck("a failed IG fetch reads 0", _ig_posts_read("ybr_ig", {**_h, "fetch_failed": True}, _t) == 0)
 
     prev = {"a": OK, "b": OK, "c": DEAD, "d": OK}
     results = [{"source": "a", "status": DEAD}, {"source": "b", "status": DEAD},
@@ -490,6 +562,25 @@ def _selftest() -> int:
     ck("network down holds every regression (no alert)", c4 == [] and len(h4) == 1)
     c5, h5 = network_guard([{"source": "a", "status": DEAD}], net_up=lambda: True)
     ck("network up keeps the confirmed regression", len(c5) == 1 and h5 == [])
+
+    # F-7330: the venue's own server is down, which is not a scraper failure
+    _now = datetime(2026, 12, 28, 8, 0)
+
+    def _dn(code, old=None, status=DEAD):
+        rows = [{"source": "v", "url": "https://v", "status": status}]
+        return mark_down(rows, {"v": old} if old else {}, _now, http_status=lambda u: code, pause=0), rows[0]
+
+    d1, r1 = _dn(503, {"status": OK})
+    ck("a 5xx site is DOWN, not DEAD", len(d1) == 1 and r1["status"] == DOWN)
+    ck("DOWN keeps the last measured status", _prev_status(r1) == OK)
+    ck("DOWN is not a regression", confirm_regressions([r1], {"v": OK}, lambda n: [])[1] == [])
+    ck("a 200 page with no events stays DEAD", _dn(200)[1]["status"] == DEAD)
+    ck("a 403/404 stays DEAD", _dn(403)[1]["status"] == DEAD and _dn(404)[1]["status"] == DEAD)
+    ck("no answer at all stays DEAD", _dn(0)[1]["status"] == DEAD)
+    _long = {"status": DOWN, "last_status": OK, "down_since": "2026-12-20"}
+    r2 = _dn(503, _long)[1]
+    ck("down past the grace period goes back to DEAD and alerts",
+       r2["status"] == DEAD and _prev_status(_long) == OK)
 
     # TulsaGo's elfsight venue split, the parse the 2026-12-01 repair depends on.
     try:
@@ -575,6 +666,8 @@ def main():
     _set_deadline(args.budget)
     results = run(full=args.full, quick=args.quick, skip_rendered=args.skip_rendered)
     skipped = _budget_skipped(results)
+    down = mark_down(results, {r["source"]: r for r in prev_data.get("results", []) if "source" in r},
+                     datetime.now())
 
     # Regression = was OK last run and is JUNK/DEAD now. Each one is probed again
     # (only those sources) and must fail twice: on 2026-07-31 four sources blipped
@@ -658,6 +751,7 @@ def main():
                           "ok": sum(1 for r in results if r["status"] == OK),
                           "junk": sum(1 for r in results if r["status"] == JUNK),
                           "dead": sum(1 for r in results if r["status"] == DEAD),
+                          "down_sources": [r["source"] for r in down],
                           "idle": sum(1 for r in results if r["status"] == IDLE),
                           "dead_sources": [r["source"] for r in results if r["status"] == DEAD],
                           "regressions": [r["source"] for r in regressions],
@@ -687,6 +781,10 @@ def main():
         print("\nDEAD (0 events / unreachable):")
         for r in dead:
             print(f"  x {r['source']:42s} {r.get('error','')}")
+    if down:
+        print("\nDOWN (the venue's own server returns an error - nothing to repair here):")
+        for r in down:
+            print(f"  - {r['source']:42s} {r['error']}")
     if regressions:
         print(f"\n*** {len(regressions)} NEW REGRESSION(S) since last run ***")
         for r in regressions:
