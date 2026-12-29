@@ -2,100 +2,12 @@
   "_comment": "Auto-grown by the weekly source-growth engine (tools/promote_sources.py). High-confidence Tulsa queer/queer-welcoming sources are appended here automatically; the scrapers merge these with their hardcoded lists at load time. Safe to hand-edit. Do not delete keys.",
   "fb_pages": [
     {
-      "url": "https://www.facebook.com/OkEqTulsaPride/events",
-      "name": "Tulsa Pride (OkEq) FB",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/tulsalitco/events",
-      "name": "Magic City Books FB",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/BibleBeltQueers/events",
-      "name": "Bible Belt Queers",
-      "added": "2026-11-12",
-      "via": "weekly-search:Tulsa nonbinary community group facebook",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.instagram.com/tulsa_burlesque_festival/events",
-      "name": "Tulsa Burlesque Festival IG",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/bar473/events",
-      "name": "473 Bar & Backyard",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/coffeeconpantulsa/events",
-      "name": "Coffee Con Pan Tulsa",
-      "added": "2026-11-12",
-      "via": "weekly-search:Tulsa bi+ pan community group",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/boundforglorybooks/events",
-      "name": "Bound For Glory Books - Drag Queen Story Hour",
-      "added": "2026-11-12",
-      "via": "weekly-search:tulsa drag queen story hour rainbow story time",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/youthservicesoftulsa/events",
-      "name": "Youth Services of Tulsa - LGBTQ programs (GSA network, Weekly Coffee House)",
-      "added": "2026-11-12",
-      "via": "weekly-search:tulsa queer parents family group LGBTQ youth GSA",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/studio308tulsa/events",
-      "name": "Studio 308",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/profile.php?id=1782136978672910/events",
-      "name": "Caz's Pub",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/metropolitanchurchtulsa/events",
-      "name": "The Met Church (Metropolitan Community Church Tulsa)",
-      "added": "2026-11-12",
-      "via": "weekly-search:Metropolitan Community Church Tulsa events",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
       "url": "https://www.facebook.com/noisetowntulsa/events",
       "name": "Noise Town Tulsa FB",
       "added": "2026-12-01",
       "via": "web-search",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "url": "https://www.instagram.com/mixedusetulsa/events",
@@ -103,66 +15,19 @@
       "added": "2026-12-01",
       "via": "weekly-search:tulsa queer art opening events",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
+    },
+    {
+      "url": "https://www.facebook.com/fourmotherscollective/events",
+      "name": "Four Mothers Collective FB",
+      "added": "2026-12-26",
+      "via": "web-search:Tulsa queer makers market",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
     }
   ],
-  "fb_groups": [
-    {
-      "url": "https://www.facebook.com/groups/queerexchangetulsa/events",
-      "name": "Queer Exchange Tulsa",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/groups/circleslgbtq/events",
-      "name": "Circles LGBTQ+",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/groups/920056358043761/events",
-      "name": "Intersectional queer social space (listing map)",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/groups/648563533672801/events",
-      "name": "IndigiQueer (Indigenous LGBTQ)",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "url": "https://www.facebook.com/groups/112525672769614/events",
-      "name": "Tulsa Two Spirit",
-      "added": "2026-11-11",
-      "via": "william-listing-map",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    }
-  ],
+  "fb_groups": [],
   "calendars": [
-    {
-      "url": "",
-      "name": "Root Tulsa",
-      "category": "lgbtq",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
     {
       "url": "https://jkpctulsa.org/series/queer-lgbtq-affinity-book-club/",
       "name": "JKPC Queer (LGBTQIA+) Affinity Book Club",
@@ -170,7 +35,7 @@
       "added": "2026-11-22",
       "via": "weekly-search:tulsa queer book club",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "url": "https://www.noisetowntulsa.com/events",
@@ -179,7 +44,7 @@
       "added": "2026-12-01",
       "via": "web-search",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "url": "https://www.hopeuu.org/calendar/public/",
@@ -188,129 +53,28 @@
       "added": "2026-12-01",
       "via": "weekly-search:Unitarian Universalist Tulsa events LGBTQ",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
+    },
+    {
+      "url": "https://www.meetup.com/tulsa-shenanigans-society/",
+      "name": "Tulsa Shenanigans Society (Meetup)",
+      "category": "lgbtq",
+      "added": "2026-12-14",
+      "via": "tulsagays-source-growth 2026-12-13; approved by the owner 2026-12-14 popup",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
     }
   ],
   "partner_keywords": [
-    {
-      "kw": "magic city books",
-      "name": "Magic City Books",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W49",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "cousins",
-      "name": "Cousins",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W40",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "prism project",
-      "name": "Prism Project",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "473 bar",
-      "name": "473 Bar & Backyard",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W40",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "caz's pub",
-      "name": "Caz's Pub",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W50",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "root tulsa",
-      "name": "Root Tulsa",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "studio 308",
-      "name": "Studio 308",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W42",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "queer makers market",
-      "name": "Queer Makers Market (Tulsa)",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "freedom oklahoma",
-      "name": "Freedom Oklahoma",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "last_seen_week": "2026-W47",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "studio 66",
-      "name": "Studio 66",
-      "added": "2026-11-12",
-      "via": "weekly-search:Studio 66 Tulsa queer event production group",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "queer choir tulsa",
-      "name": "The Queer Choir (Tulsa)",
-      "added": "2026-11-12",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "community hope ucc",
-      "name": "Community Hope UCC",
-      "added": "2026-11-12",
-      "via": "weekly-search:Community Hope UCC Tulsa facebook events",
-      "seen_count": 0,
-      "last_checked": "2026-12-08"
-    },
-    {
-      "kw": "john knox presbyterian",
-      "name": "John Knox Presbyterian Church (JKPC Tulsa)",
-      "added": "2026-11-19",
-      "via": "web-search",
-      "seen_count": 0,
-      "last_checked": "2026-12-08",
-      "last_seen_week": "2026-W50"
-    },
     {
       "kw": "the vanguard - tulsa",
       "name": "The Vanguard - Tulsa",
       "added": "2026-11-22",
       "via": "venue-miner",
-      "last_seen_week": "2026-W49",
+      "last_seen_week": "2026-W52",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "kw": "noise town",
@@ -319,7 +83,7 @@
       "via": "web-search",
       "last_seen_week": "2026-W43",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "kw": "allie jensen gallery",
@@ -327,7 +91,7 @@
       "added": "2026-12-05",
       "via": "web-search",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "kw": "tulsa lesbian network",
@@ -335,16 +99,109 @@
       "added": "2026-12-05",
       "via": "web-search",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
     },
     {
       "kw": "tulsa leather",
       "name": "T.U.L.S.A. Leather (Tulsa Uniform & Leather Seekers Association)",
       "added": "2026-12-05",
       "via": "web-search",
+      "last_seen_week": "2026-W52",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "tulsa house of drag",
+      "name": "Tulsa House Of Drag",
+      "added": "2026-12-12",
+      "via": "venue-miner",
+      "last_seen_week": "2026-W48",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "morecolor",
+      "name": "MOREcolor Pride art show",
+      "added": "2026-12-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "queer prairie studies",
+      "name": "Center for Queer Prairie Studies",
+      "added": "2026-12-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "queerlandia",
+      "name": "Queerlandia (DJ Kylie monthly)",
+      "added": "2026-12-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W43",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "positive space tulsa",
+      "name": "Positive Space Tulsa",
+      "added": "2026-12-13",
+      "via": "web-search",
       "last_seen_week": "2026-W50",
       "seen_count": 0,
-      "last_checked": "2026-12-08"
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "advocate alliance",
+      "name": "Advocate Alliance of Broken Arrow",
+      "added": "2026-12-14",
+      "via": "tulsagays-source-growth 2026-12-13; approved by the owner 2026-12-14 popup",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "claremore pride",
+      "name": "Claremore Pride Festival",
+      "added": "2026-12-14",
+      "via": "tulsagays-source-growth 2026-12-13; approved by the owner 2026-12-14 popup",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "ak/ok",
+      "name": "AK/OK (queer + feminist art collective)",
+      "added": "2026-12-19",
+      "via": "web-search:Tulsa queer art opening events",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "college hill presbyterian",
+      "name": "College Hill Presbyterian Church",
+      "added": "2026-12-20",
+      "via": "weekly-search:Tulsa open and affirming church LGBTQ events",
+      "last_seen_week": "2026-W52",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "educators for equality",
+      "name": "EdQ (Educators for Equality)",
+      "added": "2026-12-26",
+      "via": "weekly-search:Tulsa LGBTQ professionals networking mixer 2026",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
+    },
+    {
+      "kw": "four mothers collective",
+      "name": "Four Mothers Collective",
+      "added": "2026-12-26",
+      "via": "web-search:Tulsa queer makers market",
+      "last_seen_week": "2026-W50",
+      "seen_count": 0,
+      "last_checked": "2026-12-27"
     }
   ],
   "retired": [
@@ -389,7 +246,7 @@
       "name": "Great Plains Rodeo Association (Oklahoma gay rodeo, IGRA)",
       "category": "lgbtq",
       "added": "2026-06-15",
-      "via": "william:add GPRA gay rodeo; scrape Tulsa-area activities",
+      "via": "owner:add GPRA gay rodeo; scrape Tulsa-area activities",
       "seen_count": 0,
       "last_checked": "2026-07-26",
       "retired_reason": "never produced an event",
@@ -400,7 +257,7 @@
       "kw": "great plains rodeo",
       "name": "Great Plains Rodeo Association (gay rodeo)",
       "added": "2026-06-15",
-      "via": "william:GPRA",
+      "via": "owner:GPRA",
       "seen_count": 0,
       "last_checked": "2026-07-26",
       "retired_reason": "never produced an event",
@@ -411,7 +268,7 @@
       "kw": "gay rodeo",
       "name": "Gay Rodeo (IGRA / GPRA)",
       "added": "2026-06-15",
-      "via": "william:GPRA",
+      "via": "owner:GPRA",
       "seen_count": 0,
       "last_checked": "2026-07-26",
       "retired_reason": "never produced an event",
@@ -1597,6 +1454,373 @@
       "retired_reason": "redirects to saintjerometulsa.org, which lists only fixed weekly worship times (Sun 11:00 High Mass, Wed 6:00pm Mass, 205 W King St) with no dated events (2026-12-12); a recurring.py candidate, not a calendar",
       "retired_at": "2026-12-12",
       "from": "calendars"
+    },
+    {
+      "url": "https://www.facebook.com/OkEqTulsaPride/events",
+      "name": "Tulsa Pride (OkEq) FB",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/tulsalitco/events",
+      "name": "Magic City Books FB",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/BibleBeltQueers/events",
+      "name": "Bible Belt Queers",
+      "added": "2026-11-12",
+      "via": "weekly-search:Tulsa nonbinary community group facebook",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.instagram.com/tulsa_burlesque_festival/events",
+      "name": "Tulsa Burlesque Festival IG",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/bar473/events",
+      "name": "473 Bar & Backyard",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/coffeeconpantulsa/events",
+      "name": "Coffee Con Pan Tulsa",
+      "added": "2026-11-12",
+      "via": "weekly-search:Tulsa bi+ pan community group",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/boundforglorybooks/events",
+      "name": "Bound For Glory Books - Drag Queen Story Hour",
+      "added": "2026-11-12",
+      "via": "weekly-search:tulsa drag queen story hour rainbow story time",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/youthservicesoftulsa/events",
+      "name": "Youth Services of Tulsa - LGBTQ programs (GSA network, Weekly Coffee House)",
+      "added": "2026-11-12",
+      "via": "weekly-search:tulsa queer parents family group LGBTQ youth GSA",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/studio308tulsa/events",
+      "name": "Studio 308",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/profile.php?id=1782136978672910/events",
+      "name": "Caz's Pub",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/metropolitanchurchtulsa/events",
+      "name": "The Met Church (Metropolitan Community Church Tulsa)",
+      "added": "2026-11-12",
+      "via": "weekly-search:Metropolitan Community Church Tulsa events",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_pages"
+    },
+    {
+      "url": "https://www.facebook.com/groups/queerexchangetulsa/events",
+      "name": "Queer Exchange Tulsa",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_groups"
+    },
+    {
+      "url": "https://www.facebook.com/groups/circleslgbtq/events",
+      "name": "Circles LGBTQ+",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_groups"
+    },
+    {
+      "url": "https://www.facebook.com/groups/920056358043761/events",
+      "name": "Intersectional queer social space (listing map)",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_groups"
+    },
+    {
+      "url": "https://www.facebook.com/groups/648563533672801/events",
+      "name": "IndigiQueer (Indigenous LGBTQ)",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_groups"
+    },
+    {
+      "url": "https://www.facebook.com/groups/112525672769614/events",
+      "name": "Tulsa Two Spirit",
+      "added": "2026-11-11",
+      "via": "owner-listing-map",
+      "last_seen_week": "2026-W51",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "fb_groups"
+    },
+    {
+      "url": "",
+      "name": "Root Tulsa",
+      "category": "lgbtq",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "calendars"
+    },
+    {
+      "kw": "magic city books",
+      "name": "Magic City Books",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W47",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "cousins",
+      "name": "Cousins",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W40",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "prism project",
+      "name": "Prism Project",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "473 bar",
+      "name": "473 Bar & Backyard",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W40",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "caz's pub",
+      "name": "Caz's Pub",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W47",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "root tulsa",
+      "name": "Root Tulsa",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "studio 308",
+      "name": "Studio 308",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W42",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "queer makers market",
+      "name": "Queer Makers Market (Tulsa)",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "freedom oklahoma",
+      "name": "Freedom Oklahoma",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "last_seen_week": "2026-W47",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "studio 66",
+      "name": "Studio 66",
+      "added": "2026-11-12",
+      "via": "weekly-search:Studio 66 Tulsa queer event production group",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "queer choir tulsa",
+      "name": "The Queer Choir (Tulsa)",
+      "added": "2026-11-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "kw": "community hope ucc",
+      "name": "Community Hope UCC",
+      "added": "2026-11-12",
+      "via": "weekly-search:Community Hope UCC Tulsa facebook events",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-20",
+      "from": "partner_keywords"
+    },
+    {
+      "url": "https://allsoulschurch.org/get-involved/service-activism/activism-advocacy",
+      "name": "All Souls LGBTQ+ and Allies Justice Team",
+      "category": "church",
+      "added": "2026-12-12",
+      "via": "weekly-search:all souls unitarian tulsa lgbtq events",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "retired 2026-12-23 by report-sweeper-fix: static activism page with no event list, 0 yield since added 2026-12-12; All Souls services already arrive via the recurring source (W51: The Point Humanist Service, Sunday Service)",
+      "retired_at": "2026-12-23",
+      "from": "calendars"
+    },
+    {
+      "url": "https://outxout.com/events/tulsa-ok",
+      "name": "Out x Out Tulsa LGBTQ events",
+      "category": "lgbtq",
+      "added": "2026-12-12",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-20",
+      "retired_reason": "retired 2026-12-23 by report-sweeper-fix: generic tourism aggregator (walking tours, Pride guide), 0 dated queer events in every probe since added 2026-12-12; curl 200, page lists tours not events",
+      "retired_at": "2026-12-23",
+      "from": "calendars"
+    },
+    {
+      "kw": "john knox presbyterian",
+      "name": "John Knox Presbyterian Church (JKPC Tulsa)",
+      "added": "2026-11-19",
+      "via": "web-search",
+      "seen_count": 0,
+      "last_checked": "2026-12-27",
+      "last_seen_week": "2026-W50",
+      "retired_reason": "never produced an event",
+      "retired_at": "2026-12-27",
+      "from": "partner_keywords"
     }
   ]
 }

@@ -1,296 +1,326 @@
 {
   "generated_at": null,
-  "count": 29,
+  "count": 32,
   "events": [
     {
-      "name": "Holiday Potluck (Friendsgiving)",
-      "date": "2026-11-22",
-      "time": "4:00 PM",
-      "notes": "Yellow Brick Road provides the protein/meat; attendees bring sides, comment what you're bringing",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfAW55Qx4C1/",
-      "from_post": "2026-10-27"
-    },
-    {
-      "name": "Turkeyoke (Thanksgiving Karaoke hosted by Eric)",
-      "date": "2026-11-26",
-      "time": "9:00 PM",
-      "notes": "Karaoke night held the evening of Thanksgiving Day; hosted by Eric",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfaTex0RkND/",
-      "from_post": "2026-11-06"
-    },
-    {
-      "name": "Babes & Bi-Cons",
-      "date": "2026-11-07",
-      "time": "9:30 PM",
-      "notes": "At Yellow Brick Road, 2630 E 15th St, Tulsa",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfX98lAPo8z/",
-      "from_post": "2026-11-05"
-    },
-    {
-      "name": "Trivia Night – I Voted Sticker Bonus Point",
-      "date": "2026-11-03",
+      "name": "New Year's Eve Karaoke",
+      "date": "2026-12-31",
       "time": null,
-      "notes": "Hosted by @slashgreg; anyone wearing an 'I Voted' sticker gets their team an automatic extra point at Tulsa's trivia night",
+      "notes": "Yellow Brick Road, 2630 E 15th St. Flyer says \"NYE Reg Hours\" (no clock time given); caption says \"NYE karaoke as always!\" Holiday hours on the same flyer, not listed as events: Dec 25 open 6pm, Jan 1, 2027 open 6pm.",
       "venue": "Yellow Brick Road, 2630 E 15th St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfQWxJWxI9r/",
-      "from_post": "2026-11-02"
+      "url": "https://www.instagram.com/p/DhWbp08xHCp/",
+      "from_post": "2026-12-24"
     },
     {
-      "name": "Clothing Swap",
-      "date": "2026-11-02",
+      "name": "ERIC-OKE NYE (New Year's Eve Karaoke)",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "notes": "Yellow Brick Road, 2630 E 15th St. New Year's Eve karaoke; get there early to sign up, singing starts at 9. Champagne toast at midnight, with non-alcoholic champagne available.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhYf1GaykHb/",
+      "from_post": "2026-12-25"
+    },
+    {
+      "name": "HotMess Dodgeball Free Open Play",
+      "date": "2027-01-07",
+      "time": "6:15 PM",
+      "notes": "Owen Community Center (not at Yellow Brick Road). Free open play ahead of the Winter 2027 season. Presented by NPS Pharmacy.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+      "from_post": "2026-12-26"
+    },
+    {
+      "name": "HotMess Dodgeball Free Open Play",
+      "date": "2027-01-14",
+      "time": "6:15 PM",
+      "notes": "Owen Community Center (not at Yellow Brick Road). Free open play ahead of the Winter 2027 season. Presented by NPS Pharmacy.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+      "from_post": "2026-12-26"
+    },
+    {
+      "name": "HotMess Dodgeball Free Open Play",
+      "date": "2027-01-28",
+      "time": "6:15 PM",
+      "notes": "Owen Community Center (not at Yellow Brick Road). Free open play. Season registration closes this day at 11:59 PM at hotmesssports.com.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+      "from_post": "2026-12-26"
+    },
+    {
+      "name": "HotMess Dodgeball Winter 2027 Season Opener",
+      "date": "2027-02-04",
+      "time": "",
+      "notes": "Owen Community Center (not at Yellow Brick Road). First night of the Thursday season; requires registration at hotmesssports.com by 1/28 at 11:59 PM. Start time not listed on flyer.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+      "from_post": "2026-12-26"
+    },
+    {
+      "name": "Ring in the New Year (New Year's Eve party, Busch Country banner)",
+      "date": "2026-12-31",
+      "time": "Doors open 9 PM",
+      "notes": "Read from a banner in the background of the photo, not from the caption. $3 Busch Light. The door time is in small print and hard to read, so confirm it before publishing.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhTJ-DWR8jT/",
+      "from_post": "2026-12-23"
+    },
+    {
+      "name": "Ugly Tops and Bottoms party (FNB fundraiser)",
+      "date": "2026-12-19",
+      "time": "",
+      "notes": "Past event, recapped in the caption. Date inferred from the 2026-12-23 post: 'the night before' the closure 'last Sunday' (2026-12-20). Raised almost $600 for FNB.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhTJ-DWR8jT/",
+      "from_post": "2026-12-23"
+    },
+    {
+      "name": "Tulsa Food Not Bombs Fundraiser at Yellow Brick Road",
+      "date": "2026-12-19",
+      "time": null,
+      "notes": "From the caption, not the image (which is a framed childhood photo with Santa): 'tonight' resolved to the 2026-12-19 post date. Chances to win concert tickets, massages and a RuPaul's Drag Race invite; all money donated to Tulsa Food Not Bombs (@tulsa_foodnotbombs). 2630 E 15th St. No start time given. Date has passed as of 2026-12-27.",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhI2EOPx8P-/",
+      "from_post": "2026-12-19"
+    },
+    {
+      "name": "Ho Ho Ho You Think You Can Dance (Christmas Night dance contest)",
+      "date": "2026-12-25",
+      "time": "Doors 9pm; contest 12:30am (early Dec 26)",
+      "notes": "Club Majestic, 124 N Boston Ave. Hosted by Shanel Sterling. Sign up with DJ Konnect by 12am. Cash prize. 18 to enter.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhZISryRfJ_/",
+      "from_post": "2026-12-25"
+    },
+    {
+      "name": "The Sunday Spotlight",
+      "date": "2026-12-27",
+      "time": "Doors 9:00 PM, show 10:30 PM",
+      "notes": "Holiday-themed edition presented by Club Majestic and Kallaya, with an all-star cast and special guest entertainers. Club Majestic, 124 N Boston Ave, Tulsa. Message Kallaya on social media for table reservations. The flyer says the show runs on the last Sunday of each month, so it may already be in the recurring schedule.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhQD4hDRF_-/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "Shake It Up Saturday with DJ Konnect",
+      "date": "2026-12-26",
+      "time": "9:00 PM",
+      "notes": "Club Majestic, 124 N Boston Ave. Doors open at 9pm, 21 to enter, no cover until 10pm. Throwbacks and current favorites, 3 bartenders, pool tables, outdoor patio. May be the regular Saturday night rather than a one-off; the date has already passed as of 2026-12-27.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhQDaxfRIiJ/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "New Year's 2027 Party",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "notes": "Club Majestic, 124 N Boston Ave, Tulsa. Doors open 9 PM, 21+ only. DJ Konnect, with a special midnight toast and drag performances by Shanel Sterling.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhP_-qbRf8p/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "Ho Ho Ho You Think You Can Dance",
+      "date": "2026-12-25",
+      "time": "Doors 9:00 PM; contest 12:30 AM (early Dec 26)",
+      "notes": "Christmas Night dance competition at Club Majestic, 124 N Boston Ave, hosted by Shanel Sterling. Cash prize. Sign up with DJ Konnect at the DJ booth by 12 AM; the caption limits the competition to the first 4 to sign up. 18 to enter, 21 to drink.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhPu3IjRcUs/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "Christmas Night at Club Majestic",
+      "date": "2026-12-25",
+      "time": "9:00 PM - 1:45 AM",
+      "notes": "Open Christmas night. 18 to enter, 21 to drink. 124 N Boston Ave.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhPuk34xE2C/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "New Year's Eve at Club Majestic",
+      "date": "2026-12-31",
+      "time": "9:00 PM - 1:45 AM",
+      "notes": "Open New Year's Eve, 21 and up only. Time taken from the flyer's standard Thursday to Sunday hours. 124 N Boston Ave.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/DhPuk34xE2C/",
+      "from_post": "2026-12-22"
+    },
+    {
+      "name": "Merry Christmas Sunday Showcase",
+      "date": "2026-12-20",
+      "time": "11:00 PM (doors 9:00 PM)",
+      "notes": "Club Majestic, 124 N Boston Ave. 18+ to enter. Performers listed on flyer: Natalia Masters, Londenn D. Raine, Shanel Sterling, Scrappy Legacy, Karma Eclectic.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg_Ug7txs2h/",
+      "from_post": "2026-12-15"
+    },
+    {
+      "name": "Sensational Saturdays: Supreme Christmas Show",
+      "date": "2026-12-19",
+      "time": "9:30 PM - 10:30 PM",
+      "notes": "Club Majestic, 124 N Boston Ave. Hosted by Londenn Davenport Raine, with Tracy La Louisianne, King Laylo York, Sophie Moon, Angela Doll and Little Miss MG. Doors 9 PM, 21+. Dance party after the show (Shake It Up Saturday).",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg_UbqmEcya/",
+      "from_post": "2026-12-15"
+    },
+    {
+      "name": "Escándalo! Latin Drag Show",
+      "date": "2026-12-18",
+      "time": "9:30 PM (doors 9:00 PM)",
+      "notes": "Club Majestic, 124 N Boston Ave. 18+. Hosted by La Franchesqua and King Laylo York, with Shanel Sterling and La Divina. Dancing and party afterward, plus the Ho You Think You Can Dance contest at 12:30 AM (early Saturday 12/19) to win cash for the holidays.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg_UCuwEZLp/",
+      "from_post": "2026-12-15"
+    },
+    {
+      "name": "Look Who's Hosting Now! with Guest Co-host Serenity S. Grace and Special Guest Bobcatte Keugar",
+      "date": "2026-12-17",
+      "time": "Doors 9pm, show 11pm",
+      "notes": "Club Majestic, 124 N Boston Ave. With Shanel Sterling and Londenn D. Raine. 18+ to enter.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg_TO69RQyJ/",
+      "from_post": "2026-12-15"
+    },
+    {
+      "name": "Escándalo Christmas",
+      "date": "2026-12-18",
+      "time": "Doors 9:00 PM, show 9:30 PM",
+      "notes": "Club Majestic, 124 N Boston Ave. Hosted by La Franchesqua and King Laylo York, with Shanel Sterling and La Divina also billed on the flyer. 18+ to enter.",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg9wIwYxL0G/",
+      "from_post": "2026-12-15"
+    },
+    {
+      "name": "Holiday Hangover Party w/ DJ Scandal",
+      "date": "2026-12-26",
+      "time": "10:00 PM",
+      "notes": "Tulsa Eagle, 1338 E 3rd St. With Steven, Isaac and Justin. Taken from the post caption; the image is only a generic 'Happy Saturday' graphic.",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dha81ToAG2B/",
+      "from_post": "2026-12-26"
+    },
+    {
+      "name": "X-Men X-Travaganza with Briar Rose Lovethorn",
+      "date": "2026-12-20",
       "time": "6:00 PM",
-      "notes": "Doors/open at 6pm; bring clothes to donate/swap (optional)",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "notes": "Tulsa Eagle, 1338 E 3rd St. Named in the caption, not on the flyer image, which is a generic Sunday Funday graphic. The caption spells it 'X-MEN X-TRAVIGAZA'. Date is taken from the Sunday post date. This date has already passed.",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfOI_7oRzjf/",
-      "from_post": "2026-11-01"
+      "url": "https://www.instagram.com/p/DhLgB2BqYO3/",
+      "from_post": "2026-12-20"
     },
     {
-      "name": "Gaymer Night",
-      "date": "2026-10-26",
-      "time": null,
-      "notes": "Halloweek Schedule; costumes encouraged",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "name": "Wicked Wonderland: An ICAO Show",
+      "date": "2026-12-19",
+      "time": "8:00 PM",
+      "notes": "From the post caption, not the flyer image. At Tulsa Eagle, 1338 E 3rd St. Caption says to get ready at 7 PM with Megan, Nathan and Justin.",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/De-EjLeSYQs/",
-      "from_post": "2026-10-26"
+      "url": "https://www.instagram.com/p/DhI7SSmBeRY/",
+      "from_post": "2026-12-19"
     },
     {
-      "name": "Trivia",
-      "date": "2026-10-27",
-      "time": null,
-      "notes": "Halloweek Schedule",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "name": "Tulsa Eagle Red Party w/ DJ Haze",
+      "date": "2026-12-19",
+      "time": "10:00 PM",
+      "notes": "From the post caption, not the flyer image. At Tulsa Eagle, 1338 E 3rd St.",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/De-EjLeSYQs/",
-      "from_post": "2026-10-26"
+      "url": "https://www.instagram.com/p/DhI7SSmBeRY/",
+      "from_post": "2026-12-19"
     },
     {
-      "name": "Free Pool/Open Stage",
-      "date": "2026-10-28",
-      "time": null,
-      "notes": "Halloweek Schedule; open stage moved to this date this month",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/De-EjLeSYQs/",
-      "from_post": "2026-10-26"
-    },
-    {
-      "name": "Karaoke",
-      "date": "2026-10-29",
-      "time": null,
-      "notes": "Halloweek Schedule",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/De-EjLeSYQs/",
-      "from_post": "2026-10-26"
-    },
-    {
-      "name": "Sunday Showdown: Open Talent Night",
-      "date": "2026-11-08",
-      "time": "Doors 9pm, Showtime 11pm",
-      "notes": "18 to enter; contest limited to first 5 sign-ups at the door, bring 2 looks and 2 performances; rotating hosts Natalia Masters, Scrappy Legacy, Londenn D. Raine, Shanel Sterling; featuring last winner LRTDP",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfasPflxHZa/",
-      "from_post": "2026-11-06"
-    },
-    {
-      "name": "Sensational Saturdays presents Family Affair",
-      "date": "2026-11-21",
-      "time": "Doors 9pm, Showtime 9:30pm-10:30pm, 21 to Enter",
-      "notes": "Hosted by Londenn Davenport Raine; featuring Sara Austin, Kiana D. Jade, Scrappy Legacy, Nala Jade; at Club Majestic",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfZIGTozGSQ/",
-      "from_post": "2026-11-06"
-    },
-    {
-      "name": "Bad Boys On The Block (Legacy Entertainment, hosted by Scrappy Legacy, special guests Pierce Pendragon & Apollo Davenport)",
-      "date": "2026-11-13",
-      "time": "Doors 9pm, Showtime 9:30pm-10:30pm",
-      "notes": "18 to enter; cast includes Sean Tylr Davis, Kenzo Zane Paige, with Londenn D Raine",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfY1YZPx7w-/",
-      "from_post": "2026-11-05"
-    },
-    {
-      "name": "Pandora's Box",
-      "date": "2026-11-27",
-      "time": "9:30pm-10:30pm (doors 9pm)",
-      "notes": "Hosted by Scrappy Legacy, presented by Legacy Entertainment. Performers: Anthill Jackson, D. Composer, Koko the Doll, Death, Talon Ray. 18 to enter.",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfY1PpfRJK3/",
-      "from_post": "2026-11-05"
-    },
-    {
-      "name": "Trans Remembrance Day Fundraiser",
-      "date": "2026-11-22",
-      "time": "Doors 9:00pm, Showtime 9:30pm",
-      "notes": "18 to enter. Hosted by Scrappy Legacy & Londenn D Raine, presented by Legacy Entertainment and Trans Up Front Illinois. Performers: Jealousy, BriarRose Lovethorn, Dolly VonTeese, Alexander Moonwalker, Angela Doll, Jason Waterfalls. Followed by regular Sunday Show.",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfY1AJjR_HV/",
-      "from_post": "2026-11-05"
-    },
-    {
-      "name": "STARPOWER: Disco Divas",
-      "date": "2026-11-07",
-      "time": "9:30pm-10:30pm",
-      "notes": "Drag show feat. Shanel Sterling, Kiana Davenport Jade, Penny Quinn, Iman Scott. Doors 9pm, 21+. Shake It Up Saturday dance party follows.",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfYYenOxVm2/",
-      "from_post": "2026-11-05"
-    },
-    {
-      "name": "Drag Roulette with Shanel Sterling, Londenn D. Raine, Nala Jade & Karma Eclectic",
-      "date": "2026-11-05",
-      "time": "Doors 9pm, Showtime 11pm",
-      "notes": "18 to enter; audience requests artist/song/genre and queens perform it",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfRoToTx1rA/",
-      "from_post": "2026-11-03"
-    },
-    {
-      "name": "Halloween Sunday Showcase — Costume Contest & Drag Show",
-      "date": "2026-11-01",
-      "time": "Doors 9pm, Show 11pm",
-      "notes": "18+ Halloween party, 21 to drink, costume contest with 1st/2nd/3rd place cash prizes, featuring Natalia Masters, Scrappy Legacy, Londenn D. Raine, Shanel Sterling",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfI4IVgxFiR/",
-      "from_post": "2026-10-30"
-    },
-    {
-      "name": "Fright Nights: Halloween Night - Costume Contest",
-      "date": "2026-10-31",
-      "time": "9:00 PM",
-      "notes": "Doors open at 9pm, 21 to Enter. Costume contest with 3 cash prizes (1st/2nd/3rd place).",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfDswWexmzY/",
-      "from_post": "2026-10-28"
-    },
-    {
-      "name": "Fright Nights: Halloween Sunday Showcase Drag Show",
-      "date": "2026-11-01",
-      "time": null,
-      "notes": "18 and up. Costume contest with 1st/2nd/3rd place prizes. Features Halloween Sunday Showcase Drag Show.",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfDswWexmzY/",
-      "from_post": "2026-10-28"
-    },
-    {
-      "name": "Ho You Think You Can Dance",
-      "date": "2026-10-30",
-      "time": "Doors 9pm, sign up by 12am, contest 12:30am",
-      "notes": "18 to enter, cash prize, hosted by Shanel Sterling, sign up with DJ Konnect at the DJ booth",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfDsMrrxxuU/",
-      "from_post": "2026-10-28"
-    },
-    {
-      "name": "Halloween Party (21+)",
-      "date": "2026-10-31",
-      "time": null,
-      "notes": "21+ only",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfDsMrrxxuU/",
-      "from_post": "2026-10-28"
-    },
-    {
-      "name": "Halloween Party (18+)",
-      "date": "2026-11-01",
-      "time": null,
-      "notes": "18 and up",
-      "venue": "Club Majestic, 124 N Boston Ave",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfDsMrrxxuU/",
-      "from_post": "2026-10-28"
-    },
-    {
-      "name": "Monday Movie Night: The Nightmare Before Christmas",
-      "date": "2026-11-02",
+      "name": "Monday Movie Night: A Christmas Story",
+      "date": "2026-12-14",
       "time": "7:00 PM",
-      "notes": "Sponsored by Circle Cinema, at Tulsa Eagle, 1338 E 3rd St",
+      "notes": "Presented by Tulsa Eagle and Circle Cinema at Tulsa Eagle, 1338 E 3rd St, Tulsa. The caption says Gaymer Night follows the movie, hosted by Nathan. This date is before today (2026-12-27), so the event has already passed.",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfP6DI5FSCf/",
-      "from_post": "2026-11-02"
+      "url": "https://www.instagram.com/p/Dg8DQj9M4O9/",
+      "from_post": "2026-12-14"
     },
     {
-      "name": "Ride or... Die",
-      "date": "2026-10-30",
-      "time": "Cocktails/Social Hour 7PM, Show 8PM",
-      "notes": "Halloween drag show hosted by The Imperial Court of All Oklahoma, Inc. (Reign 18 Charities & Partners) at Tulsa Eagle, 1338 E 3rd St. Hosts/emcees: Princess Royale 16 for Life, Brooke Lynn Starz Vortex. Performers: Princess Royale 18, Lennox Sage DiMarco VahnHellsing. All performers welcome, music submission deadline 10/28/26. 21+.",
+      "name": "Very Special Bingo for a Benefit",
+      "date": "2026-12-13",
+      "time": "15:00",
+      "notes": "Sunday Funday at Tulsa Eagle, 1338 E 3rd St. Caption lists it @3, after Steven at 2. The beneficiary isn't named.",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfI0fl2iZR1/",
-      "from_post": "2026-10-30"
+      "url": "https://www.instagram.com/p/Dg5ehOzQasa/",
+      "from_post": "2026-12-13"
     },
     {
-      "name": "Gone Country Drag Brunch",
-      "date": "2026-11-14",
-      "time": "11:00 AM & 1:30 PM",
-      "notes": "Two shows, hosted by shanels, Elote Cafe & Catering, tickets at elotetulsa.com/events",
+      "name": "Denise's 70th Birthday Bash",
+      "date": "2026-12-13",
+      "time": "16:00",
+      "notes": "Sunday Funday at Tulsa Eagle, 1338 E 3rd St. Caption lists it @4.",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "source": "venue_flyer_dig",
+      "url": "https://www.instagram.com/p/Dg5ehOzQasa/",
+      "from_post": "2026-12-13"
+    },
+    {
+      "name": "Drag & Dinner",
+      "date": "2026-12-26",
+      "time": null,
+      "notes": "Elote Cafe, 514 S Boston Ave. Ticketed at elotetulsa.com/events; the 2026-12-23 caption said only a few tickets were left. No show time is given in the caption or the image. The image shows a performer identifying as Karma Eclectic, but it does not confirm they are in the Dec 26 lineup. This date had already passed as of 2026-12-27.",
       "venue": "Elote Cafe, 514 S Boston Ave",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfXyk0Oj4-M/",
-      "from_post": "2026-11-05"
+      "url": "https://www.instagram.com/reel/DhSzYP5ugaH/",
+      "from_post": "2026-12-23"
     },
     {
-      "name": "Elote Drag Brunch (Country-themed, hosted by Chanel Sterling)",
-      "date": "2026-11-14",
-      "time": "11:00 AM & 1:30 PM",
-      "notes": "Two shows; tickets at elotetulsa.com/events; Elote Cafe & Catering, 514 S Boston Ave",
+      "name": "Elote's Holiday Dinner & Drag Show",
+      "date": "2026-12-26",
+      "time": "6:00 PM",
+      "notes": "Elote Cafe, 514 S Boston Ave. Tickets at elotetulsa.com. Date and time come from the post caption; the image is a photo of performers in holiday costumes with no event text. This date has passed as of 2026-12-27.",
       "venue": "Elote Cafe, 514 S Boston Ave",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/DfAVjkVkT6K/",
-      "from_post": "2026-10-27"
+      "url": "https://www.instagram.com/reel/DhAwKOwOXUe/",
+      "from_post": "2026-12-16"
     },
     {
-      "name": "Elote Dinner & Drag (Amy H. Graves Tulsa Tour)",
-      "date": "2026-11-27",
-      "time": "6:30 PM",
-      "notes": "All Ages. At Elote Cafe & Catering. Featuring Miss Gay USofA Diva & Oklahoma Bold & Beautiful Elite.",
+      "name": "Power-Up Wednesdays (13 Shows of Dragmas) at The Max Retropub",
+      "date": "2026-12-16",
+      "time": "10:00 PM",
+      "notes": "Hosted by Karma Eclectic. 21+. The Max Retropub, 114 S Elgin Ave, Tulsa, OK 74120. Holiday-themed edition of a weekly show.",
       "venue": "Tulsa House of Drag",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/Dfft-HLJZ6i/",
-      "from_post": "2026-11-08"
+      "url": "https://www.instagram.com/reel/DhB5SAjo74m/",
+      "from_post": "2026-12-17"
     },
     {
-      "name": "Ganga, Gowns & Grooves (Amy H. Graves Tulsa Tour)",
-      "date": "2026-11-28",
-      "time": "9:30 PM",
-      "notes": "At The Daq/Canna Shack.",
+      "name": "Open Stage Winter Edition (13 Shows of Dragmas)",
+      "date": "2026-12-17",
+      "time": "8:00 PM",
+      "notes": "Hosted by Jason Waterfalls. 21+. At YBR (@tulsaybr). From the caption only, which is cut off after the host's name.",
       "venue": "Tulsa House of Drag",
       "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/Dfft-HLJZ6i/",
-      "from_post": "2026-11-08"
-    },
-    {
-      "name": "The Sunday Showcase (Amy H. Graves Tulsa Tour)",
-      "date": "2026-11-29",
-      "time": "10:30 PM",
-      "notes": "At Club Majestic.",
-      "venue": "Tulsa House of Drag",
-      "source": "venue_flyer_dig",
-      "url": "https://www.instagram.com/p/Dfft-HLJZ6i/",
-      "from_post": "2026-11-08"
+      "url": "https://www.instagram.com/reel/DhB5SAjo74m/",
+      "from_post": "2026-12-17"
     }
   ]
 }

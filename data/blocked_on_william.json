@@ -104,5 +104,13 @@
     "source": "check_ig_profile_session",
     "since": "2026-10-20 02:50",
     "status": "resolved"
+  },
+  {
+    "id": "instagram-automation-profile-session",
+    "item": "Instagram automation profile session",
+    "reason": "no valid session for: instagram (missing auth: instagram). Fix: python tools/ig_profile_login.py (a login, so it needs your hands). Blocks every IG-only org (@tcc_pride, bars, HotMess).",
+    "source": "check_ig_profile_session",
+    "since": "2026-12-27 12:40",
+    "status": "open"
   }
 ]

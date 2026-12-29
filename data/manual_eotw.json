@@ -20,7 +20,15 @@
   "2026-W50": [
     {
       "match": "council oak men's chorale: comfort & joy",
-      "date": "2026-12-08"
+      "date": "2026-12-10",
+      "_note": "2026-12-08 /cockpit: moved from Tue 12/8 to Thu 12/10 night two because W50 posts late (Wed 12/9); the owner's popup 'Post Wed, EOTW to Thu (Recommended)'"
+    }
+  ],
+  "2026-W52": [
+    {
+      "match": "dinner & drag: dec. 26th",
+      "date": "2026-12-26",
+      "_note": "2026-12-23 Wednesday refresh: keeps the site banner published since Monday; the mid-week rebuild would have swapped it for a repeating Majestic bar contest"
     }
   ],
   "2026-W53": [

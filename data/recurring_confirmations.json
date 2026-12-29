@@ -5,9 +5,9 @@
   "events": {
     "lambda bowling league": {
       "status": "active",
-      "last_verified": "2026-11-18",
-      "verified_venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd",
-      "verified_by": "live-scrape:qlist",
+      "last_verified": "2026-12-28",
+      "verified_venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK",
+      "verified_by": "live-scrape:okeq",
       "verified_through": null,
       "note": ""
     },
@@ -23,7 +23,7 @@
     },
     "gender outreach support group": {
       "status": "active",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-28",
       "verified_venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "verified_by": "live-scrape:community_groups",
       "verified_through": null,
@@ -39,7 +39,7 @@
     },
     "dragnificent! drag show": {
       "status": "active",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-28",
       "verified_venue": "Club Majestic",
       "verified_by": "live-scrape:community_groups",
       "verified_through": null,
@@ -71,7 +71,7 @@
     },
     "sunday showdown open talent night": {
       "status": "active",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-28",
       "verified_venue": "Club Majestic, 124 N Boston Ave",
       "verified_by": "live-scrape:manual",
       "verified_through": null,
@@ -87,7 +87,7 @@
     },
     "elote drag brunch": {
       "status": "active",
-      "last_verified": "2026-11-11",
+      "last_verified": "2026-12-09",
       "verified_venue": "Elote Cafe, 514 S Boston Ave",
       "verified_by": "live-scrape:manual",
       "verified_through": null,
@@ -103,7 +103,7 @@
     },
     "green country bears monthly meetup": {
       "status": "active",
-      "last_verified": "2026-11-11",
+      "last_verified": "2026-12-09",
       "verified_venue": "Restaurant (varies, check website)",
       "verified_by": "live-scrape:community_groups",
       "verified_through": null,
@@ -127,7 +127,7 @@
     },
     "tulsa area prime timers": {
       "status": "active",
-      "last_verified": "2026-11-11",
+      "last_verified": "2026-12-09",
       "verified_venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "verified_by": "live-scrape:okeq",
       "verified_through": null,
@@ -167,7 +167,7 @@
     },
     "pflag tulsa monthly meeting": {
       "status": "active",
-      "last_verified": "2026-11-04",
+      "last_verified": "2026-12-28",
       "verified_venue": "110 S Hartford Ave, Suite 2516, Tulsa",
       "verified_by": "live-scrape:community_groups",
       "verified_through": null,
@@ -183,7 +183,7 @@
     },
     "queer women's collective": {
       "status": "active",
-      "last_verified": "2026-11-04",
+      "last_verified": "2026-12-02",
       "verified_venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "verified_by": "live-scrape:okeq",
       "verified_through": null,
@@ -199,7 +199,7 @@
     },
     "monday movie night": {
       "status": "active",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-28",
       "verified_venue": "Tulsa Eagle, 1338 E 3rd St, Tulsa, OK",
       "verified_by": "live-scrape:manual",
       "verified_through": null,
@@ -207,7 +207,7 @@
     },
     "gaymer night": {
       "status": "active",
-      "last_verified": "2026-11-18",
+      "last_verified": "2026-12-28",
       "verified_venue": "Tulsa Eagle, 1338 E 3rd St, Tulsa, OK",
       "verified_by": "live-scrape:manual",
       "verified_through": null,
@@ -223,8 +223,8 @@
     },
     "tulsa eagle tuesday karaoke": {
       "status": "active",
-      "last_verified": "2026-11-18",
-      "verified_venue": "Tulsa Eagle, 1338 E 3rd St",
+      "last_verified": "2026-12-23",
+      "verified_venue": "Tulsa Eagle",
       "verified_by": "live-scrape:tulsa_eagle_ig",
       "verified_through": null,
       "note": "Venue's own IG, 2 weeks: 2026-09-01 /p/DcwJ2RDCm71/ + 2026-09-08 /p/DdCLZsqFM8J/, both 'Tuesday Karaoke @8 w/ KJ G-RAY'."

@@ -722,7 +722,7 @@
     "name": "Gilcrease Museum",
     "url": "https://gilcrease.org/events",
     "strategy": "dom",
-    "enabled": true,
+    "enabled": false,
     "priority": 2,
     "lgbtq_only": false,
     "wait_until": "networkidle",
@@ -738,7 +738,7 @@
       "name": "Declaration Viewing // Indigenous Independence: America at 250",
       "date": "2026-07-11"
     },
-    "note": "ADDED 2026-07-06: React/Tailwind page but each event block (div.gap-2.pt-3) carries time[datetime=YYYY-MM-DD]. Replaces community_calendars' dead my.gilcrease.org/uncrease path (UnCrease series ended May 2026). Museum programming is ramping back up post-reopening; page had 1 event at add time."
+    "note": "PAUSED 2026-12-22 (daily-lifeline, repair ac04b7a05499): gilcrease.org/events renders 'No content found.' and 'GILCREASE REOPENS MARCH 2027' (headless render 2026-12-22, HTTP 200, 0 div.gap-2.pt-3 / 0 time / 0 h4). Not selector rot, the museum has no programming until reopening. Re-enable when events post; project-ledger gilcrease-reopen-recheck checks 2027-02-15. Prior: ADDED 2026-07-06: React/Tailwind page but each event block (div.gap-2.pt-3) carries time[datetime=YYYY-MM-DD]. Replaces community_calendars' dead my.gilcrease.org/uncrease path (UnCrease series ended May 2026). Museum programming is ramping back up post-reopening; page had 1 event at add time."
   },
   {
     "name": "Living Arts of Tulsa",

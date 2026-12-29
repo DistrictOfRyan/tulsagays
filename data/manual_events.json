@@ -1448,15 +1448,6 @@
     "priority": 2
   },
   {
-    "name": "Golden Gays Karaoke NYE with @effontanez",
-    "date": "2026-12-31",
-    "time": "",
-    "venue": "Yellow Brick Road, 2630 E 15th St",
-    "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
-    "source": "venue_flyer_dig",
-    "priority": 2
-  },
-  {
     "name": "Miss Oklahoma Bold & Beautiful 2026",
     "date": "2026-12-13",
     "time": "Doors 9pm, showtime 10pm",
@@ -1520,15 +1511,6 @@
     "priority": 2
   },
   {
-    "name": "Golden Gays NYE Karaoke with @effontanez",
-    "date": "2026-12-31",
-    "time": "",
-    "venue": "Yellow Brick Road, 2630 E 15th St",
-    "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
-    "source": "venue_flyer_dig",
-    "priority": 2
-  },
-  {
     "name": "The Sunday Spotlight (Club Majestic & Kallaya)",
     "date": "2026-12-27",
     "time": "Doors 9:00pm, show 10:30pm",
@@ -1565,15 +1547,6 @@
     "priority": 2
   },
   {
-    "name": "Christmas Puffy Taco Delivery (Elote Cafe)",
-    "date": "2026-12-25",
-    "time": "Christmas morning (breakfast delivery, exact time not stated)",
-    "venue": "Elote Cafe, 514 S Boston Ave",
-    "url": "https://www.instagram.com/p/Dgsacjqpe5_/",
-    "source": "venue_flyer_dig",
-    "priority": 2
-  },
-  {
     "name": "Homo Hotel Happy Hour - New Year at The Campbell",
     "date": "2027-01-08",
     "time": "6:00 PM",
@@ -1591,5 +1564,222 @@
       "happy_hour"
     ],
     "source_note": "Added 2026-12-14 from homohotelhappyhour.com next-event section (Fri Jan 8 2027, 6 to 8 PM, The Campbell). Replaces the generator's Jan 1 first-Friday row."
+  },
+  {
+    "name": "HotMess Tulsa Dodgeball: Free Open Play",
+    "date": "2027-01-07",
+    "time": "6:15 PM",
+    "venue": "Owen Community Center, Tulsa, OK",
+    "description": "Free open play night for HotMess Sports' Winter 2027 Tulsa dodgeball league. Come try it before the season, solo or with friends, and sign up as a free agent if you don't have a team yet. Everyone is welcome.",
+    "url": "https://www.hotmesssports.com/page/show/9686694-tulsa-dodgeball-winter-2027-",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "sports",
+      "lgbtq",
+      "dodgeball"
+    ],
+    "source_note": "Added 2026-12-16 by evening-wrap: organizer Kaitlyn Rust (HotMess Sports) emailed events@ reply with these dates; venue/time re-verified on the live league page same night."
+  },
+  {
+    "name": "HotMess Tulsa Dodgeball: Free Open Play",
+    "date": "2027-01-14",
+    "time": "6:15 PM",
+    "venue": "Owen Community Center, Tulsa, OK",
+    "description": "Free open play night for HotMess Sports' Winter 2027 Tulsa dodgeball league. Come try it before the season, solo or with friends, and sign up as a free agent if you don't have a team yet. Everyone is welcome.",
+    "url": "https://www.hotmesssports.com/page/show/9686694-tulsa-dodgeball-winter-2027-",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "sports",
+      "lgbtq",
+      "dodgeball"
+    ],
+    "source_note": "Added 2026-12-16 by evening-wrap: organizer Kaitlyn Rust (HotMess Sports) emailed events@ reply with these dates; venue/time re-verified on the live league page same night."
+  },
+  {
+    "name": "HotMess Tulsa Dodgeball: Free Open Play",
+    "date": "2027-01-28",
+    "time": "6:15 PM",
+    "venue": "Owen Community Center, Tulsa, OK",
+    "description": "Free open play night for HotMess Sports' Winter 2027 Tulsa dodgeball league. Come try it before the season, solo or with friends, and sign up as a free agent if you don't have a team yet. Everyone is welcome.",
+    "url": "https://www.hotmesssports.com/page/show/9686694-tulsa-dodgeball-winter-2027-",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "sports",
+      "lgbtq",
+      "dodgeball"
+    ],
+    "source_note": "Added 2026-12-16 by evening-wrap: organizer Kaitlyn Rust (HotMess Sports) emailed events@ reply with these dates; venue/time re-verified on the live league page same night."
+  },
+  {
+    "name": "HotMess Tulsa Dodgeball: Winter 2027 Opening Day",
+    "date": "2027-02-04",
+    "time": "6:15 PM",
+    "venue": "Owen Community Center, Tulsa, OK",
+    "description": "Week 1 of HotMess Sports' six-week Winter 2027 Tulsa dodgeball season, best-of-five matches every Thursday through the March 11 tournament. Registration closes Jan 28; free agents welcome.",
+    "url": "https://www.hotmesssports.com/page/show/9686694-tulsa-dodgeball-winter-2027-",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "sports",
+      "lgbtq",
+      "dodgeball"
+    ],
+    "source_note": "Added 2026-12-16 by evening-wrap: organizer Kaitlyn Rust (HotMess Sports) emailed events@ reply with these dates; venue/time re-verified on the live league page same night."
+  },
+  {
+    "name": "Elote's Holiday Dinner & Drag Show",
+    "date": "2026-12-26",
+    "time": "6:00 PM",
+    "venue": "Elote Cafe, 514 S Boston Ave",
+    "url": "https://www.instagram.com/reel/DhAwKOwOXUe/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "Sound Bath Meditation in Fly Loft",
+    "date": "2027-01-09",
+    "time": "10:00 AM",
+    "venue": "Fly Loft, 117 N. Boston Ave, Tulsa, OK 74103",
+    "description": "Free guided meditation and sound bath from AARP Oklahoma and Guthrie Green. All ages. Bring a pillow and blanket, and come early because space is first come, first served.",
+    "url": "https://www.aarp.org/states/oklahoma/aarp-oklahoma-sound-bath-and-guided-meditation-series-in-2026/",
+    "source": "manual",
+    "priority": 2,
+    "source_note": "Dates read from AARP Oklahoma's 2027 series page on 2026-12-27; the Arts District calendar does not list them yet."
+  },
+  {
+    "name": "Sound Bath Meditation in Fly Loft",
+    "date": "2027-01-23",
+    "time": "10:00 AM",
+    "venue": "Fly Loft, 117 N. Boston Ave, Tulsa, OK 74103",
+    "description": "Free guided meditation and sound bath from AARP Oklahoma and Guthrie Green. All ages. Bring a pillow and blanket, and come early because space is first come, first served.",
+    "url": "https://www.aarp.org/states/oklahoma/aarp-oklahoma-sound-bath-and-guided-meditation-series-in-2026/",
+    "source": "manual",
+    "priority": 2,
+    "source_note": "Dates read from AARP Oklahoma's 2027 series page on 2026-12-27; the Arts District calendar does not list them yet."
+  },
+  {
+    "name": "Sound Bath Meditation in Fly Loft",
+    "date": "2027-02-06",
+    "time": "10:00 AM",
+    "venue": "Fly Loft, 117 N. Boston Ave, Tulsa, OK 74103",
+    "description": "Free guided meditation and sound bath from AARP Oklahoma and Guthrie Green. All ages. Bring a pillow and blanket, and come early because space is first come, first served.",
+    "url": "https://www.aarp.org/states/oklahoma/aarp-oklahoma-sound-bath-and-guided-meditation-series-in-2026/",
+    "source": "manual",
+    "priority": 2,
+    "source_note": "Dates read from AARP Oklahoma's 2027 series page on 2026-12-27; the Arts District calendar does not list them yet."
+  },
+  {
+    "name": "Sound Bath Meditation in Fly Loft",
+    "date": "2027-02-18",
+    "time": "7:00 PM",
+    "venue": "Fly Loft, 117 N. Boston Ave, Tulsa, OK 74103",
+    "description": "Free guided meditation and sound bath from AARP Oklahoma and Guthrie Green. All ages. Bring a pillow and blanket, and come early because space is first come, first served.",
+    "url": "https://www.aarp.org/states/oklahoma/aarp-oklahoma-sound-bath-and-guided-meditation-series-in-2026/",
+    "source": "manual",
+    "priority": 2,
+    "source_note": "Dates read from AARP Oklahoma's 2027 series page on 2026-12-27; the Arts District calendar does not list them yet."
+  },
+  {
+    "name": "Sound Bath Meditation in Fly Loft",
+    "date": "2027-03-06",
+    "time": "10:00 AM",
+    "venue": "Fly Loft, 117 N. Boston Ave, Tulsa, OK 74103",
+    "description": "Free guided meditation and sound bath from AARP Oklahoma and Guthrie Green. All ages. Bring a pillow and blanket, and come early because space is first come, first served.",
+    "url": "https://www.aarp.org/states/oklahoma/aarp-oklahoma-sound-bath-and-guided-meditation-series-in-2026/",
+    "source": "manual",
+    "priority": 2,
+    "source_note": "Dates read from AARP Oklahoma's 2027 series page on 2026-12-27; the Arts District calendar does not list them yet."
+  },
+  {
+    "name": "New Year's Eve Karaoke at Yellow Brick Road",
+    "date": "2026-12-31",
+    "time": "9:00 PM",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DhYf1GaykHb/",
+    "source": "venue_flyer_dig",
+    "priority": 2,
+    "human_verified": {
+      "evidence_url": "https://www.instagram.com/p/DhYf1GaykHb/",
+      "action": "verified",
+      "seen": "tulsaybr, December 25, 2026: \"Come sing in 2027 with us! Get there and sign up because the singing starts at 9! Champagne toast at midnight as always with NA champagne available!\"",
+      "by": "read of the organizer's own post, 2026-12-28",
+      "at": "2026-12-28T05:46:38"
+    },
+    "description": "Sing the last song of 2026, then toast midnight with champagne or the no-alcohol kind, sugar. Get there early to sign up; singing starts at 9.",
+    "website_description": "Somebody is about to close their eyes, grip that microphone, and give a power ballad everything they've got, and the whole room gets to cheer them on. New Year's Eve karaoke at Yellow Brick Road starts at 9 PM, with a champagne toast at midnight and non-alcoholic champagne too. You can sing your heart out or be the world's most supportive backup swayer, and both are noble callings. Best-time tip: get there early and sign up right away, and choose a song with a chorus everybody knows so the room does half the work for you, darling."
+  },
+  {
+    "name": "HotMess Dodgeball Free Open Play",
+    "date": "2027-01-07",
+    "time": "6:15 PM",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "HotMess Dodgeball Free Open Play",
+    "date": "2027-01-14",
+    "time": "6:15 PM",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "HotMess Dodgeball Free Open Play",
+    "date": "2027-01-28",
+    "time": "6:15 PM",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "HotMess Dodgeball Winter 2027 Season Opener",
+    "date": "2027-02-04",
+    "time": "",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "url": "https://www.instagram.com/p/DhbLfqlEtoW/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "The Sunday Spotlight",
+    "date": "2026-12-27",
+    "time": "Doors 9:00 PM, show 10:30 PM",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/DhQD4hDRF_-/",
+    "source": "venue_flyer_dig",
+    "priority": 2
+  },
+  {
+    "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
+    "date": "2026-12-31",
+    "time": "9:00 PM",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "url": "https://www.instagram.com/p/DhP_-qbRf8p/",
+    "source": "venue_flyer_dig",
+    "priority": 2,
+    "human_verified": {
+      "evidence_url": "https://www.instagram.com/p/DhP_-qbRf8p/",
+      "action": "verified",
+      "seen": "clubmajestictulsa flyer: \"NEW YEAR'S 2027 ... DJ KONNECT ... special midnight toast and drag performances by SHANEL STERLING, doors open at 9 PM, 21 and up only, Thursday, December 31, 2026, 124 N. Boston Ave.\"",
+      "by": "read of the organizer's own post, 2026-12-28",
+      "at": "2026-12-28T05:46:38"
+    },
+    "description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you glittering into 2027 at Club Majestic. Wear the sparkly thing, baby.",
+    "website_description": "The bass is thumping, the lights are catching every sequin in the room, and Shanel Sterling is giving 2026 the send-off it deserves. Club Majestic's New Year's Eve party starts Thursday at 9 PM with DJ Konnect and drag, so you can dance your way into 2027 or nod along magnificently from the edge. A loud dance floor is a shy darling's best friend, because nobody expects small talk over a good remix."
   }
 ]
