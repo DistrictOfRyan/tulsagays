@@ -266,7 +266,7 @@ RECURRING = [
         "day": "Saturday",
         "freq": "1st",
         "time": "7:00 PM",
-        "venue": "110 S Hartford Ave, Tulsa",
+        "venue": "Youth Services of Tulsa, 311 S Madison Ave, Tulsa",
         "url": "https://pflag.org/chapter/pflag-tulsa",
         "priority": 1,
     },
