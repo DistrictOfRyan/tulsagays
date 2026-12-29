@@ -123,6 +123,7 @@ TOPICS = [
         "desc": "The community organizations, social clubs, and advocacy groups serving LGBTQ+ Tulsa, from Oklahomans for Equality to niche social groups.",
         "intro": "Tulsa's LGBTQ+ community is held together by a surprising number of organizations, from the decades-old Oklahomans for Equality to bowling leagues, choirs, and identity-specific social groups. Here's the map.",
         "types": ["org", "group"], "event_kw": ["okeq", "equality", "collective", "league", "society"],
+        "catch_all": True,  # also lists any org whose profile page no other guide links (see _unlinked_profiles)
         "faqs": [
             ("What is the main LGBTQ+ organization in Tulsa?", "Oklahomans for Equality (OKEQ), which operates the Dennis R. Neill Equality Center, has anchored LGBTQ+ Tulsa since 1980 and is one of the largest LGBTQ+ community centers in the world."),
             ("Are there Black queer or two-spirit groups in Tulsa?", "Yes, Black Queer Tulsa and the All Nations Two-Spirit Society both serve their communities with regular events."),
@@ -175,6 +176,19 @@ def _select_orgs(topic, census):
         if o["id"] not in seen:
             seen.add(o["id"]); dedup.append(o)
     return dedup
+
+
+def _unlinked_profiles(census, has_profile=None):
+    """Orgs with a published /org/ page that no guide selects.
+
+    2026-12-29: a crawl of the live site found 4 of the 31 org profiles (Queer Crafters Club, Tulsa
+    Leather Community, Homo Hotel Happy Hour, EdQ) in sitemap.xml with no page linking to them.
+    Their census types (affinity_hobby, nightlife, professional) match no guide, so the 2026-11-05
+    card-link fix never reached them. The organizations guide now takes whatever is left over.
+    """
+    has_profile = has_profile or (lambda i: os.path.isfile(os.path.join(ORG_DIR, f"{i}.html")))
+    covered = {o["id"] for t in TOPICS for o in _select_orgs(t, census)}
+    return [o for o in census if o["id"] not in covered and has_profile(o["id"])]
 
 
 def _today():
@@ -513,7 +527,9 @@ def run():
     written = []
     for t in TOPICS:
         orgs = _select_orgs(t, census)
-        evs = _select_events(t, events, orgs)
+        evs = _select_events(t, events, orgs)  # before the leftovers, so they never change the event picks
+        if t.get("catch_all"):
+            orgs = orgs + _unlinked_profiles(census)
         page = render_page(t, orgs, evs)
         open(os.path.join(GUIDES_DIR, f"{t['slug']}.html"), "w", encoding="utf-8").write(page)
         written.append((t["slug"], len(orgs), len(evs)))
@@ -564,6 +580,11 @@ def _selftest():
     # church topic selects the church
     ct = next(t for t in TOPICS if t["slug"] == "queer-friendly-churches-tulsa")
     assert len(_select_orgs(ct, census)) == 1
+    # an org whose type fits no guide still gets a link, once its profile page exists
+    odd = census + [{"id": "crafters", "name": "Crafters", "type": "affinity_hobby", "aliases": [], "note": ""}]
+    assert [o["id"] for o in _unlinked_profiles(odd, lambda i: True)] == ["crafters"]
+    assert _unlinked_profiles(odd, lambda i: False) == []
+    assert sum(bool(t.get("catch_all")) for t in TOPICS) == 1
     # the guides hub page (guides/index.html) must carry its own schema too, not just the leaf pages
     index_page = _render_index(TOPICS)
     assert "application/ld+json" in index_page
