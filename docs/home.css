@@ -5,8 +5,8 @@ body.tgv2{
   --ink:#0a0a0a; --ink-2:#0f0e12; --panel:#131217; --panel-2:#19171e; --line:#24222a; --line-2:#36333d;
   --white:#ffffff; --text:#e6e3ea; --soft:#cccccc; --muted:#98939f; --faint:#8a8592;
   --pink:#FF1493; --pink-hi:#ff4daa; --lav:#C0AEFF; --sky:#80CCFF; --rose:#F0A0B0; --peri:#A6B6FF; --orchid:#E39BFF; --ice:#CFE9FF; --pink-btn:#D6127A; --pink-btn-hi:#E0117F;
-  --deco:"Poiret One","Josefin Sans",system-ui,sans-serif;
-  --label:"Josefin Sans","Segoe UI",system-ui,sans-serif;
+  --deco:Anton,"Arial Narrow",Impact,sans-serif;
+  --label:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
   --body:"Mulish","Segoe UI",system-ui,-apple-system,sans-serif;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:72px;--s9:104px;
   --r:14px;--r-lg:20px;--max:1180px;--gut:32px;
