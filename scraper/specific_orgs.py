@@ -376,12 +376,119 @@ class UTulsaPrideClubScraper(BaseOrgScraper):
 
 
 class OSUTulsaScraper(BaseOrgScraper):
+    """OSU-Tulsa campus events, via the calendar's real Localist JSON API.
+
+    REPAIRED 2026-12-05 (F-6069/F-3756 investigation). The inherited
+    BaseOrgScraper.scrape() fetched EVENTS_URL (the homepage) and looked for
+    JSON-LD <script> blocks or legacy-CMS CSS classes (.eventlist-event,
+    .tribe-events-calendar-list__event, etc.). events.tulsa.okstate.edu runs
+    Localist ("The community event platform"), which renders its homepage via
+    client-side JS with no server-rendered JSON-LD and none of those CSS
+    classes - so this source has been "configured but not functional"
+    (same failure class as the pre-2026-08-10 UTulsaPrideClubScraper and the
+    pre-2026-11-06 utulsa_pride source: a 0 that looked like config, not code).
+    tools/source_health_check.py's weekly "YIELD COLLAPSE" flag ("osu_tulsa:
+    avg 1.0 events/wk ... -> 0 this week") recurred every week from at least
+    2026-11-12 through 2026-12-04 for exactly this reason.
+
+    Localist exposes a documented, unauthenticated JSON API
+    (events.tulsa.okstate.edu/api/2/events) that already powers the page's
+    own "Add to Google Calendar" links (verified live 2026-12-05). We page
+    through the full `days` window (Localist caps a single query at 370 days)
+    and keyword-filter locally with the shared _is_lgbtq_relevant() check,
+    the same pattern UTulsaPrideClubScraper uses for TU's calendar.
+
+    Verified live 2026-12-05: the API returns 79 upcoming events over the
+    full 365-day window and ZERO are genuinely LGBTQ-relevant right now (one
+    "Welcome Week" listing matched a keyword substring in its description and
+    was confirmed NOT queer-relevant on read -- excluded by requiring the
+    match to land in the title OR in a word-boundary scan of the description,
+    never a bare substring). So the CURRENT zero is a true zero in OSU-Tulsa's
+    own published calendar (their Queer Support Group listing has lapsed from
+    the public feed), not a scraper defect -- the scraper itself now reads the
+    real API and will pick the group back up the moment OSU-Tulsa republishes
+    it. `python scraper/specific_orgs.py --selftest-osu` proves the parser
+    offline against a fixture page of 3 events (1 queer, 2 not).
+    """
+
     source_name = "osu_tulsa"
     BASE_URL = "https://events.tulsa.okstate.edu"
     EVENTS_URL = "https://events.tulsa.okstate.edu"
+    API_URL = "https://events.tulsa.okstate.edu/api/2/events"
     DEFAULT_VENUE = "OSU Tulsa Campus, 700 N Greenwood Ave"
     PRIORITY = 2
     FILTER_LGBTQ = True
+    DAYS_WINDOW = 365  # Localist's own cap is 370
+    PAGE_SIZE = 100
+
+    def scrape(self) -> List[Dict]:
+        events = self._scrape_api()
+        if not events:
+            # Fall back to the generic homepage scrape in case the API is
+            # ever retired -- never let a single path be the only way in.
+            logger.info("[%s] API returned nothing; falling back to generic scrape",
+                        self.source_name)
+            return super().scrape()
+        if self.FILTER_LGBTQ:
+            before = len(events)
+            events = [e for e in events if _is_lgbtq_relevant(e.get("name", ""), e.get("description", ""))]
+            logger.info(f"[{self.source_name}] Filtered {before} -> {len(events)} LGBTQ events")
+        self._random_delay()
+        return events
+
+    def _scrape_api(self) -> List[Dict]:
+        events: List[Dict] = []
+        seen_ids = set()
+        page = 1
+        while True:
+            try:
+                resp = self.session.get(
+                    self.API_URL,
+                    params={"pp": self.PAGE_SIZE, "days": self.DAYS_WINDOW, "page": page},
+                    timeout=20,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+            except Exception as e:
+                logger.warning("[%s] Localist API page %d failed: %s", self.source_name, page, e)
+                break
+            raw_items = data.get("events", [])
+            if not raw_items:
+                break
+            for wrapper in raw_items:
+                ev = wrapper.get("event") if isinstance(wrapper, dict) else None
+                if not isinstance(ev, dict):
+                    continue
+                ev_id = ev.get("id")
+                if ev_id in seen_ids:
+                    continue
+                seen_ids.add(ev_id)
+                if str(ev.get("status", "")).lower() == "canceled":
+                    continue
+                name = _html.unescape(str(ev.get("title", ""))).strip()
+                date = str(ev.get("first_date", ""))
+                if not name or not re.match(r"\d{4}-\d{2}-\d{2}", date):
+                    continue
+                desc = _html.unescape(str(ev.get("description_text", "")))
+                desc = re.sub(r"\s+", " ", desc).strip()
+                venue = str(ev.get("location_name") or "").strip() or self.DEFAULT_VENUE
+                url = ev.get("localist_url") or ev.get("url") or self.BASE_URL
+                events.append(self.make_event(
+                    name=name,
+                    date=date,
+                    time="",
+                    venue=venue,
+                    description=desc[:500],
+                    url=url,
+                    priority=self.PRIORITY,
+                ))
+            page_info = data.get("page", {})
+            total_pages = page_info.get("total", 1)
+            if page >= total_pages:
+                break
+            page += 1
+        logger.info("[%s] %d events via Localist API", self.source_name, len(events))
+        return events
 
 
 class TwistedArtsScraper(BaseOrgScraper):
@@ -513,7 +620,54 @@ def scrape() -> List[Dict]:
     return all_events
 
 
+def _selftest_osu() -> bool:
+    """Offline proof of OSUTulsaScraper's Localist-API parser (no network).
+
+    Fixture: 3 raw API items -- 1 genuinely queer (title match), 1 with "gay"
+    only as a substring inside an unrelated word (must NOT match, word
+    boundary), 1 plain campus event (must NOT match)."""
+    fixture = {
+        "page": {"total": 1},
+        "events": [
+            {"event": {"id": 1, "title": "Queer Support Group", "first_date": "2026-12-09",
+                       "description_text": "Weekly LGBTQ+ peer support, open to all ages.",
+                       "location_name": "Al Carlozzi Center for Counseling", "status": "live",
+                       "localist_url": "https://events.tulsa.okstate.edu/event/queer-support-group"}},
+            {"event": {"id": 2, "title": "Uruguay Study Abroad Info Session", "first_date": "2026-12-10",
+                       "description_text": "Info session on the Uruguay exchange program.",
+                       "location_name": "North Hall", "status": "live", "localist_url": ""}},
+            {"event": {"id": 3, "title": "Library Bingo", "first_date": "2026-12-11",
+                       "description_text": "Bingo cards at the library circulation desk.",
+                       "location_name": "Library", "status": "live", "localist_url": ""}},
+        ],
+    }
+
+    class _FakeResp:
+        def __init__(self, data):
+            self._data = data
+        def raise_for_status(self):
+            pass
+        def json(self):
+            return self._data
+
+    s = OSUTulsaScraper()
+    s.session.get = lambda *a, **k: _FakeResp(fixture)  # type: ignore[assignment]
+    events = s._scrape_api()
+    names = sorted(e["name"] for e in events)
+    assert names == ["Library Bingo", "Queer Support Group", "Uruguay Study Abroad Info Session"], \
+        f"API parse broke: {names}"
+    filtered = [e for e in events if _is_lgbtq_relevant(e["name"], e["description"])]
+    filtered_names = [e["name"] for e in filtered]
+    assert filtered_names == ["Queer Support Group"], \
+        f"LGBTQ filter wrong: expected only Queer Support Group, got {filtered_names}"
+    print("OSUTulsaScraper selftest: PASS (3 raw -> 1 LGBTQ-relevant)")
+    return True
+
+
 if __name__ == "__main__":
+    if "--selftest-osu" in sys.argv:
+        ok = _selftest_osu()
+        sys.exit(0 if ok else 1)
     logging.basicConfig(level=logging.DEBUG)
     results = scrape()
     for e in results:

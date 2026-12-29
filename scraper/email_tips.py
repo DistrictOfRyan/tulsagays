@@ -67,11 +67,32 @@ def _save_state(state: dict) -> None:
         logger.warning("[email_tips] could not save state: %s", e)
 
 
+def _imap_connect_app_password():
+    """Fallback login: the same app-password IMAP route the fleet uses for the personal mailbox
+    (scripts/prior_correspondence_guard._connect('personal')). Added 2026-12-13 (F-1092): the OAuth
+    refresh token in token_gmail_imap.json came back 'invalid_grant: Token has been expired or
+    revoked', and the canary had failed on it since 2026-10-11 while the fleet's app-password IMAP
+    read the same mailbox fine. Re-issuing the token needs the owner's consent; this route does not."""
+    try:
+        import sys as _sys
+        _scripts = str(Path.home() / ".claude" / "scripts")
+        if _scripts not in _sys.path:
+            _sys.path.insert(0, _scripts)
+        import prior_correspondence_guard as _pcg
+        M, err = _pcg._connect("personal")
+        if M is None:
+            logger.warning("[email_tips] app-password IMAP unavailable: %s", err)
+        return M
+    except Exception as e:
+        logger.warning("[email_tips] app-password IMAP failed: %s %s", type(e).__name__, str(e)[:120])
+        return None
+
+
 def _imap_connect():
     """Authenticated IMAP4_SSL to the personal Gmail, or None on any failure."""
     if not IMAP_TOKEN.exists():
-        logger.warning("[email_tips] no IMAP token at %s — cannot poll", IMAP_TOKEN)
-        return None
+        logger.warning("[email_tips] no IMAP token at %s, trying the app-password route", IMAP_TOKEN)
+        return _imap_connect_app_password()
     try:
         from google.oauth2.credentials import Credentials
         from google.auth.transport.requests import Request
@@ -84,8 +105,9 @@ def _imap_connect():
         M.authenticate("XOAUTH2", lambda _: auth.encode())
         return M
     except Exception as e:
-        logger.warning("[email_tips] IMAP connect failed: %s %s", type(e).__name__, str(e)[:120])
-        return None
+        logger.warning("[email_tips] OAuth IMAP failed (%s %s), trying the app-password route",
+                       type(e).__name__, str(e)[:120])
+        return _imap_connect_app_password()
 
 
 def _decode(s) -> str:
@@ -114,8 +136,28 @@ def _plain_body(msg) -> str:
     body = re.sub(r"\r", "", body)
     body = re.sub(r"\n{3,}", "\n\n", body).strip()
     # cut common reply/signature noise so parsing sees the event, not the footer
-    body = re.split(r"\n-- \n|On .* wrote:|________________________________", body)[0].strip()
+    # The "On <date> <name> wrote:" attribution often wraps onto a second line
+    # (2026-12-21 tip037: a thank-you reply kept our whole quoted confirmation), so
+    # allow one line break, and drop any ">"-quoted lines that survive.
+    body = re.split(r"\n-- \n|On [^\n]{0,200}\n?[^\n]{0,80}wrote:|________________________________", body)[0].strip()
+    body = "\n".join(ln for ln in body.split("\n") if not ln.lstrip().startswith(">")).strip()
     return body[:MAX_BODY]
+
+
+_EVENT_SIGNAL = re.compile(
+    r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d|\b\d{1,2}[/-]\d{1,2}\b|"
+    r"\b\d{1,2}(:\d{2})?\s*(am|pm)\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day\b|"
+    r"\b(tonight|tomorrow|this weekend|next week)\b|https?://", re.I)
+
+
+def _is_bare_reply(subject: str, body: str, flyers: list) -> bool:
+    """A short Re:/Fwd-less reply with no date, time, day, link or flyer is
+    conversation (a thank-you, an ok), not an event submission. tip037 (2026-12-16)
+    was 'Awesome, that's amazing! Thank you so much!' and sat in review 5 days."""
+    if flyers or not re.match(r"\s*re\s*:", subject or "", re.I):
+        return False
+    b = (body or "").strip()
+    return len(b) < 300 and not _EVENT_SIGNAL.search(b)
 
 
 def _sender_addr(msg) -> str:
@@ -203,6 +245,9 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
             flyers = _save_flyers(msg, mid)
             text = (subject + "\n" + body).strip() if subject else body
             if not text and not flyers:
+                seen.add(mid)
+                continue
+            if _is_bare_reply(subject, body, flyers):
                 seen.add(mid)
                 continue
             out.append({

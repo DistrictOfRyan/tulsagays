@@ -336,10 +336,17 @@ def _same_event_by_venue(ev_a: Dict, ev_b: Dict) -> bool:
 
     Only DISTINCTIVE shared words count: generic event-type words are ignored,
     and so are words of the venue itself leaking into a title ('Happy Hour at
-    Saturn Room' vs 'Record Night at Saturn Room' are different events)."""
+    Saturn Room' vs 'Record Night at Saturn Room' are different events).
+
+    Venue match uses _same_venue_place (building-name tokens), not the plain
+    substring check _venues_match: W49 shipped 'Circle Cinema, Tulsa' and
+    'Circle Cinema, 10 S Lewis Ave, Tulsa' as two headline slots for the same
+    Pee-Wee's Christmas drag screening, because the inserted street address
+    broke 'a in b or b in a' substring containment even though both strings
+    name the same building."""
     if not _same_date(ev_a.get("date", ""), ev_b.get("date", "")):
         return False
-    if not _venues_match(ev_a.get("venue"), ev_b.get("venue")):
+    if not _same_venue_place(ev_a.get("venue"), ev_b.get("venue")):
         return False
     venue_words = {w for w in _normalize((ev_a.get("venue") or "") + " " + (ev_b.get("venue") or "")).split()
                    if len(w) >= 4}
@@ -1156,7 +1163,8 @@ def run_all_scrapers() -> List[Dict]:
         ("facebook_events", facebook_events.scrape),
         ("ticketing_sites", ticketing_sites.scrape),
         ("timetree_scraper", timetree_scraper.scrape),  # Tulsa Isn't Boring -- iCal/Playwright/browser-flag
-        ("slack_browser_scraper", slack_browser_scraper.scrape),  # TulsaRemote Slack -- browser-extracted JSON or flag
+        # RETIRED 2026-12-02 (project ledger tulsagays-slack-must-source): Slack #events-local auth dead since 2026-06-08, unsigned past 11/26 default. Re-enable by uncommenting.
+        # ("slack_browser_scraper", slack_browser_scraper.scrape),  # TulsaRemote Slack -- browser-extracted JSON or flag
     ]
 
     # Playwright scrapers run after all static scrapers
@@ -1538,7 +1546,7 @@ def main():
 
     # 4.5. Slack zero-event warning — must appear before the content gate
     slack_events = [e for e in unique_events if "slack" in (e.get("source") or "").lower()]
-    if not slack_events:
+    if not slack_events and False:  # RETIRED 2026-12-02: Slack source disabled, zero-event warning would be noise
         import glob as _glob
         flag_file = os.path.join(config.DATA_DIR, "slack_browser_needed.flag")
         if os.path.exists(flag_file):

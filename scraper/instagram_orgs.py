@@ -1004,7 +1004,9 @@ class InstagramOrgScraper(BaseScraper):
                 from anthropic import Anthropic
                 client = Anthropic(api_key=config.ANTHROPIC_API_KEY)
                 msg = client.messages.create(
-                    model="claude-sonnet-4-5",
+                    # 2026-11-30: claude-sonnet-4-5 was retired that day (Anthropic
+                    # retirement notice); every call errored and fell to DeepSeek.
+                    model="claude-sonnet-5-5",
                     max_tokens=MAX_EXTRACT_TOKENS,
                     system=system,
                     messages=[{"role": "user", "content": user}],

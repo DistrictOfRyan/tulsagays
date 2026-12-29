@@ -47,6 +47,18 @@ class BaseScraper:
             "Accept-Encoding": "gzip, deflate",
         })
 
+    def _minimal_ua_get(self, url: str, params: Optional[dict] = None, timeout: int = 15):
+        """2026-11-25: some hosts' firewalls drop the TCP connection outright when a full
+        Chrome User-Agent arrives with a non-Chrome TLS fingerprint (RemoteDisconnected ->
+        ConnectionError). Live test: bostonavenue.org, livingarts.org, unitytulsa.org,
+        tulsaunity.org and amplifytulsa.org all reset on Chrome/124-134 UAs and serve 200 to a
+        bare "Mozilla/5.0". The health check had been calling them DEAD for weeks and this
+        scraper got 0 events from them. Retry once with the bare UA before giving up."""
+        logger.info(f"[{self.source_name}] Connection dropped; retrying {url} with a minimal User-Agent")
+        headers = dict(self.session.headers)
+        headers["User-Agent"] = "Mozilla/5.0"
+        return requests.get(url, params=params, headers=headers, timeout=timeout)
+
     def _random_delay(self):
         """Sleep for a random duration between 2 and 5 seconds to be polite."""
         delay = random.uniform(2.0, 5.0)
@@ -58,7 +70,10 @@ class BaseScraper:
         try:
             self._rotate_user_agent()
             logger.info(f"[{self.source_name}] Fetching {url}")
-            resp = self.session.get(url, timeout=timeout)
+            try:
+                resp = self.session.get(url, timeout=timeout)
+            except requests.exceptions.ConnectionError:
+                resp = self._minimal_ua_get(url, timeout=timeout)
             resp.raise_for_status()
             return BeautifulSoup(resp.text, "html.parser")
         except requests.RequestException as e:
@@ -70,7 +85,10 @@ class BaseScraper:
         try:
             self._rotate_user_agent()
             logger.info(f"[{self.source_name}] Fetching JSON from {url}")
-            resp = self.session.get(url, params=params, timeout=timeout)
+            try:
+                resp = self.session.get(url, params=params, timeout=timeout)
+            except requests.exceptions.ConnectionError:
+                resp = self._minimal_ua_get(url, params=params, timeout=timeout)
             resp.raise_for_status()
             return resp.json()
         except (requests.RequestException, ValueError) as e:

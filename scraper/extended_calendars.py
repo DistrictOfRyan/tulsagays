@@ -32,6 +32,7 @@ Sources covered:
     Tulsa Farmers' Market, TulsaGo
 """
 
+import json
 import sys
 import os
 import logging
@@ -220,6 +221,10 @@ class ExtendedCalendarsScraper(BaseScraper):
         if not events:
             events = self._extract_simcal(soup, site_name, url)
 
+        # 3c. Meetup group page: no JSON-LD, events sit in the Next.js state blob
+        if not events and "meetup.com/" in url:
+            events = self._extract_meetup_group(soup)
+
         # 4. Generic HTML fallback
         if not events:
             events = self._extract_generic(soup, site_name, url)
@@ -358,6 +363,35 @@ class ExtendedCalendarsScraper(BaseScraper):
                 name=name, date=date_str, time=time_str, venue=site_name,
                 description="", url=url or base_url, priority=2
             ))
+        return events
+
+    def _extract_meetup_group(self, soup) -> List[Dict]:
+        """Upcoming events of ONE named Meetup group (added 2026-12-24).
+
+        Group pages answer 200 but carry no Event JSON-LD, so Tulsa Shenanigans Society read as DEAD
+        with 4 upcoming events on the page. They sit in __NEXT_DATA__ -> __APOLLO_STATE__ as "Event:<id>"
+        nodes. Only ACTIVE ones are kept (the same blob holds PAST and CANCELLED). This reads a named
+        group URL, never the IP-geolocated /find page banned in SITES above. The page gives no venue
+        for members-only events, so venue is left blank rather than guessed.
+        """
+        tag = soup.find("script", id="__NEXT_DATA__")
+        try:
+            state = json.loads(tag.string)["props"]["pageProps"]["__APOLLO_STATE__"]
+        except (AttributeError, TypeError, KeyError, ValueError):
+            return []
+        events = []
+        for key, node in state.items():
+            if not key.startswith("Event:") or not isinstance(node, dict) or node.get("status") != "ACTIVE":
+                continue
+            date_str, time_str = self._split_schema_datetime(node.get("dateTime") or "")
+            if not node.get("title") or not date_str:
+                continue
+            venue = node.get("venue") or {}
+            if venue.get("__ref"):
+                venue = state.get(venue["__ref"]) or {}
+            events.append(self.make_event(
+                name=node["title"], date=date_str, time=time_str, venue=venue.get("name") or "",
+                description=(node.get("description") or "")[:400], url=node.get("eventUrl") or "", priority=2))
         return events
 
     def _extract_generic(self, soup, site_name: str, base_url: str) -> List[Dict]:
