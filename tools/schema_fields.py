@@ -208,3 +208,44 @@ def add_optional_event_fields(obj: dict, ev: dict) -> dict:
     if perf:
         obj["performer"] = perf
     return obj
+
+
+# ── Venue street addresses (2026-12-29) ───────────────────────────────────
+# 40 of 77 W53 Places had no street because the event source names only the venue,
+# and every Hard Rock event said "Tulsa" when the property is in Catoosa.
+# data/venue_addresses.json holds addresses read from the page each row cites.
+_VENUES = None
+
+
+def _norm_venue(name):
+    return re.sub(r"\s+", " ", (name or "").replace("’", "'")).strip().lower()
+
+
+def _load_venues():
+    global _VENUES
+    if _VENUES is None:
+        import json
+        from pathlib import Path
+        p = Path(__file__).resolve().parent.parent / "data" / "venue_addresses.json"
+        try:
+            _VENUES = json.loads(p.read_text(encoding="utf-8"))["venues"]
+        except (OSError, ValueError, KeyError):
+            _VENUES = []
+    return _VENUES
+
+
+def add_venue_address(address, venue_name, city="Tulsa"):
+    """Fill a PostalAddress in place from the sourced table. Exact venue name or the
+    row's `suffix` only, never a fuzzy match. A street the event source gave wins.
+    Tulsa only: another city's "Mercury Lounge" is a different place."""
+    if city != "Tulsa" or address.get("streetAddress"):
+        return address
+    n = _norm_venue(venue_name)
+    for v in _load_venues():
+        if n in map(_norm_venue, v["names"]) or (v.get("suffix") and n.endswith(_norm_venue(v["suffix"]))):
+            address["streetAddress"] = v["street"]
+            address["addressLocality"] = v["locality"]
+            if v.get("zip"):
+                address["postalCode"] = v["zip"]
+            break
+    return address

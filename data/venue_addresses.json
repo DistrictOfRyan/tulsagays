@@ -1,0 +1,24 @@
+{
+ "_note": "Street addresses for venues whose event source publishes only a name. Every row was read from the page in `source` on `checked`. Used by tools/schema_fields.py venue_address(); never add a row without a source page. `suffix` matches rooms inside a larger property.",
+ "venues": [
+  {"names": ["Hard Rock Hotel & Casino Tulsa", "Hard Rock Live"], "suffix": " at Hard Rock Hotel & Casino Tulsa", "street": "777 W Cherokee St", "locality": "Catoosa", "zip": "74015", "source": "https://www.hardrockcasinotulsa.com/contact", "checked": "2026-12-29"},
+  {"names": ["Shambhala Meditation Center of Tulsa"], "street": "5001 S Fulton Ave", "locality": "Tulsa", "zip": "74135", "source": "https://tulsa.shambhala.org/", "checked": "2026-12-29"},
+  {"names": ["Cain's Ballroom"], "street": "423 N Main St", "locality": "Tulsa", "source": "https://www.cainsballroom.com/venue-info/", "checked": "2026-12-29"},
+  {"names": ["Mercury Lounge"], "street": "1747 S Boston Ave", "locality": "Tulsa", "zip": "74119", "source": "https://www.mercuryloungetulsa.com/", "checked": "2026-12-29"},
+  {"names": ["The Shrine"], "street": "112 E 18th St", "locality": "Tulsa", "zip": "74119", "source": "https://www.songkick.com/concerts/43414301-magoo-at-shrine", "checked": "2026-12-29"},
+  {"names": ["Regent Bank Amphitheater"], "street": "21101 E 101st St S", "locality": "Broken Arrow", "zip": "74014", "source": "https://www.songkick.com/concerts/43484964-randy-rogers-band-at-regent-bank-amphitheater", "checked": "2026-12-29"},
+  {"names": ["Jones Co. Coffee"], "street": "2446 E 11th St", "locality": "Tulsa", "zip": "74104", "source": "https://www.eventbrite.com/e/bottled-truth-piece-by-piece-tickets-2006439121424", "checked": "2026-12-29"},
+  {"names": ["NEFF Brewing"], "street": "321 S Frankfort Ave, Suite 2", "locality": "Tulsa", "zip": "74120", "source": "https://www.eventbrite.com/e/tulsa-new-years-eve-bar-crawl-2027-tickets-2003963458650", "checked": "2026-12-29"},
+  {"names": ["The Campbell Hotel (Renaissance Square Event Center)"], "street": "2636 E 11th St", "locality": "Tulsa", "zip": "74104", "source": "https://www.eventbrite.com/e/aslut-new-years-eve-lucky-27-tickets-2006076491789", "checked": "2026-12-29"},
+  {"names": ["Mi Tea Lounge"], "street": "427 S Boston Ave", "locality": "Tulsa", "zip": "74103", "source": "https://www.eventbrite.com/e/jerm-x-mi-tea-new-years-black-out-tickets-2005999020069", "checked": "2026-12-29"},
+  {"names": ["Discovery Lab"], "street": "3123 Riverside Dr", "locality": "Tulsa", "zip": "74105", "source": "https://discoverylab.org/visit/", "checked": "2026-12-29"},
+  {"names": ["River Spirit Casino"], "street": "8330 Riverside Pkwy", "locality": "Tulsa", "zip": "74137", "source": "https://www.riverspirittulsa.com/contact/", "checked": "2026-12-29"},
+  {"names": ["Elote Cafe & Catering"], "street": "514 S Boston Ave", "locality": "Tulsa", "zip": "74103", "source": "https://www.elotetulsa.com/", "checked": "2026-12-29"},
+  {"names": ["yogaQuest"], "street": "3325 E 31st St", "locality": "Tulsa", "zip": "74135", "source": "https://www.tulsayogaquest.com/", "checked": "2026-12-29"},
+  {"names": ["Gathering Place"], "street": "2650 S John Williams Way E", "locality": "Tulsa", "zip": "74114", "source": "https://www.gatheringplace.org/contact", "checked": "2026-12-29"},
+  {"names": ["Foolish Things Coffee"], "street": "1001 S Main St", "locality": "Tulsa", "zip": "74119", "source": "https://www.meetup.com/shutupandwritetulsa/events/317811558/", "checked": "2026-12-29"},
+  {"names": ["Martin East Regional Library"], "street": "2601 S Garnett Rd", "locality": "Tulsa", "source": "https://www.meetup.com/vegetarian-society-of-tulsa/events/317813021/", "checked": "2026-12-29"},
+  {"names": ["The Dance Place"], "street": "3310 W 42nd Pl", "locality": "Tulsa", "zip": "74107", "source": "https://www.eventbrite.com/e/the-white-affair-saturday-latin-night-social-2027-tickets-2005346409092", "checked": "2026-12-29"},
+  {"names": ["Bradford Grill"], "street": "6823 S Yale Ave", "locality": "Tulsa", "source": "https://www.meetup.com/tulsa-book-club-meetup/events/317957406/", "checked": "2026-12-29"}
+ ]
+}

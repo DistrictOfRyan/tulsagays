@@ -1314,7 +1314,7 @@ if eotw:
 # tests/test_pipeline.py). The old inline version hard-coded "-05:00" (CDT) on every
 # event, which made every Nov-Mar startDate one hour off; the offset is now
 # America/Chicago's offset on the event's own date.
-from tools.schema_fields import iso_start as _iso_start, add_optional_event_fields as _add_event_opt
+from tools.schema_fields import iso_start as _iso_start, add_optional_event_fields as _add_event_opt, add_venue_address as _add_venue_addr
 
 # ── Canonical rendered-event list (2026-09-08) ────────────────────────────
 # tools/export_feed.py used to build docs/api/feed.json from
@@ -1502,6 +1502,8 @@ for _ev in all_flat:
     _street = next((p for p in _vparts[:2] if re.match(r'^\d+\s+\S', p)), '')
     if _street:
         _address["streetAddress"] = _street
+    else:  # 2026-12-29: sourced table, data/venue_addresses.json
+        _add_venue_addr(_address, _venue, _SITE_CITY)
     _obj = {
         "@type": "Event",
         "@id": _event_page,
