@@ -48,6 +48,8 @@ class QListScraper(BaseScraper):
                 if key in seen:
                     continue
                 seen.add(key)
+                if self._soon(ev["date"]):
+                    self._add_details(ev)
                 events.append(ev)
             except Exception as e:
                 logger.debug(f"[qlist] Failed to parse card: {e}")
@@ -56,6 +58,33 @@ class QListScraper(BaseScraper):
         logger.info(f"[qlist] Parsed {len(events)} unique events from {len(cards)} cards")
         self._random_delay()
         return events
+
+    @staticmethod
+    def _soon(day: str) -> bool:
+        try:
+            return -7 <= (datetime.strptime(day, "%Y-%m-%d") - datetime.now()).days <= 35
+        except ValueError:
+            return False
+
+    def _add_details(self, ev: Dict) -> None:
+        """The list page names no place or time; the event's own page does."""
+        page = self.fetch_page(ev["url"]) if ev["url"] else None
+        if page:
+            ev["venue"], ev["time"] = self._parse_detail(page)
+
+    @staticmethod
+    def _parse_detail(page):
+        """(venue, time) from an event page: the line beside the map pin, and a start time only where the words say
+        'show starts at 3 p.m.'. Either is '' when the page doesn't say."""
+        venue = ""
+        pin = page.find("img", src=re.compile("location_"))
+        if pin and pin.parent:
+            line = pin.parent.find_next_sibling("div")
+            venue = line.get_text(" ", strip=True) if line else ""
+        if venue.lower() == "tulsa":
+            venue = ""
+        m = re.search(r"\bshow (?:starts|begins)(?: at)? (\d{1,2})(?::(\d\d))?\s*([ap])\.?\s?m\b", page.get_text(" "), re.I)
+        return venue, f"{int(m[1])}:{m[2] or '00'} {m[3].upper()}M" if m else ""
 
     def _parse_card(self, card) -> Optional[Dict]:
         # Leaf text divs in document order: [title, description, ...]; the date

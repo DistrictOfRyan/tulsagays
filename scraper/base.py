@@ -22,6 +22,17 @@ USER_AGENTS = [
 ]
 
 
+def page_text(resp) -> str:
+    """The page's words. A page that names no charset gets latin-1 from requests, which turned qlist's non-breaking
+    spaces into 'Â ' and left every one of its events without a date (2026-12-30): read it as UTF-8 when it is UTF-8."""
+    if "charset" not in (resp.headers.get("content-type") or "").lower():
+        try:
+            return resp.content.decode("utf-8")
+        except UnicodeDecodeError:
+            pass
+    return resp.text
+
+
 class BaseScraper:
     """Base class for all event scrapers."""
 
@@ -75,7 +86,7 @@ class BaseScraper:
             except requests.exceptions.ConnectionError:
                 resp = self._minimal_ua_get(url, timeout=timeout)
             resp.raise_for_status()
-            return BeautifulSoup(resp.text, "html.parser")
+            return BeautifulSoup(page_text(resp), "html.parser")
         except requests.RequestException as e:
             logger.error(f"[{self.source_name}] Failed to fetch {url}: {e}")
             return None
