@@ -5,9 +5,9 @@ any repeating events ... our reels are just going to look the same every week". 
 the home page, the daily story and preflight, so they never disagree.
 
 Every special carries a label a reader can check on the event's own page:
-  1  Opening night (a dated run), One night only, New theme (a themed show whose theme we have not listed before)
+  1  Opening night (a dated run), One night only (One day only before 5pm), Once a year, New theme (a themed show whose theme we have not listed before)
   2  Closes <day> (the run says when it ends), Last date on sale
-  3  Once a month, First of N nights
+  3  Once a month, First / Night 2 / Last of N nights, New on the list (we have not listed it in eight weeks, and nothing proves it is one night only)
 Everything that is on every week is a regular night: it never goes in the Reel or on the cover, never leads a day while a
 special is free, and where it fills a gap it says so ("Every Friday"). A service, a support meeting, a memorial, an
 online event, and filler that is neither gay nor a real citywide event are never picks.
@@ -37,10 +37,10 @@ import eotw_selector as ES  # noqa: E402
 
 DATA = ROOT / "data"
 MOST, FEWEST, SHORT_MAX, HISTORY_WEEKS = 5, 3, 62, 8
-NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
+NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|live\s?stream|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
 # fine to list, never a pick: meetings, mixers, quiet groups and free-goods days
 LOW_KEY = re.compile(r"\b(networking|business alliance|eba|mixer|town hall|meditat\w*|journal\w*|circle(?! cinema)|discussion|committee|canasta|"
-                     r"worship|sunday service|class|workshop|testing|rainbow harvest|second supper|clubhouse|ttrpgs?|bowling|rehearsal|auditions?)\b", re.I)
+                     r"worship|sunday service|class|workshop|testing|rainbow harvest|second supper|clubhouse|ttrpgs?|bowling|rehearsal|auditions?|teens?|youth|master\s?class)\b", re.I)
 _DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _MONTHLY = re.compile(rf"\b(monthly|every month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
 _REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|month|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
@@ -51,7 +51,16 @@ THEMED_SHOW = re.compile(r"drag\s+brunch|dinner\s*(?:&|and)\s*drag|drag\s+sing(?
 _NOT_THEME = set("the a an and of at in on by with w for to drag brunch dinner sing along singalong lunch show shows presented presents present elote elotes cafe catering tulsa "
                  "jan january feb february mar march apr april may jun june jul july aug august sep sept september oct october nov november dec december "
                  "st nd rd th all ages".split())
-TIER = {"Opening night": 1, "Opening week": 1, "One night only": 1, "New theme": 1.5, "Last date on sale": 2, "Once a month": 3}
+TIER = {"Opening night": 1, "Opening week": 1, "One night only": 1, "One day only": 1, "New theme": 1.5, "Once a year": 1, "Last date on sale": 2, "Once a month": 3, "New on the list": 3}
+# "One night only" is a promise to a reader, so it needs proof: the listing's own words, a ticket for one date, or the same
+# venue's calendar read a week past it without the event coming back. Not being on our list before is no proof (2026-12-30).
+# A holiday party on the holiday itself needs no other proof, and "12th Annual" says once a year in its own words.
+_ON_ITS_DAY = [(re.compile(r"\bnye\b|\bnew year", re.I), {(12, 31), (1, 1)}), (re.compile(r"\bhalloween\b", re.I), {(10, 31)}), (re.compile(r"\bvalentine", re.I), {(2, 14)}),
+               (re.compile(r"\b(?:fourth|4th) of july\b|\bindependence day\b", re.I), {(7, 4)}), (re.compile(r"\bst\.? patrick", re.I), {(3, 17)}), (re.compile(r"\bchristmas (?:eve|day)\b", re.I), {(12, 24), (12, 25)})]
+_ANNUAL = re.compile(r"\bannual\b|\bonce a year\b", re.I)
+_NTH_ANNUAL = re.compile(r"\b\d+(?:st|nd|rd|th)\s+annual\b", re.I)
+_SAYS_ONE = re.compile(r"\bone[- ]night[- ]only\b|\bfor one night\b|\bone show only\b", re.I)
+_TICKET = re.compile(r"eventbrite\.|ticketmaster\.|etix\.|tickettailor\.|showpass\.|\baxs\.com|ticketweb\.|prekindle\.|universe\.com|seetickets\.|stubwire\.|//tickets?\.|/tickets?/", re.I)
 
 
 def tier_of(label: str) -> int:
@@ -59,6 +68,11 @@ def tier_of(label: str) -> int:
         return 2
     if label.startswith("First of "):
         return 3
+    # the later nights of a short run lead a day only when nothing else is special there, so one show isn't boxed twice
+    if label.startswith("Last of "):
+        return 3.5
+    if label.startswith(("Night ", "Day ")):
+        return 4
     return TIER.get(label, 9)
 
 
@@ -153,13 +167,23 @@ def blocked(e) -> str:
         return "never featured"
     if is_solemn(e):
         return "memorial"
-    if NOT_A_NIGHT_OUT.search(text) or LOW_KEY.search(e.get("name") or ""):
+    if (NOT_A_NIGHT_OUT.search(text) and not ES._for_adults(text)) or LOW_KEY.search(e.get("name") or ""):
         return "a service, a meeting or online"
     if closed_notice(e.get("name", "")) or ES._is_youth_nongay(e):
         return "not a night out"
     if not venue_name(e):
         return "no place named"
     return ""
+
+
+def part_of_day(e) -> str:
+    """'night' from 5pm on, else 'day' (also when no time is posted)."""
+    m = re.search(r"(\d{1,2})(?::\d\d)?\s*([ap])\.?m", str(e.get("time") or ""), re.I)
+    return "night" if m and int(m.group(1)) % 12 + (12 if m.group(2).lower() == "p" else 0) >= 17 else "day"
+
+
+def _title_words(name: str) -> frozenset:
+    return frozenset(re.findall(r"[a-z0-9]+", re.sub(r"\(.*?\)", " ", (name or "").lower()))) - {"the", "a", "an", "at", "of", "and", "in", "tulsa"}
 
 
 class Book:
@@ -216,6 +240,8 @@ class Book:
             return "New theme" if theme and theme not in old else ""
         dates, before = self.dates(e), self.dates(e, self.history)
         table = self._table(e)
+        if self._own_day(e):
+            return ""
         if self._runs(e) and len(dates) > 1:
             # "Opening" is only a claim for the stage, Council Oak, or words that say so: a holiday light show that
             # started weeks ago is not opening because it is new to our list (2026-W52, Guthrie Green)
@@ -234,16 +260,46 @@ class Book:
             return "Once a month"
         if table == "weekly" or ES.is_weekly(e, self.fresh) or _REPEATS.search(text):
             return ""
-        if len(before) >= 2:
+        key, where = ES._series_key(e), venue_name(e).lower()
+        before = sorted({d for k, d, x in self.history if ES._same_series(key, k) and venue_name(x).lower() == where}) if where else before
+        if len(before) >= 2:   # the same night at the same place: the Eagle's Leather Night is every four weeks (Nov 7, Dec 5, Jan 2)
             gaps = [(b - a).days for a, b in zip(before + [day], (before + [day])[1:])]
             return "Once a month" if all(25 <= g <= 36 for g in gaps) else ""
         if before:
             return ""
+        here = self.at_this_place(e)   # the same title at the same place: only that makes a run
+        if len(here) > 1 and (here[-1] - here[0]).days <= 3:
+            n = here.index(day) + 1
+            if n == 1:
+                return f"First of {len(here)} {part_of_day(e)}s"
+            if n < len(here):
+                return f"{part_of_day(e).title()} {n} of {len(here)}"
+            return f"Last of {n} {part_of_day(e)}s" if self._calendar_reaches(e, day) else ""
         if len(dates) == 1:
-            return "One night only"
-        if (dates[-1] - dates[0]).days <= 3 and day == dates[0]:
-            return f"First of {len(dates)} nights"
+            if _ANNUAL.search(e["name"]) or _NTH_ANNUAL.search(text):
+                return "Once a year"
+            return f"One {part_of_day(e)} only" if self._proven_once(e, day, text) else "New on the list"
+        if len(here) == 1 and not any(ES._same_series(ES._series_key(e), k) and venue_name(x) == venue_name(e) and d != day for k, d, x in self.all):
+            return "New on the list"   # the look-alikes are at other places
         return ""
+
+    def at_this_place(self, e) -> list:
+        where, mine = venue_name(e).lower(), _title_words(e["name"])
+        same = lambda x: venue_name(x).lower() == where and (lambda w: w <= mine or mine <= w)(_title_words(x["name"]))
+        return sorted({d for _, d, x in self.all if same(x)} | {_day(e["date"])})
+
+    @staticmethod
+    def _own_day(e) -> bool:
+        """'Saturday Eagle Bingo', 'Thirsty Thursday': named after its weekday, so it is a regular night."""
+        day = _day(e.get("date"))
+        return bool(day and re.search(rf"^(?:the )?{day:%A}s?\b|\b{day:%A}s?$", (e.get("name") or "").strip(), re.I) and not _ANNUAL.search(e["name"]))
+
+    def _proven_once(self, e, day, text) -> bool:
+        links = " ".join(str(e.get(k) or "") for k in ("url", "ticket_url", "tickets"))
+        if _SAYS_ONE.search(text) or _TICKET.search(links) or any(rx.search(e["name"]) and (day.month, day.day) in on for rx, on in _ON_ITS_DAY):
+            return True
+        src, where = e.get("source"), venue_name(e).lower()
+        return bool(where) and any(x.get("source") == src and d > day + timedelta(6) and venue_name(x).lower() == where for _, d, x in self.all)
 
     def _calendar_reaches(self, e, day) -> bool:
         """'Last date' is only a claim when the same calendar is read well past it."""
@@ -262,7 +318,7 @@ class Book:
 
     def weekly(self, e) -> bool:
         """A regular night, for the pickers: never ahead of a special."""
-        return not self.label(e) and (bool(self.every(e)) or self._table(e) == "weekly" or (not self._runs(e) and ES.is_weekly(e, self.fresh)))
+        return not self.label(e) and (bool(self.every(e)) or self._own_day(e) or self._table(e) == "weekly" or (not self._runs(e) and ES.is_weekly(e, self.fresh)))
 
     def score(self, e) -> int:
         from content.image_maker import _flamingo_score
@@ -275,7 +331,7 @@ class Book:
         day = _day(e.get("date")) or self.monday
         lab = self.label(e)
         own = gay(e) or (stage(e) and tier_of(lab) == 1)
-        return (0 if own else 1, tier_of(lab), 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
+        return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
 
 
 def same_show(a, b) -> bool:
@@ -411,11 +467,11 @@ _BOILERPLATE = re.compile(r"(?i)\b(details on|all shows|valid id|1[68]\+|21\+|fl
 def short_of(e) -> str:
     """One line why: the checked slide text if its first sentence fits, else the event's own words, else nothing."""
     tries = [e.get("slide_description") if e.get("voice_passed") else "", e.get("source_description"), "" if e.get("voice_passed") else e.get("description")]
-    said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} at the in tulsa".lower()))
+    said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} a an and at by for from in is of on s the this to tonight tulsa with".lower()))
     for text in tries:
         s = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", (text or "").strip()))[0].strip()
         if 15 <= len(s) <= SHORT_MAX and s[-1] in ".!?" and not re.search(r"[\u2014\u2013|$]|https?:|\b(20\d\d|\d{1,2}:\d\d)\b|@", s) \
-                and not _BOILERPLATE.search(s) and set(re.findall(r"[a-z]+", s.lower())) - said_already:
+                and not _BOILERPLATE.search(s) and len(set(re.findall(r"[a-z]+", s.lower())) - said_already) >= 3:
             return s.rstrip(".")
     return ""
 
@@ -508,24 +564,35 @@ def selftest() -> int:
         d = Path(tmp)
         (d / "events").mkdir()
         bar = "Tulsa Eagle, 1338 E 3rd St"
-        row = lambda name, day, venue=bar, **kw: dict(name=name, date=day, time="9:00 PM", venue=venue, source=kw.pop("source", "tulsa_eagle_ig"), url="https://instagram.com/p/x/", **kw)
+        row = lambda name, day, venue=bar, **kw: dict(name=name, date=day, time=kw.pop("time", "9:00 PM"), venue=venue, source=kw.pop("source", "tulsa_eagle_ig"), url="https://instagram.com/p/x/", **kw)
         for wk, day in (("2026-W51", "2026-12-17"), ("2026-W52", "2026-12-24")):
             (d / "events" / f"{wk}_all.json").write_text(json.dumps([row("Underwear Night", day), row("Drag Brunch : the first theme", day, "Elote Cafe, 514 S Boston")]), encoding="utf-8")
-        rows = [row("Underwear Night", "2026-12-31"), row("Fur Ball with DJ Rex", "2027-01-02"), row("LGBTQ Support Group", "2027-01-01"),
+        for wk, day, who in (("2026-W45", "2026-11-07", "W/DJ KUDOS"), ("2026-W49", "2026-12-05", "W/ JOHNNY MARTINEZ")):
+            (d / "events" / f"{wk}_all.json").write_text(json.dumps([row(f"LEATHER NIGHT {who}", day), row("Tulsa Leather Community", day, "Equality Center, 621 E 4th St")]), encoding="utf-8")
+        rows = [row("Underwear Night", "2026-12-31"), row("Fur Ball with DJ Rex", "2027-01-02", ticket_url="https://www.eventbrite.com/e/1"), row("LGBTQ Support Group", "2027-01-01"),
                 row("World AIDS Day Vigil", "2027-01-01"), row("DJ Ryno", "2026-12-30", "Riffs at Hard Rock Hotel & Casino Tulsa", source="rendered_sites"),
                 row("Drag Brunch : the first theme", "2026-12-31", "Elote Cafe, 514 S Boston"), row("Drag Brunch : nothing but Britney", "2027-01-02", "Elote Cafe, 514 S Boston"),
                 row("Second Saturday Bear Social (monthly)", "2027-01-02"), row("Les Miserables", "2027-01-01", "Tulsa Performing Arts Center", source="rendered_sites"),
-                row("Les Miserables", "2027-01-02", "Tulsa Performing Arts Center", source="rendered_sites")]
+                row("Les Miserables", "2027-01-02", "Tulsa Performing Arts Center", source="rendered_sites"),
+                row("Leather and Lace with DJ Max", "2027-01-01", "Yellow Brick Road, 2630 E 15th St"), row("NYE Bash", "2026-12-31", "Club Majestic, 124 N Boston"),
+                row("12th Annual Ornament Swap", "2027-01-01", "Club Majestic, 124 N Boston"),
+                row("Happy Hour!", "2027-01-01"), row("Leather Night with Dr Smilo & OkLA", "2027-01-02"), row("Saturday Eagle Bingo with Brian", "2027-01-02")]
+        rows += [row("Queer Film Fest", f"{y}-{d}", "Circle Cinema, 10 S Lewis Ave", source="circle_cinema") for y, d in (("2026", "12-31"), ("2027", "01-01"), ("2027", "01-02"))]
         (d / "events" / "2026-W53_all.json").write_text(json.dumps(rows), encoding="utf-8")
+        (d / "upcoming_events.json").write_text(json.dumps([row("Another Film", "2027-01-20", "Circle Cinema, 10 S Lewis Ave", source="circle_cinema")]), encoding="utf-8")
         book = Book("2026-W53", d)
         got = {(e["name"], e["date"]): book.label(e) for e in rows}
-        want = {0: "", 1: "One night only", 2: "", 3: "", 4: "", 5: "", 6: "New theme", 7: "Once a month", 8: "Opening night", 9: "Opening week"}
+        want = {0: "", 1: "One night only", 2: "", 3: "", 4: "", 5: "", 6: "New theme", 7: "Once a month", 8: "Opening night", 9: "Opening week", 10: "New on the list", 11: "One night only", 12: "Once a year",
+                13: "", 14: "Once a month", 15: "", 16: "First of 3 nights", 17: "Night 2 of 3", 18: "Last of 3 nights"}
         for i, w in want.items():
             assert got[(rows[i]["name"], rows[i]["date"])] == w, (rows[i]["name"], rows[i]["date"], got[(rows[i]["name"], rows[i]["date"])], w)
         assert book.every(rows[0]) == "Every Thursday", book.every(rows[0])
         assert not book.every(rows[1])
+        assert book.label(row("Harvest Fair", "2027-01-02", "Guthrie Green", ticket_url="https://www.eventbrite.com/e/2", time="1:00 PM") | {"name": "Pride Harvest Fair"}) == "One day only"
+        assert blocked(row("Queer Trivia <Livestream>", "2027-01-02")) and blocked(row("Masterclass Teen Cabaret", "2027-01-02"))
         picks = pick(book)
-        assert [p[0]["name"] for p in picks] == ["Fur Ball with DJ Rex", "Les Miserables", "Drag Brunch : nothing but Britney", "Second Saturday Bear Social (monthly)"], [p[0]["name"] for p in picks]
+        order = [p[0]["name"] for p in picks]
+        assert len(order) == MOST and set(order[:4]) == {"Fur Ball with DJ Rex", "Les Miserables", "NYE Bash", "12th Annual Ornament Swap"} and order[4] == "Drag Brunch : nothing but Britney", order
         hand = {"items": [card(book, e, lab) for e, lab in picks]}
         assert check_hand(book, hand) == [], check_hand(book, hand)
         hand["items"][0].update(name="Underwear Night", date="2026-12-31", short="x" * 63)
@@ -534,6 +601,8 @@ def selftest() -> int:
         assert "takes 3 to 5" in " ".join(check_hand(book, {"items": []}))
         yes = lambda e: True
         assert day_lead(book, "2027-01-02", rows, current=rows[0], confirmed=yes)["name"] == "Fur Ball with DJ Rex"
+        sat = [e["name"] for e in day_order(book, "2027-01-02", [rows[14], rows[15], rows[18]], confirmed=yes)]
+        assert sat == ["Leather Night with Dr Smilo & OkLA", "Queer Film Fest"], sat   # bingo by name stays off, the run's last night yields
         sat = dict(rows[0], date="2027-01-02")
         bad = lead_problems("2026-W53", {"Saturday": [sat]}, d, confirmed=yes)
         assert bad and "every week" in bad[0], bad

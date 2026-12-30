@@ -115,6 +115,32 @@ _SKIP_DESC_FRAGMENTS = {
 }
 
 
+# A generic bar night is never featured (2026-05-26). One that names its guests is a one-off like any other special
+# bar event, which the owner allowed on 2026-06-12: "Leather Night with Dr Smilo & OkLA" was hidden while Saturday's
+# slide showed a vegetarian potluck (2027-01-02).
+_GENERIC_BAR_NIGHT = {"leather night", "shenanigans"}
+_GUESTS = re.compile(r"\b(?:with|w/|feat\.?|featuring|ft\.?|presents)\s+.*(?:&|,|\+|\band\b|\bdj\b)", re.I)
+# "Story Time" is a kids' hour, except when the same name serves drinks (QueerLit's fundraiser dinner, 2026-10-13).
+_ADULTS = re.compile(r"\b(?:drinks|cocktails?|21\+|18\+|happy hour|wine|beer|burlesque)\b", re.I)
+
+
+def _names_guests(name: str) -> bool:
+    return bool(_GUESTS.search(name or ""))
+
+
+def _for_adults(text: str) -> bool:
+    return bool(re.search(r"\bstory\s?time\b", text or "", re.I) and _ADULTS.search(text or ""))
+
+
+def _skip_name(name: str, fragments) -> bool:
+    hits = {f for f in fragments if f in name}
+    if hits & _GENERIC_BAR_NIGHT and _names_guests(name):
+        hits -= _GENERIC_BAR_NIGHT
+    if _for_adults(name):
+        hits -= {"story time", "storytime"}
+    return bool(hits)
+
+
 def _is_skip(e: Dict) -> bool:
     """Return True if this event must never appear as EOTW or lead a day.
 
@@ -137,7 +163,7 @@ def _is_skip(e: Dict) -> bool:
     desc  = ((e.get("description") or "") + " " + (e.get("website_description") or "")).lower()
     return (
         src in _SKIP_SOURCES
-        or any(frag in name  for frag in _SKIP_NAME_FRAGMENTS)
+        or _skip_name(name, _SKIP_NAME_FRAGMENTS)
         or any(v    in venue for v    in _SKIP_VENUES)
         or any(frag in desc  for frag in _SKIP_DESC_FRAGMENTS)
     )
@@ -175,7 +201,7 @@ def _is_hard_skip(e: Dict) -> bool:
     venue = (e.get("venue")   or "").lower()
     return (
         src in _HARD_SKIP_SOURCES
-        or any(frag in name  for frag in _HARD_SKIP_NAME_FRAGMENTS)
+        or _skip_name(name, _HARD_SKIP_NAME_FRAGMENTS)
         or any(v    in venue for v    in _HARD_SKIP_VENUES)
     )
 
