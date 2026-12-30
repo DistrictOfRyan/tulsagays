@@ -161,7 +161,8 @@ def tonight(day: date):
     everything = json.loads((ROOT / "data" / "events" / f"{wk}_rendered.json").read_text(encoding="utf-8"))["events"]
     book = S.Book(wk, rows=everything)
     order = {id(e): n for n, e in enumerate(S.day_order(book, day.isoformat(), rows, confirmed=lambda e: True))}
-    rows.sort(key=lambda e: (order.get(id(e), len(rows)), -e["_site_score"], e["_t"]))
+    last = len(order)   # not len(rows): a list reads as empty while it is being sorted, which put filler second
+    rows.sort(key=lambda e: (order.get(id(e), last), -e["_site_score"], e["_t"]))
     for e in rows:
         e["_badge"] = S.badge(book, e)
         e["_weekly"] = book.weekly(e)
