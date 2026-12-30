@@ -263,7 +263,7 @@ def as_row(e, s, city) -> dict:
             "last_day": end.date().isoformat() if end and (end.date() - start.date()).days >= 1 and (end - start).total_seconds() > 14 * 3600 else "",
             "doors": bool(e.get("doors")), "venue": e["venue"] or s.get("venue", ""), "address": e["address"] or (s.get("address", "") if not e["venue"] or e["venue"] == s.get("venue") else ""),
             "neighborhood": s.get("neighborhood", "") if not e["venue"] or e["venue"] == s.get("venue") else "", "price": e["price"],
-            "url": e["url"] if str(e["url"]).startswith("http") else s["url"], "source": CR.host(s["url"]), "description": CR.clean(e["about"], 600), "basis": who, "ours": s["ours"], "image": e["image"]}
+            "url": e["url"] if str(e["url"]).startswith("http") else s["url"], "source": CR.host(s["url"]), "description": CR.clean(CR.no_fine_print(e["about"]), 600), "basis": who, "ours": s["ours"], "image": e["image"]}
 
 
 def refresh(today=None, get=None, draw=None, ask=None, save=True):

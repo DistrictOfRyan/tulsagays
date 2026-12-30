@@ -145,6 +145,24 @@ def clean(s, cap: int = 0) -> str:
     return s if not cap or len(s) <= cap else s[:cap].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
+# the ticket office talking, not the show: seatengine prints the same nine sentences under every event of a comedy club (2026-12-30)
+FINE_PRINT = re.compile(r"\bvalid (?:photo |government )?id\b|\bno refunds?\b|non-?refundable|\ball sales (?:are )?final\b|\b(?:item|drink|beverage)s? minimum\b|\bfirst[- ]come\b|"
+                        r"\bseats? (?:are |is )?(?:only |not )*guaranteed\b|\btickets? prices? (?:is|are|may|will)\b|\bpremium seat(?:s|ing)\b.{0,60}\brows?\b|\bshow/doors times?\b|\bwait ?list\b|"
+                        r"\bunless (?:stated|noted|specified|otherwise)\b|\bterms (?:and|&) conditions\b|\bprivacy policy\b|\bre-?entry\b|\boutside (?:food|drinks?)\b|\b(?:service|convenience) (?:fee|charge)s?\b|"
+                        r"\bgratuity\b|\bcan be food, alcohol\b|\bclick here\b|no reembolsables?|no hay reembolsos?|consumo m[i\u00ed]nimo|cargos? por servicio|identificaci[o\u00f3]n oficial", re.I)
+AGE = re.compile(r"\b(18|21)\s*(?:\+|and (?:up|over|older)|y m[a\u00e1]s)|\b(?:mayores|solo) (?:de )?(18|21)\b", re.I)
+
+
+def no_fine_print(text: str) -> str:
+    """The same words without the ticket rules. An age limit they carried is kept, in three words."""
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\u00a1\u00bf\"'(\u201c])", clean(text))
+    keep = [p for p in parts if not FINE_PRINT.search(p) or len(p.split()) <= 7 and AGE.search(p)]
+    age = next((m for p in parts if p not in keep for m in [AGE.search(p)] if m), None)
+    if age and not any(AGE.search(p) for p in keep):
+        keep.append("%s+ with ID." % (age.group(1) or age.group(2)))
+    return " ".join(keep).strip()
+
+
 def says(words: str, t: dt.datetime) -> bool:
     """Does the page print this clock time? '7:00 pm', '7 pm', '7pm' and '19:00' all count."""
     h, m, ap = t.hour % 12 or 12, t.minute, "pm" if t.hour >= 12 else "am"
@@ -1299,6 +1317,9 @@ END:VCALENDAR""".split("\n"))
         ("a ticket site's menu is nobody's calendar", (read_any("https://www.eventbrite.com/e/nye-party-tickets-1", get=get, draw=None, tz=cx, today=day)["source"] or {}).get("url") == "https://www.eventbrite.com/o/corner-bar-9"),
         ("a group's, organizer's or venue's own page is", [own_page(u) for u in ("eventbrite.com/o/corner-bar-9", "corner-bar.ticketleap.com", "meetup.com/queer-hikers/events/", "cornerbar.com/events", "lu.ma/queer", "dice.fm/venue/x",
                                                                                  "https://www.eventbrite.com/d/local/events/", "eventbrite.com/e/1", "meetup.com/find/?keywords=x", "https://www.eventbrite.com/", "ticketmaster.com/search", "eventbrite.com.mx/d/x/y")] == [True] * 6 + [False] * 6),
+        ("ticket rules go, the age limit stays", (no_fine_print("All shows are 18+ with valid ID unless stated otherwise. Seats only guaranteed until showtime. No refunds on any ticket purchase. 2-item minimum in showroom . This can be food, alcohol, or non-alcoholic beverages."),
+                                                  no_fine_print("Ogres, drag and brunch. 18 and up with valid ID. Premium seats are in the front couple of rows and general admission is first come, first served."),
+                                                  no_fine_print("A night of disco. Come as you are!")) == ("18+ with ID.", "Ogres, drag and brunch. 18 and up with valid ID.", "A night of disco. Come as you are!")),
         ("tracking tails go", tidy("Example.com/Shows?utm_source=ig&id=4&fbclid=zz") == "https://example.com/Shows?id=4"),
     ]
     for name, good in ok:

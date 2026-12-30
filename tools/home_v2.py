@@ -33,6 +33,7 @@ BLOCKS = [("Morning", "Before noon"), ("Afternoon", "Noon to 5pm"), ("Evening", 
 
 # The Golden Driller, one symbol for every score on the page. He is drawn in content/brand/kit.py (never an emoji).
 from content.brand.kit import SYMBOL  # noqa: E402
+from scraper.calendar_reader import FINE_PRINT, no_fine_print  # noqa: E402
 
 # What each score means, read off tools/gen_website_html.py _flamingo_score (and FLAMINGO_RULES.md): it scores the
 # event's name and venue, in this order, and stops at the first match. (n, the short key by the filter, the full line)
@@ -279,8 +280,8 @@ def clean_desc(text, common=frozenset()):
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\s+\\?\*\s+", " \u00b7 ", t)  # "* FUN! * FRIENDS!" bullets
     t = re.sub(r"\\\*", "", t)  # a stray escaped asterisk
-    keep = [_calm(x) for x in split_sentences(t) if x.strip() not in common and not _LOGISTICS.search(x.strip())]
-    return " ".join(keep).strip()
+    keep = " ".join(_calm(x) for x in split_sentences(t) if x.strip() not in common and not _LOGISTICS.search(x.strip())).strip()
+    return no_fine_print(keep) if FINE_PRINT.search(keep) else keep
 
 
 def _calm(sent, force=False):
