@@ -282,6 +282,17 @@
     filter();
   });
   wq.addEventListener("input", filter);
+  // What people look for, and what we don't have. Only the words, two seconds after they stop typing,
+  // and nothing that looks like an email or a phone number.
+  var noteWait, noteLast = "";
+  wq.addEventListener("input", function () {
+    clearTimeout(noteWait);
+    noteWait = setTimeout(function () {
+      var s = wq.value.trim().toLowerCase().slice(0, 40), none = document.getElementById("wnone");
+      if (s.length < 3 || s === noteLast || /@|\d{4}/.test(s) || typeof window.gtag !== "function") return;
+      noteLast = s; window.gtag("event", none && !none.hidden ? "search_none" : "site_search", { search_term: s });
+    }, 2000);
+  });
   wmin.addEventListener("change", filter);
   if (clearBtn) clearBtn.addEventListener("click", function () { clearAll(); wq.focus(); });
   document.addEventListener("click", function (ev) {

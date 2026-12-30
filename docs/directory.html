@@ -3208,6 +3208,16 @@
             searchQuery = this.value.toLowerCase().trim();
             updateDisplay();
         });
+        // What people look for, and what we don't have. Only the words, and nothing like an email or a phone number.
+        let noteWait, noteLast = '';
+        searchInput.addEventListener('input', function() {
+            clearTimeout(noteWait);
+            noteWait = setTimeout(function() {
+                const s = searchInput.value.trim().toLowerCase().slice(0, 40);
+                if (s.length < 3 || s === noteLast || /@|\d{4}/.test(s) || typeof window.gtag !== 'function') return;
+                noteLast = s; window.gtag('event', noResults.classList.contains('visible') ? 'search_none' : 'site_search', { search_term: s });
+            }, 2000);
+        });
 
         // Clear search
         searchClear.addEventListener('click', function() {
