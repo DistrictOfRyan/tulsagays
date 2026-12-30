@@ -765,3 +765,5 @@ body.tgv2{
   .tgv2 .hero .date-range{margin-top:12px;padding:9px 14px;font-size:12px;letter-spacing:.14em}
   .tgv2 .hero .tagline{font-size:22px;margin-top:6px}
 }
+
+.note a[href*="every-week"]{text-decoration:underline;text-underline-offset:3px}

@@ -43,7 +43,7 @@ def get_date_range(post_type):
         start = monday + timedelta(days=4)  # Friday
         end = monday + timedelta(days=6)  # Sunday
 
-    return f"{start.strftime('%b %d')} - {end.strftime('%b %d')}"
+    return f"{start:%b} {start.day} - {end:%b} {end.day}"
 
 
 def cmd_scrape():
@@ -526,7 +526,8 @@ def cmd_generate(post_type="weekday"):
         if re.fullmatch(r"\s*12:00\s*a\.?m\.?\s*", _ev.get("time") or "", re.I):
             _ev["time"] = ""
 
-    date_range = get_date_range(post_type)
+    # the weekday carousel draws all seven days, so its cover and caption say Monday to Sunday
+    date_range = get_date_range("all" if post_type == "weekday" else post_type)
 
     # Enrich events with exciting descriptions.
     # TULSAGAYS_SKIP_ENRICH=1 renders slides straight from the copy already in
