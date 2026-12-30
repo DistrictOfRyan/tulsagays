@@ -1062,6 +1062,7 @@ def render_week(ctx):
                f'list, {dates[DAYS[0]].strftime("%B")} {dates[DAYS[0]].day} to {sun.strftime("%B")} {sun.day}. This week\'s list '
                'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
     out.append(specials_rail(ctx))
+    out.append('<p class="note"><a href="guides/every-week-in-gay-tulsa.html">Looking for the regular nights? Every week in gay Tulsa</a></p>')
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'

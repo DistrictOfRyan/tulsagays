@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def run():
-    from tools import gen_topic_pages, gen_org_profiles
+    from tools import gen_every_week, gen_topic_pages, gen_org_profiles
+    gen_every_week.build()
     topics = gen_topic_pages.run()
     orgs = gen_org_profiles.run()
     print(f"[refresh_seo] done: {len(topics)} topic guides + {len(orgs)} org profiles regenerated.")

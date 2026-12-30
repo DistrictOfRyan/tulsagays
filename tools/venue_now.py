@@ -163,7 +163,7 @@ def block(keys, events, mon):
             rows = pick(events, mon, re.compile(v["rx"], re.I))
             all_rows += rows
             body += f'<h3><a href="{v["page"]}">{esc(v["name"])}</a></h3>' + (f'<ul>{"".join(row(e, False) for e in rows)}</ul>' if rows else none_line(v))
-    foot = '<p style="margin:.9rem 0 0"><a href="/">See everything on in queer Tulsa this week</a></p>'
+    foot = '<p style="margin:.9rem 0 0"><a href="/">See everything on in queer Tulsa this week</a> · <a href="/guides/every-week-in-gay-tulsa.html">The regular nights, every week</a></p>'
     return (f'{START}\n{CSS}\n<section class="twa" data-week="{mon.isoformat()}" data-end="{(mon + timedelta(6)).isoformat()}">\n<h2 id="this-week">{esc(title)}</h2>\n'
             f'<p>{week}, from {"the venues' own" if len(keys) != 1 or keys == "drag" else "the bar's own"} posts and event pages.</p>\n{body}\n{foot}\n</section>\n{ld(all_rows)}{JS}\n{END}'), len(all_rows)
 

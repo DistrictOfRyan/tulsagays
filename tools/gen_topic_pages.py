@@ -461,6 +461,8 @@ def _render_index(topics):
     cards = "\n".join(
         f'<div class="event-card"><h3><a href="/guides/{t["slug"]}.html">{esc(t["h1"])}</a></h3>'
         f'<p>{esc(t["desc"])}</p></div>' for t in topics)
+    cards = ('<div class="event-card"><h3><a href="/guides/every-week-in-gay-tulsa.html">Every Week in Gay Tulsa</a></h3>'
+             '<p>The regular nights by weekday, for newcomers and visitors.</p></div>\n') + cards
     return f"""<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
