@@ -279,7 +279,7 @@ class CommunityGroupsScraper(BaseScraper):
                     name="PFLAG Tulsa Monthly Meeting",
                     date=date_str,
                     time="7:00 PM",
-                    venue="110 S Hartford Ave, Suite 2516, Tulsa",
+                    venue="Youth Services of Tulsa, 311 S Madison Ave, Tulsa",
                     description="Monthly support and education meeting for LGBTQ+ families and allies. Alternates between social/support and education formats.",
                     url="https://tulsapflag.org/",
                     priority=2,
@@ -371,6 +371,10 @@ class CommunityGroupsScraper(BaseScraper):
                     priority=3,
                 ))
 
+        # Typed in above, not read from a page: recurring_verify must never count these as proof (2026-12-29, a wrong
+        # PFLAG address in this list had been marking itself verified every week).
+        for ev in events:
+            ev["typed_in"] = True
         return events
 
     def _venue_for_source(self, source_key: str) -> str:
@@ -380,7 +384,7 @@ class CommunityGroupsScraper(BaseScraper):
             "studio_66": "Studio 66, Tulsa",
             "elote_events": "Elote Cafe & Catering",
             "green_country_bears": "Varies",
-            "pflag_tulsa": "110 S Hartford Ave",
+            "pflag_tulsa": "Youth Services of Tulsa, 311 S Madison Ave",
             "council_oak_chorus": "Tulsa Performing Arts Center",
         }
         return venues.get(source_key, "Tulsa")

@@ -177,7 +177,7 @@ class PFLAGTulsaScraper(BaseOrgScraper):
     source_name = "pflag_tulsa"
     BASE_URL = "https://pflag.org"
     EVENTS_URL = "https://pflag.org/chapter/pflag-tulsa/"
-    DEFAULT_VENUE = "110 S Hartford Ave, Tulsa"
+    DEFAULT_VENUE = "Youth Services of Tulsa, 311 S Madison Ave, Tulsa"
     PRIORITY = 1
 
 

@@ -186,7 +186,8 @@ def verify_recurring(recurring_events, live_events, today_str, ledger):
     report = {"dropped": [], "live_confirmed": [], "venue_adopted": [],
               "seeded": [], "venue_conflicts": []}
     kept = []
-    live = [lv for lv in live_events if (lv.get("source") or "") != "recurring"]
+    # A row typed into our own code can't vouch for another one (community_groups._get_recurring_events).
+    live = [lv for lv in live_events if (lv.get("source") or "") != "recurring" and not lv.get("typed_in")]
 
     for ev in recurring_events:
         name = ev.get("name", "")
@@ -311,6 +312,9 @@ def _selftest():
         # Generic; must NOT confirm DRAGNIFICENT (no 'dragnificent' token).
         {"name": "A drag show somewhere", "date": "2026-07-02",
          "venue": "Somewhere", "source": "eventbrite"},
+        # Same name and venue, but typed into our own code -> proves nothing.
+        {"name": "DRAGNIFICENT! Drag Show", "date": "2026-07-02",
+         "venue": "Club Majestic", "source": "community_groups", "typed_in": True},
     ]
     ledger["events"][_key("Ghost Bar Night")] = {
         "status": "dead", "last_verified": "2026-01-01",

@@ -167,9 +167,9 @@
     },
     "pflag tulsa monthly meeting": {
       "status": "active",
-      "last_verified": "2026-12-28",
-      "verified_venue": "110 S Hartford Ave, Suite 2516, Tulsa",
-      "verified_by": "live-scrape:community_groups",
+      "last_verified": "2026-12-29",
+      "verified_venue": "Youth Services of Tulsa, 311 S Madison Ave, Tulsa",
+      "verified_by": "read of tulsapflag.org, 2026-12-29",
       "verified_through": null,
       "note": ""
     },
