@@ -26,7 +26,7 @@ def slide_event(r):
             "venue": r.get("venue") or "", "url": r.get("url") or "", "description": r.get("line") or "",
             "slide_description": r.get("line") or "", "_site_score": int(r["score"]), "source": "homepage",
             "_pick": bool(r.get("pick")), "badge": r.get("badge") or "",
-            "_plain": bool(r.get("plain"))}
+            "_no_pick": bool(r.get("plain"))}   # neither special, gay nor citywide: listed, never boxed
 
 
 def build(wk, root=ROOT, out_dir=None):
@@ -59,7 +59,8 @@ def build(wk, root=ROOT, out_dir=None):
         lay = dict(im.LAST_DAY_LAYOUT)
         order = lay.get("order") or []
         drawn[day]["drawn"] = [e.get("name") for e in order]
-        drawn[day]["top"] = order[lay.get("feat_idx", 0)].get("name") if order else ""
+        at = lay.get("feat_idx", 0)
+        drawn[day]["top"] = order[at].get("name") if order and at >= 0 else ""   # -1: no box that day
         return img
 
     im.make_day_slide = spy

@@ -169,7 +169,7 @@ def round5_markup(h, wk):
     bad = []
     rj = json.load(open(os.path.join(ROOT, "data", "events", f"{wk}_rendered.json"), encoding="utf-8"))
     evs = rj.get("events") or []
-    # 1 the event of the week, once its run is over: a wrapped note and the picks still ahead, in time order
+    # 1 the event of the week, once its run is over: a wrapped note and the picks still ahead, specials first, each group in time order
     m = re.search(r'<div class="eotw-box"[^>]*data-nights="([^"]+)"', h)
     if not m:
         bad.append("R5-1: the event-of-the-week box carries no data-nights")
@@ -179,11 +179,11 @@ def round5_markup(h, wk):
         sun = (mon + timedelta(days=6)).isoformat()
         nxt = re.search(r'<div class="eotw-next"[^>]*>(.*?)</div>', h, re.S)
         if nights[-1] < sun:
-            items = re.findall(r'<p class="nx" data-date="([\d-]+)"(?: data-start="(\d+)")?', nxt.group(1)) if nxt else []
-            keyed = [(d, int(s or 1200)) for d, s in items]
+            items = re.findall(r'<p class="nx" data-date="([\d-]+)"(?: data-start="(\d+)")?(?: data-end="\d+")?( data-special="1")?', nxt.group(1)) if nxt else []
+            keyed = [(0 if sp else 1, d, int(s or 1200)) for d, s, sp in items]
             if not nxt or 'class="wr"' not in nxt.group(1) or not items:
                 bad.append(f"R5-1: the run ends {nights[-1]}, before Sunday, and the box has no wrapped note with picks still ahead")
-            elif any(d <= nights[-1] for d, _ in keyed) or keyed != sorted(keyed):
+            elif any(d <= nights[-1] for _, d, _ in keyed) or keyed != sorted(keyed):
                 bad.append(f"R5-1: the picks after the run are out of order or not after it: {keyed[:5]}")
     # 2 the slides: shown only when drawn from this list, and every day's slide matches the day's picks and count
     if 'class="gcard"' in h:
@@ -487,7 +487,7 @@ def round6_markup(h, wk):
             if [a["name"] for a in arts] != drawn:
                 bad.append(f"R6-12: {d} pick cards read {[a['name'] for a in arts]}, the slide draws {drawn}")
             tops = [a["name"] for a in arts if a["top"]]
-            if arts and tops != [top]:
+            if arts and tops != ([top] if top else []):   # a day with nothing worth a box has none, on the page or the slide
                 bad.append(f"R6-12: {d} top pick on the page {tops}, on the slide {top!r}")
             if sorted(page) != sorted(a["name"] for a in arts):
                 bad.append(f"R6-12: {d} pick cards {[a['name'] for a in arts]} are not the deck's picks {page}")

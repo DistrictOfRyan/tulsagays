@@ -38,12 +38,13 @@ import eotw_selector as ES  # noqa: E402
 DATA = ROOT / "data"
 MOST, FEWEST, SHORT_MAX, HISTORY_WEEKS = 5, 3, 62, 8
 NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|live\s?stream|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
-# fine to list, never a pick: meetings, mixers, quiet groups and free-goods days
-LOW_KEY = re.compile(r"\b(networking|business alliance|eba|mixer|town hall|meditat\w*|journal\w*|circle(?! cinema)|discussion|committee|canasta|"
-                     r"worship|sunday service|class|workshop|testing|rainbow harvest|second supper|clubhouse|ttrpgs?|bowling|rehearsal|auditions?|teens?|youth|master\s?class)\b", re.I)
+# fine to list, never a pick: services, classes, rehearsals and free-goods days
+LOW_KEY = re.compile(r"\b(town hall|meditat\w*|committee|worship|sunday service|class|workshop|testing|rainbow harvest|second supper|rehearsal|auditions?|teens?|youth|master\s?class)\b", re.I)
+# quiet company: never one of the week's five, but a monthly one leads a day whose only rivals are on every week
+QUIET = re.compile(r"\b(networking|business alliance|eba|mixer|journal\w*|circle(?! cinema)|discussion|canasta|clubhouse|ttrpgs?|bowling)\b", re.I)
 _DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
-_MONTHLY = re.compile(rf"\b(monthly|every month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
-_REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|month|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
+_MONTHLY = re.compile(rf"\b(monthly|(?:every|each) month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
+_REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
 _MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
 _UNTIL = re.compile(rf"\b(?:through|thru|until|closes|closing)\s+(?:{_DAY},?\s+)?({_MONTHS})[a-z]*\.?\s+(\d{{1,2}})\b", re.I)
 _RUNS = re.compile(rf"\b(opening night|closing night|(?:through|thru|until)\s+(?:{_MONTHS})[a-z]*\.?\s+\d|runs?\s+(?:from\s+)?(?:{_MONTHS})[a-z]*\.?\s+\d)", re.I)
@@ -174,6 +175,10 @@ def blocked(e) -> str:
     if not venue_name(e):
         return "no place named"
     return ""
+
+
+def quiet(e) -> bool:
+    return bool(QUIET.search(e.get("name") or ""))
 
 
 def part_of_day(e) -> str:
@@ -320,6 +325,18 @@ class Book:
         """A regular night, for the pickers: never ahead of a special."""
         return not self.label(e) and (bool(self.every(e)) or self._own_day(e) or self._table(e) == "weekly" or (not self._runs(e) and ES.is_weekly(e, self.fresh)))
 
+    def kind(self, e) -> float:
+        """What may lead a day, lowest first: 0 a special, 1 something else that isn't on every week, 1.5 a quiet monthly
+        group, 2 a regular night, 3 any other quiet group."""
+        if quiet(e):
+            return 1.5 if self.label(e) else 3
+        return 0 if self.label(e) else 2 if self.weekly(e) else 1
+
+    def repeats_this_week(self, e) -> bool:
+        """A regular night that was already on earlier this week: the same karaoke needs no second slide."""
+        day, where = _day(e.get("date")), venue_name(e).lower()
+        return bool(day and self.weekly(e) and any(self.monday <= d < day and venue_name(x).lower() == where and _title_words(x["name"]) == _title_words(e["name"]) for _, d, x in self.all))
+
     def score(self, e) -> int:
         from content.image_maker import _flamingo_score
         return _flamingo_score(e)
@@ -356,7 +373,7 @@ def pick(book: Book, first: str | None = None, pool: list | None = None, confirm
     """The specials, best first, five at most: [(row, label)]. A show appears once and a place at most twice."""
     a, b = book.monday.isoformat(), (book.monday + timedelta(6)).isoformat()
     confirmed = confirmed or confirmed_rows(book)
-    ok = [e for e in (book.rows if pool is None else pool) if max(a, first or a) <= (e.get("date") or "") <= b and book.label(e) and confirmed(e)]
+    ok = [e for e in (book.rows if pool is None else pool) if max(a, first or a) <= (e.get("date") or "") <= b and book.label(e) and not quiet(e) and confirmed(e)]
     out, places = [], {}
     for e in sorted(ok, key=lambda e: (book.rank(e), e["date"])):
         where = venue_name(e).split(" at ")[-1].lower()
@@ -375,8 +392,7 @@ def day_order(book: Book, day: str, rows: list | None = None, confirmed=None) ->
 
     def key(e):
         lab = book.label(e)
-        kind = 0 if lab else (2 if book.weekly(e) else 1)
-        return (0 if confirmed(e) else 1, kind, book.rank(e) if lab else (0 if gay(e) else 1, -book.score(e), str(e.get("time")), e.get("name", "")))
+        return (0 if confirmed(e) else 1, book.kind(e), 1 if book.repeats_this_week(e) else 0, book.rank(e) if lab else (0 if gay(e) else 1, -book.score(e), str(e.get("time")), e.get("name", "")))
 
     return sorted(ok, key=key)
 
@@ -390,10 +406,10 @@ def day_lead(book: Book, day: str, rows: list, current=None, confirmed=None):
     best = ordered[0]
     if current is None:
         return best
-    if book.label(best):
+    if book.kind(best) == 0:
         keeps = gay(current) and not gay(best) and not blocked(current) and not book.weekly(current)
         return current if keeps else best
-    if not relevant(current) or blocked(current) or (book.weekly(current) and not book.weekly(best)):
+    if not relevant(current) or blocked(current) or book.kind(current) > book.kind(best):
         return best
     return current
 
@@ -458,18 +474,46 @@ def price_of(e) -> str:
     if re.search(r"(?i)\b(free (?:admission|entry|event|to (?:attend|the public)|and open)|no cover|admission is free)\b", text):
         return "Free"
     m = re.search(r"(?i)(?:\$(\d{1,3})(?:\.00)?\s*(?:cover|at the door|admission)|(?:cover|admission|tickets?)\s*(?:is|are|:)?\s*\$(\d{1,3}))\b", text)
-    return f"${m.group(1) or m.group(2)}" if m else "price not posted"
+    return f"${m.group(1) or m.group(2)}" if m else ""
+
+
+def page_price(e) -> str:
+    """'from $20', read from the event's own ticket page (its schema.org offers); '' when the page names no price."""
+    import requests
+    for url in dict.fromkeys([e.get("ticket_url"), e.get("url"), *(e.get("source_urls") or [])]):
+        if not str(url or "").startswith("http") or re.search(r"//(?:\w+\.)?(?:facebook|instagram|meetup)\.com", url):
+            continue
+        try:
+            text = requests.get(url, timeout=8, headers={"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US"}).text
+        except requests.RequestException:
+            continue
+        found = []
+        for block in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', text, re.S):
+            if e.get("date", "?") in block:   # a page for this date, not a list of everything the venue sells
+                found += [float(x) for x in re.findall(r'"(?:lowPrice|price)"\s*:\s*"?(\d+(?:\.\d+)?)', block)]
+        if found:
+            low = min(found)
+            return "Free" if max(found) == 0 else f"{'from ' if max(found) > low else ''}${low:g}" if low else ""
+    return ""
 
 
 _BOILERPLATE = re.compile(r"(?i)\b(details on|all shows|valid id|1[68]\+|21\+|flagship|tickets? (?:are )?(?:on sale|available)|follow us|link in bio)")
 
 
+def _clause(s: str) -> str:
+    """The sentence, or as much of it as fits up to a comma or a colon: 'DJ Konnect on the beat, Shanel Sterling serving drag'."""
+    if len(s) <= SHORT_MAX:
+        return s
+    cut = s[:max(s.rfind(c, 0, SHORT_MAX + 1) for c in ",:;") + 1].rstrip(" ,:;")
+    return cut + "." if len(cut) >= 25 and cut.count('"') % 2 == 0 and cut.count("(") == cut.count(")") else s
+
+
 def short_of(e) -> str:
-    """One line why: the checked slide text if its first sentence fits, else the event's own words, else nothing."""
+    """One line why: the checked slide text if its first sentence (or its opening clause) fits, else the event's own words, else nothing."""
     tries = [e.get("slide_description") if e.get("voice_passed") else "", e.get("source_description"), "" if e.get("voice_passed") else e.get("description")]
     said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} a an and at by for from in is of on s the this to tonight tulsa with".lower()))
     for text in tries:
-        s = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", (text or "").strip()))[0].strip()
+        s = _clause(re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", (text or "").strip()))[0].strip())
         if 15 <= len(s) <= SHORT_MAX and s[-1] in ".!?" and not re.search(r"[\u2014\u2013|$]|https?:|\b(20\d\d|\d{1,2}:\d\d)\b|@", s) \
                 and not _BOILERPLATE.search(s) and len(set(re.findall(r"[a-z]+", s.lower())) - said_already) >= 3:
             return s.rstrip(".")
@@ -536,7 +580,7 @@ def check_hand(book: Book, hand: dict) -> list:
     return bad
 
 
-def week_specials(week: str, data_dir: Path = DATA, first: str | None = None) -> dict:
+def week_specials(week: str, data_dir: Path = DATA, first: str | None = None, prices: bool = False) -> dict:
     """{"hook", "items", "by": "hand"|"rule", "problems", "note"}. Fewer than three: the note says to post town news."""
     book = Book(week, data_dir)
     p = hand_file(week, data_dir)
@@ -547,12 +591,15 @@ def week_specials(week: str, data_dir: Path = DATA, first: str | None = None) ->
         except ValueError as ex:
             hand, problems = {}, [f"{p.name} is not readable: {ex}"]
         problems = problems or check_hand(book, hand)
-        items = [dict({"price": "price not posted", "short": ""}, **i) for i in hand.get("items") or []]
+        items = [dict({"price": "", "short": ""}, **i) for i in hand.get("items") or []]
         items = [i for i in items if not first or i.get("date", "") >= first]
         hook = hand.get("hook") or (hook_of(items) if items and not problems else [])
         by = "hand"
     else:
         items = [card(book, e, lab) for e, lab in pick(book, first)]
+        if prices:
+            rows = {(e["name"], e["date"]): e for e in book.rows}
+            items = [i if i["price"] else dict(i, price=page_price(rows[(i["name"], i["date"])])) for i in items]
         hook, by = (hook_of(items) if items else []), "rule"
     note = "" if len(items) >= FEWEST else f"only {len(items)} special(s) this week: post town news instead of a short list"
     return {"week": week, "by": by, "hook": hook, "items": items, "problems": problems, "note": note}
@@ -588,11 +635,15 @@ def selftest() -> int:
             assert got[(rows[i]["name"], rows[i]["date"])] == w, (rows[i]["name"], rows[i]["date"], got[(rows[i]["name"], rows[i]["date"])], w)
         assert book.every(rows[0]) == "Every Thursday", book.every(rows[0])
         assert not book.every(rows[1])
+        journal = row("Journal Circle", "2026-12-31", "Equality Center, 621 E 4th St", description="This once-monthly club writes together, with a new topic each month.", source="okeq_calendar")
+        assert book.kind(journal) == 1.5 and book.kind(rows[0]) == 2 and book.kind(rows[1]) == 0, [book.kind(x) for x in (journal, rows[0], rows[1])]
+        assert not [e for e, _ in pick(book, pool=[journal], confirmed=lambda e: True)]
         assert book.label(row("Harvest Fair", "2027-01-02", "Guthrie Green", ticket_url="https://www.eventbrite.com/e/2", time="1:00 PM") | {"name": "Pride Harvest Fair"}) == "One day only"
         assert blocked(row("Queer Trivia <Livestream>", "2027-01-02")) and blocked(row("Masterclass Teen Cabaret", "2027-01-02"))
         picks = pick(book)
         order = [p[0]["name"] for p in picks]
         assert len(order) == MOST and set(order[:4]) == {"Fur Ball with DJ Rex", "Les Miserables", "NYE Bash", "12th Annual Ornament Swap"} and order[4] == "Drag Brunch : nothing but Britney", order
+        assert short_of({"name": "Party", "voice_passed": True, "slide_description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you sparkling into 2027 like you planned it all year."}) == "DJ Konnect on the beat, Shanel Sterling serving drag"
         hand = {"items": [card(book, e, lab) for e, lab in picks]}
         assert check_hand(book, hand) == [], check_hand(book, hand)
         hand["items"][0].update(name="Underwear Night", date="2026-12-31", short="x" * 63)
@@ -617,11 +668,12 @@ def main() -> int:
     ap.add_argument("--week", default=config.current_week_key())
     ap.add_argument("--from", dest="first")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--prices", action="store_true", help="read each one's price from its own ticket page")
     ap.add_argument("--selftest", action="store_true")
     o = ap.parse_args()
     if o.selftest:
         return selftest()
-    got = week_specials(o.week, first=o.first)
+    got = week_specials(o.week, first=o.first, prices=o.prices)
     print(f"{o.week}: {len(got['items'])} specials, chosen by {got['by']}")
     for i, x in enumerate(got["items"], 1):
         print(f"  {i}. [{x['tag']}] {x['title']} | {x['date']} {x['time']} | {x['venue']} | {x.get('price', '')}" + (f"\n       {x['short']}" if x.get("short") else ""))

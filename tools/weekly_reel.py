@@ -3,7 +3,7 @@
 The owner, 2026-12-30: "I want to highlight special events first and foremost as primary events ... our reels are just
 going to look the same every week because you're just highlighting, 'Okay, this bar has go-go boys every night.'" So the
 Reel no longer walks the seven days. tools/specials.py picks what does not happen every week, and each one gets a scene:
-why it is worth this week, what, when, where, the price (or "price not posted") and one line. The cover names the best
+why it is worth this week, what, when, where, the price when one is posted, and one line. The cover names the best
 one. content/brand/scenes.py five_page() draws it. The approved slide deck keeps posting as before; this is on top of it.
 
 Why a Reel at all: carousel reach went from 372 (Oct 26) to 77 (Dec 21), and 2,200 of 2,535 views in 28 days came from
@@ -102,7 +102,7 @@ def load(week, first=None, data_dir=None):
     """The week's specials as the Reel wants them, and why it can't be drawn ([] when it can)."""
     from tools import specials
     data = Path(data_dir) if data_dir else ROOT / "data"
-    got = specials.week_specials(week, data, first=first)
+    got = specials.week_specials(week, data, first=first, prices=data == specials.DATA)
     why = list(got["problems"])
     if len(got["items"]) < specials.FEWEST:
         why.append(got["note"])
@@ -124,7 +124,7 @@ def write_caption(d):
     day = lambda x: f"{date.fromisoformat(x['date']):%A}"
     out = [f"{best['title']}: {best['tag'].lower()}, {day(best)} {best['time']} at {best['venue']}.", "", f"Not every week in gay Tulsa, {when_line(d)}:", ""]
     for i, x in enumerate(d["items"], 1):
-        out.append(f"{i}. {x['title']} ({x['tag'].lower()}). {day(x)} {x['time']}, {x['venue']}, {x['price']}.")
+        out.append(f"{i}. {x['title']} ({x['tag'].lower()}). " + ", ".join(v for v in (f"{day(x)} {x['time']}".strip(), x["venue"], x["price"]) if v) + ".")
     all_of_it = f"All {d['total']} events this week are at tulsagays.com." if d["total"] else "The whole week is at tulsagays.com."
     return "\n".join(out + ["", all_of_it, "", "#TulsaGays #GayTulsa #TulsaLGBTQ #TulsaEvents #Route66"])
 

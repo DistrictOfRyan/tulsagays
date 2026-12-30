@@ -711,9 +711,12 @@ def _timebox(t, fmt, esc, cls="tm"):
 
 
 def _never_feature():
+    """What may be listed but never picked: the scraper's own list, and the slides' standing one (TouchTunes, Eagle
+    Bingo and the like). Since the slides are drawn from this page's picks the page has to keep both (2026-12-30)."""
     try:
+        from eotw_selector import _is_hard_skip
         from scraper.runner import _is_never_feature
-        return _is_never_feature
+        return lambda e: _is_never_feature(e) or _is_hard_skip(e)
     except Exception:
         return lambda e: bool(e.get("never_feature"))
 
@@ -813,14 +816,15 @@ def day_picks(ctx, day, rows):
         e = by_key.get((p.get("name", ""), p.get("date", "")))
         # the deck's pick is re-scored live: W50's Sunday slide featured the "Pride Invitational", a competition at
         # Expo Square that scores 2 once "Pride" there needs a second sign (2026-12-11 review)
-        if e is not None and id(e) not in seen and not nf(e) and ctx["score"](e) >= 3:
+        if e is not None and id(e) not in seen and not nf(e) and ctx["score"](e) >= 3 and not book.repeats_this_week(e):
             picks.append((e, p))
             seen.add(id(e))
     # top-ups: one-off nights before the weekly regulars, then by score, then by time
     weekly = lambda x: 1 if (x.get("source") == "recurring" or re.search(r"\b(weekly|every week)\b", (x.get("description") or "").lower())) else 0
+    again = []   # a regular night that was already on earlier this week waits until nothing else is left (W53: Elote's karaoke, Friday and Saturday)
     for e in sorted(rows, key=lambda x: (weekly(x), -ctx["score"](x), ctx["minutes"](x.get("time")))):
         if id(e) not in seen and not nf(e) and ctx["score"](e) >= 3:
-            picks.append((e, {}))
+            (again if book.repeats_this_week(e) else picks).append((e, {}))
             seen.add(id(e))
     # confirmed first (round 8): a pick is the page's recommendation, so a row whose link a reader can open and check
     # (the event's own page, a dated post, the organizer's site) goes before one resting on a login-walled Facebook
@@ -831,27 +835,40 @@ def day_picks(ctx, day, rows):
     lead = [ep for ep in picks if is_eotw(ep[0])]
 
     def slot(ep):   # a page a reader can check first; then a special that has none, ahead of a checkable weekly night
+        kind = book.kind(ep[0])
+        if kind == 0 and S.tier_of(book.label(ep[0])) < 2:
+            return 0   # an opening, a one-night party or a new theme: the Eagle's New Year's Eve gave way to a film (W53)
         if checkable(ep[0]):
-            return 2 if book.weekly(ep[0]) else 0
-        return 1 if book.label(ep[0]) else 3
-    picks = (lead + sorted((ep for ep in picks if not is_eotw(ep[0])), key=slot))[:3]
-    why = []
-    unchk = [ep[0] for ep in picks if not checkable(ep[0])]
-    if unchk:
-        kind = {3: "a Facebook event, which asks a reader to log in", 4: "the venue's Instagram profile, which names no date"}
-        why.append("no checkable alternative: " + "; ".join(
-            f"{display_name(row_title(e))} links only {kind.get(link_rank(_link(e) or ''), 'no page a reader can open')}"
-            for e in unchk) + f", and no other {day} row that qualifies has a page a reader can check")
+            return 2 if kind >= 2 else 0
+        return 1 if kind == 0 else 3
     from eotw_selector import Freshness, rarity
     if "fresh" not in ctx:
         try:
             ctx["fresh"] = Freshness.for_week(ctx.get("week_key") or __import__("config").current_week_key())
         except Exception:
             ctx["fresh"] = None
+    why = []
+    picks = lead + sorted((ep for ep in picks if not is_eotw(ep[0])), key=slot)
+    # repeats only fill leftover space (2026-12-30): when a weekly night would take a slot, the day's best evening one-off
+    # takes one first (New Year's Day at Cain's gave way to the Eagle's Friday happy hour). One, so the page stays gay.
+    if any(book.kind(e) == 2 for e, _ in picks[:3]):
+        once = one_off_fill(ctx, day, rows, picks[:2], nf, checkable)[:1]
+        if once:
+            k = next(i for i, (e, _) in enumerate(picks[:3]) if book.kind(e) == 2)
+            picks[k:k] = once
+            why.append("a one-off ahead of a weekly night: " + display_name(row_title(once[0][0])))
+    picks = picks[:3]
+    unchk = [ep[0] for ep in picks if not checkable(ep[0])]
+    if unchk:
+        kind = {3: "a Facebook event, which asks a reader to log in", 4: "the venue's Instagram profile, which names no date"}
+        why.append("no checkable alternative: " + "; ".join(
+            f"{display_name(row_title(e))} links only {kind.get(link_rank(_link(e) or ''), 'no page a reader can open')}"
+            for e in unchk) + f", and no other {day} row that qualifies has a page a reader can check")
     fill = one_off_fill(ctx, day, rows, picks, nf, checkable) if len(picks) < 3 else []
     if fill:
         why.append("one-offs away from the bars filling the day: " + "; ".join(display_name(row_title(e)) for e, _ in fill))
     picks += fill
+    picks += again[:3 - len(picks)]
     if len(picks) < 3:
         n = sum(1 for e in rows if not nf(e) and ctx["score"](e) >= 3)
         one = n == 1
@@ -864,7 +881,9 @@ def day_picks(ctx, day, rows):
     # 2026-12-25: what doesn't happen every week beats what does, whatever its score (a weekly drag night scores 5 and led
     # every Thursday); the slide deck's own top pick settles a tie, so the page and the slides agree
     deck_top = next((p.get("name") for p in (ctx["featured_by_day"].get(day) or [])), None)
-    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, 0 if book.label(ep[0]) else (2 if book.weekly(ep[0]) else 1),
+    # a one-off that isn't gay (a film, a rock show) never leads over a gay event, even a quiet monthly group's
+    kind = lambda e: 1.75 if book.kind(e) == 1 and ctx["score"](e) < 3 else book.kind(e)
+    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, kind(ep[0]),
                                ctx["score"](ep[0]) < 3, rarity(ep[0], ctx["fresh"]) // 2,
                                0 if ep[1] and ep[0].get("name") == deck_top else 1, -ctx["score"](ep[0]), ctx["minutes"](ep[0].get("time")),
                                0 if ep[1] else 1))
@@ -1130,7 +1149,7 @@ def render_week(ctx):
             # the page's script marks a pick "Over" once its end has passed, or three hours after its LAST start
             # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
             st, en = over_times(e, ctx["minutes"])
-            cards.append(f'<article class="dpick{" top" if k == 0 else ""}" data-date="{e.get("date", "")}"'
+            cards.append(f'<article class="dpick{" top" if k == 0 and worth else ""}" data-date="{e.get("date", "")}"'
                          + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f'>{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
                          f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
@@ -1454,7 +1473,8 @@ def eotw_next(e, nights, ctx):
         lines = sorted(((9999 if st is None else st, k, p, st, en, when) for k, p in enumerate(picks)
                         for st, en, when in next_items(p, iso, ctx)), key=lambda x: (x[0], x[1]))
         for _, _, p, st, en, when in lines:
-            items.append(_next_line(p, iso, ctx, st, en, when))
+            items.append((0 if specials_book(ctx).kind(p) == 0 else 1, _next_line(p, iso, ctx, st, en, when)))
+    items = [x for _, x in sorted(items, key=lambda x: x[0])]   # specials first, whatever the day: the line named a weekly karaoke while Saturday's drag brunch was still ahead (2026-12-30)
     return (f'<div class="eotw-next" hidden><p class="wr">{esc(display_name(e.get("name", "")))} has wrapped for this '
             f'week.</p>{"".join(items)}</div>')
 
@@ -1489,7 +1509,7 @@ def _next_line(p, iso, ctx, st, en, when):
     v = unglue_venue(ctx["clean_venue"](p.get("venue", "") or ""))[0]
     bits = [f"{dt.strftime('%a %b')} {dt.day}"] + ([when] if when else []) + ([v] if v else [])
     return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{st}"' if st is not None else "")
-            + (f' data-end="{en}"' if en else "") + ' hidden>'
+            + (f' data-end="{en}"' if en else "") + (' data-special="1"' if specials_book(ctx).kind(p) == 0 else "") + ' hidden>'
             f'<span class="nl">Still ahead this week:</span> <a href="#{cid}" data-jump="{cid}">{esc(display_name(row_title(p)))}</a> '
             f'<span>{esc(" &middot; ".join(bits)).replace("&amp;middot;", "&middot;")}</span></p>')
 

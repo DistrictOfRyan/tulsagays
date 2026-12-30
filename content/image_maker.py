@@ -175,7 +175,8 @@ def clean_text(text: str) -> str:
     text = re.sub(r'\*+\[([^\]]+)\]\([^)]+\)\*+', r'\1', text)
     text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
     text = re.sub(r'\*+([^*]+)\*+', r'\1', text)
-    return re.sub(r'\s+', ' ', text).strip()
+    text = re.sub(r'\s+', ' ', text).strip()
+    return re.sub(r' ([,;.!?])(?= |$)', r'\1', text)   # "Journal Circle , a new program" (2026-12-30)
 
 
 _VENUE_JUNK = ('shared by ', 'posted by ', 'reposted by ', 'event by ')
