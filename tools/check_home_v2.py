@@ -443,7 +443,7 @@ def round6_markup(h, wk):
     if rep_v:
         bad.append(f"R6-7: titles repeat the venue under them: {rep_v[:3]}")
     # 8 coverage: the two the review found missing, and every OKEQ row this week listed or left out with a reason
-    for name in ("Transgender Women", "Christmas in Tulsa"):
+    for name in ("Transgender Women", "Christmas in Tulsa") if wk == "2026-W50" else ():   # that week's two rows
         if not any(name.lower() in c["title"].lower() for c in cards):
             bad.append(f"R6-8: {name} is not on the list")
     listed = {(sl.norm_name(n), e.get("date")) for e in rj.get("events", []) for n in [e.get("name")] + list(e.get("_merged_from") or [])}
@@ -880,6 +880,17 @@ def round8_markup(h, wk):
     note = (pc.get("pick_notes") or {}).get("Wednesday", "")
     if [e["name"] for e, _ in p] != ["Play One"] or not note.startswith("1 of 3: only 1 Wednesday row"):
         bad.append(f"R8-11: a short day is padded or gives no reason: {[e['name'] for e, _ in p]}, note {note!r}")
+    # 2026-12-30 a show one of the week's slides already carries waits on the next day until nothing new is left
+    show = lambda n, d: dict(web(n, "https://www.counciloak.org/" + n.lower().replace(" ", "-")), date=d)
+    week = {d: [] for d in hv.DAYS}
+    week["Friday"] = [show("Big Wig Ball", "2026-12-11")]
+    for new in (3, 1):
+        week["Saturday"] = [show("Big Wig Ball", "2026-12-12")] + [show(n, "2026-12-12") for n in ("Opening Gala", "Quilt Auction", "Lantern Walk")[:new]]
+        pc = {"off_links": {}, "eotw_keys": set(), "featured_by_day": {}, "score": lambda e: e["s"], "minutes": _mins,
+              "events_by_day": week, "week_key": "2026-W50"}
+        got = [e["name"] for e, _ in hv.day_picks(pc, "Saturday", week["Saturday"])]
+        if ("Big Wig Ball" in got) != (new == 1):
+            bad.append(f"R9-1: Friday's show on Saturday's slide, with {new} new thing(s) on: {got}")
     if w50:
         for day, v in (rj.get("deck") or {}).items():
             picks = [r for r in v["rows"] if r.get("pick")]

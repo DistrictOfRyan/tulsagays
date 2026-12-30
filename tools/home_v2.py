@@ -193,7 +193,7 @@ def tidy_caps(name):
     and acronyms (OKEQ, TCC, DJ) stay as the organizer wrote them. Display only: ids, search and data keep the raw name."""
     name = name or ""
     shout = [w for w in _WORD.findall(name) if len(w) >= 4 and w.isupper() and w not in _KEEP_CAPS]
-    if len(shout) < 2:
+    if len(shout) < 2 and not (shout and re.match(r"THE\s+[A-Z]{4,}", name)):   # a shouted THE is no acronym: 'THE PLUMBERS'
         return name
 
     def fix(m):
@@ -789,6 +789,20 @@ def specials_rail(ctx):
             '<span class="sub">Best first \u00b7 <a href="guides/every-week-in-gay-tulsa.html">The regular nights</a></span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
 
 
+def picked_before(ctx, day):
+    """The rows that took a slot on an earlier day of this week. A show seen on Friday's slide waits on Saturday until
+    nothing new is left (2026-12-30: Rocky Horror took a slot on both nights)."""
+    by_day = ctx.get("events_by_day")
+    if by_day is None or day not in DAYS:
+        return []
+    memo, out = ctx.setdefault("picked_on", {}), []
+    for d in DAYS[:DAYS.index(day)]:
+        if d not in memo:
+            memo[d] = [e for e, _ in day_picks(ctx, d, by_day[d])]
+        out += memo[d]
+    return out
+
+
 def day_picks(ctx, day, rows):
     """The day's three, straight from the deck (slide_manifest featured_by_day), each one
     re-checked live, topped up from the day's highest scores if the deck's pick is gone."""
@@ -808,23 +822,25 @@ def day_picks(ctx, day, rows):
     from tools import specials as S
     book = specials_book(ctx)
     iso = ctx["day_dates"][day].isoformat() if "day_dates" in ctx else next((e.get("date", "") for e in rows), "")
+    before = picked_before(ctx, day)
+    told = lambda e: book.repeats_this_week(e) or any(book.same_night(e, x) for x in before)
+    again = []   # a night the week has already shown (a weekly karaoke, or a special's second night) waits until nothing new is left
     for e in S.day_order(book, iso, rows):
         if book.label(e) and id(e) not in seen and not nf(e):
-            picks.append((e, {}))
+            (again if told(e) else picks).append((e, {}))
             seen.add(id(e))
     for p in (ctx["featured_by_day"].get(day) or []):
         e = by_key.get((p.get("name", ""), p.get("date", "")))
         # the deck's pick is re-scored live: W50's Sunday slide featured the "Pride Invitational", a competition at
         # Expo Square that scores 2 once "Pride" there needs a second sign (2026-12-11 review)
-        if e is not None and id(e) not in seen and not nf(e) and ctx["score"](e) >= 3 and not book.repeats_this_week(e):
+        if e is not None and id(e) not in seen and not nf(e) and ctx["score"](e) >= 3 and not told(e):
             picks.append((e, p))
             seen.add(id(e))
     # top-ups: one-off nights before the weekly regulars, then by score, then by time
     weekly = lambda x: 1 if (x.get("source") == "recurring" or re.search(r"\b(weekly|every week)\b", (x.get("description") or "").lower())) else 0
-    again = []   # a regular night that was already on earlier this week waits until nothing else is left (W53: Elote's karaoke, Friday and Saturday)
     for e in sorted(rows, key=lambda x: (weekly(x), -ctx["score"](x), ctx["minutes"](x.get("time")))):
         if id(e) not in seen and not nf(e) and ctx["score"](e) >= 3:
-            (again if book.repeats_this_week(e) else picks).append((e, {}))
+            (again if told(e) else picks).append((e, {}))
             seen.add(id(e))
     # confirmed first (round 8): a pick is the page's recommendation, so a row whose link a reader can open and check
     # (the event's own page, a dated post, the organizer's site) goes before one resting on a login-walled Facebook
@@ -851,9 +867,13 @@ def day_picks(ctx, day, rows):
     picks = lead + sorted((ep for ep in picks if not is_eotw(ep[0])), key=slot)
     # repeats only fill leftover space (2026-12-30): when a weekly night would take a slot, the day's best evening one-off
     # takes one first (New Year's Day at Cain's gave way to the Eagle's Friday happy hour). One, so the page stays gay.
+    late = [ep for ep in again if book.kind(ep[0]) == 0]   # a special's second night: after anything new, before a weekly night
+    again = [ep for ep in again if book.kind(ep[0]) != 0]
+    fresh = lambda e: nf(e) or told(e)
     if any(book.kind(e) == 2 for e, _ in picks[:3]):
-        once = one_off_fill(ctx, day, rows, picks[:2], nf, checkable)[:1]
+        once = one_off_fill(ctx, day, rows, picks[:2], fresh, checkable)[:1] or late[:1]
         if once:
+            late = [ep for ep in late if ep[0] is not once[0][0]]
             k = next(i for i, (e, _) in enumerate(picks[:3]) if book.kind(e) == 2)
             picks[k:k] = once
             why.append("a one-off ahead of a weekly night: " + display_name(row_title(once[0][0])))
@@ -864,10 +884,11 @@ def day_picks(ctx, day, rows):
         why.append("no checkable alternative: " + "; ".join(
             f"{display_name(row_title(e))} links only {kind.get(link_rank(_link(e) or ''), 'no page a reader can open')}"
             for e in unchk) + f", and no other {day} row that qualifies has a page a reader can check")
-    fill = one_off_fill(ctx, day, rows, picks, nf, checkable) if len(picks) < 3 else []
+    fill = one_off_fill(ctx, day, rows, picks, fresh, checkable) if len(picks) < 3 else []
     if fill:
         why.append("one-offs away from the bars filling the day: " + "; ".join(display_name(row_title(e)) for e, _ in fill))
     picks += fill
+    picks += late[:3 - len(picks)]
     picks += again[:3 - len(picks)]
     if len(picks) < 3:
         n = sum(1 for e in rows if not nf(e) and ctx["score"](e) >= 3)

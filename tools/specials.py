@@ -332,10 +332,15 @@ class Book:
             return 1.5 if self.label(e) else 3
         return 0 if self.label(e) else 2 if self.weekly(e) else 1
 
+    @staticmethod
+    def same_night(a, b) -> bool:
+        """The same show at the same place, on whichever nights."""
+        return venue_name(a).lower() == venue_name(b).lower() and _title_words(a["name"]) == _title_words(b["name"])
+
     def repeats_this_week(self, e) -> bool:
         """A regular night that was already on earlier this week: the same karaoke needs no second slide."""
-        day, where = _day(e.get("date")), venue_name(e).lower()
-        return bool(day and self.weekly(e) and any(self.monday <= d < day and venue_name(x).lower() == where and _title_words(x["name"]) == _title_words(e["name"]) for _, d, x in self.all))
+        day = _day(e.get("date"))
+        return bool(day and self.weekly(e) and any(self.monday <= d < day and self.same_night(x, e) for _, d, x in self.all))
 
     def score(self, e) -> int:
         from content.image_maker import _flamingo_score
