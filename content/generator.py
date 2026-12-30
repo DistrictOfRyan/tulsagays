@@ -410,7 +410,9 @@ End with these hashtags, all of them, separated by spaces:
         if not _draft:
             break
         _draft = _strip_llm_preamble(_strip_em_dashes(_draft)).replace("**", "")
-        _bad = _cv.problems(_draft, events_for_caption, need_voice=not _solemn, recent=_recent)
+        # one event, then one question a reader can answer (2026-12-30: Meta's own advice for the page, the owner said yes)
+        _bad = _cv.problems(_draft, events_for_caption, need_voice=not _solemn, recent=_recent,
+                            need_question=not _solemn and _cv.asks(events_for_caption))
         if not _bad:
             caption = _draft
             break

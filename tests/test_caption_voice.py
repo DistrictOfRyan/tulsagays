@@ -57,7 +57,8 @@ def run(drafts):
         gen._call_claude = real
 
 
-out = run([cv._BAD[0], cv._GOOD])
+good = cv._GOOD.replace("Three gay bars, one New Year's Eve, and you only have to pick one.", "New Year's at Club Majestic has the big dance floor. Who are you bringing?")
+out = run([cv._BAD[0], good])
 check("a slangy draft is refused and rewritten", len(asked) == 2 and "Sequins out" in out, out[:80])
 check("the rewrite is told what was wrong", "who dis" in asked[1] and "refused" in asked[1])
 out = run([cv._BAD[0]] * 5)

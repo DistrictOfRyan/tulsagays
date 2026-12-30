@@ -125,8 +125,14 @@ def recent_openings(week_key, count=8, posts_dir=None):
     return out
 
 
-def problems(caption, events=None, need_voice=False, recent=None):
-    """Everything wrong with how a caption sounds, in words the writer can act on."""
+def asks(events):
+    """Whether this week's opening should end in a question: always, unless it leads with a memorial."""
+    return not (events and _solemn(events[0]))
+
+
+def problems(caption, events=None, need_voice=False, recent=None, need_question=False):
+    """Everything wrong with how a caption sounds, in words the writer can act on. need_question is the writer's own rule
+    (one event, then one question); the pre-post check leaves it off, so a caption without one is never held back for it."""
     out, body = [], _body(caption)
     if not body:
         return ["the caption is empty"]
@@ -150,6 +156,9 @@ def problems(caption, events=None, need_voice=False, recent=None):
         out.append("opening is all capital letters")
     if events and not (_tokens(head) & _event_words(events)) and not _HOLIDAY.search(head):
         out.append("opening names nothing from this week: say an event, a performer, a place or the holiday")
+    if need_question and head.count("?") != 1:
+        out.append("opening needs one short question a reader can answer in a comment" if "?" not in head
+                   else "opening asks more than one question, keep the best one")
     for old in recent or []:
         same = _runs(head) & _runs(old)
         if same:
@@ -172,11 +181,13 @@ like the same person who wrote the slides. The Info line of each event is slide 
 borrow its best images and lines instead of inventing new facts.
 
 OPENING (the first thing anyone reads):
-- One or two complete sentences, then a blank line.
-- Name something real from THIS week: an event, a performer, a place, or a holiday that falls this week.
+- Two short sentences, then a blank line. The first is about ONE event from this week, by name: the first event in the \
+list. Never a list of events. The second is ONE question a reader can answer in a comment.
+- The question fits this event and takes two words to answer. Never "who's free", never "are you ready".
+- When the first event is a memorial or a vigil, no question: one plain, kind sentence instead.
 - It has to make sense to a stranger who has never seen the page.
-- The shape of a good one, from a week in September: "Free groceries, a drag brunch, gospel in drag, and karaoke \
-all week long. Pick a night. Or all of them." Never reuse its words.
+- The shape of a good one, from a week in January: "Rocky Horror is Friday at Circle Cinema, fishnets and all, sugar. \
+Row three or the back wall?" Never reuse its words.
 
 HOW IT READS:
 - Full words, capital letters, whole sentences, real punctuation. This is Dolly at a microphone, not a text message.
@@ -230,18 +241,23 @@ def _solemn(event):
         return bool(re.search(r"remembrance|vigil|memorial service|world aids day", _title(event), re.I))
 
 
+# Nine, so the same one can't come back inside the eight weeks recent_openings looks at.
+_ASK = ["Who are you bringing?", "Who's your plus-one?", "Are you early or fashionably late?", "Front row or the back wall?",
+        "Who needs to be talked into it?", "What are you wearing?", "Who are you saving a seat for?",
+        "Which friend always says maybe?", "Who in your group chat needs to see this?"]
+
+
 def opening_line(event, note=""):
-    """One plain in-voice line about a real event. Picked by its date, so a week always reads the same."""
+    """One plain in-voice line about a real event, then one question. Picked by its date, so a week always reads the same."""
     d, name = _day(event), _title(event)
     venue = str(event.get("venue") or "").split(",")[0].strip()
     at = f" at {venue}" if venue and venue.lower() not in name.lower() else ""
     day = f"{d:%A}" if d else "this week"
     if _solemn(event):
         return f"{name} is {day}{at}. This week we show up for each other."
-    forms = [f"{name} is {day}{at}, honey, and it is only the start of your week.",
-             f"Circle {day}, sugar: {name}{at}. The rest of the week is right behind it.",
-             f"Start with {name} on {day}{at}, darling, and work your way down the list."]
-    line = forms[(d.isocalendar()[1] if d else 0) % 3]
+    week = d.toordinal() // 7 if d else 0  # never the week number: that starts over in January
+    line = [f"{name} is {day}{at}, honey.", f"Circle {day}, sugar: {name}{at}.",
+            f"Start with {name} on {day}{at}, darling."][week % 3] + " " + _ASK[week % len(_ASK)]
     return (note.strip() + " " + line).strip()
 
 
@@ -307,9 +323,16 @@ def selftest():
     for w in (_WEEK, _WEEK[1:], _WEEK[2:]):
         c = fallback_caption(w, "#TulsaGays")
         check(f"no-model caption led by {w[0]['name']} passes its own check", not problems(c, w), problems(c, w))
+        check(f"no-model caption led by {w[0]['name']} opens with one question", not problems(c, w, need_question=True), opening(c))
     check("no-model caption never says a stock hook", "gayer" not in fallback_caption(_WEEK))
+    noq = "New Year's at Club Majestic has a dance floor waiting, darling.\n\nMore at tulsagays.com."
+    check("the writer sends back an opening with no question", any("question" in x for x in problems(noq, _WEEK, need_question=True)))
+    check("the pre-post check doesn't hold a caption back for it", not problems(noq, _WEEK))
+    lines = [opening_line(dict(_WEEK[0], date=date.fromordinal(date(2027, 1, 7).toordinal() + 7 * n).isoformat())) for n in range(9)]
+    check("nine weeks, nine different questions", len({x.rsplit(". ", 1)[1] for x in lines}) == 9, lines)
     tdor = [{"name": "Trans Day of Remembrance Vigil", "date": "2026-11-20", "venue": "Equality Center", "description": "Candles, names, and quiet company."}]
     check("a memorial never gets honey or sugar", not _ENDEARMENT.search(fallback_caption(tdor)), fallback_caption(tdor))
+    check("a memorial never gets a question", not asks(tdor) and "?" not in opening(fallback_caption(tdor)) and asks(_WEEK))
     check("an empty week still says where to look", "tulsagays.com" in fallback_caption([]))
     sp = system_prompt()
     check("the model gets the same voice as the slides", "RuPaul" in sp and "Dolly" in sp and "group chat" not in sp)
