@@ -1,0 +1,494 @@
+"""The week's specials: what doesn't happen every week, best first, five at most (2026-12-30).
+
+The owner: "I want to highlight special events first and foremost as primary events, and then just fill in the gaps with
+any repeating events ... our reels are just going to look the same every week". One rule, read by the Reel, the slides,
+the home page, the daily story and preflight, so they never disagree.
+
+Every special carries a label a reader can check on the event's own page:
+  1  Opening night (a dated run), One night only, New theme (a themed show whose theme we have not listed before)
+  2  Closes <day> (the run says when it ends), Last date on sale
+  3  Once a month, First of N nights
+Everything that is on every week is a regular night: it never goes in the Reel or on the cover, never leads a day while a
+special is free, and where it fills a gap it says so ("Every Friday"). A service, a support meeting, a memorial, an
+online event, and filler that is neither gay nor a real citywide event are never picks.
+
+History is the last 8 weeks' lists (data/events/<week>_all.json); what is ahead is data/upcoming_events.json.
+data/specials/<week>.json, written by hand, wins over the rule:
+  {"hook": [...], "items": [{"date", "name", "title", "tag", "time", "venue", "price", "short"}]}
+
+    python tools/specials.py --week 2026-W53            what the week's specials are
+    python tools/specials.py --week 2026-W53 --check    also check the hand file, if any; exit 2 if it breaks a rule
+    python tools/specials.py --selftest
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import eotw_selector as ES  # noqa: E402
+
+DATA = ROOT / "data"
+MOST, FEWEST, SHORT_MAX, HISTORY_WEEKS = 5, 3, 62, 8
+NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
+# fine to list, never a pick: meetings, mixers, quiet groups and free-goods days
+LOW_KEY = re.compile(r"\b(networking|business alliance|eba|mixer|town hall|meditat\w*|journal\w*|circle(?! cinema)|discussion|committee|canasta|"
+                     r"worship|sunday service|class|workshop|testing|rainbow harvest|second supper|clubhouse|ttrpgs?|bowling|rehearsal|auditions?)\b", re.I)
+_DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+_MONTHLY = re.compile(rf"\b(monthly|every month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
+_REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|month|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
+_MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
+_UNTIL = re.compile(rf"\b(?:through|thru|until|closes|closing)\s+(?:{_DAY},?\s+)?({_MONTHS})[a-z]*\.?\s+(\d{{1,2}})\b", re.I)
+_RUNS = re.compile(rf"\b(opening night|closing night|(?:through|thru|until)\s+(?:{_MONTHS})[a-z]*\.?\s+\d|runs?\s+(?:from\s+)?(?:{_MONTHS})[a-z]*\.?\s+\d)", re.I)
+THEMED_SHOW = re.compile(r"drag\s+brunch|dinner\s*(?:&|and)\s*drag|drag\s+sing(?:-?\s?a-?\s?long)?|drag\s+lunch", re.I)
+_NOT_THEME = set("the a an and of at in on by with w for to drag brunch dinner sing along singalong lunch show shows presented presents present elote elotes cafe catering tulsa "
+                 "jan january feb february mar march apr april may jun june jul july aug august sep sept september oct october nov november dec december "
+                 "st nd rd th all ages".split())
+TIER = {"Opening night": 1, "Opening week": 1, "One night only": 1, "New theme": 1.5, "Last date on sale": 2, "Once a month": 3}
+
+
+def tier_of(label: str) -> int:
+    if label.startswith("Closes "):
+        return 2
+    if label.startswith("First of "):
+        return 3
+    return TIER.get(label, 9)
+
+
+def monday_of(week: str) -> date:
+    y, w = week.split("-W")
+    return date.fromisocalendar(int(y), int(w), 1)
+
+
+def week_key(day: date) -> str:
+    y, w, _ = day.isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def _day(s):
+    try:
+        return datetime.strptime(s or "", "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _rows(path: Path) -> list:
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    d = d.get("events", []) if isinstance(d, dict) else d
+    return [e for e in d if isinstance(e, dict) and e.get("name")]
+
+
+def said(e) -> str:
+    """The event's own words. The voice copy is ours, so it is never read as evidence."""
+    keys = ("name", "source_description") if e.get("source_description") else ("name", "description")
+    if e.get("voice_passed") and not e.get("source_description"):
+        keys = ("name",)
+    return " ".join(str(e.get(k) or "") for k in keys)
+
+
+def theme_of(name: str) -> str:
+    """'It's Britney, Brunch! - Elote's Drag Brunch' -> 'britney brunch' ('' when the show has no named theme)."""
+    if not THEMED_SHOW.search(name or ""):
+        return ""
+    rest = THEMED_SHOW.sub(" ", name.replace("\u2019", "'")).lower().replace("'s", "")
+    words = [w for w in re.findall(r"[a-z]+", rest) if w not in _NOT_THEME and len(w) > 1]
+    return " ".join(sorted(set(words)))
+
+
+_STAGE_HOUSE = re.compile(r"(?i)\bperforming arts center\b|\bPAC\b|\bplayhouse\b|\btheat(?:re|er) tulsa\b")
+
+
+def stage(e) -> bool:
+    """A play, a musical, a ballet, an opera: something that runs."""
+    from scraper.welcome import is_stage_production
+    return is_stage_production(e) or bool(_STAGE_HOUSE.search(f"{e.get('venue', '')} {e.get('name', '')}"))
+
+
+def citywide(e) -> bool:
+    try:
+        from scraper.welcome import earns_slide_without_being_gay
+        return bool(earns_slide_without_being_gay(e)) or stage(e)
+    except ImportError:
+        return False
+
+
+def gay(e) -> bool:
+    """Queer in itself or at a queer place. The scraper's lgbtq_relevant flag is on nearly every row, so it says nothing."""
+    if ES._is_drag_racing(e):
+        return False
+    return ES._is_hh(e) or ES._is_council(e) or ES._is_drag(e) or ES._is_queer_perf(e) or ES._is_lgbtq_strict(e)
+
+
+def relevant(e) -> bool:
+    """Not filler: gay, or a real citywide event."""
+    return gay(e) or citywide(e)
+
+
+def venue_name(e) -> str:
+    from tools.weekly_reel import short_venue
+    return short_venue(e.get("venue") or "")
+
+
+def blocked(e) -> str:
+    """Why a row can never be a pick, or ''."""
+    from content.holiday_theme import is_solemn
+    from scraper.runner import _is_never_feature
+    from tools.home_v2 import closed_notice
+    text = f"{e.get('name', '')} {e.get('venue', '')}"
+    if not _day(e.get("date")):
+        return "no date"
+    if e.get("hide_from_site") or e.get("_hide_reason"):
+        return "hidden"
+    if _is_never_feature(e) or ES._is_skip(e) or ES._is_hard_skip(e):
+        return "never featured"
+    if is_solemn(e):
+        return "memorial"
+    if NOT_A_NIGHT_OUT.search(text) or LOW_KEY.search(e.get("name") or ""):
+        return "a service, a meeting or online"
+    if closed_notice(e.get("name", "")) or ES._is_youth_nongay(e):
+        return "not a night out"
+    if not venue_name(e):
+        return "no place named"
+    return ""
+
+
+class Book:
+    """Everything the labels are read from, for one week."""
+
+    def __init__(self, week: str, data_dir: Path = DATA, rows: list | None = None):
+        self.week, self.data = week, Path(data_dir)
+        self.monday = monday_of(week)
+        self.rows = rows if rows is not None else _rows(self.data / "events" / f"{week}_all.json")
+        end = self.monday + timedelta(6)
+        history = []
+        for k in range(1, HISTORY_WEEKS + 1):
+            a = self.monday - timedelta(weeks=k)
+            history += [e for e in _rows(self.data / "events" / f"{week_key(a)}_all.json") if (d := _day(e.get("date"))) and a <= d <= a + timedelta(6)]
+        ahead = [e for e in _rows(self.data / "upcoming_events.json") if (d := _day(e.get("date"))) and d > end]
+        here = [e for e in self.rows if (d := _day(e.get("date"))) and self.monday <= d <= end]
+        self.history = [(ES._series_key(e), _day(e["date"]), e) for e in history]
+        self.all = self.history + [(ES._series_key(e), _day(e["date"]), e) for e in here + ahead if not (e.get("hide_from_site") or "cancel" in e["name"].lower())]
+        self.fresh = ES.Freshness.for_week(week, data_dir=str(self.data))
+        self._memo = {}
+
+    # -- what we know about a row's series ------------------------------------------------------
+    def dates(self, e, pool=None) -> list:
+        k = ES._series_key(e)
+        return sorted({d for kk, d, _ in (self.all if pool is None else pool) if ES._same_series(k, kk)} | ({_day(e.get("date"))} if pool is None else set()))
+
+    def _table(self, e):
+        """The row of scraper/recurring.py this is, if it is one: ('weekly' | 'monthly', weekday)."""
+        from scraper.recurring import RECURRING
+        k, wd = ES._series_key(e), _day(e.get("date"))
+        for r in RECURRING:
+            if wd and r["day"] == f"{wd:%A}" and ES._same_series(k, ES._series_key(r)):
+                return "weekly" if r["freq"] == "weekly" else "monthly"
+        return ""
+
+    def _runs(self, e) -> bool:
+        """A show that plays a dated run: the stage, Council Oak, or its own words give the dates."""
+        return stage(e) or ES._is_council(e) or bool(_RUNS.search(said(e)))
+
+    def label(self, e) -> str:
+        """Why this is worth this week, or '' when it is not a special."""
+        key = (e.get("name"), e.get("date"), e.get("venue"))
+        if key not in self._memo:
+            self._memo[key] = "" if blocked(e) or not relevant(e) else self._label(e)
+        return self._memo[key]
+
+    def _label(self, e) -> str:
+        day, text = _day(e["date"]), said(e)
+        if ES._is_hh(e):
+            return "Once a month"
+        theme = theme_of(e["name"])
+        if THEMED_SHOW.search(e["name"]):
+            old = {theme_of(x["name"]) for _, d, x in self.all if d < day}
+            return "New theme" if theme and theme not in old else ""
+        dates, before = self.dates(e), self.dates(e, self.history)
+        table = self._table(e)
+        if self._runs(e) and len(dates) > 1:
+            # "Opening" is only a claim for the stage, Council Oak, or words that say so: a holiday light show that
+            # started weeks ago is not opening because it is new to our list (2026-W52, Guthrie Green)
+            opens = stage(e) or ES._is_council(e) or "opening night" in text.lower()
+            if opens and not before and day == dates[0]:
+                return "Opening night"
+            if opens and not before and (day - dates[0]).days < 7:
+                return "Opening week"
+            end = _UNTIL.search(text)
+            if day == dates[-1]:
+                if end and (end.group(1).lower(), int(end.group(2))) == (f"{day:%b}".lower(), day.day):
+                    return f"Closes {day:%A}"
+                return "Last date on sale" if self._calendar_reaches(e, day) else ""
+            return ""
+        if table == "monthly" or (_MONTHLY.search(text) and not _REPEATS.search(text)):
+            return "Once a month"
+        if table == "weekly" or ES.is_weekly(e, self.fresh) or _REPEATS.search(text):
+            return ""
+        if len(before) >= 2:
+            gaps = [(b - a).days for a, b in zip(before + [day], (before + [day])[1:])]
+            return "Once a month" if all(25 <= g <= 36 for g in gaps) else ""
+        if before:
+            return ""
+        if len(dates) == 1:
+            return "One night only"
+        if (dates[-1] - dates[0]).days <= 3 and day == dates[0]:
+            return f"First of {len(dates)} nights"
+        return ""
+
+    def _calendar_reaches(self, e, day) -> bool:
+        """'Last date' is only a claim when the same calendar is read well past it."""
+        src = e.get("source")
+        return any(x.get("source") == src and d > day + timedelta(6) for _, d, x in self.all)
+
+    def every(self, e) -> str:
+        """'Every Friday' when we can show it is on every week, else ''."""
+        day = _day(e.get("date"))
+        if not day or self.label(e) or ES._is_hh(e) or ES._is_council(e):
+            return ""
+        k = ES._series_key(e)
+        weeks = {week_key(d) for kk, d, _ in self.history if d.weekday() == day.weekday() and (self.monday - d).days <= 28 and ES._same_series(k, kk)}
+        by_name = bool(re.search(rf"\b(?:every\s+{day:%A}|{day:%A}s)\b", said(e), re.I))
+        return f"Every {day:%A}" if len(weeks) >= 2 or by_name or self._table(e) == "weekly" else ""
+
+    def weekly(self, e) -> bool:
+        """A regular night, for the pickers: never ahead of a special."""
+        return not self.label(e) and (bool(self.every(e)) or self._table(e) == "weekly" or (not self._runs(e) and ES.is_weekly(e, self.fresh)))
+
+    def score(self, e) -> int:
+        from content.image_maker import _flamingo_score
+        return _flamingo_score(e)
+
+    def rank(self, e) -> tuple:
+        """Lower is better: what kind of special, gay before citywide, how gay, weekend, a page a reader can open."""
+        from tools.site_list import link_rank
+        day = _day(e.get("date")) or self.monday
+        lab = self.label(e)
+        return (tier_of(lab), 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
+
+
+def same_show(a, b) -> bool:
+    from scraper.runner import _same_event_by_venue
+    from tools.weekly_reel import repeat, words
+    return ES._same_series(ES._series_key(a), ES._series_key(b)) or _same_event_by_venue(a, b) or (a.get("date") == b.get("date") and repeat(a["name"], [words(b["name"])]))
+
+
+def confirmed_rows(book: Book):
+    """Only rows their source confirmed, once the week has been read against its sources."""
+    if book.data != DATA:
+        return lambda e: True
+    try:
+        from tools.truth_status import load
+        ts = load(book.week)
+    except Exception:
+        return lambda e: True
+    return ts.featurable if ts.report_present else (lambda e: True)
+
+
+def pick(book: Book, first: str | None = None, pool: list | None = None, confirmed=None) -> list:
+    """The specials, best first, five at most: [(row, label)]. A show appears once and a place at most twice."""
+    a, b = book.monday.isoformat(), (book.monday + timedelta(6)).isoformat()
+    confirmed = confirmed or confirmed_rows(book)
+    ok = [e for e in (book.rows if pool is None else pool) if max(a, first or a) <= (e.get("date") or "") <= b and book.label(e) and confirmed(e)]
+    out, places = [], {}
+    for e in sorted(ok, key=lambda e: (book.rank(e), e["date"])):
+        where = venue_name(e).split(" at ")[-1].lower()
+        if len(out) == MOST or places.get(where, 0) == 2 or any(same_show(e, x) for x, _ in out):
+            continue
+        places[where] = places.get(where, 0) + 1
+        out.append((e, book.label(e)))
+    return out
+
+
+# ------------------------------------------------------------------------- the cards
+def title_of(e) -> str:
+    from tools.weekly_reel import row_name
+    name = row_name(e)
+    m = re.match(r"^(.*?[\w!?])\s+-\s+(.+)$", name)
+    if m and THEMED_SHOW.search(m.group(2)) and len(m.group(1)) > 8:
+        return m.group(1)
+    return name
+
+
+def time_of(e) -> str:
+    from tools.weekly_reel import short_time
+    t = e.get("time") or ""
+    two = re.split(r"\s+(?:and|&|\+)\s+", re.sub(r"\([^)]*\)", "", t))
+    return " + ".join(short_time(x) for x in two[:2] if short_time(x)) if len(two) > 1 else short_time(t)
+
+
+def price_of(e) -> str:
+    """Only what the source says."""
+    if e.get("price"):
+        return str(e["price"])
+    text = said(e)
+    if re.search(r"(?i)\b(free (?:admission|entry|event|to (?:attend|the public)|and open)|no cover|admission is free)\b", text):
+        return "Free"
+    m = re.search(r"(?i)(?:\$(\d{1,3})(?:\.00)?\s*(?:cover|at the door|admission)|(?:cover|admission|tickets?)\s*(?:is|are|:)?\s*\$(\d{1,3}))\b", text)
+    return f"${m.group(1) or m.group(2)}" if m else "price not posted"
+
+
+_BOILERPLATE = re.compile(r"(?i)\b(details on|all shows|valid id|1[68]\+|21\+|flagship|tickets? (?:are )?(?:on sale|available)|follow us|link in bio)")
+
+
+def short_of(e) -> str:
+    """One line why: the checked slide text if its first sentence fits, else the event's own words, else nothing."""
+    tries = [e.get("slide_description") if e.get("voice_passed") else "", e.get("source_description"), "" if e.get("voice_passed") else e.get("description")]
+    said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} at the in tulsa".lower()))
+    for text in tries:
+        s = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", (text or "").strip()))[0].strip()
+        if 15 <= len(s) <= SHORT_MAX and s[-1] in ".!?" and not re.search(r"[\u2014\u2013|$]|https?:|\b(20\d\d|\d{1,2}:\d\d)\b|@", s) \
+                and not _BOILERPLATE.search(s) and set(re.findall(r"[a-z]+", s.lower())) - said_already:
+            return s.rstrip(".")
+    return ""
+
+
+def card(book: Book, e, label: str) -> dict:
+    return dict(date=e["date"], name=e["name"], title=title_of(e), tag=label, time=time_of(e), venue=venue_name(e), price=price_of(e), short=short_of(e))
+
+
+def hook_of(cards: list) -> list:
+    """Up to three short lines that name the best one and its day."""
+    title = re.split(r":\s|\s+[-@|]\s+|\s+(?:at|with)\s+(?=[A-Z])", cards[0]["title"])[0]
+
+    def wrap(width):
+        lines = [""]
+        for w in title.split():
+            if lines[-1] and len(lines[-1]) + len(w) + 1 > width:
+                lines.append("")
+            lines[-1] = f"{lines[-1]} {w}".strip()
+        return lines
+
+    width = 13
+    while len(wrap(width)) > 2:
+        width += 1
+    return wrap(width) + [f"{_day(cards[0]['date']):%A}"]
+
+
+def hand_file(week: str, data_dir: Path = DATA) -> Path:
+    return Path(data_dir) / "specials" / f"{week}.json"
+
+
+def check_hand(book: Book, hand: dict) -> list:
+    """What is wrong with a hand-written week, [] when nothing is."""
+    items, bad = hand.get("items") or [], []
+    if not FEWEST <= len(items) <= MOST:
+        bad.append(f"{len(items)} items; it takes {FEWEST} to {MOST}")
+    a, b = book.monday, book.monday + timedelta(6)
+    known = [x for _, _, x in book.all] + book.rows
+    for it in items:
+        who = it.get("name") or it.get("title") or "?"
+        missing = [k for k in ("date", "name", "title", "tag", "time", "venue") if not it.get(k)]
+        if missing:
+            bad.append(f"{who}: no {', '.join(missing)}")
+            continue
+        d = _day(it["date"])
+        if not d or not a <= d <= b:
+            bad.append(f"{who}: {it['date']} is outside the week")
+        if len(it.get("short") or "") > SHORT_MAX:
+            bad.append(f"{who}: short is {len(it['short'])} characters, {SHORT_MAX} at most")
+        if "\u2014" in json.dumps(it, ensure_ascii=False):
+            bad.append(f"{who}: has a long dash")
+        if re.search(r"(?i)\blast (chance|night)\b", f"{it['tag']} {it.get('short', '')}") and "last date on sale" not in it["tag"].lower():
+            bad.append(f"{who}: never 'last chance' or 'last night', later dates get added")
+        row = next((x for x in known if x.get("name") == it["name"] and x.get("date") == it["date"]), None)
+        if row is None:
+            bad.append(f"{who}: not on the list for {it['date']}")
+        elif blocked(row):
+            bad.append(f"{who}: never a pick ({blocked(row)})")
+        elif book.weekly(row):
+            bad.append(f"{who}: it is on every week")
+    if len({(i.get("name"), i.get("date")) for i in items}) != len(items):
+        bad.append("the same event twice")
+    return bad
+
+
+def week_specials(week: str, data_dir: Path = DATA, first: str | None = None) -> dict:
+    """{"hook", "items", "by": "hand"|"rule", "problems", "note"}. Fewer than three: the note says to post town news."""
+    book = Book(week, data_dir)
+    p = hand_file(week, data_dir)
+    problems = []
+    if p.exists():
+        try:
+            hand = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError as ex:
+            hand, problems = {}, [f"{p.name} is not readable: {ex}"]
+        problems = problems or check_hand(book, hand)
+        items = [dict({"price": "price not posted", "short": ""}, **i) for i in hand.get("items") or []]
+        items = [i for i in items if not first or i.get("date", "") >= first]
+        hook = hand.get("hook") or (hook_of(items) if items and not problems else [])
+        by = "hand"
+    else:
+        items = [card(book, e, lab) for e, lab in pick(book, first)]
+        hook, by = (hook_of(items) if items else []), "rule"
+    note = "" if len(items) >= FEWEST else f"only {len(items)} special(s) this week: post town news instead of a short list"
+    return {"week": week, "by": by, "hook": hook, "items": items, "problems": problems, "note": note}
+
+
+def selftest() -> int:
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        (d / "events").mkdir()
+        bar = "Tulsa Eagle, 1338 E 3rd St"
+        row = lambda name, day, venue=bar, **kw: dict(name=name, date=day, time="9:00 PM", venue=venue, source=kw.pop("source", "tulsa_eagle_ig"), url="https://instagram.com/p/x/", **kw)
+        for wk, day in (("2026-W51", "2026-12-17"), ("2026-W52", "2026-12-24")):
+            (d / "events" / f"{wk}_all.json").write_text(json.dumps([row("Underwear Night", day), row("Drag Brunch : the first theme", day, "Elote Cafe, 514 S Boston")]), encoding="utf-8")
+        rows = [row("Underwear Night", "2026-12-31"), row("Fur Ball with DJ Rex", "2027-01-02"), row("LGBTQ Support Group", "2027-01-01"),
+                row("World AIDS Day Vigil", "2027-01-01"), row("DJ Ryno", "2026-12-30", "Riffs at Hard Rock Hotel & Casino Tulsa", source="rendered_sites"),
+                row("Drag Brunch : the first theme", "2026-12-31", "Elote Cafe, 514 S Boston"), row("Drag Brunch : nothing but Britney", "2027-01-02", "Elote Cafe, 514 S Boston"),
+                row("Second Saturday Bear Social (monthly)", "2027-01-02"), row("Les Miserables", "2027-01-01", "Tulsa Performing Arts Center", source="rendered_sites"),
+                row("Les Miserables", "2027-01-02", "Tulsa Performing Arts Center", source="rendered_sites")]
+        (d / "events" / "2026-W53_all.json").write_text(json.dumps(rows), encoding="utf-8")
+        book = Book("2026-W53", d)
+        got = {(e["name"], e["date"]): book.label(e) for e in rows}
+        want = {0: "", 1: "One night only", 2: "", 3: "", 4: "", 5: "", 6: "New theme", 7: "Once a month", 8: "Opening night", 9: "Opening week"}
+        for i, w in want.items():
+            assert got[(rows[i]["name"], rows[i]["date"])] == w, (rows[i]["name"], rows[i]["date"], got[(rows[i]["name"], rows[i]["date"])], w)
+        assert book.every(rows[0]) == "Every Thursday", book.every(rows[0])
+        assert not book.every(rows[1])
+        picks = pick(book)
+        assert [p[0]["name"] for p in picks] == ["Fur Ball with DJ Rex", "Les Miserables", "Drag Brunch : nothing but Britney", "Second Saturday Bear Social (monthly)"], [p[0]["name"] for p in picks]
+        hand = {"items": [card(book, e, lab) for e, lab in picks]}
+        assert check_hand(book, hand) == [], check_hand(book, hand)
+        hand["items"][0].update(name="Underwear Night", date="2026-12-31", short="x" * 63)
+        bad = " ".join(check_hand(book, hand))
+        assert "every week" in bad and "characters" in bad, bad
+        assert "takes 3 to 5" in " ".join(check_hand(book, {"items": []}))
+    print("specials selftest OK")
+    return 0
+
+
+def main() -> int:
+    import config
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--week", default=config.current_week_key())
+    ap.add_argument("--from", dest="first")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--selftest", action="store_true")
+    o = ap.parse_args()
+    if o.selftest:
+        return selftest()
+    got = week_specials(o.week, first=o.first)
+    print(f"{o.week}: {len(got['items'])} specials, chosen by {got['by']}")
+    for i, x in enumerate(got["items"], 1):
+        print(f"  {i}. [{x['tag']}] {x['title']} | {x['date']} {x['time']} | {x['venue']} | {x.get('price', '')}" + (f"\n       {x['short']}" if x.get("short") else ""))
+    if got["note"]:
+        print("NOTE:", got["note"])
+    for p in got["problems"]:
+        print("PROBLEM:", p)
+    return 2 if o.check and got["problems"] else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.exit(main())
