@@ -1,23 +1,23 @@
-"""The weekly Reel: one scene a day in the site's look, cut to the beat, with the Golden Driller keeping time (2026-12-28).
+"""The weekly Reel: the week's specials, five at most, best first, one scene each, with the Golden Driller keeping time.
 
-The owner, 2026-12-28: "I still want slides, and more events for each day to show up in the video. I need more substance
-in them. More information. Not repeated events unless it's the first one or something or we can't avoid it." So every day
-gets a scene: its best event with a line about it, then up to three more, and a show appears once in the week. The same
-day the owner picked this look over the neon road signs. It is drawn by content/brand/scenes.py.
-The approved slide deck keeps posting as before; this is on top of it.
+The owner, 2026-12-30: "I want to highlight special events first and foremost as primary events ... our reels are just
+going to look the same every week because you're just highlighting, 'Okay, this bar has go-go boys every night.'" So the
+Reel no longer walks the seven days. tools/specials.py picks what does not happen every week, and each one gets a scene:
+why it is worth this week, what, when, where, the price (or "price not posted") and one line. The cover names the best
+one. content/brand/scenes.py five_page() draws it. The approved slide deck keeps posting as before; this is on top of it.
 
-Why: carousel reach went from 372 (Oct 26) to 77 (Dec 21), and 2,200 of 2,535 views in 28 days came from people who
-already follow. The account had never posted a Reel, which is the format Instagram shows to people who don't.
+Why a Reel at all: carousel reach went from 372 (Oct 26) to 77 (Dec 21), and 2,200 of 2,535 views in 28 days came from
+people who already follow. A Reel is the format Instagram shows to people who don't.
 Pass mark, from the Dec 5 review: reach above 332 on at least 3 of the first 4.
 
     python tools/weekly_reel.py                 draw this week's reel and check the file; posts nothing
-    python tools/weekly_reel.py --week 2026-W52
+    python tools/weekly_reel.py --week 2026-W53
     python tools/weekly_reel.py --from 2026-12-29   leave out the days before that
     python tools/weekly_reel.py --try-upload    also let Instagram process it, unpublished
     python tools/weekly_reel.py --post          publish it. Only after this week's approved carousel is live
 
-The approved deck (slide_manifest.json) goes first, then the website's own list, never an online one. It refuses
-when the carousel is not up, when any line does not fit its scene, or when the file is not what Instagram asks for.
+It refuses when there are fewer than three specials (post town news that week instead), when a hand-written list breaks a
+rule, when the carousel is not up, when any line does not fit its scene, or when the file is not what Instagram asks for.
 The sound is synthesized here. Exit 0 = ok or nothing to do, 1 = failed, 2 = refused.
 """
 import argparse
@@ -41,8 +41,7 @@ os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 W, H, FPS = 1080, 1920, 30
 TEMPO = 100
 BAR = 240 / TEMPO
-OPEN, DAY, CLOSE = BAR, 2.5 * BAR, 1.5 * BAR  # six seconds a day: four events take about five to read
-PER_DAY = 4
+OPEN, EACH, CLOSE = BAR, 2.5 * BAR, 1.5 * BAR  # six seconds a special is time to read all of it
 
 # ------------------------------------------------------------------------- the events
 def key(name):
@@ -57,16 +56,6 @@ def monday_of(week):
 NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
 
 
-def tier(e, fresh=None):
-    """The site's own order (Dec 23): new gay events, then citywide ones, then weekly bar nights, then small filler."""
-    from eotw_selector import is_weekly_bar
-    if is_weekly_bar(e, fresh):
-        return 1
-    if e.get("lgbtq_relevant") and (e.get("flamingo") or 0) >= 4:
-        return 3
-    return 2 if (e.get("flamingo") or 0) >= 2 else 0
-
-
 STOPWORDS = set("the a an and at in of with for to on by tulsa eagle okla ok night nights live party presents show at new year years eve dj".split())
 
 
@@ -77,53 +66,6 @@ def words(name):
 def repeat(name, seen):
     a = words(name)
     return any(a == b or (a and b and len(a & b) / min(len(a), len(b)) >= .5) for b in seen)
-
-
-def choose(manifest, site, fresh=None, first=None):
-    """One list a day: the deck's best pick first, then the rest of the deck, then the website's list. Left out: anything
-    online, a support group, a memorial (the jokes on these signs don't belong next to one), and a deck pick that has since
-    left the website. On Dec 24 the deck still had a drag show at a bar that had closed for the night. Rocky Horror runs
-    three nights in W53, so it gets one sign, and a second bar night at the same bar only fills a day that would be short."""
-    from content.holiday_theme import is_solemn
-    from content.image_maker import _flamingo_score
-    from tools.venue_now import minutes
-    still_on = {(e["date"], key(e["name"])) for e in site}
-    lead = {(e["name"], e["date"]) for e in manifest.get("eotw") or []}
-    place = lambda e: short_venue(e["venue"]).split(" at ")[-1]  # Riffs and Track 5 are both the Hard Rock
-    ok = lambda e: (short_venue(e.get("venue")) and short_time(e.get("time")) and not e.get("never_feature") and (e["date"], key(e["name"])) in still_on
-                    and not NOT_A_NIGHT_OUT.search(f"{e['name']} {e['venue']}") and not is_solemn(e))
-    shown = {(e["date"], key(e["name"])): e["time"] for e in site if short_time(e.get("time"))}  # "Doors 9 PM, Show 11 PM" is 11:00 PM on the site
-    deck = {}
-    for rows in manifest["featured_by_day"].values():
-        for i, e in enumerate(rows):
-            e = dict(e, time=shown.get((e["date"], key(e["name"])), e.get("time")))
-            if ok(e) and (not first or e["date"] >= first):
-                deck.setdefault(e["date"], []).append((i, e))
-    seen, days = [], []
-    for d in sorted(deck):
-        gay = [(9, e) for e in (dict(e, flamingo=_flamingo_score(e)) for e in site if e["date"] == d and ok(e)) if tier(e, fresh) == 3]  # leads only a day whose deck has nothing queer
-        if any(tier(e, fresh) >= 2 and not repeat(e["name"], seen) for _, e in deck[d]):
-            gay = []
-        rows = sorted(deck[d] + gay, key=lambda x: ((x[1]["name"], x[1]["date"]) in lead, tier(x[1], fresh), x[1].get("flamingo") or 0, -x[0], minutes(x[1]["time"])), reverse=True)
-        e = next((e for _, e in rows if not repeat(e["name"], seen)), None)
-        if e:
-            days.append([e])
-            seen.append(words(e["name"]))
-    for rows in days:
-        d = rows[0]["date"]
-        more = [e for _, e in sorted(deck[d], key=lambda x: x[0])]
-        rest = [dict(e, flamingo=e.get("flamingo") or _flamingo_score(e)) for e in site if e["date"] == d and ok(e)]
-        more += sorted(rest, key=lambda e: (tier(e, fresh) != 0, bool(e.get("lgbtq_relevant")), tier(e, fresh), e["flamingo"]), reverse=True)
-        for same_bar in (False, True):
-            for e in more:
-                if len(rows) == PER_DAY:
-                    break
-                if repeat(e["name"], seen) or (not same_bar and place(e) in {place(x) for x in rows}):
-                    continue
-                rows.append(e)
-                seen.append(words(e["name"]))
-        rows[1:] = sorted(rows[1:], key=lambda e: minutes(e["time"]))
-    return days
 
 
 def short_time(t):
@@ -156,52 +98,43 @@ def row_name(e):
     return n[:1].upper() + n[1:]
 
 
-def reason(e):
-    """The first sentence of the line the deck's own checks passed."""
-    if not e.get("voice_passed"):
-        return ""
-    t = re.split(r"(?<=[.!?])\s+", (e.get("slide_description") or "").strip())[0]
-    return t if len(t) <= 150 else ""
+def load(week, first=None, data_dir=None):
+    """The week's specials as the Reel wants them, and why it can't be drawn ([] when it can)."""
+    from tools import specials
+    data = Path(data_dir) if data_dir else ROOT / "data"
+    got = specials.week_specials(week, data, first=first)
+    why = list(got["problems"])
+    if len(got["items"]) < specials.FEWEST:
+        why.append(got["note"])
+    r = data / "events" / f"{week}_rendered.json"
+    total = len(json.loads(r.read_text(encoding="utf-8"))["events"]) if r.exists() else None
+    monday = monday_of(week)
+    start = max(monday, date.fromisoformat(first)) if first else monday
+    return dict(items=got["items"], hook=got["hook"], by=got["by"], total=total, monday=monday, first=start), why
 
 
-def load(week, first=None):
-    folder, why = ROOT / "data" / "posts" / week, []
-    mf = folder / "slide_manifest.json"
-    if not mf.exists():
-        return None, [f"no deck for {week}"]
-    m = json.loads(mf.read_text(encoding="utf-8"))
-    from eotw_selector import Freshness
-    r = ROOT / "data" / "events" / f"{week}_rendered.json"
-    site = json.loads(r.read_text(encoding="utf-8"))["events"] if r.exists() else []
-    ev = choose(m, site, Freshness.for_week(week), first)
-    if len(ev) < 4:
-        why.append(f"only {len(ev)} days have an event that fits")
-    a, b = monday_of(week).isoformat(), (monday_of(week) + timedelta(6)).isoformat()
-    why += [f"{e['name']} is dated {e['date']}, outside the week" for rows in ev for e in rows if not a <= e["date"] <= b]
-    total = len(site)
-    if not total:
-        why.append("the website's list for the week is missing")
-    return dict(days=ev, star=m.get("eotw") or [], total=total, monday=monday_of(week), first=date.fromisoformat(ev[0][0]["date"]) if ev else monday_of(week)), why
+def when_line(d):
+    a, b = d["first"], d["monday"] + timedelta(6)
+    return f"{a:%B} {a.day} to {b.strftime('%B ') if b.month != a.month else ''}{b.day}"
 
 
 def write_caption(d):
-    a, b = d["first"], d["monday"] + timedelta(6)
-    out = [f"Your gay week in Tulsa, {a:%B} {a.day} to {b.strftime('%B ') if b.month != a.month else ''}{b.day}. Real pants required, honey.", ""]
-    for rows in d["days"]:
-        e = rows[0]
-        also = "; ".join(f"{row_name(x)} ({short_venue(x['venue'])}, {short_time(x['time'])})" for x in rows[1:])
-        out.append(f"{date.fromisoformat(e['date']):%A}: {row_name(e)}, {short_venue(e['venue'])}, {short_time(e['time'])}" + (f". Also: {also}" if also else ""))
-    return "\n".join(out + ["", f"All {d['total']} events this week are at tulsagays.com.", "", "#TulsaGays #GayTulsa #TulsaLGBTQ #TulsaEvents #Route66"])
+    """Opens with the best one by name, then the list, then the site."""
+    best = d["items"][0]
+    day = lambda x: f"{date.fromisoformat(x['date']):%A}"
+    out = [f"{best['title']}: {best['tag'].lower()}, {day(best)} {best['time']} at {best['venue']}.", "", f"Not every week in gay Tulsa, {when_line(d)}:", ""]
+    for i, x in enumerate(d["items"], 1):
+        out.append(f"{i}. {x['title']} ({x['tag'].lower()}). {day(x)} {x['time']}, {x['venue']}, {x['price']}.")
+    all_of_it = f"All {d['total']} events this week are at tulsagays.com." if d["total"] else "The whole week is at tulsagays.com."
+    return "\n".join(out + ["", all_of_it, "", "#TulsaGays #GayTulsa #TulsaLGBTQ #TulsaEvents #Route66"])
 
 
 # ------------------------------------------------------------------------- the scenes
-def stops(n_days):
-    """When each scene starts, and the end of the reel."""
-    t, out = 0.0, []
-    for k in [OPEN] + [DAY] * n_days + [CLOSE]:
-        out.append(round(t, 4))
-        t += k
-    return out, round(t, 4)
+def stops(n):
+    """When each scene starts (cover, n specials, closing), and the end of the reel. Three specials get longer each."""
+    each = EACH if n > 3 else 3 * BAR
+    at = [0.0] + [round(OPEN + each * k, 4) for k in range(n + 1)]
+    return at, round(at[-1] + CLOSE, 4)
 
 
 # ------------------------------------------------------------------------- the sound
@@ -263,21 +196,25 @@ def soundtrack(path, secs):
 
 # ------------------------------------------------------------------------- build and check
 def scenes_for(d):
-    """The events as content/brand/scenes.py wants them."""
-    from content.image_maker import _flamingo_score
-    star = {(e["name"], e["date"]) for e in d.get("star") or []}
-    return [[dict(day=date.fromisoformat(e["date"]), title=row_name(e), venue=short_venue(e["venue"]), time=short_time(e["time"]), why=reason(e),
-                  star=(e["name"], e["date"]) in star, score=int(e.get("flamingo") or _flamingo_score(e))) for e in rows] for rows in d["days"]]
+    """The specials as content/brand/scenes.py five_page() wants them."""
+    return [dict(tag=x["tag"], title=x["title"], day=date.fromisoformat(x["date"]), time=x["time"], venue=x["venue"], price=x["price"], why=x["short"]) for x in d["items"]]
+
+
+def page(d):
+    from content.brand import scenes as SC
+    at, end = stops(len(d["items"]))
+    secs = round(end + .5, 2)
+    when = when_line(d)
+    if d["first"].month != (d["monday"] + timedelta(6)).month:  # two month names don't fit the cover's line
+        when = f"{d['first']:%b} {d['first'].day} to {d['monday'] + timedelta(6):%b} {(d['monday'] + timedelta(6)).day}"
+    return SC.five_page(scenes_for(d), d["hook"], when, d["total"], at, secs, 60 / TEMPO), secs
 
 
 def build(d, dest):
     from content.brand import scenes as SC
-    at, end = stops(len(d["days"]))
-    secs = round(end + .5, 2)
-    a, b = d["first"], d["monday"] + timedelta(6)
-    when = f"{a:%B} {a.day} to {b.strftime('%B ') if b.month != a.month else ''}{b.day}"
+    html, secs = page(d)
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        SC.reel_frames(SC.reel_page(scenes_for(d), when, d["total"], at, secs, 60 / TEMPO), Path(tmp), int(secs * FPS), FPS)
+        SC.reel_frames(html, Path(tmp), int(secs * FPS), FPS)
         soundtrack(f"{tmp}/s.wav", secs)
         dest.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{tmp}/f%05d.jpg", "-i", f"{tmp}/s.wav", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-profile:v", "high",

@@ -196,7 +196,7 @@ FIVE_CSS = """
 FIVE_FIT = """window.fit=()=>{document.querySelectorAll('[data-fit]').forEach(b=>{b.style.fontSize=Math.min(200*+b.dataset.fit/b.getBoundingClientRect().width,+b.dataset.max)+'px'});
  document.querySelectorAll('.five').forEach(x=>{const h=x.querySelector('h2'),y=x.querySelector('.why'),w=x.querySelector('.when'),a=x.querySelector('.at'),v=x.closest('.s');v.style.visibility='visible';const over=()=>x.getBoundingClientRect().bottom>1452;
   let q=116;while(q>76&&w.scrollWidth>920)w.style.fontSize=(q-=2)+'px';let r=54;while(r>44&&a.scrollHeight>r*1.3)a.style.fontSize=(r-=1)+'px';
-  let f=140,g=60;while(f>64&&(h.scrollHeight>f*3.1||h.scrollWidth>921||over()))h.style.fontSize=(f-=2)+'px';while(g>42&&over())y.style.fontSize=(g-=2)+'px';v.style.visibility=''});
+  let f=140,g=60;while(f>64&&(h.scrollHeight>f*3.1||h.scrollWidth>921||over()))h.style.fontSize=(f-=2)+'px';while(y&&g>42&&over())y.style.fontSize=(g-=2)+'px';v.style.visibility=''});
  const bad=[];S.forEach(s=>{s.style.visibility='visible';s.querySelectorAll('b.b,h2,.when,.at,.why,.on,.kick,.hs em,.hs span').forEach(x=>{const r=x.getBoundingClientRect();if(r.right>1006||r.bottom>1480)bad.push(s.dataset.s+': '+x.textContent.slice(0,40)+' '+Math.round(r.right)+'x'+Math.round(r.bottom))});s.style.visibility=''});return bad};
 window.seek="""
 
@@ -217,7 +217,7 @@ def five_page(rows, hook, when, total, times, secs, beat) -> str:
         pips = f'<div class="pips"><span>{i + 1} of {n}</span>' + "".join(f'<i class="{"on" if j <= i else ""}"></i>' for j in range(n)) + "</div>"
         out.append(scene(i + 1, ["pink", "night", "cream", "night", "pink"][i % 5], f'{pips}<div class="tag"><b class="b" data-in="0" data-fit="920" data-max="226">{e(r["tag"])}</b></div>'
                          f'<div class="five"><p class="on" data-in=".25">{r["day"]:%A, %B} {r["day"].day}</p><h2 data-in=".5">{e(r["title"])}</h2><p class="when" data-in="1">{r["day"]:%A} {e(r["time"])}</p>'
-                         f'<p class="at" data-in="1.25">{" \u00b7 ".join(e(v) for v in (r["venue"], r["price"]) if v)}</p><p class="why" data-in="2">{e(r["why"])}</p></div>', r["day"], "f"))
+                         f'<p class="at" data-in="1.25">{" \u00b7 ".join(e(v) for v in (r["venue"], r["price"]) if v)}</p>{f'<p class="why" data-in="2">{e(r["why"])}</p>' if r["why"] else ""}</div>', r["day"], "f"))
     out.append(scene(n + 1, "night", f'<div class="hook"><b class="b p" data-in="0" data-fit="{560 if total else 900}" data-max="{400 if total else 230}">{total or "The whole"}</b><b class="b" data-in="1" data-fit="900" data-max="{190 if total else 230}">{"events this week" if total else "week is at"}</b><b class="b p" data-in="2" data-fit="900" data-max="190">tulsagays.com</b>'
                      '<div class="hs"><em data-in="3" style="font-size:72px;width:470px">Send it to the friend you\'d take</em></div></div>', rows[-1]["day"], "big"))
     js = REEL_JS[:REEL_JS.index("window.fit=")] + FIVE_FIT + REEL_JS[REEL_JS.index("window.seek=") + len("window.seek="):]

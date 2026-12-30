@@ -136,7 +136,7 @@ def relevant(e) -> bool:
 
 def venue_name(e) -> str:
     from tools.weekly_reel import short_venue
-    return short_venue(e.get("venue") or "")
+    return re.sub(r"(?<=\w{4} \w{4}) Tulsa$", "", short_venue(e.get("venue") or ""))
 
 
 def blocked(e) -> str:
@@ -313,6 +313,8 @@ def pick(book: Book, first: str | None = None, pool: list | None = None, confirm
 def title_of(e) -> str:
     from tools.weekly_reel import row_name
     name = row_name(e)
+    v = venue_name(e)
+    name = re.sub(r"\s+at\s+" + re.escape(v) + r"(?=:|$)", "", name, flags=re.I) if v else name  # the venue has its own line
     m = re.match(r"^(.*?[\w!?])\s+-\s+(.+)$", name)
     if m and THEMED_SHOW.search(m.group(2)) and len(m.group(1)) > 8:
         return m.group(1)
