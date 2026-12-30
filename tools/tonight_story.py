@@ -41,7 +41,6 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import config  # noqa: E402
 import truth_status  # noqa: E402
-from eotw_selector import Freshness, rarity  # noqa: E402
 from content import holiday_theme as HT  # noqa: E402
 from content import image_maker as IM  # noqa: E402
 from post_promo import _central_now  # noqa: E402
@@ -155,15 +154,18 @@ def tonight(day: date):
     problems, rows, total = rows_from(day)
     if problems:
         return problems, [], 0
-    # What doesn't happen every week goes first, then LGBTQ+ first, then the earlier start (2026-12-25: special events
-    # carry more weight than the weekly nights). A 1- or 2-flamingo one-off never jumps ahead of a gay night.
-    # At most two rows per venue, and the three picks come from three venues.
-    try:
-        fresh = Freshness.for_week(week_key(day))
-    except Exception:
-        fresh = None
-    rows.sort(key=lambda e: (e["_site_score"] < 3 or rarity(e, fresh) >= 2, -e["_site_score"],
-                             rarity(e, fresh) >= 2, e["_t"]))
+    # The order the slides, the page and the Reel use (tools/specials.py): specials, then other things that are not on
+    # every week, then the regular nights; small straight filler last. At most two rows per venue, three picks, three venues.
+    from tools import specials as S
+    wk = week_key(day)
+    everything = json.loads((ROOT / "data" / "events" / f"{wk}_rendered.json").read_text(encoding="utf-8"))["events"]
+    book = S.Book(wk, rows=everything)
+    order = {id(e): n for n, e in enumerate(S.day_order(book, day.isoformat(), rows, confirmed=lambda e: True))}
+    rows.sort(key=lambda e: (order.get(id(e), len(rows)), -e["_site_score"], e["_t"]))
+    for e in rows:
+        e["_badge"] = S.badge(book, e)
+        e["_weekly"] = book.weekly(e)
+        e["_no_pick"] = not (book.label(e) or S.relevant(e))
     place = lambda e: handle_for(e["_venue"]) or " ".join(e["_venue"].lower().split()[:2])
     first, more, seen = [], [], {}
     for e in rows:
@@ -173,8 +175,6 @@ def tonight(day: date):
             first.append(e)
         elif seen[k] <= 2:
             more.append(e)
-    # The box: a one-off away from the bars, then a one-off bar party, then a weekly night; small straight filler last.
-    first.sort(key=lambda e: rarity(e, fresh) if e["_site_score"] >= 3 else 3.5)
     out = first + more
     return [], out, total
 
@@ -182,7 +182,10 @@ def tonight(day: date):
 def card(e, name="", why=None) -> dict:
     """One event as content/brand/scenes.py wants it. Stock copy says nothing, so only the line written for this event is shown."""
     own = e.get("voice_passed") and e.get("voice_source") == "llm"
-    return dict(title=name or shown_name(e["name"]), venue=re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"]), time=re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower(),
+    venue = re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"])
+    if e.get("_weekly") and e.get("_badge"):
+        venue += f" · {e['_badge']}"   # a regular night filling a gap says so
+    return dict(title=name or shown_name(e["name"]), venue=venue, tag=e.get("_badge") or "", no_pick=bool(e.get("_no_pick")), time=re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower(),
                 why=(IM.clean_text(e.get("slide_description") or "") if own else "") if why is None else why, score=e["_site_score"])
 
 
@@ -190,7 +193,8 @@ def picks_story(day: date, title: str, foot: str, cards: list, out: Path, link: 
     """Three picks in start-time order. The box is on the day's best one, wherever it falls."""
     from content.brand import scenes
     order = sorted(range(len(cards)), key=lambda i: cards[i][0])
-    blocks = [("lead", cards[i][1], "Top pick", 62) if i == 0 else ("row", cards[i][1]) for i in order]
+    blocks = [("lead", cards[i][1], cards[i][1].get("tag") or "Top pick", 62) if i == 0 and not cards[i][1].get("no_pick")
+              else ("row", cards[i][1]) for i in order]
     scenes.story(day, title, f"{day:%A}, {day:%B} {day.day}", blocks, foot, out, link, tagged=True)
     return out
 
