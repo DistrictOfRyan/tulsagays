@@ -9,12 +9,15 @@ The tips are data/event_tips_inbox.json, private and never in this repo. A tip w
 for the weekly review. Each link's answer is written back into its tip under "links"; tools/ingest_email_events.py answers the sender from it.
 Nothing goes on the website from Thursday 5pm to the end of Friday, and nothing is pushed unless the checks pass.
 """
+import glob
 import html
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -27,8 +30,9 @@ INBOX = os.path.join(ROOT, "data", "event_tips_inbox.json")
 UP = ("source", "one")
 PY = sys.executable
 OURS = r"tulsagays\.com|aka\.ms|google\.com/(?:maps|url)|apps\.apple|play\.google|wa\.me|get\.?outlook|mail\.|unsubscribe|formspree"
-# the weekly run's own order for the website and the lists other programs read (task-runner/tasks/tulsagays_weekly_prep.py)
-BUILD = (["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/venue_now.py"],
+# the weekly run's own order for the website and the lists other programs read (task-runner/tasks/tulsagays_weekly_prep.py). A new event can change
+# the day's picks, and the slides on the page have to show the same ones: page, slides, page again.
+BUILD = (["tools/gen_website_html.py"], ["tools/week_deck.py", "WEEK"], ["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/venue_now.py"],
          ["tools/gen_submit_page.py"], ["tools/refresh_sitemap_freshness.py"])
 CHECKS = (["tools/check_home_v2.py", "hooks"], ["tools/specials.py", "--selftest"], ["scraper/community_sources.py", "--check"], ["tools/gen_submit_page.py", "--check"])
 
@@ -120,20 +124,26 @@ def publish(names):
         return False, [], "docs has changes nobody committed; not building over them"
     git("fetch", "-q", "origin", "main")
     git("merge", "-q", "--ff-only", "origin/main")
-    week = os.path.join(config.EVENTS_DIR, "%s_all.json" % config.current_week_key())
-    with open(week, "rb") as f:
-        was = f.read()
+    wk = config.current_week_key()
+    week = os.path.join(config.EVENTS_DIR, "%s_all.json" % wk)
+    # everything the build writes outside docs, so a failed one leaves the week exactly as it was
+    ours = [week, os.path.join(config.EVENTS_DIR, "%s_rendered.json" % wk)] + [f for e in ("png", "json") for f in glob.glob(os.path.join(ROOT, "data", "posts", wk, "*." + e))]
+    safe = tempfile.mkdtemp(prefix="submissions-")
+    for n, f in enumerate(ours):
+        if os.path.exists(f):
+            shutil.copy2(f, os.path.join(safe, str(n)))
 
     def back(why):
-        with open(week, "wb") as f:
-            f.write(was)
+        for n, f in enumerate(ours):
+            if os.path.exists(os.path.join(safe, str(n))):
+                shutil.copy2(os.path.join(safe, str(n)), f)
         git("checkout", "-q", "--", "docs", ok=False)
         git("clean", "-fdq", "--", "docs", ok=False)             # docs was clean when we started, so what is new in it is ours
         return False, [], why
     added = LOCAL.add_now(week, LOCAL.scrape())
     print("on this week's list: " + ("; ".join(added) or "nothing it didn't have"))
     for step in BUILD + CHECKS:
-        rc, out = run(step)
+        rc, out = run([wk if x == "WEEK" else x for x in step])
         if rc:
             return back("%s failed: %s" % (" ".join(step), out[-300:]))
     p = subprocess.run([PY, "-X", "utf8", os.path.join(os.path.expanduser("~"), ".claude", "scripts", "city_repo_identity_check.py"), "--local"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
