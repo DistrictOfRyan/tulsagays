@@ -325,6 +325,32 @@ ORGS: List[Dict] = [
         "blurb": "Loud & Queer Fest is a community celebration of queer and trans "
                  "music and art in Tulsa. Details on Instagram @loudandqueeroklahoma.",
     },
+    # Three accounts Meta's official lookup answers for and this list never read (2026-12-30): their one-offs
+    # (a themed drag brunch, an opening night, a New Year's concert at the Center) were announced only there.
+    {
+        "username": "oklahomansforequality",
+        "source_name": "okeq_ig",
+        "default_venue": "Dennis R. Neill Equality Center, 621 E 4th St",
+        "priority": 1,
+        "blurb": "Oklahomans for Equality runs the Dennis R. Neill Equality Center. "
+                 "Details on Instagram @oklahomansforequality.",
+    },
+    {
+        # A restaurant, not a queer source: only its drag, bingo and Pride posts are read.
+        "username": "elotetulsa",
+        "source_name": "elote_ig",
+        "default_venue": "Elote Cafe & Catering",
+        "priority": 2,
+        "only": r"\bdrag\b|\bbingo\b|\bpride\b",
+        "blurb": "Elote Cafe's drag shows and brunches. Details on Instagram @elotetulsa.",
+    },
+    {
+        "username": "theatretulsa",
+        "source_name": "theatre_tulsa_ig",
+        "default_venue": "Theatre Tulsa (stage named at theatretulsa.org)",
+        "priority": 2,
+        "blurb": "A Theatre Tulsa production. Details on Instagram @theatretulsa.",
+    },
 ]
 
 
@@ -343,6 +369,7 @@ class InstagramOrgScraper(BaseScraper):
         self.priority = int(org.get("priority", 2))
         self.blurb = org.get("blurb", f"Event from @{org['username']}.")
         self.profile_url = f"https://www.instagram.com/{self.username}/"
+        self.only = re.compile(org["only"], re.I) if org.get("only") else None
 
     # ── week helpers ──────────────────────────────────────────────────────────
     @staticmethod
@@ -805,7 +832,9 @@ class InstagramOrgScraper(BaseScraper):
                         self.source_name)
             return []
 
-        events = self._extract_with_llm(posts)
+        if self.only:
+            posts = [p for p in posts if self.only.search(p["caption"])]
+        events = self._extract_with_llm(posts) if posts else []
         if events is None:
             events = self._extract_with_regex(posts)
 
@@ -1228,7 +1257,7 @@ class InstagramOrgScraper(BaseScraper):
         time_rx = re.compile(r"\b(\d{1,2}(?::\d{2})?\s*(?:am|pm))\b", re.I)
         num_rx = re.compile(r"\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b")
         month_rx = re.compile(
-            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})\b",
+            r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b",   # "January 9th"
             re.I,
         )
         months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
@@ -1240,6 +1269,8 @@ class InstagramOrgScraper(BaseScraper):
             low = caption.lower()
             if not any(kw in low for kw in EVENT_KEYWORDS):
                 continue
+            if re.search(r"closure notice|will (be )?close[ds]?\b", low):
+                continue   # "the Center will close at 4pm on December 31st" is not an event
 
             date_str = ""
             m = num_rx.search(caption)
@@ -1253,6 +1284,10 @@ class InstagramOrgScraper(BaseScraper):
                     date_str = ""
             if not date_str:
                 mm = month_rx.search(caption)
+                posted = p.get("posted_on") or ""
+                year = int(posted[:4]) if posted[:4].isdigit() else datetime.now().year
+                if mm and posted[5:7] >= "11" and months[mm.group(1)[:3].lower()] <= 2:
+                    year += 1   # "January 9th" posted in December is next year's
                 if mm:
                     mo = months[mm.group(1)[:3].lower()]
                     da = int(mm.group(2))

@@ -1302,6 +1302,7 @@ LGBTQ_SOURCES = {
     "recurring", "specific_orgs", "manual", "facebook_events",
     "aa_meetings", "community_groups", "qlist",
     # City-specific (Tulsa)
+    "okeq_ig",  # @oklahomansforequality, the Equality Center's own posts
     "okeq", "okeq_calendar", "homo_hotel", "twisted_arts",
     "council_oak", "hotmess_sports", "all_souls_special",
     "studio_66",  # @studio.66_ — LGBTQIA+ nonprofit / roving events collective
