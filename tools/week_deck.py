@@ -25,7 +25,8 @@ def slide_event(r):
     return {"name": r["name"], "date": r["date"], "time": r.get("shown_time") or r.get("time") or "",
             "venue": r.get("venue") or "", "url": r.get("url") or "", "description": r.get("line") or "",
             "slide_description": r.get("line") or "", "_site_score": int(r["score"]), "source": "homepage",
-            "_pick": bool(r.get("pick")), "badge": r.get("badge") or ""}
+            "_pick": bool(r.get("pick")), "badge": r.get("badge") or "",
+            "_plain": bool(r.get("plain"))}
 
 
 def build(wk, root=ROOT, out_dir=None):

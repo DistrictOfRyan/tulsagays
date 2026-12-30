@@ -1224,7 +1224,13 @@ def week_deck_spec(ctx):
         pid = {id(e) for e in picks}
         rest = sorted((e for e in rows if id(e) not in pid), key=lambda e: (ctx["minutes"](e.get("time")), row_title(e)))
 
+        eotw = {n.strip().lower() for n, _ in (ctx.get("eotw_keys") or set())}
+
         def item(e, pick):
+            from tools import specials as S
+            why = S.badge(specials_book(ctx), e)
+            # the same rule as the page's pick card: a first pick that is neither special, gay nor citywide gets no box
+            plain = pick and bool(picks) and e is picks[0] and not (why or S.relevant(e) or e.get("name", "").strip().lower() in eotw)
             hour, ampm = ctx["format_time"](e.get("time") or "")
             shown = f"{hour} {ampm}".strip() if hour else ""
             shows = show_list(e, ctx["minutes"])
@@ -1235,7 +1241,7 @@ def week_deck_spec(ctx):
                     "shown_time": shown, "venue": unglue_venue(ctx["clean_venue"](e.get("venue", "") or "")
                                                                                    or ctx["clean_venue"](e.get("location", "") or ""))[0],
                     "url": _link(e), "score": int(ctx["score"](e)), "pick": pick, "card": ctx["card_id"](e),
-                    "badge": __import__("tools.specials", fromlist=["badge"]).badge(specials_book(ctx), e),
+                    "badge": why, "plain": plain,
                     "line": event_line(e, ctx["common"], strict=True) if pick else ctx["lines"].get(id(e), "")}
         deck[d] = {"date": ctx["day_dates"][d].isoformat(), "count": len(rows),
                    "rows": [item(e, True) for e in picks] + [item(e, False) for e in rest]}

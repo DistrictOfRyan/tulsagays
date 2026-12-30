@@ -1799,7 +1799,7 @@ def _card(ev: Dict, name_key: str = "name") -> Dict:
     t = (show.group(1) if show else t).replace(":00", "").replace(" ", "").replace(".", "").lower()
     return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))),
             "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
-            "tag": ev.get("_badge") or ev.get("badge") or ""}
+            "tag": ev.get("_badge") or ev.get("badge") or "", "plain": bool(ev.get("_plain"))}
 
 
 def _week_day(day_name: str):

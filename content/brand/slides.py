@@ -70,7 +70,7 @@ def _row(x):
 def day_slide(day: dt.date, cards: list, pick: int, more: int, holiday=None, solemn=False):
     """cards are in start-time order; `pick` is the index of the day's best one, which gets the box."""
     pal = "night" if solemn else SC.ORDER[day.weekday()]
-    rows = "".join(_lead(x, x.get("tag") or "Top pick") if i == pick else _row(x) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
+    rows = "".join(_lead(x, "" if x.get("plain") else x.get("tag") or "Top pick") if i == pick else _row(x) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
     line = f"+{more} more today" if more > 0 else "Your full queer week"
     return _draw(f'{_art(day, pal, 186, solemn)}<div class="top"><div class="an" data-fit="{560 if holiday else 660}">{day:%A}</div><div class="it">{f"<b>{e(holiday)}</b>" if holiday else ""}{day:%B} {day.day}</div></div>'
                  f'<div class="box">{rows}</div><div class="ft"><b>{line}</b><span>See them all at tulsagays.com</span></div>', pal, 590)
