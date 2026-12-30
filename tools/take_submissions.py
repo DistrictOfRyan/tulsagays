@@ -114,7 +114,29 @@ def take(t):
     return [a["name"] for a in t["links"] if a["result"] in UP]
 
 
-def publish(names):
+def slides_off(wk, root=ROOT):
+    """True when the page is hiding the week's slides because they were drawn from another list. That is every Monday: the post puts its own
+    slides in the folder, and nobody drew the page's again until 2026-12-30. Before the post is out they are left alone."""
+    read = lambda *p: json.load(open(os.path.join(root, "data", *p), encoding="utf-8")).get("list_digest") or ""
+    try:
+        return os.path.exists(os.path.join(root, "data", "posts", wk, "post_results.json")) and read("events", wk + "_rendered.json") != read("posts", wk, "slide_manifest.json")
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def nothing_sent(read, what):
+    """The run's answer when nobody sent anything new. The slides are brought back on the way."""
+    import config
+    if not slides_off(config.current_week_key()) or quiet(datetime.now()):
+        return {"read": read, "took": [], "ok": True, "what": what}
+    try:
+        ok, _, said = publish([], "The week's slides show what the page lists again")
+    except Exception as e:  # noqa: BLE001
+        ok, said = False, "%s: %s" % (type(e).__name__, str(e)[:200])
+    return {"read": read, "took": [], "ok": ok, "what": "%s; the week's slides %s, %s" % (what, "drawn again" if ok else "NOT drawn again", said)}
+
+
+def publish(names, title=""):
     """This week's events from every sent calendar, on the website. (ok, titles added, what happened)"""
     import community_local as LOCAL
     import config
@@ -152,7 +174,7 @@ def publish(names):
     git("add", "docs", "data/community_sources.json")
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=ROOT).returncode == 0:
         return True, added, "nothing changed"
-    git("commit", "-q", "-m", "Events people sent us: %s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" % ", ".join(names)[:120])
+    git("commit", "-q", "-m", "%s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" % (title or "Events people sent us: " + ", ".join(names)[:120]))
     git("push", "-q", "origin", "HEAD:refs/heads/main")
     head = git("rev-parse", "HEAD")
     if not git("ls-remote", "origin", "refs/heads/main").startswith(head):
@@ -167,7 +189,7 @@ def main(argv=()):
     tips = add_tip._load(INBOX, [])
     work = todo(tips)
     if not work:
-        return {"read": 0, "took": [], "ok": True, "what": "0 links to read"}
+        return {"read": 0, "took": [], "ok": True, "what": "0 links to read"} if dry or keep_only else nothing_sent(0, "0 links to read")
     took, n = [], 0
     if dry:
         import community_sources as CS
@@ -189,7 +211,8 @@ def main(argv=()):
         add_tip._save(INBOX, list(now.values()))
     save()
     if not took:
-        return {"read": n, "took": [], "ok": True, "what": "%d links read, nothing new to put up" % n}
+        what = "%d links read, nothing new to put up" % n
+        return {"read": n, "took": [], "ok": True, "what": what} if keep_only else nothing_sent(n, what)
     if keep_only:
         return {"read": n, "took": took, "ok": True, "what": "kept %s; the scrape reads it next" % ", ".join(took)}
     wait = quiet(datetime.now())
@@ -213,7 +236,18 @@ def main(argv=()):
 def selftest() -> int:
     a = {"status": "pending_review", "raw_text": "Our calendar is at www.cornerbar.com/events, thanks. Sent from https://aka.ms/ghei36"}
     b = {"status": "pending_review", "raw_text": "Drag bingo Friday 8pm at the Eagle"}
-    ok = [("an address typed without https counts, a mail program's own link doesn't", links_of(a) == ["www.cornerbar.com/events"]),
+    box = tempfile.mkdtemp(prefix="slides-off-")
+    for f, body in (("events/W_rendered.json", {"list_digest": "new"}), ("posts/W/slide_manifest.json", {"featured_by_day": {}})):
+        os.makedirs(os.path.dirname(os.path.join(box, "data", f)), exist_ok=True)
+        json.dump(body, open(os.path.join(box, "data", f), "w", encoding="utf-8"))
+    off = [slides_off("W", box)]
+    open(os.path.join(box, "data", "posts", "W", "post_results.json"), "w", encoding="utf-8").write("{}")
+    off.append(slides_off("W", box))
+    json.dump({"list_digest": "new"}, open(os.path.join(box, "data", "posts", "W", "slide_manifest.json"), "w", encoding="utf-8"))
+    off.append(slides_off("W", box))
+    shutil.rmtree(box, ignore_errors=True)
+    ok = [("slides from another list are drawn again, but only once the week's post is out", off == [False, True, False]),
+          ("an address typed without https counts, a mail program's own link doesn't", links_of(a) == ["www.cornerbar.com/events"]),
           ("an email address is not a website", links_of({"raw_text": "write me at maria@cornerbar.com"}) == []),
           ("our own address and the form service's are not theirs", links_of({"raw_text": "https://www.tulsagays.com/submit.html https://formspree.io/x"}) == []),
           ("the form's own link box counts", links_of({"raw_text": "Queer Prom", "url": "https://hall.example/prom"}) == ["https://hall.example/prom"]),
