@@ -65,7 +65,7 @@ ARTICLE_META = {
              "q": "Philbrook+Museum+of+Art+Tulsa+OK"},
         ],
         "socials": [
-            {"name": "Oklahomans for Equality", "ig": "okeqtulsa", "fb": "https://www.facebook.com/OKEqualityTulsa"},
+            {"name": "Oklahomans for Equality", "ig": "oklahomansforequality", "fb": "https://www.facebook.com/OKEqualityTulsa"},
         ],
         "related": ["gay-bars-tulsa", "date-night-queer-tulsa", "new-to-tulsa-queer-starter-pack"],
         "toc": True,
@@ -78,7 +78,7 @@ ARTICLE_META = {
              "q": "Dennis+Neill+Equality+Center+621+E+4th+St+Tulsa+OK"},
         ],
         "socials": [
-            {"name": "Oklahomans for Equality", "ig": "okeqtulsa", "fb": "https://www.facebook.com/OKEqualityTulsa"},
+            {"name": "Oklahomans for Equality", "ig": "oklahomansforequality", "fb": "https://www.facebook.com/OKEqualityTulsa"},
             {"name": "Tulsa Gays", "ig": "tulsagays", "fb": "https://www.facebook.com/profile.php?id=61575591958277"},
         ],
         "related": ["gay-bars-tulsa", "gay-tulsa-travel-guide", "lgbtq-sports-tulsa"],
@@ -97,7 +97,7 @@ ARTICLE_META = {
         ],
         "socials": [
             {"name": "Philbrook Museum", "ig": "philbrookmuseum", "fb": "https://www.facebook.com/PhilbrookMuseum"},
-            {"name": "Gathering Place", "ig": "gatheringplacetulsa", "fb": "https://www.facebook.com/GatheringPlaceTulsa"},
+            {"name": "Gathering Place", "ig": "gathertulsa", "fb": "https://www.facebook.com/GatheringPlaceTulsa"},
         ],
         "related": ["gay-bars-tulsa", "gay-tulsa-travel-guide", "new-to-tulsa-queer-starter-pack"],
         "toc": False,
