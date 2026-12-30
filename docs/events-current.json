@@ -1,58 +1,58 @@
 [
   {
-    "name": "Monday Movie Night",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-28",
-    "day_short": "MON",
-    "time": "7:00 PM"
-  },
-  {
-    "name": "GAYmes Night: The Last One of 2026",
-    "venue": "Yellow Brick Road, 2630 E 15th St",
-    "date": "2026-12-28",
-    "day_short": "MON",
-    "time": "8:00 PM"
-  },
-  {
-    "name": "Gaymer Night",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-28",
-    "day_short": "MON",
-    "time": "8:00 PM"
-  },
-  {
-    "name": "Tea Party Tuesday",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-29",
-    "day_short": "TUE",
-    "time": "2:00 PM - 8:00 PM"
-  },
-  {
-    "name": "Journal Circle",
-    "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-    "date": "2026-12-29",
-    "day_short": "TUE",
-    "time": "6:00 PM"
-  },
-  {
-    "name": "Aguirre, The Wrath of God",
-    "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-    "date": "2026-12-29",
-    "day_short": "TUE",
-    "time": "7:00 PM"
-  },
-  {
-    "name": "Tulsa Eagle Tuesday Karaoke",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-29",
-    "day_short": "TUE",
-    "time": "8:00 PM"
-  },
-  {
     "name": "Midweek Meditation (Zoom only)",
     "venue": "Shambhala Meditation Center of Tulsa",
     "date": "2026-12-30",
     "day_short": "WED",
     "time": "12:00 PM"
+  },
+  {
+    "name": "Storytime at Philbrook",
+    "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "10:00 AM"
+  },
+  {
+    "name": "Tulsa Eagle NYE Bash",
+    "venue": "Tulsa Eagle, 1338 E 3rd St",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "10:00 PM"
+  },
+  {
+    "name": "The Rocky Horror Picture Show",
+    "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "10:00 PM"
+  },
+  {
+    "name": "2027 New Years Eve Skate Party",
+    "venue": "Skates, 401 E Broadway Ct, Sand Springs",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "8:00 PM"
+  },
+  {
+    "name": "New Year's Eve Karaoke at Yellow Brick Road",
+    "venue": "Yellow Brick Road, 2630 E 15th St",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "9:00 PM"
+  },
+  {
+    "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
+    "venue": "Club Majestic, 124 N Boston Ave",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "9:00 PM"
+  },
+  {
+    "name": "New Years Eve Roaring 20's Masquerade",
+    "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
+    "date": "2026-12-31",
+    "day_short": "THU",
+    "time": "9:00 PM"
   }
 ]

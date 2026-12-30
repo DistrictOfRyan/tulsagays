@@ -7,6 +7,66 @@
   "near": "bixby|broken\\ arrow|catoosa|claremore|collinsville|coweta|glenpool|jenks|kiefer|oakhurst|owasso|sand\\ springs|sapulpa|skiatook|sperry|tulsa|tulsa\\ county|turley|wagoner|^\\s*(?:ok|oklahoma|us|usa)?\\s*$",
   "here": "\\btulsa\\b|\\b918[ .)-]|broken\\ arrow|sand\\ springs|tulsa\\ county"
  },
- "sources": [],
+ "sources": [
+  {
+   "name": "Bricktown Comedy Club Tulsa",
+   "url": "https://www.bricktowntulsa.com/",
+   "kind": "schema",
+   "ours": "friendly",
+   "why": "Comedy club with ordinary acts; one drag brunch.",
+   "venue": "Bricktown Comedy Club Tulsa",
+   "address": "",
+   "neighborhood": "",
+   "added": "2026-12-30",
+   "from": "email",
+   "status": "active",
+   "last_ok": "2026-12-28",
+   "events_found": 75,
+   "fails": 0,
+   "out": [
+    "alfredrobles",
+    "ariesspears",
+    "brucebruce",
+    "bryancallen",
+    "carolinerhea",
+    "charleshaycock",
+    "coreyholcomblive",
+    "drbradysmith",
+    "dustinanderson",
+    "fionacauley",
+    "gabrielrutledge",
+    "heroesoffdutypresentsscrubsbadgeslive",
+    "kevinfarley",
+    "lachlanpatterson",
+    "marcusmonroe",
+    "mikeyb",
+    "murderatthemic",
+    "neverendingopenmicnight",
+    "nickdipaolo",
+    "noelmiller",
+    "openmicnight",
+    "psychicmediumtravisholp",
+    "rockydaledavis",
+    "talesofviciousmockeryanrpgcomedyshow",
+    "teachersgonebadtriviaedition",
+    "theneverendingopenmic",
+    "timmeadows",
+    "tjmiller",
+    "tomcotter",
+    "troybond",
+    "wesbarker",
+    "winstonhodges"
+   ],
+   "in": [
+    "shrekdragbrunch"
+   ],
+   "seen": [
+    "andrewdismukes",
+    "donmcmillan",
+    "kristinkey",
+    "theanswerismurder"
+   ]
+  }
+ ],
  "events": []
 }

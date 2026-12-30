@@ -2,78 +2,78 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-28T12:14:15Z",
+  "generated_at": "2026-12-30T21:45:50Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
     {
-      "name": "Monday Movie Night",
-      "date": "2026-12-28",
-      "time": "7:00 PM",
+      "name": "Midweek Meditation (Zoom only)",
+      "date": "2026-12-30",
+      "time": "12:00 PM",
+      "venue": "Shambhala Meditation Center of Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Storytime at Philbrook",
+      "date": "2026-12-31",
+      "time": "10:00 AM",
+      "venue": "Philbrook Museum of Art, 2727 S Rockford Rd, Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Tulsa Eagle NYE Bash",
+      "date": "2026-12-31",
+      "time": "10:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "GAYmes Night: The Last One of 2026",
-      "date": "2026-12-28",
-      "time": "8:00 PM",
-      "venue": "Yellow Brick Road, 2630 E 15th St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Gaymer Night",
-      "date": "2026-12-28",
-      "time": "8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Tea Party Tuesday",
-      "date": "2026-12-29",
-      "time": "2:00 PM - 8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Journal Circle",
-      "date": "2026-12-29",
-      "time": "6:00 PM",
-      "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "Aguirre, The Wrath of God",
-      "date": "2026-12-29",
-      "time": "7:00 PM",
+      "name": "The Rocky Horror Picture Show",
+      "date": "2026-12-31",
+      "time": "10:00 PM",
       "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Tulsa Eagle Tuesday Karaoke",
-      "date": "2026-12-29",
+      "name": "2027 New Years Eve Skate Party",
+      "date": "2026-12-31",
       "time": "8:00 PM",
-      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "venue": "Skates, 401 E Broadway Ct, Sand Springs",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
     },
     {
-      "name": "Midweek Meditation (Zoom only)",
-      "date": "2026-12-30",
-      "time": "12:00 PM",
-      "venue": "Shambhala Meditation Center of Tulsa",
+      "name": "New Year's Eve Karaoke at Yellow Brick Road",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "venue": "Yellow Brick Road, 2630 E 15th St",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "New Years Eve Roaring 20's Masquerade",
+      "date": "2026-12-31",
+      "time": "9:00 PM",
+      "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
