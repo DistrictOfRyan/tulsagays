@@ -193,7 +193,8 @@
     });
     divider.hidden = !(pastShown && !wDay);
     agenda.classList.toggle("one-day", !!wDay); // the tile already says which day it is
-    var picks = wDay || pickDay;
+    // with the specials rail on the page, a day's picks wait until its tile is tapped
+    var picks = wDay || (document.getElementById("specials") ? "" : pickDay);
     $$(".dpicks").forEach(function (p) { p.hidden = !(picks && !narrow && p.getAttribute("data-day") === picks); });
     document.getElementById("wnone").hidden = shown > 0;
     var active = !!(wDay || narrow);

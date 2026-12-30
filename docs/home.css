@@ -766,4 +766,5 @@ body.tgv2{
   .tgv2 .hero .tagline{font-size:22px;margin-top:6px}
 }
 
-.note a[href*="every-week"]{text-decoration:underline;text-underline-offset:3px}
+.tgv2 .sp-head .sub a,.note a[href*="every-week"]{text-decoration:underline;text-underline-offset:3px;color:inherit}
+@media (max-width:640px){.tgv2 .sprail{margin-bottom:var(--s5)}.tgv2 .spk{padding:16px 16px 14px;gap:7px}.tgv2 .spk p{display:none}.tgv2 .spk h4{font-size:22px}}

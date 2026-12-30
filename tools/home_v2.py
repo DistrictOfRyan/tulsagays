@@ -783,7 +783,7 @@ def specials_rail(ctx):
                      + (f"<p>{esc(line)}</p>" if line else "")
                      + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
     return ('<div class="sprail" id="specials"><div class="sp-head"><h3>Not every week</h3>'
-            '<span class="sub">This week\'s specials, best first</span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
+            '<span class="sub">Best first \u00b7 <a href="guides/every-week-in-gay-tulsa.html">The regular nights</a></span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
 
 
 def day_picks(ctx, day, rows):
@@ -1061,8 +1061,8 @@ def render_week(ctx):
     out.append(f'<p class="stale-week" id="stale" data-end="{sun.isoformat()}" hidden role="status">This is last week\'s '
                f'list, {dates[DAYS[0]].strftime("%B")} {dates[DAYS[0]].day} to {sun.strftime("%B")} {sun.day}. This week\'s list '
                'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
-    out.append(specials_rail(ctx))
-    out.append('<p class="note"><a href="guides/every-week-in-gay-tulsa.html">Looking for the regular nights? Every week in gay Tulsa</a></p>')
+    rail = specials_rail(ctx)   # with it on the page, a day's three picks wait until that day is tapped
+    out.append(rail)
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'
@@ -1137,7 +1137,7 @@ def render_week(ctx):
                          + (f'<div class="at">{v}</div>' if v else "")
                          + (f'<p>{esc(desc)}</p>' if desc else "")
                          + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
-        out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}"{"" if d == first else " hidden"}>'
+        out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}"{"" if d == first and not rail else " hidden"}>'
                    f'<div class="dp-head"><h3>{d}: <small>{("our pick", "our two picks", "our three picks")[len(cards) - 1]}</small></h3>'
                    f'<span class="sub">Picked from {len(rows)} events on {dates[d].strftime("%b")} {dates[d].day}</span></div>'
                    + "".join(cards) + "</div>")
@@ -1197,7 +1197,8 @@ def render_week(ctx):
                   '<a href="#notes">the notes under the list</a>.' if 'class="side-notes"' in out[-1] else "") + '</p>')
     out.append('<p class="note">Every listing links to the page it came from. The drillers score how queer an event is, '
                'not how good it is (<a href="#score">how the score works</a>). Missing something? '
-               '<a href="submit.html">Submit an event</a>.</p>')
+               '<a href="submit.html">Submit an event</a>. The nights that come round on their own are listed in '
+               '<a href="guides/every-week-in-gay-tulsa.html">every week in gay Tulsa</a>.</p>')
     out.append("</div></section>")
     out.append(render_gallery(ctx))
     out.append('<section class="s" id="score" aria-labelledby="score-h"><div class="wrap"><div class="shead">'
