@@ -671,6 +671,7 @@ nav a.newsletter-cta:hover { border-color: var(--tg-pink); color: var(--tg-pink)
 .form-group input[type="text"],
 .form-group input[type="date"],
 .form-group input[type="url"],
+.form-group input[type="email"],
 .form-group select,
 .form-group textarea {
     width: 100%;
@@ -719,6 +720,25 @@ nav a.newsletter-cta:hover { border-color: var(--tg-pink); color: var(--tg-pink)
 .submit-btn:hover { background: #ffffff; border-color: #ffffff; color: #0a0a0b; }
 .form-note { font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem; }
 .honey-field { display: none !important; }
+.send-box { background: var(--bg-card); border: 1px solid var(--line-strong); border-radius: var(--radius-frame); padding: 20px 22px; margin-bottom: 1.5rem; }
+.send-box h2 { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; letter-spacing: 0.01em; margin: 0 0 0.75rem; color: #ffffff; overflow-wrap: anywhere; }
+.send-box h2 a { color: var(--tg-pink); }
+.send-box p { margin: 0 0 0.75rem; line-height: 1.6; color: var(--text-secondary); }
+.send-box p:last-child { margin-bottom: 0; }
+.send-box ul { margin: 0 0 1rem; padding-left: 1.2rem; list-style: disc; }
+.send-box li { margin-bottom: 0.6rem; line-height: 1.55; color: var(--text-secondary); }
+.send-box strong { color: #ffffff; }
+.read-list { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin-bottom: 2rem; }
+.read-list summary { cursor: pointer; font-weight: 700; color: #ffffff; line-height: 1.5; }
+.read-list p { color: var(--text-muted); margin: 0.6rem 0; }
+.read-list ul { columns: 2; column-gap: 24px; list-style: none; margin: 0; padding: 0; }
+.read-list li { break-inside: avoid; margin-bottom: 0.45rem; font-size: 0.92rem; line-height: 1.4; }
+.form-group input[type="date"] { color-scheme: dark; }
+.by-hand { border: 1px solid var(--line-strong); border-radius: var(--radius-frame); padding: 14px 18px; margin-bottom: 1.5rem; }
+.by-hand summary { cursor: pointer; font-weight: 700; color: #ffffff; }
+.by-hand[open] summary { margin-bottom: 1.1rem; }
+.submit-form-wrap .form-h { font-family: var(--font-display); font-weight: 400; font-size: 1.5rem; color: #ffffff; margin: 0 0 1rem; }
+@media (max-width: 480px) { .read-list ul { columns: 1; } }
 
 /* ── Accessibility ── */
 a:focus-visible,

@@ -36,6 +36,7 @@ from scraper import (
     studio66,
     instagram_orgs,
     rendered_sites,
+    community_local,
 )
 from scraper import source_guard
 from scraper.relevance import compile_keywords
@@ -1150,6 +1151,7 @@ def run_all_scrapers() -> List[Dict]:
         ("meetup", None),  # Already included in eventbrite_meetup.scrape
         ("homo_hotel", homo_hotel.scrape),
         ("community_calendars", community_calendars.scrape),
+        ("community_sources", community_local.scrape),  # calendars people sent us, read again every week (2026-12-30)
         ("extended_calendars", extended_calendars.scrape),
         ("rendered_sites", rendered_sites.scrape),  # JS-rendered venue calendars (Playwright + per-site specs) - revives Philbrook/Cain's/BOK/Hard Rock/etc. that extended_calendars saw as empty shells
         ("aa_meetings", aa_meetings.scrape),

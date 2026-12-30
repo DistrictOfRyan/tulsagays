@@ -61,6 +61,8 @@ def cmd_scrape():
         if _em.get("collected"):
             print(f"[email-intake] {_em['collected']} emailed submission(s): "
                   f"{len(_em['auto_published'])} auto-published, {len(_em['held'])} held for review")
+        from tools import take_submissions
+        print("[submissions] " + take_submissions.main(["--keep-only"])["what"])   # calendars people sent: this scrape reads them
     except Exception as _e:
         print(f"[email-intake] skipped ({type(_e).__name__}: {str(_e)[:80]})")
 

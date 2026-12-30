@@ -1301,6 +1301,7 @@ LGBTQ_SOURCES = {
     # Generic â€” work for any city if those source modules exist
     "recurring", "specific_orgs", "manual", "facebook_events",
     "aa_meetings", "community_groups", "qlist",
+    "community_lgbtq",  # calendars LGBTQ+ places and groups sent us (scraper/community_sources.py); a regular venue's rows come as community_friendly and are not in here
     # City-specific (Tulsa)
     "okeq_ig",  # @oklahomansforequality, the Equality Center's own posts
     "okeq", "okeq_calendar", "homo_hotel", "twisted_arts",

@@ -355,9 +355,11 @@ def elevate_article(slug, meta):
     html = path.read_text(encoding="utf-8")
     soup = BeautifulSoup(html, "html.parser")
 
-    # Inject CSS
+    # Inject CSS, only on a page that still carries its own. Since the 2026-12-28 look these blocks are styled in docs/style.css, and adding
+    # this again would put the old gold boxes back over the new design every Monday.
     style_tag = soup.find("style")
-    if style_tag and ELEVATION_CSS not in (style_tag.string or ""):
+    shared = (BLOG_DIR.parent / "style.css").read_text(encoding="utf-8")
+    if style_tag and ".toc-box" not in shared and ELEVATION_CSS not in (style_tag.string or ""):
         style_tag.string = (style_tag.string or "") + ELEVATION_CSS
 
     # Find post-body
@@ -422,7 +424,11 @@ def elevate_article(slug, meta):
     if not soup.find(class_="related-posts"):
         append_or_insert(related_posts(slug))
 
-    path.write_text(str(soup), encoding="utf-8")
+    after = str(soup)
+    if after == str(BeautifulSoup(html, "html.parser")):        # nothing to add: leave the file exactly as it is
+        print(f"[ok] {slug}.html already complete")
+        return
+    path.write_text(after, encoding="utf-8")
     print(f"[ok] {slug}.html elevated")
 
 

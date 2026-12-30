@@ -27,6 +27,8 @@ data/GROUP_AUTH_DEAD.flag
 # Event-of-the-Week pins are a curator decision (a human verified this event is
 # the week's hero), so they must survive to every machine that generates a week.
 !data/manual_eotw.json
+# calendars people sent us; who sent them is never in it
+!data/community_sources.json
 
 # Local debug/backup debris - keep on disk, never commit (added 2026-07-01)
 *.bak

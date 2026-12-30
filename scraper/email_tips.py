@@ -16,6 +16,10 @@ This module ONLY collects + parses; the task (tasks/tulsagays_email_tips.py)
 owns queueing, trusted-sender routing, and the autoresponse. Returns [] cleanly
 (never raises) so a missing token / unconfigured alias is a no-op, not a failure.
 
+The form on tulsagays.com/submit.html comes in here too (2026-12-30). Its emails had their own job, which could not read them ("event_name:" and the
+answer are on two lines), so every event sent through the form was dropped without a word. Its job also put anything it could read on the site
+unseen. Now both doors lead to one queue.
+
 Message dict shape (matches tools/ingest_dm_tips.build_tip_entry):
   {text, channel:"email", sender, subject, source_kind:"email",
    message_id, permalink:"", flyer_images:[...], captured_ts}
@@ -171,6 +175,54 @@ def _addressed_to_intake(msg) -> bool:
     return INTAKE_ADDR in hay
 
 
+def _is_automatic(msg) -> bool:
+    """Another mailbox's automatic answer. Answering one could go back and forth all night (2026-12-30)."""
+    return bool(str(msg.get("Auto-Submitted") or "no").strip().lower() != "no" or msg.get("X-Autoreply") or msg.get("X-Autorespond")
+                or msg.get("List-Id") or str(msg.get("Precedence") or "").strip().lower() in ("bulk", "junk", "list", "auto_reply"))
+
+
+FORM_FROM, FORM_SUBJECT = "noreply@formspree.io", "Tulsa Gays Event Submission"
+
+
+def form_fields(body: str) -> Dict[str, str]:
+    """{'event_name': ...} from the form service's email: a name and a colon on one line, the answer on the lines under it."""
+    out, name = {}, ""
+    for line in (body or "").replace("\r", "").split("\n"):
+        if re.match(r"\s*Submitted \d\d:\d\d [AP]M\b|---\s*$", line):
+            break
+        m = re.match(r"([a-z_]+):\s*(.*)$", line)
+        if m and m.group(1) in FORM_KEYS:
+            name = m.group(1)
+            out[name] = m.group(2).strip()
+        elif name:
+            out[name] = (out[name] + "\n" + line).strip()
+    return out
+
+
+FORM_KEYS = ("event_name", "event_date", "start_time", "end_time", "venue_name", "venue_address", "description", "event_url", "is_recurring", "frequency", "runs_until",
+             "submitter_name", "email", "_honey", "_replyto")
+
+
+def form_tip(msg) -> Dict | None:
+    """One tip from one form email, or None when it is empty or a robot filled the hidden box."""
+    body = ""
+    for part in msg.walk():
+        if part.get_content_type() == "text/plain":
+            body = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace")
+            break
+    f = form_fields(body)
+    if f.get("_honey") or not (f.get("event_name") or f.get("event_url")):
+        return None
+    hours = " - ".join(x for x in (f.get("start_time", ""), f.get("end_time", "")) if x)
+    again = f.get("is_recurring", "").lower() == "yes" and " ".join(x for x in ("Repeats", f.get("frequency", ""), "until " + f["runs_until"] if f.get("runs_until") else "") if x)
+    who = f.get("email", "") if re.fullmatch(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", f.get("email", "")) else ""
+    venue = ", ".join(x for x in (f.get("venue_name", ""), f.get("venue_address", "")) if x)
+    return {"text": "\n".join(x for x in (f.get("event_name", ""), (f.get("event_date", "") + " " + hours).strip(), venue, f.get("description", ""), f.get("event_url", ""), again) if x)[:MAX_BODY],
+            "channel": "form", "sender": who or f.get("submitter_name", "")[:80], "subject": f.get("event_name", ""), "source_kind": "form",
+            "message_id": _decode(msg.get("Message-ID", "")).strip(), "permalink": "", "flyer_images": [], "captured_ts": _decode(msg.get("Date", "")),
+            "fields": {"name": f.get("event_name", ""), "date": f.get("event_date", ""), "time": hours, "venue": venue, "url": f.get("event_url", "")}}
+
+
 def _save_flyers(msg, msg_id: str) -> List[str]:
     saved = []
     for part in msg.walk():
@@ -194,81 +246,91 @@ def _save_flyers(msg, msg_id: str) -> List[str]:
 
 
 def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> List[Dict]:
-    """Poll for new emails to events@tulsagays.com; return unseen ones as msg dicts."""
-    state = state if state is not None else _load_state()
+    """Poll for new emails to events@tulsagays.com; return unseen ones as msg dicts. With a state given, saving it is the caller's job, once the tips
+    are safe: a message counted as seen before its tip was written would be lost if anything broke in between."""
+    given = state is not None
+    state = state if given else _load_state()
     seen = set(state.get("seen_message_ids", []))
     M = _imap_connect()
     if M is None:
         return []
     out: List[Dict] = []
     try:
-        M.select('"[Gmail]/All Mail"')
         since = (datetime.now() - timedelta(days=lookback_days)).strftime("%d-%b-%Y")
-        uids = set()
-        # Match the intake address in any recipient header form the forwarder may use.
-        for crit in (f'(TO "{INTAKE_ADDR}" SINCE {since})',
-                     f'(HEADER "Delivered-To" "{INTAKE_ADDR}" SINCE {since})',
-                     f'(CC "{INTAKE_ADDR}" SINCE {since})'):
-            try:
-                typ, data = M.search(None, crit)
-                if typ == "OK" and data and data[0]:
-                    uids.update(data[0].split())
-            except Exception:
+        # Spam too: a forwarded email from a small venue's own domain fails Gmail's sender check and lands there, and "All Mail" doesn't
+        # cover it (2026-12-30: the first real test of the other intake did exactly that).
+        for box in ('"[Gmail]/All Mail"', '"[Gmail]/Spam"'):
+            if M.select(box, readonly=True)[0] != "OK":
                 continue
-        for uid in sorted(uids):
-            try:
-                typ, data = M.fetch(uid, "(RFC822)")
-                if typ != "OK" or not data or not data[0]:
+            uids = set()
+            # Match the intake address in any recipient header form the forwarder may use.
+            for crit in (f'(TO "{INTAKE_ADDR}" SINCE {since})',
+                         f'(HEADER "Delivered-To" "{INTAKE_ADDR}" SINCE {since})',
+                         f'(HEADER "X-Forwarded-To" "{INTAKE_ADDR}" SINCE {since})',
+                         f'(CC "{INTAKE_ADDR}" SINCE {since})',
+                         f'(FROM "{FORM_FROM}" SUBJECT "{FORM_SUBJECT}" SINCE {since})'):
+                try:
+                    typ, data = M.search(None, crit)
+                    if typ == "OK" and data and data[0]:
+                        uids.update(data[0].split())
+                except Exception:
                     continue
-                msg = email.message_from_bytes(data[0][1])
-            except Exception:
-                continue
-            if not _addressed_to_intake(msg):
-                continue
-            mid = _decode(msg.get("Message-ID", "")) or f"uid-{uid.decode() if isinstance(uid, bytes) else uid}"
-            if mid in seen:
-                continue
-            sender = _sender_addr(msg)
-            # never ingest our own forwards / bounces / the owner himself as a submitter
-            if sender in (tips_mailbox(), INTAKE_ADDR) or "mailer-daemon" in sender or "noreply" in sender:
+            for uid in sorted(uids, key=int):
+                try:
+                    typ, data = M.fetch(uid, "(RFC822)")
+                    if typ != "OK" or not data or not data[0]:
+                        continue
+                    msg = email.message_from_bytes(data[0][1])
+                except Exception:
+                    continue
+                form = _sender_addr(msg) == FORM_FROM and FORM_SUBJECT in _decode(msg.get("Subject", ""))
+                if not form and not _addressed_to_intake(msg):
+                    continue
+                mid = _decode(msg.get("Message-ID", "")) or f"uid-{uid.decode() if isinstance(uid, bytes) else uid}"
+                if mid in seen:
+                    continue
                 seen.add(mid)
-                continue
-            # Bulk newsletters are not reader tips (2026-10-21: a FeedSpot digest from
-            # nobody@feedspot.com landed as tip028). A person sending a tip never carries
-            # List-Unsubscribe, and automated local parts never belong to a submitter.
-            local = sender.split("@", 1)[0]
-            if msg.get("List-Unsubscribe") or local in ("nobody", "no-reply", "donotreply", "do-not-reply", "newsletter", "news"):
-                seen.add(mid)
-                continue
-            subject = _decode(msg.get("Subject", ""))
-            body = _plain_body(msg)
-            flyers = _save_flyers(msg, mid)
-            text = (subject + "\n" + body).strip() if subject else body
-            if not text and not flyers:
-                seen.add(mid)
-                continue
-            if _is_bare_reply(subject, body, flyers):
-                seen.add(mid)
-                continue
-            out.append({
-                "text": text,
-                "channel": "email",
-                "sender": sender,
-                "subject": subject,
-                "source_kind": "email",
-                "message_id": mid,
-                "permalink": "",
-                "flyer_images": flyers,
-                "captured_ts": _decode(msg.get("Date", "")),
-            })
-            seen.add(mid)
+                if form:
+                    tip = form_tip(msg)
+                    if tip:
+                        out.append(tip)
+                    continue
+                sender = _sender_addr(msg)
+                # never ingest our own forwards / bounces / the owner himself as a submitter
+                if sender in (tips_mailbox(), INTAKE_ADDR) or "mailer-daemon" in sender or "noreply" in sender:
+                    continue
+                # Bulk newsletters are not reader tips (2026-10-21: a FeedSpot digest from
+                # nobody@feedspot.com landed as tip028). A person sending a tip never carries
+                # List-Unsubscribe, and automated local parts never belong to a submitter.
+                local = sender.split("@", 1)[0]
+                if msg.get("List-Unsubscribe") or _is_automatic(msg) or local in ("nobody", "no-reply", "donotreply", "do-not-reply", "newsletter", "news", "postmaster"):
+                    continue
+                subject = _decode(msg.get("Subject", ""))
+                body = _plain_body(msg)
+                flyers = _save_flyers(msg, mid)
+                text = (subject + "\n" + body).strip() if subject else body
+                if not text and not flyers or _is_bare_reply(subject, body, flyers):
+                    continue
+                out.append({
+                    "text": text,
+                    "channel": "email",
+                    "sender": sender,
+                    "subject": subject,
+                    "source_kind": "email",
+                    "message_id": mid,
+                    "permalink": "",
+                    "flyer_images": flyers,
+                    "captured_ts": _decode(msg.get("Date", "")),
+                    **({"from_spam": True} if "Spam" in box else {}),
+                })
     finally:
         try:
             M.logout()
         except Exception:
             pass
     state["seen_message_ids"] = list(seen)
-    _save_state(state)
+    if not given:
+        _save_state(state)
     logger.info("[email_tips] %d new submission(s) to %s", len(out), INTAKE_ADDR)
     return out
 
@@ -292,6 +354,17 @@ def _selftest() -> int:
     assert "Karaoke with Party Possum" in body and "Sent from my phone" not in body, body
     print("sender:", _sender_addr(msg))
     print("body:", body[:120])
+    auto = email.message_from_string(raw.replace("Subject:", "Auto-Submitted: auto-replied\r\nSubject:"))
+    assert _is_automatic(auto) and not _is_automatic(msg), "an automatic answer is not a tip"
+    form = ("From: Formspree <noreply@formspree.io>\r\nSubject: New submission from Tulsa Gays Event Submission\r\nMessage-ID: <f1@formspree.io>\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
+            "Hey there,\n\nSomeone just submitted your form on www.tulsagays.com/submit.html. Here's what they had to say:\n\n\nevent_name:\nQueer Prom\n\n\nevent_date:\n2027-02-13\n\n\nstart_time:\n7:00 PM\n\n\n"
+            "end_time:\n\n\n\nvenue_name:\nThe Hall\n\n\nvenue_address:\n1 Main St\n\n\ndescription:\nCome dance.\nDress code: glitter.\n\n\nevent_url:\nhttps://hall.example/prom\n\n\nemail:\npat@hall.example\n\n\n_honey:\n\n\n\n\n"
+            "Submitted 09:12 PM - 30 December 2026\n---\n\nYou are receiving this because you confirmed this email address")
+    t = form_tip(email.message_from_string(form))
+    assert t["fields"] == {"name": "Queer Prom", "date": "2027-02-13", "time": "7:00 PM", "venue": "The Hall, 1 Main St", "url": "https://hall.example/prom"}, t
+    assert t["sender"] == "pat@hall.example" and "Dress code: glitter." in t["text"] and t["channel"] == "form", t
+    assert form_tip(email.message_from_string(form.replace("_honey:\n\n", "_honey:\nbuy now\n"))) is None, "a robot's form went through"
+    print("form:", t["fields"])
     print("email_tips selftest OK")
     return 0
 

@@ -44,6 +44,13 @@ SELFTESTS = [
     # Event schema from the listings' own markup (2026-12-15): same day/time/name or nothing, a listing's
     # price 0 is never free, placeholder and Tulsa Gays organizers dropped, template descriptions refused.
     ("event_ld selftest", ["tools/event_ld.py", "--selftest"]),
+    # 2026-12-30: people send a calendar once and we keep reading it. The mail and form reader, the calendar reader, what may go up, and publishing.
+    ("email_tips selftest", ["scraper/email_tips.py", "--selftest"]),
+    ("calendar_reader selftest", ["scraper/calendar_reader.py", "--selftest"]),
+    ("community_sources selftest", ["scraper/community_sources.py", "--selftest"]),
+    ("community_local selftest", ["scraper/community_local.py", "--selftest"]),
+    ("take_submissions selftest", ["tools/take_submissions.py", "--selftest"]),
+    ("submit page check", ["tools/gen_submit_page.py", "--check"]),
 ]
 
 

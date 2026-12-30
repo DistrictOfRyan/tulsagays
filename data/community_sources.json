@@ -1,0 +1,12 @@
+{
+ "about": "Calendars people sent us, read with every scrape by scraper/community_sources.py. ours: all = everything on it goes up (an LGBTQ+ place, group or promoter); friendly = only its LGBTQ+ and all-welcome events. Never write here who sent a link.",
+ "city": {
+  "name": "Tulsa",
+  "site": "tulsagays.com",
+  "tz": "America/Chicago",
+  "near": "bixby|broken\\ arrow|catoosa|claremore|collinsville|coweta|glenpool|jenks|kiefer|oakhurst|owasso|sand\\ springs|sapulpa|skiatook|sperry|tulsa|tulsa\\ county|turley|wagoner|^\\s*(?:ok|oklahoma|us|usa)?\\s*$",
+  "here": "\\btulsa\\b|\\b918[ .)-]|broken\\ arrow|sand\\ springs|tulsa\\ county"
+ },
+ "sources": [],
+ "events": []
+}
