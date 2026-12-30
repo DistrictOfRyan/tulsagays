@@ -309,6 +309,25 @@ def pick(book: Book, first: str | None = None, pool: list | None = None, confirm
     return out
 
 
+def day_order(book: Book, day: str, rows: list | None = None, confirmed=None) -> list:
+    """One day's rows that may lead it, best first: the specials, then other things that are not on every week, then the
+    regular nights. The first row is the day's lead, so a regular night leads only when nothing else is free."""
+    confirmed = confirmed or confirmed_rows(book)
+    ok = [e for e in (book.rows if rows is None else rows) if e.get("date") == day and not blocked(e) and relevant(e)]
+
+    def key(e):
+        lab = book.label(e)
+        kind = 0 if lab else (2 if book.weekly(e) else 1)
+        return (0 if confirmed(e) else 1, kind, book.rank(e) if lab else (0 if gay(e) else 1, -book.score(e), str(e.get("time")), e.get("name", "")))
+
+    return sorted(ok, key=key)
+
+
+def badge(book: Book, e) -> str:
+    """What to print on a pick: why it is special, or that it is on every week ('Every Friday'), or nothing."""
+    return book.label(e) or book.every(e)
+
+
 # ------------------------------------------------------------------------- the cards
 def title_of(e) -> str:
     from tools.weekly_reel import row_name
