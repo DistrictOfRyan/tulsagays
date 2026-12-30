@@ -269,11 +269,13 @@ class Book:
         return _flamingo_score(e)
 
     def rank(self, e) -> tuple:
-        """Lower is better: what kind of special, gay before citywide, how gay, weekend, a page a reader can open."""
+        """Lower is better. Gay events own the box (the owner 2026-11-11), and a stage opening counts with them; then what
+        kind of special, gay before the rest, how gay, weekend, a page a reader can open."""
         from tools.site_list import link_rank
         day = _day(e.get("date")) or self.monday
         lab = self.label(e)
-        return (tier_of(lab), 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
+        own = gay(e) or (stage(e) and tier_of(lab) == 1)
+        return (0 if own else 1, tier_of(lab), 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
 
 
 def same_show(a, b) -> bool:
@@ -321,6 +323,51 @@ def day_order(book: Book, day: str, rows: list | None = None, confirmed=None) ->
         return (0 if confirmed(e) else 1, kind, book.rank(e) if lab else (0 if gay(e) else 1, -book.score(e), str(e.get("time")), e.get("name", "")))
 
     return sorted(ok, key=key)
+
+
+def day_lead(book: Book, day: str, rows: list, current=None, confirmed=None):
+    """The row that should lead a day, given what the slide or page would lead with now (`current`). A special takes
+    the lead; a regular night or filler gives it up to anything better; otherwise the current pick stands."""
+    ordered = day_order(book, day, rows, confirmed)
+    if not ordered:
+        return current
+    best = ordered[0]
+    if current is None:
+        return best
+    if book.label(best):
+        keeps = gay(current) and not gay(best) and not blocked(current) and not book.weekly(current)
+        return current if keeps else best
+    if not relevant(current) or blocked(current) or (book.weekly(current) and not book.weekly(best)):
+        return best
+    return current
+
+
+def heroes(week: str, rows: list, chosen: list, confirmed=None) -> list:
+    """The cover's one or two events: the week's best specials. A pin by hand wins, and a week with no special keeps
+    the selector's own choice."""
+    if ES.load_manual_eotw(week):
+        return chosen
+    book = Book(week, rows=rows)
+    picks = [e for e, _ in pick(book, pool=rows, confirmed=confirmed)]
+    return picks[:2] or chosen
+
+
+def lead_problems(week: str, featured_by_day: dict, data_dir: Path = DATA, confirmed=None, pinned=()) -> list:
+    """Preflight: days led by a regular night while a special was free that day."""
+    book = Book(week, data_dir)
+    free = confirmed or confirmed_rows(book)
+    bad = []
+    for name, shown in (featured_by_day or {}).items():
+        if not shown or (shown[0].get("name"), shown[0].get("date")) in pinned:
+            continue
+        lead = next((r for r in book.rows if (r.get("name"), r.get("date")) == (shown[0].get("name"), shown[0].get("date"))), shown[0])
+        if book.label(lead) or not book.weekly(lead):
+            continue
+        special = [r for r in day_order(book, lead.get("date"), confirmed=free) if book.label(r) and free(r)]
+        if special:
+            bad.append(f"[events] {name} leads with '{lead.get('name')}', which is on every week, while "
+                       f"'{special[0].get('name')}' ({book.label(special[0]).lower()}) is that day")
+    return bad
 
 
 def badge(book: Book, e) -> str:
@@ -485,6 +532,12 @@ def selftest() -> int:
         bad = " ".join(check_hand(book, hand))
         assert "every week" in bad and "characters" in bad, bad
         assert "takes 3 to 5" in " ".join(check_hand(book, {"items": []}))
+        yes = lambda e: True
+        assert day_lead(book, "2027-01-02", rows, current=rows[0], confirmed=yes)["name"] == "Fur Ball with DJ Rex"
+        sat = dict(rows[0], date="2027-01-02")
+        bad = lead_problems("2026-W53", {"Saturday": [sat]}, d, confirmed=yes)
+        assert bad and "every week" in bad[0], bad
+        assert lead_problems("2026-W53", {"Saturday": [rows[1]]}, d, confirmed=yes) == []
     print("specials selftest OK")
     return 0
 

@@ -1390,6 +1390,11 @@ def cmd_generate(post_type="weekday"):
     _eotw_list = _select_eotw_list(_all_deduped, week_key=week_key,
                                    confirmed=(_featurable if _truth is not None else None),
                                    strict=_confirmed_only)
+    # The cover and each day's top pick follow the week's specials (tools/specials.py, 2026-12-30): what does not
+    # happen every week comes first. A pin by hand still wins.
+    from tools import specials as _sp
+    _sp_conf = _featurable if _truth is not None else None
+    _eotw_list = _sp.heroes(week_key, _all_deduped, _eotw_list, _sp_conf)
     _preselected_eotw = _eotw_list[0] if _eotw_list else None
     if _eotw_list:
         for _i, _ev in enumerate(_eotw_list):
@@ -1415,6 +1420,20 @@ def cmd_generate(post_type="weekday"):
                 _rest = [e for e in _evs if _ekey(e) not in _eotw_keys]
                 events_by_day[_day] = _front + _rest
                 print(f"  [eotw-hero] {_day}: '{_front[0].get('name')}' promoted to day hero")
+
+    _book = _sp.Book(week_key, rows=_all_deduped)
+    _pinned = _eotw_keys if _sp.ES.load_manual_eotw(week_key) else set()   # a pin keeps its own day, not the others
+    for _day in days_of_week:
+        _evs = events_by_day[_day]
+        if _evs and _ekey(_evs[0]) not in _pinned:
+            _lead = _sp.day_lead(_book, _evs[0].get("date"), _evs, current=_evs[0], confirmed=_sp_conf)
+            if _lead is not _evs[0]:
+                events_by_day[_day] = [_lead] + [e for e in _evs if e is not _lead]
+                print(f"  [specials] {_day}: '{_lead.get('name')}' leads")
+        for _e in events_by_day[_day]:
+            _e["_badge"] = _sp.badge(_book, _e)   # "One night only", "Every Friday": printed on the slide
+        if events_by_day[_day] and not _sp.relevant(events_by_day[_day][0]):
+            events_by_day[_day][0]["_no_pick"] = True   # a casino DJ is listed, never boxed as the day's pick
 
     # Generate carousel images
     print("\nGenerating carousel images...")
@@ -1444,7 +1463,7 @@ def cmd_generate(post_type="weekday"):
         def _featured_for_day(day):
             evs = [e for e in events_by_day.get(day, [])]
             # Mirror image_maker: promote any EOTW for this day to the front.
-            for feat in (_eotw_list or []):
+            for feat in reversed(_eotw_list or []):
                 hit = [e for e in evs if e.get("name") == feat.get("name")
                        and e.get("date") == feat.get("date")]
                 if hit:
@@ -1466,6 +1485,7 @@ def cmd_generate(post_type="weekday"):
                 # it cannot see a bad slide_description that does. Carry it.
                 "slide_description": e.get("slide_description", ""),
                 "flamingo": _flscore(e),
+                "badge": e.get("_badge", ""),
                 "never_feature": bool(e.get("never_feature")),
                 "lgbtq_relevant": bool(e.get("lgbtq_relevant")),
                 # carry the voice-pass provenance so preflight + the newsletter can

@@ -1632,7 +1632,7 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
             day_events = [e for e in events_by_day.get(day, [])
                           if not _is_garbage(e)]
             # Ensure each featured/EOTW event leads its own day slide.
-            for feat in _promote:
+            for feat in reversed(_promote):
                 if not feat or not day_events:
                     continue
                 feat_in_day = [e for e in day_events if e is feat or (
@@ -1798,7 +1798,8 @@ def _card(ev: Dict, name_key: str = "name") -> Dict:
     show = re.search(r"show[^0-9]*(\d{1,2}(?::\d\d)?\s*[AaPp]\.?[Mm])", ev.get("time") or "", re.I)  # "Doors 9 PM, Show 11 PM"
     t = (show.group(1) if show else t).replace(":00", "").replace(" ", "").replace(".", "").lower()
     return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))),
-            "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev)}
+            "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
+            "tag": ev.get("_badge") or ev.get("badge") or ""}
 
 
 def _week_day(day_name: str):
@@ -1821,6 +1822,8 @@ def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[L
     pick = rows[0] if rows else None
     order = sorted(rows, key=lambda e: _parse_event_time(e.get("time", "")))
     at = next((i for i, e in enumerate(order) if e is pick), 0)
+    if pick and pick.get("_no_pick"):
+        at = -1   # nothing that day is worth a "Top pick" box
     day = _event_day(rows, _week_day(day_name))
     if f"{day:%A}" != day_name:
         day = _week_day(day_name)
@@ -1833,7 +1836,7 @@ def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[L
         return _plain_day_slide(day_name, events, also_happening, total_day_events)
     LAST_DAY_LAYOUT.clear()
     if rows:
-        LAST_DAY_LAYOUT.update({"day": day_name, "order": order, "feat_idx": at, "box": tuple(m["box"]), "tag_glyph": tuple(m["tag"]), "tag_plate": tuple(m["tag"]),
+        LAST_DAY_LAYOUT.update({"day": day_name, "order": order, "feat_idx": at, "box": tuple(m["box"] or (0, 0)), "tag_glyph": tuple(m["tag"] or (0, 0)), "tag_plate": tuple(m["tag"] or (0, 0)),
                                 "header_bottom": m["head"], "spans": [tuple(s) for s in m["spans"]], "content_bottom": m["foot"], "look": "2026-12-28", "size": m.get("k"),
                                 "truncated": not m["fits"] or m["spans"][-1][1] > m["foot"]})
         if LAST_DAY_LAYOUT["truncated"]:

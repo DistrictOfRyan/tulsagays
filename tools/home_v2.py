@@ -746,6 +746,46 @@ def one_off_fill(ctx, day, rows, picks, nf, checkable):
     return [(e, {}) for e in ok[:3 - len(picks)]]
 
 
+def specials_book(ctx):
+    """tools/specials.py read over the rows this page shows, so the page, the slides and the Reel name the same specials."""
+    if "book" not in ctx:
+        from tools import specials
+        week = ctx.get("week_key") or __import__("config").current_week_key()
+        by_day = ctx.get("events_by_day")
+        if by_day is None:   # a check that hands day_picks one day's rows and nothing else
+            return specials.Book(week, rows=[])
+        ctx["book"] = specials.Book(week, rows=[e for d in DAYS for e in by_day[d]])
+    return ctx["book"]
+
+
+def specials_rail(ctx):
+    """The page's first rail: what is still ahead this week that doesn't happen every week, best first, with why."""
+    from tools import specials as S
+    book, esc = specials_book(ctx), ctx["esc"]
+    today = ctx["day_dates"][ctx["days_ordered"][0]].isoformat()
+    nf0 = _never_feature()
+    offs = ctx.get("off_links") or {}
+    pool = [e for e in book.rows if not (nf0(e) or _off_tag(e.get("name", ""))[0] or (e.get("date", ""), _link(e)) in offs
+                                         or _listing(e) or closed_notice(e.get("name", "")))]
+    picks = S.pick(book, first=today, pool=pool)
+    if not picks:
+        return ""
+    cards = []
+    for e, label in picks:
+        cid, url = ctx["card_id"](e), _link(e)
+        href, ext = (esc(url), ' target="_blank" rel="noopener"') if url else (f"/e/{cid}.html", "")
+        day = S._day(e["date"])
+        where = " \u00b7 ".join(x for x in (S.venue_name(e), S.price_of(e)) if x)
+        line = S.short_of(e)
+        cards.append(f'<article class="spk" data-date="{e["date"]}"><span class="why">{esc(label)}</span>'
+                     f'<div class="wd">{day:%A}, {day:%b} {day.day} \u00b7 {esc(S.time_of(e))}</div>'
+                     f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4><div class="at">{esc(where)}</div>'
+                     + (f"<p>{esc(line)}</p>" if line else "")
+                     + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
+    return ('<div class="sprail" id="specials"><div class="sp-head"><h3>Not every week</h3>'
+            '<span class="sub">This week\'s specials, best first</span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
+
+
 def day_picks(ctx, day, rows):
     """The day's three, straight from the deck (slide_manifest featured_by_day), each one
     re-checked live, topped up from the day's highest scores if the deck's pick is gone."""
@@ -759,6 +799,14 @@ def day_picks(ctx, day, rows):
     # the event of the week on its own night leads that day (Council Oak's closing night, Friday)
     for e in rows:
         if is_eotw(e) and not nf(e) and id(e) not in seen:
+            picks.append((e, {}))
+            seen.add(id(e))
+    # then what doesn't happen every week (tools/specials.py), whatever its score
+    from tools import specials as S
+    book = specials_book(ctx)
+    iso = ctx["day_dates"][day].isoformat() if "day_dates" in ctx else next((e.get("date", "") for e in rows), "")
+    for e in S.day_order(book, iso, rows):
+        if book.label(e) and id(e) not in seen and not nf(e):
             picks.append((e, {}))
             seen.add(id(e))
     for p in (ctx["featured_by_day"].get(day) or []):
@@ -781,8 +829,12 @@ def day_picks(ctx, day, rows):
     from tools.site_list import link_rank
     checkable = lambda e: link_rank(_link(e) or "") in (0, 1, 2)
     lead = [ep for ep in picks if is_eotw(ep[0])]
-    rest = [ep for ep in picks if not is_eotw(ep[0])]
-    picks = (lead + [ep for ep in rest if checkable(ep[0])] + [ep for ep in rest if not checkable(ep[0])])[:3]
+
+    def slot(ep):   # a page a reader can check first; then a special that has none, ahead of a checkable weekly night
+        if checkable(ep[0]):
+            return 2 if book.weekly(ep[0]) else 0
+        return 1 if book.label(ep[0]) else 3
+    picks = (lead + sorted((ep for ep in picks if not is_eotw(ep[0])), key=slot))[:3]
     why = []
     unchk = [ep[0] for ep in picks if not checkable(ep[0])]
     if unchk:
@@ -812,7 +864,8 @@ def day_picks(ctx, day, rows):
     # 2026-12-25: what doesn't happen every week beats what does, whatever its score (a weekly drag night scores 5 and led
     # every Thursday); the slide deck's own top pick settles a tie, so the page and the slides agree
     deck_top = next((p.get("name") for p in (ctx["featured_by_day"].get(day) or [])), None)
-    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, ctx["score"](ep[0]) < 3, rarity(ep[0], ctx["fresh"]) // 2,
+    picks.sort(key=lambda ep: (0 if is_eotw(ep[0]) else 1, 0 if book.label(ep[0]) else (2 if book.weekly(ep[0]) else 1),
+                               ctx["score"](ep[0]) < 3, rarity(ep[0], ctx["fresh"]) // 2,
                                0 if ep[1] and ep[0].get("name") == deck_top else 1, -ctx["score"](ep[0]), ctx["minutes"](ep[0].get("time")),
                                0 if ep[1] else 1))
     return picks
@@ -1008,6 +1061,7 @@ def render_week(ctx):
     out.append(f'<p class="stale-week" id="stale" data-end="{sun.isoformat()}" hidden role="status">This is last week\'s '
                f'list, {dates[DAYS[0]].strftime("%B")} {dates[DAYS[0]].day} to {sun.strftime("%B")} {sun.day}. This week\'s list '
                'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
+    out.append(specials_rail(ctx))
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'
@@ -1067,8 +1121,11 @@ def render_week(ctx):
             url = _link(e)
             href, ext = (esc(url), ' target="_blank" rel="noopener"') if url else (f"/e/{cid}.html", "")
             # say why the top pick leads when it is not simply the highest score: the event of the week leads its night
-            lead = "Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick"
-            tag = f'<span class="tag">{lead}</span>' if k == 0 else ""
+            from tools import specials as S
+            why = S.badge(specials_book(ctx), e)   # "One night only", "Every Friday"
+            lead = why or ("Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick")
+            worth = why or S.relevant(e)   # a matcha night that is neither gay nor citywide is listed, never called the top pick
+            tag = f'<span class="tag">{lead}</span>' if (k == 0 and worth) or why else ""
             # the page's script marks a pick "Over" once its end has passed, or three hours after its LAST start
             # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
             st, en = over_times(e, ctx["minutes"])
@@ -1176,6 +1233,7 @@ def week_deck_spec(ctx):
                     "shown_time": shown, "venue": unglue_venue(ctx["clean_venue"](e.get("venue", "") or "")
                                                                                    or ctx["clean_venue"](e.get("location", "") or ""))[0],
                     "url": _link(e), "score": int(ctx["score"](e)), "pick": pick, "card": ctx["card_id"](e),
+                    "badge": __import__("tools.specials", fromlist=["badge"]).badge(specials_book(ctx), e),
                     "line": event_line(e, ctx["common"], strict=True) if pick else ctx["lines"].get(id(e), "")}
         deck[d] = {"date": ctx["day_dates"][d].isoformat(), "count": len(rows),
                    "rows": [item(e, True) for e in picks] + [item(e, False) for e in rest]}

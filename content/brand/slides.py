@@ -63,14 +63,14 @@ def _lead(x, tag, own=True):
 
 
 def _row(x):
-    return (f'<div class="r"><span class="t">{e(x["when"])}</span><div><h3>{e(x["title"])}</h3><p class="v">{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
+    return (f'<div class="r"><span class="t">{e(x["when"])}</span><div><h3>{e(x["title"])}</h3><p class="v">{f"<b>{e(x['tag'])}</b> \u00b7 " if x.get("tag") else ""}{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 
 def day_slide(day: dt.date, cards: list, pick: int, more: int, holiday=None, solemn=False):
     """cards are in start-time order; `pick` is the index of the day's best one, which gets the box."""
     pal = "night" if solemn else SC.ORDER[day.weekday()]
-    rows = "".join(_lead(x, "Top pick") if i == pick else _row(x) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
+    rows = "".join(_lead(x, x.get("tag") or "Top pick") if i == pick else _row(x) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
     line = f"+{more} more today" if more > 0 else "Your full queer week"
     return _draw(f'{_art(day, pal, 186, solemn)}<div class="top"><div class="an" data-fit="{560 if holiday else 660}">{day:%A}</div><div class="it">{f"<b>{e(holiday)}</b>" if holiday else ""}{day:%B} {day.day}</div></div>'
                  f'<div class="box">{rows}</div><div class="ft"><b>{line}</b><span>See them all at tulsagays.com</span></div>', pal, 590)
@@ -83,7 +83,7 @@ def cover(day: dt.date, head: str, when: str, tagline: str, label: str, cards: l
 .tg{position:absolute;left:62px;top:590px;width:800px;font:italic 600 42px/1.12 "Cormorant Garamond";text-wrap:balance}.box{top:706px}.ft{bottom:30px;width:940px;display:flex;align-items:baseline;gap:26px}.ft b{font-size:44px}.ft span{font-size:24px;opacity:.86}
 .wd{position:absolute;left:470px;top:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}.two .ld{padding:calc(32px*var(--k)) 24px calc(18px*var(--k))}.two .ld h2{font-size:calc(43px*var(--k))}.two .ld .v{font-size:calc(29px*var(--k))}.two .ld .w{font-size:calc(25px*var(--k))}
 .date{position:absolute;left:62px;top:0}"""
-    boxes = "".join(_lead(x, label if not i else "Also this week") for i, x in enumerate(cards))
+    boxes = "".join(_lead(x, x.get("tag") or (label if not i else "Also this week")) for i, x in enumerate(cards))
     # the box starts under the line of copy; a long line takes two rows, so the type of the box gives way, never the words
     body = (f'{_art(day, "night", 470, solemn, ";top:112px;bottom:auto;right:44px")}<div class="hd">{e(head)}</div><div class="wm">TULSA<br><i>GAYS</i></div>'
             f'<div class="tg">{e(tagline)} <span style="white-space:nowrap;color:var(--ac)">{e(when)}</span></div><div class="box">{f"<div class=two>{boxes}</div>" if two else boxes}</div>'

@@ -471,6 +471,15 @@ def run(week_key=None):
     except Exception as _wbe:
         warnings.append(f"[events] weekly-bar EOTW check could not run ({_wbe})")
 
+    # A REGULAR NIGHT OVER A SPECIAL (the owner 2026-12-30: "highlight special events first and foremost ... then just
+    # fill in the gaps with any repeating events"). Hard block, unless the week is pinned by hand.
+    try:
+        from tools.specials import lead_problems as _lead_problems
+        _pinned = [(e.get("name"), e.get("date")) for e in eotw] if manifest.get("manual_eotw_keys") else []
+        errors += _lead_problems(week_key, featured_by_day, pinned=_pinned)
+    except Exception as _spe:
+        errors.append(f"[events] the specials check could not run ({_spe})")
+
     # FINAL DECK REVIEW — rule layer (the owner 2026-07-08/09). One shared
     # implementation in tools/final_deck_review.py, re-run LIVE on every gate
     # check so a signal added after Monday's generate still retroactively
