@@ -19,6 +19,7 @@ story_day.py's. Exit 0 ok, 1 failed, 2 refused.
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from datetime import date, timedelta
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(Path.home() / ".claude" / "scripts")]
 import tonight_story as T  # noqa: E402
 import story_day as SD  # noqa: E402
+from tools import specials as S  # noqa: E402
 from eotw_selector import Freshness, rarity  # noqa: E402
 from content import holiday_theme as HT  # noqa: E402
 from content import image_maker as IM  # noqa: E402
@@ -78,6 +80,33 @@ def tidy(e) -> str:
     return short if len(short) >= 5 else n
 
 
+def page_picks(day: date) -> dict:
+    """{(name, date): place in the order} for the three the page and the slides lead with that day; {} before the deck is drawn."""
+    try:
+        deck = json.loads((T.ROOT / "data" / "posts" / T.week_key(day) / "slide_manifest.json").read_text(encoding="utf-8"))
+        return {(x.get("name"), day.isoformat()): n for n, x in enumerate(deck["featured_by_day"].get(f"{day:%A}") or [])}
+    except (OSError, ValueError, KeyError, AttributeError):
+        return {}
+
+
+def rung(e) -> int:
+    """After the page's own picks: 1 not on every week, and gay or citywide; 2 a one-off evening show with tickets; 3 a regular
+    night; 4 the rest, a weekly happy hour included. TouchTunes, Eagle bingo and the like are always 4 (tools/specials.py blocked)."""
+    if S.blocked(e):
+        return 4
+    if not e["_weekly"]:
+        return 1 if not e["_no_pick"] else 2 if e["_t"] >= T.EVENING and ticketed(e) else 4
+    return 4 if re.search(r"happy hour", e["name"], re.I) else 3
+
+
+def best(rows, most: int, floor: int, lead: dict) -> list:
+    """The page's picks and what isn't on every week, up to `most`. Anything else only while there are fewer than `floor` rows:
+    a short list of good nights beats a full one (2026-12-30: a library potluck and a bar jukebox night were on the weekend story)."""
+    rank = lambda e: 0 if (e["name"], e["date"]) in lead else rung(e)
+    out = sorted((e for e in rows if not S.blocked(e)), key=rank)
+    return [e for n, e in enumerate(out) if rank(e) <= 1 or (n < floor and rank(e) <= 3)][:most] or out[:1]
+
+
 class Day:
     """One day's rows, best first. The picks are the first three from three places."""
 
@@ -92,9 +121,22 @@ class Day:
             fresh = None
         self.rare = lambda e: rarity(e, fresh)
         eve = (day.month, day.day) == (12, 31)
-        # The website's order (what isn't weekly, then LGBTQ+, then the early start), with two changes for planning: on New
-        # Year's Eve the parties lead, and among equals the one you need a ticket for goes first.
-        rows.sort(key=lambda e: (eve and not NEW_YEAR.search(e["name"]), e["_site_score"] < 3 or self.rare(e) >= 2, -e["_site_score"], self.rare(e) >= 2,
+        # The page's and the slides' three picks lead, then the order they share (tools/specials.py): what is special, then what
+        # isn't on every week, then the regular nights. On 2026-12-30 this file still had its own order, and the New Year's
+        # weekend story offered TouchTunes, Eagle bingo and Happy Hour. On New Year's Eve the parties lead, and among the rest
+        # the one you need a ticket for goes first.
+        lead, book = page_picks(day), None
+        try:
+            week = json.loads((T.ROOT / "data" / "events" / f"{T.week_key(day)}_rendered.json").read_text(encoding="utf-8"))["events"]
+            book = S.Book(T.week_key(day), rows=week)
+        except (OSError, ValueError, KeyError):
+            pass
+        order = {id(e): n for n, e in enumerate(S.day_order(book, day.isoformat(), rows, confirmed=lambda e: True))} if book else {}
+        for e in rows:
+            e["_badge"], e["_weekly"] = (S.badge(book, e), book.weekly(e)) if book else ("", False)
+            e["_no_pick"] = bool(book) and not (book.label(e) or S.relevant(e))
+        last, picked = len(order), lambda e: lead.get((e["name"], e["date"]), 9)
+        rows.sort(key=lambda e: (eve and not NEW_YEAR.search(e["name"]), picked(e), rung(e), order.get(id(e), last), e["_site_score"] < 3 or self.rare(e) >= 2, -e["_site_score"], self.rare(e) >= 2,
                                  not BIG_ROOM.search(e["_venue"]), not ticketed(e), e["_t"]))
         first, more, count = [], [], {}
         for e in rows:
@@ -104,7 +146,8 @@ class Day:
                 first.append(e)
             elif count[k] <= PER_VENUE:
                 more.append(e)
-        first.sort(key=lambda e: self.rare(e) if e["_site_score"] >= 3 else 3.5)  # the box: the special one, never the filler
+        # the box: the page's own top pick, else the special one, never the filler
+        first.sort(key=lambda e: (picked(e), rung(e), order.get(id(e), last), self.rare(e) if e["_site_score"] >= 3 else 3.5))
         self.picks, self.more = first, more
 
 
@@ -139,19 +182,18 @@ class Set:
         out = []
         for n in (1, 2, 3):
             d = Day(self.day + timedelta(days=n))
-            rows = self.keep(self.fresh(d.picks + d.more), 3)
-            out.append((d.day, rows))
+            out.append((d.day, self.keep(best(self.fresh(d.picks + d.more), 3, 2, page_picks(d.day)), 3)))
         return out if all(r for _, r in out) else []
 
     def tomorrow(self):
         """(the show to book, up to five of tomorrow's other best)."""
         d = Day(self.day + timedelta(days=1))
-        rows = self.fresh(d.picks + d.more)
+        rows = [e for e in self.fresh(d.picks + d.more) if not S.blocked(e)]
         lead = sorted((e for e in rows if ticketed(e)), key=lambda e: ((d.day.month, d.day.day) == (12, 31) and not NEW_YEAR.search(e["name"]), -e["_site_score"], not BIG_ROOM.search(e["_venue"]), d.rare(e), e["_t"]))
         if d.problem or not lead:
             return None, []
         self.seen.append(lead[0])
-        return lead[0], self.keep(self.fresh(rows), 5)
+        return lead[0], self.keep(best(self.fresh(rows), 5, 3, page_picks(d.day)), 5)
 
 
 # ---------------------------------------------------------------- drawing
