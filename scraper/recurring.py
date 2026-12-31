@@ -343,6 +343,18 @@ RECURRING = [
         "priority": 1,
     },
     {
+        # @themaxretropub said it on 11/15, 11/23, 12/6, 12/13 and 12/21, the last time as "SUNDAY FUNDAY DRAG BINGO AT 2ish"
+        "name": "Sunday Bingo at The Max Retropub",
+        "guide": "Sunday bingo",
+        "day": "Sunday",
+        "freq": "weekly",
+        "time": "2:00 PM",
+        "venue": "The Max Retropub, 114 S Elgin Ave",
+        "url": "https://www.instagram.com/themaxretropub/",
+        "description": "Bingo around 2 with a DJ in an eighties arcade bar, free donuts on many Sundays, and some weeks it's drag bingo.",
+        "priority": 2,
+    },
+    {
         # @studio.66_, 2026-12-30: "taking over The Rabbit Hole every damn Friday this season". The first night, January 8, is its own row in manual_events.json.
         "name": "RuPaul's Drag Race Watch Party",
         "guide": "Drag Race watch party",

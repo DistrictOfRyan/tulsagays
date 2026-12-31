@@ -1840,5 +1840,31 @@
     },
     "description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you glittering into 2027 at Club Majestic. Wear the sparkly thing, baby.",
     "website_description": "The bass is thumping, the lights are catching every sequin in the room, and Shanel Sterling is giving 2026 the send-off it deserves. Club Majestic's New Year's Eve party starts Thursday at 9 PM with DJ Konnect and drag, so you can dance your way into 2027 or nod along magnificently from the edge. A loud dance floor is a shy darling's best friend, because nobody expects small talk over a good remix."
+  },
+  {
+    "name": "New Year's Eve at The Max Retropub",
+    "date": "2026-12-31",
+    "time": "8:00 PM",
+    "venue": "The Max Retropub, 114 S Elgin Ave",
+    "url": "https://www.instagram.com/p/Dhf13U3hiRS/",
+    "source": "max_retropub_ig",
+    "priority": 2,
+    "lgbtq_relevant": false,
+    "community_event": true,
+    "never_feature": false,
+    "source_urls": [
+      "https://www.instagram.com/p/Dhf13U3hiRS/",
+      "https://www.instagram.com/p/DhixVpUh1E4/"
+    ],
+    "price": "Free",
+    "description": "The arcade bar opens at 7 and the party starts at 8, with DJ Afistaface playing the jams from before 1999. No cover charge. Have your ID ready.",
+    "source_note": "Added 2026-12-31 from the bar's own posts of December 28 and 29. It holds drag shows on the first and third Wednesday.",
+    "human_verified": {
+      "evidence_url": "https://www.instagram.com/p/Dhf13U3hiRS/",
+      "action": "verified",
+      "seen": "themaxretropub, Dec 28: 'Come ring in 2027 with us ... We will be opening at 7pm. Party kicks off at 8 ... Dj @afistaface ... NO COVER CHARGE!'; Dec 29: 'all the jams from before the year 1999'",
+      "by": "read of the organizer's own post, 2026-12-31",
+      "at": "2026-12-31T03:55:00"
+    }
   }
 ]

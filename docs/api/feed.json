@@ -5,7 +5,7 @@
   "license": "Free to use with attribution to tulsagays.com",
   "coverage": {},
   "source_count": 217,
-  "event_count": 88,
+  "event_count": 90,
   "events_source": "data/events/2026-W53_rendered.json",
   "events": [
     {
@@ -301,6 +301,13 @@
       "time": "8:00 PM",
       "venue": "Regent Bank Amphitheater",
       "url": "https://www.songkick.com/concerts/43484964-randy-rogers-band-at-regent-bank-amphitheater?utm_medium=organic&utm_source=microformat"
+    },
+    {
+      "name": "New Year's Eve at The Max Retropub",
+      "date": "2026-12-31",
+      "time": "8:00 PM",
+      "venue": "The Max Retropub, 114 S Elgin Ave",
+      "url": "https://www.instagram.com/p/Dhf13U3hiRS/"
     },
     {
       "name": "Wyatt Flores",
@@ -602,6 +609,13 @@
       "time": "11:00 AM",
       "venue": "All Souls Unitarian Church, 2952 S Peoria Ave",
       "url": "https://allsoulschurch.org/visiting"
+    },
+    {
+      "name": "Sunday Bingo at The Max Retropub",
+      "date": "2027-01-03",
+      "time": "2:00 PM",
+      "venue": "The Max Retropub, 114 S Elgin Ave",
+      "url": "https://www.instagram.com/themaxretropub/"
     },
     {
       "name": "First Sunday Cafe",

@@ -943,7 +943,7 @@ _LGBTQ_WORD_RE = re.compile(
 WEEKLY_BAR_VENUE_KEYS = {"tulsa-eagle", "club-majestic", "ybr", "dvl"}
 _BAR_SOURCES = {"bars", "dvl_ig", "tulsa_eagle_ig", "ybr_ig", "club_majestic_ig"}
 _BAR_VENUE_RE = re.compile(
-    r"\b(bar|pub|lounge|tavern|saloon|nightclub|night\s+club|taproom|brewery|brewing)\b", re.I)
+    r"\b(bar|\w*pub|lounge|tavern|saloon|nightclub|night\s+club|taproom|brewery|brewing)\b", re.I)   # a retropub is a bar too
 
 
 def is_bar_venue(e: Dict) -> bool:
@@ -1613,6 +1613,8 @@ def _selftest() -> int:
         fails.append("a recurring.py karaoke night at the Eagle is weekly bar programming")
     if is_weekly_bar({"name": "Weekly Queer Book Club", "venue": eqc}, fr):
         fails.append("weekly programming outside a bar is not 'weekly bar'")
+    if not is_bar_venue({"venue": "The Max Retropub, 114 S Elgin Ave"}) or is_bar_venue({"venue": "Republic Square, 1 Main St"}):
+        fails.append("a retropub is a bar, a republic isn't (its bingo pushed Club Majestic's show out of a Sunday, 2026-12-31)")
     parade = {"name": "Downtown Tulsa Holiday Parade of Lights", "source": "major_tulsa", "date": sat,
               "venue": "Downtown Tulsa, Main St", "url": "u", "description": "parade"}
     _TODAY_SAVED = globals()["_TODAY_OVERRIDE"]
