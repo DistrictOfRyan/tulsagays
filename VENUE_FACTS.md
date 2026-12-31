@@ -16,8 +16,8 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Tulsa Eagle | 1338 E 3rd St, Tulsa OK 74120 | OPEN | Leather/bear bar. PEARL DISTRICT, just east of downtown (OpenStreetMap, Out x Out and The Tulsa Voice, checked 2026-12-31), NOT the Arts District, NOT Cherry Street, NOT Brookside. No weekly drag night: Friday is happy hour until 8pm and a different 10pm party each week (its own 60 posts, Nov 6 to Dec 30, 2026). |
 | Yellow Brick Road (YBR) | 2630 E 15th St, Cherry Street area | OPEN | Tulsa's ONLY lesbian bar and one of the last in the US (reopened June 2023 after a 2022 fire). INCLUSIVE — everyone is welcome, not just women; the gay-guy crowd skews away from it but shouldn't. FEATURE YBR whenever an event surfaces, and frame it as a welcoming spot for the whole community. Cherry Street neighborhood (E 15th St). Separate venue from the Eagle — different street, different neighborhood. NOT in Brookside. **ybrpub.com is NOT the bar** (it is a South Carolina book publisher, checked 2026-12-30); link @tulsaybr on Instagram. Hours per its own Facebook 2026-12-30: Tue-Sat 4pm-2am, Sun 1pm-midnight, Mon 6pm-midnight. Phone unverified (directories conflict): do not publish one. |
 | The Fur Shop | 1218 E 4th St | **PERMANENTLY CLOSED** | Do not recommend or describe as open. Do not reference Pony Coffee as being inside The Fur Shop. |
-| St. Vitus Bar | 1707 S Boston Ave, Brookside | OPEN | Neighborhood cocktail bar. Reliably queer-friendly. |
-| Mercury Lounge | 1747 S Boston Ave, Brookside | OPEN | Live music venue. Queer-friendly crowd. |
+| St. Vitus Bar | 1707 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Neighborhood cocktail bar. Reliably queer-friendly. |
+| Mercury Lounge | 1747 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Live music venue. Queer-friendly crowd. |
 | Studio 66 | No fixed address | OPEN | Roving queer events collective. Produces shows at rotating venues. Follow @studio.66_ on Instagram for locations. Do NOT publish a street address. |
 | MixCo | Former location: Downtown Tulsa | **PERMANENTLY CLOSED** | Confirmed closed Yelp Feb 2026. Space now occupied by restaurant Rosa. Do not recommend. |
 | Lefty's on Greenwood | 10 N Greenwood Ave, Tulsa OK 74120 | **NEEDS VERIFICATION (likely closed)** | See detailed note below. Yelp marks CLOSED (March 2026). Do NOT recommend until reopening confirmed. |
@@ -49,7 +49,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Venue | Address | Status | Notes |
 |---|---|---|---|
 | Pony Coffee | 1623 S Main St, Tulsa OK 74119 | OPEN | Queer-owned. Specialty coffee roaster. Riverview area. Former Fur Shop location is gone — this is the current address. |
-| Gypsy Coffee House | 303 N Cincinnati Ave, Arts District | OPEN | Decades-old indie coffee house. Queer community home base. |
+| Gypsy Coffee House | 303 N MLK Jr Blvd, Arts District (its own site; the street used to be N Cincinnati Ave) | OPEN | Decades-old indie coffee house. Queer community home base. |
 | She Brews Coffee | Address unverified | OPEN | Woman-owned, queer-friendly. Do not publish a street number. |
 | Coracle Coffee | 314 S Cincinnati Ave | OPEN | Specialty coffee roaster. Queer-friendly. |
 | Shades of Brown Coffee | 3302 S Peoria Ave, Brookside | OPEN | Verified Yelp April 2026. Mon-Thu 6:30am-10pm, Fri 6:30am-11pm, Sat-Sun 7am-11pm. |
@@ -71,7 +71,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Il Seme | Cherry Street (E 15th St area) | OPEN | Queer-owned Italian. Address unverified — do not publish street number. Book ahead. |
 | Elote Cafe & Catering | 514 S Boston Ave, Tulsa OK 74103 (Deco District, downtown) | OPEN | Mexican and Southwestern. Hosts Tulsa's longest-running Drag Brunch, every 2nd Saturday, two shows (11am & 1:30pm), all ages welcome (21+ for bartop/champagne). Puffy tacos + mimosas. Verified elotetulsa.com + visittulsa.com June 2026. |
 | Dilly Diner | 402 E 2nd St, Tulsa OK 74120 (Blue Dome District) | OPEN | All-day diner: breakfast, brunch, dinner, bakery. McNellie's Group. Welcoming downtown spot. Verified Yelp June 2026. (918) 938-6382. |
-| FarmBar | 1740 S Boston Ave, Brookside | OPEN | Farm-to-table. Verified Yelp April 2026. Tue-Sat 5-9pm. |
+| FarmBar | 1740 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Farm-to-table. Verified Yelp April 2026. Tue-Sat 5-9pm. |
 | East Village Bohemian Pizza | 818 E 3rd St, East Village | OPEN | Verified Yelp April 2026. Previous listing at 1309 E 15th was incorrect. |
 | Empire Slice House | 417 N Main St, Arts District | OPEN | NY-style pizza. Verified Yelp April 2026. Previous listing at 1307 E 3rd was incorrect. |
 | Lone Wolf Banh Mi | 203 E Archer St, Arts District | OPEN | Vietnamese sandwiches. Verified Yelp April 2026. Previous listing at 1349 E 15th was incorrect. Former E 11th St location closed Feb 2026. |
