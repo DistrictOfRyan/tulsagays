@@ -144,7 +144,7 @@ def nights(today=None, doc=None):
         fact = {k: n[k]["text"] if fresh(n.get(k), KEEP_FACT, today) else "" for k in ("who", "cost", "tip")}
         every = (f"{MONTHLY[n['freq']]} {n['day']} {'a' if n['freq'] == 'month' else 'of the'} month" if n["freq"] in MONTHLY else
                  {"weekly": "Every ", "most": "Most ", "some": "Some "}[n["freq"]] + n["day"] + ("" if n["freq"] == "weekly" else "s"))
-        out[n["day"]].append(dict(fact, name=n["name"], start=n["start"], time=n["time"], every=every, freq=n["freq"], place=place, street=street, url=url,
+        out[n["day"]].append(dict(fact, brief=fact["tip"] and n["tip"].get("brief", ""), name=n["name"], start=n["start"], time=n["time"], every=every, freq=n["freq"], place=place, street=street, url=url,
                                   slide=n.get("slide", True), seen=date.fromisoformat(n["proof"]["seen"])))
     for rows in out.values():
         rows.sort(key=lambda r: (minutes(r["start"]), r["name"]))

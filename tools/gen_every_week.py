@@ -131,7 +131,7 @@ def deck(folder, today=None, doc=None):
             tag = "" if r["freq"] == "weekly" else r["every"].replace(" of the month", "").replace("Most " + day + "s", "Most weeks").replace("Some " + day + "s", "Some weeks")
             facts = " · ".join(SL.e(x) for x in (r["place"], r["who"], r["cost"]) if x)
             cards += (f'<div class="r"><span class="t">{SL.e(r["start"])}</span><div><h3>{SL.e(r["name"])}</h3><p class="v">{f"<b>{SL.e(tag)}</b> · " if tag else ""}{facts}</p>'
-                      + (f'<p class="w">{SL.e(r["tip"])}</p>' if r["tip"] else "") + "</div></div>")
+                      + (f'<p class="w">{SL.e(r["brief"] or r["tip"])}</p>' if r["tip"] else "") + "</div></div>")
         more = sum(1 for r in by_day[day] if not r["slide"])
         pages.append((day, SL._draw(f'{SL._art(plain, pal, 186)}{top(day + "s", "Every week in<br>gay Tulsa")}<div class="box">{cards}</div>'
                                     + foot.format("Look before you go", f"+{more} more, with sources, at tulsagays.com" if more else "Every source is at tulsagays.com"), pal, 590, css=CSS), cards))
