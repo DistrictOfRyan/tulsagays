@@ -543,6 +543,11 @@ def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("source_descriptio
     dropped sentence by sentence. Nothing usable means no line at all, never a stand-in."""
     name = e.get("name", "") or ""
     venue = " ".join([e.get("venue", "") or "", e.get("location", "") or ""])
+    # a sentence written from the event's own page and checked against it (tools/own_lines.py, 2026-12-30) comes first; the
+    # event's own page has room for the organizer's words after it
+    if e.get("own_line"):
+        rest = event_line({k: v for k, v in e.items() if k not in ("own_line", "description", "website_description")}, common, limit - len(e["own_line"])) if limit > LINE_MAX else ""
+        return (e["own_line"] + " " + rest).strip()
     from tools.site_list import generator_voice
     for field in fields:
         raw = _ISO.sub("", (e.get(field) or "").replace("`", "'"))

@@ -31,8 +31,8 @@ UP = ("source", "one")
 PY = sys.executable
 OURS = r"tulsagays\.com|aka\.ms|google\.com/(?:maps|url)|apps\.apple|play\.google|wa\.me|get\.?outlook|mail\.|unsubscribe|formspree"
 # the weekly run's own order for the website and the lists other programs read (task-runner/tasks/tulsagays_weekly_prep.py). A new event can change
-# the day's picks, and the slides on the page have to show the same ones: page, slides, page again.
-BUILD = (["tools/gen_website_html.py"], ["tools/week_deck.py", "WEEK"], ["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/venue_now.py"],
+# the day's picks, and the slides on the page have to show the same ones: page, slides, page again. Its sentence is written first.
+BUILD = (["tools/own_lines.py"], ["tools/gen_website_html.py"], ["tools/week_deck.py", "WEEK"], ["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/venue_now.py"],
          ["tools/gen_submit_page.py"], ["tools/refresh_sitemap_freshness.py"])
 CHECKS = (["tools/check_home_v2.py", "hooks"], ["tools/specials.py", "--selftest"], ["scraper/community_sources.py", "--check"], ["tools/gen_submit_page.py", "--check"])
 
@@ -165,7 +165,7 @@ def publish(names, title=""):
     added = LOCAL.add_now(week, LOCAL.scrape())
     print("on this week's list: " + ("; ".join(added) or "nothing it didn't have"))
     for step in BUILD + CHECKS:
-        rc, out = run([wk if x == "WEEK" else x for x in step])
+        rc, out = run([wk if x == "WEEK" else x for x in step], timeout=900)
         if rc:
             return back("%s failed: %s" % (" ".join(step), out[-300:]))
     p = subprocess.run([PY, "-X", "utf8", os.path.join(os.path.expanduser("~"), ".claude", "scripts", "city_repo_identity_check.py"), "--local"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)

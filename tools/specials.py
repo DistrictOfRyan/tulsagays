@@ -514,7 +514,10 @@ def _clause(s: str) -> str:
 
 
 def short_of(e) -> str:
-    """One line why: the checked slide text if its first sentence (or its opening clause) fits, else the event's own words, else nothing."""
+    """One line why: the fact tools/own_lines.py took from the event's own page, else the checked slide text if its first sentence (or its
+    opening clause) fits, else the event's own words, else nothing."""
+    if 12 <= len(e.get("own_short") or "") <= SHORT_MAX:
+        return e["own_short"].rstrip(".")
     tries = [e.get("slide_description") if e.get("voice_passed") else "", e.get("source_description"), "" if e.get("voice_passed") else e.get("description")]
     said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} a an and at by for from in is of on s the this to tonight tulsa with".lower()))
     for text in tries:

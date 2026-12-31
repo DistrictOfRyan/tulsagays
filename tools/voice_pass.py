@@ -194,7 +194,17 @@ def run_voice_pass(week: str = None, budget_s: int = 240,
         result["reason"] = "no shown events resolved into the events file"
         return result
 
+    # what each event's own page says, for the writer only; it never lands in the week's file (2026-12-30)
+    try:
+        from content import own_page
+        pages = own_page.Pages(rows=all_events)
+        for ev in targets:
+            ev["_page"] = pages.text(ev)
+    except Exception as ex:  # noqa: BLE001
+        print(f"[voice_pass] own pages skipped: {ex}")
     stats = g.voice_enrich(targets, budget_s=budget_s)
+    for ev in targets:
+        ev.pop("_page", None)
     result["enrich"] = stats
 
     # HEAL DUPLICATES: the same event often exists as a recurring twin + a scraped

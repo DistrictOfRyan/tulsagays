@@ -727,13 +727,18 @@ def _voice_batch_prompt(batch: list[dict]) -> str:
         venue = (e.get("venue") or "").split(",")[0].strip()
         date = e.get("date", "")
         time = e.get("time", "")
+        # the event's own page (content/own_page.py) when we have it: with 120 characters of hint the copy was about the weather
+        # in the room ("a good chair, Rusty Meyers, and your cute face", 2026-12-28)
+        page = (e.get("_page") or "").strip()
         existing = (e.get("description") or "").strip()
         line = f"{j+1}. {name}"
         if venue:
             line += f" @ {venue}"
         if date or time:
             line += f" ({date} {time})".strip()
-        if existing and len(existing) > 20 and not _is_scraper_artifact(existing):
+        if page:
+            line += f" -- its own page says: {page[:700]}"
+        elif existing and len(existing) > 20 and not _is_scraper_artifact(existing):
             line += f" -- hint: {existing[:120]}"
         lines.append(line)
     return (
@@ -743,7 +748,8 @@ def _voice_batch_prompt(batch: list[dict]) -> str:
         "  (L) a LONG website description, 3 to 5 sentences: what the event IS, why it's "
         "worth leaving the house for, and ALWAYS end with a concrete 'how to have the best "
         "time' tip tailored to THIS event.\n\n"
-        "Use any hint to be specific to the real event. Never invent a price or lineup.\n\n"
+        "Lead with a fact from the page or the hint that the title does not give away (who hosts, who plays, what you win). "
+        "Never invent a price, a lineup, a room or a crowd.\n\n"
         "Events:\n" + "\n".join(lines) +
         "\n\nReply with ONLY this exact format, two lines per event, nothing else:\n"
         "1S. [short pitch]\n1L. [long description]\n2S. [short pitch]\n2L. [long description]"
@@ -827,6 +833,7 @@ def voice_enrich(events: list[dict], budget_s: int = 240, batch: int = 6) -> dic
 
         for local, k in enumerate(idxs):
             got = parsed.get(local, {})
+            own = events[k].get("own_line")   # already written from the event's page and checked (tools/own_lines.py)
             # A refusal is never valid copy: drop it so the rule-based fallback runs.
             if _is_refusal(got.get("S")) or _is_refusal(got.get("L")):
                 got = {}
@@ -855,6 +862,8 @@ def voice_enrich(events: list[dict], budget_s: int = 240, batch: int = 6) -> dic
                     got = {kk: (_supported(events[k], vv, source=_src) if kk in ("S", "L") else vv) for kk, vv in got.items()}
                 except Exception as _sc_err:
                     print(f"[voice_enrich] support check skipped: {_sc_err}")
+            if own:
+                got = dict(got, S=own)
             if got.get("S"):
                 # Strip em dashes at the SOURCE so every downstream consumer
                 # (slides, newsletter, website, feeds) inherits clean copy.

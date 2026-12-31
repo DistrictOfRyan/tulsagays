@@ -57,6 +57,9 @@ SELFTESTS = [
     ("recurring_verify selftest", ["scraper/recurring_verify.py", "--selftest"]),
     ("every-week page selftest", ["tools/gen_every_week.py", "--selftest"]),
     ("town_news selftest", ["tools/town_news.py", "--selftest"]),
+    # one checked sentence per event, from the event's own page (2026-12-30)
+    ("own_page selftest", ["content/own_page.py"]),
+    ("own_lines selftest", ["tools/own_lines.py", "--selftest"]),
     ("page switch", ["tests/test_page_switch.py"]),
     ("group confirm", ["tests/test_group_confirm.py"]),
 ]

@@ -220,6 +220,9 @@ def _fetch(url: str, timeout: int = 25) -> str:
         _HOST_429S[host] = _HOST_429S.get(host, 0) + 1 if r.status_code == 429 else 0
         time.sleep(_HOST_GAP_S)
     r.raise_for_status()
+    # without a charset in the header requests guesses Latin-1, and "Shrek\u2019s" was saved as three wrong letters (2026-12-30)
+    if "charset" not in (r.headers.get("content-type") or "").lower():
+        r.encoding = "utf-8"
     return r.text[:600_000]
 
 
