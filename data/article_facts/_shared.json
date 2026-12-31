@@ -34,5 +34,6 @@
 {"claim": "1-866-488-7386", "url": "https://www.thetrevorproject.org/get-help/", "words": "1-866-488-7386"},
 {"claim": "866-488-7386", "url": "https://www.thetrevorproject.org/get-help/", "words": "1-866-488-7386"},
 {"claim": "678-678", "url": "https://www.thetrevorproject.org/get-help/", "words": "678-678"},
-{"claim": "877-565-8860", "url": "https://translifeline.org/", "words": "877-565-8860"}
+{"claim": "877-565-8860", "url": "https://translifeline.org/", "words": "877-565-8860"},
+{"claim": "Monday through Friday, noon to 8pm Central", "with": "trans lifeline", "url": "https://translifeline.org/hotline/", "words": ["Monday through Friday", "12 PM – 8 PM Central"]}
 ]
