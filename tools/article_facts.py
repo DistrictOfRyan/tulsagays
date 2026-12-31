@@ -78,6 +78,10 @@ def tokens(s):
     return out - {str(y), str(y + 1)}
 
 
+# tools/photo_credits.py checks the name and the licence
+CREDIT = r"(?:Photo|Picture): [^/]{2,60} / (?:CC0|CC BY(?:-SA)? \d\.\d) \(Wikimedia Commons\)[.,]?"
+
+
 def passages(h):
     """(sentence, everything it stands next to), the preview lines last. Blocks our own tools write, menus, footers and code are left out."""
     title = " ".join(re.findall(r"(?s)<title>(.*?)</title>", h))
@@ -114,7 +118,7 @@ def nights(doc=None):
 
 def left(s, near, rows, regular=()):
     """What this sentence says that no row backs."""
-    if s.endswith("?") or "min read" in s or re.fullmatch(r"\w+ \d+, \d{4}\W+Tulsa Gays", s):
+    if s.endswith("?") or "min read" in s or re.fullmatch(r"\w+ \d+, \d{4}\W+Tulsa Gays", s) or re.fullmatch(CREDIT, s):
         return []
     s = re.sub(r"(?i)\b(?:this )?weekly (?=(?:events?|guide|page|post|calendar|list|newsletter)\b)", "", s)   # our own pages
     mine = [r for r in rows if flat(r["claim"]) in flat(s) and flat(r.get("with", "")) in near]
@@ -283,7 +287,7 @@ def selftest():
         "one spelling for an hour": t("8pm") == t("8:00 PM") == t("20:00") == {"20:00"}, "a range's first hour": t("8-10pm") == {"20:00", "22:00"}, "noon": t("noon") == {"12:00"}, "price": t("$10") == t("10.00"),
         "date": t("March 6, 2027") == {"mar 6"}, "ordinal": t("first Saturday") == {"1"} == t("1st Saturday"), "address": t("1338 E 3rd St") == {"1338", "3"}, "a written number": t("four gay bars") == {"4"},
         "only the unproven record is left": gaps == ["oldest"], "a question asks, it doesn't claim": left("Is it 21+?", "", []) == [], "menus and our own blocks are left out": not any("1999" in s or "10pm" in s for s, _ in passages(page)),
-        "our own weekly page is no claim": left("Check the weekly events guide.", "", []) == [], "the date line": left("July 8, 2026 \u25c7 Tulsa Gays", "", []) == [], "a place needs a page": left("The bar is in the Arts District.", "", []) == ["Arts District"], "the other bar's row doesn't count": left("It is 21+.", flat("Club Majestic"), [{"claim": "21+", "with": "Eagle", "url": "a", "words": "21+"}]) == ["21"],
+        "a photo credit has its own check": left("Photo: Tim Morgan / CC BY-SA 3.0 (Wikimedia Commons).", "", []) == [], "our own weekly page is no claim": left("Check the weekly events guide.", "", []) == [], "the date line": left("July 8, 2026 \u25c7 Tulsa Gays", "", []) == [], "a place needs a page": left("The bar is in the Arts District.", "", []) == ["Arts District"], "the other bar's row doesn't count": left("It is 21+.", flat("Club Majestic"), [{"claim": "21+", "with": "Eagle", "url": "a", "words": "21+"}]) == ["21"],
         "a regular night backs its own day and hour": left("Karaoke starts at 9pm on Tuesdays.", flat("Tulsa Eagle"), [], nights(week)) == [], "but not another hour": left("Karaoke starts at 8pm on Tuesdays.", flat("Tulsa Eagle"), [], nights(week)) == ["20:00"],
         "nor another bar": left("Karaoke starts at 9pm on Tuesdays.", flat("Club Majestic"), [], nights(week)) == ["21:00", "Tuesdays"], "first and third Saturday": left("Bingo at 3pm on the first and third Saturday.", flat("the Eagle"), [], nights(week)) == [],
         "a number the page doesn't have": len(bad_rows([{"claim": "opens at 3pm", "url": "a", "words": "Open daily 2 PM"}])) == 1, "advice can't hide a price": len(bad_rows([{"claim": "Bring $20", "advice": True}])) == 1,

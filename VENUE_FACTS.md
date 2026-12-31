@@ -14,7 +14,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 |---|---|---|---|
 | Club Majestic | 124 N Boston Ave, Downtown Tulsa | OPEN | Flagship LGBTQ+ nightclub. Drag shows, DJs, theme nights. |
 | Tulsa Eagle | 1338 E 3rd St, Tulsa OK 74120 | OPEN | Leather/bear bar. PEARL DISTRICT, just east of downtown (OpenStreetMap, Out x Out and The Tulsa Voice, checked 2026-12-31), NOT the Arts District, NOT Cherry Street, NOT Brookside. No weekly drag night: Friday is happy hour until 8pm and a different 10pm party each week (its own 60 posts, Nov 6 to Dec 30, 2026). |
-| Yellow Brick Road (YBR) | 2630 E 15th St, Cherry Street area | OPEN | Tulsa's ONLY lesbian bar and one of the last in the US (reopened June 2023 after a 2022 fire). INCLUSIVE — everyone is welcome, not just women; the gay-guy crowd skews away from it but shouldn't. FEATURE YBR whenever an event surfaces, and frame it as a welcoming spot for the whole community. Cherry Street neighborhood (E 15th St). Separate venue from the Eagle — different street, different neighborhood. NOT in Brookside. **ybrpub.com is NOT the bar** (it is a South Carolina book publisher, checked 2026-12-30); link @tulsaybr on Instagram. Hours per its own Facebook 2026-12-30: Tue-Sat 4pm-2am, Sun 1pm-midnight, Mon 6pm-midnight. Phone unverified (directories conflict): do not publish one. |
+| Yellow Brick Road (YBR) | 2630 E 15th St, Midtown, between Lewis and Harvard | OPEN | Tulsa's ONLY lesbian bar and one of 36 on the Lesbian Bar Project's list (reopened June 9, 2023 after a July 2022 fire). Not the only one in Oklahoma: Frankie's in Oklahoma City is on the same list. 15th between Lewis and Harvard is being rebuilt until summer 2027 (cityoftulsa.org, July 2026). INCLUSIVE — everyone is welcome, not just women; the gay-guy crowd skews away from it but shouldn't. FEATURE YBR whenever an event surfaces, and frame it as a welcoming spot for the whole community. Farther east on 15th than Cherry Street. Separate venue from the Eagle — different street, different neighborhood. NOT in Brookside. **ybrpub.com is NOT the bar** (it is a South Carolina book publisher, checked 2026-12-30); link @tulsaybr on Instagram. Hours per its own Facebook 2026-12-30: Tue-Sat 4pm-2am, Sun 1pm-midnight, Mon 6pm-midnight. Phone unverified (directories conflict): do not publish one. |
 | The Fur Shop | 1218 E 4th St | **PERMANENTLY CLOSED** | Do not recommend or describe as open. Do not reference Pony Coffee as being inside The Fur Shop. |
 | St. Vitus | 112 S Elgin Ave, downtown (stvitustulsa.com, read 2026-12-31; this file said 1707 S Boston until then) | OPEN | Night club, not a gay bar; marked LGBTQ+ friendly on Google Maps. Thu to Sat 8pm to 2am, Sun 2pm to 2am. |
 | Mercury Lounge | 1747 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Live music venue. Queer-friendly crowd. |
@@ -48,7 +48,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 
 | Venue | Address | Status | Notes |
 |---|---|---|---|
-| Pony Coffee | 1623 S Main St, Tulsa OK 74119 | OPEN | Queer-owned. Specialty coffee roaster. Riverview area. Former Fur Shop location is gone — this is the current address. |
+| Pony Coffee | 1623 S Main St, Tulsa OK 74119 | OPEN | No page says it's queer-owned, so we don't either. Specialty coffee roaster. Riverview area. Former Fur Shop location is gone — this is the current address. |
 | Gypsy Coffee House | 303 N MLK Jr Blvd, Arts District (its own site; the street used to be N Cincinnati Ave) | OPEN | Decades-old indie coffee house. Queer community home base. |
 | She Brews Coffee | Address unverified | OPEN | Woman-owned, queer-friendly. Do not publish a street number. |
 | Coracle Coffee | 314 S Cincinnati Ave | OPEN | Specialty coffee roaster. Queer-friendly. |
@@ -148,15 +148,20 @@ to the live OkEq Faith directory rather than asserting its stance.
 
 `tools/known_false.py` reads every page for the mistakes below that a machine can spot, and `verify_all.py` runs it. When you fix a wrong fact, add a row there and a line here.
 
-- **Eagle + YBR same building or same street**: FALSE. They are in completely different neighborhoods. Eagle = 1338 E 3rd St (Pearl District). YBR = 2630 E 15th St (Cherry Street). Do not pair them as neighbors or say they share a complex.
+- **Eagle + YBR same building or same street**: FALSE. They are in completely different neighborhoods. Eagle = 1338 E 3rd St (Pearl District). YBR = 2630 E 15th St (Midtown, between Lewis and Harvard). Do not pair them as neighbors or say they share a complex.
 - **"The Arts District runs along East 2nd to 6th"**: FALSE, and it had spread to a dozen articles by 2026-12-31. The Tulsa Arts District is NORTH of the tracks (Club Majestic, Cain's, Guthrie Green, Gypsy Coffee House). The Equality Center (621 E 4th St) is in the East Village, the Eagle in the Pearl District about a mile from Majestic, Elote in the Deco District, The Max and The Rabbit Hole in the Blue Dome District, Circle Cinema in Kendall-Whittier, Pony Coffee at 1623 S Main St, St. Vitus and Mercury Lounge around 18th and Boston (not Brookside), YBR a mile east of Cherry Street proper on 15th.
 - **The Eagle is part of a national chain that began in Chicago**: FALSE, it stood on two pages until 2026-12-31. The first was the Eagle's Nest in New York, 1970; the bars that took the name since are separate businesses (NBC News, 2017-10-24).
 - **ICAO is a leather organization**: FALSE. It is the Imperial Court of All Oklahoma, a drag court that raises money for charity.
 - **Oklahoma's longest-running drag brunch (Elote)**: nobody says that. Its own festival program and its owner (Tulsa Flyer, 2026) say TULSA's longest running.
 - **The newsletter comes on Monday**: FALSE. The post is Monday, the newsletter Tuesday at 10am.
 - **Eagle in Cherry Street or Brookside**: FALSE. The Eagle is on E 3rd St in the Pearl District.
-- **YBR in Brookside**: FALSE. YBR is on Cherry Street (E 15th St), which is its own distinct neighborhood.
-- **Pony Coffee inside The Fur Shop**: The Fur Shop is permanently closed. Pony Coffee's current location is unverified. Do not reference the Fur Shop address for Pony Coffee.
+- **YBR in Brookside or on Cherry Street**: FALSE. YBR is at 2630 E 15th St, between Lewis and Harvard. Cherry Street is 15th between Peoria and Utica.
+- **The only lesbian bar in the state**: FALSE, it stood on the bar guide until 2026-12-31. Oklahoma has two on the Lesbian Bar Project's list, YBR and Frankie's in Oklahoma City.
+- **"Queer-owned"**: only for the names in `tools/owned_by.py`, where the owners said it themselves or a magazine did. **"Alliance member"**: only the members listed there too.
+- **Cruise-N Club and Spexton**: closed. **Mom's Closet** is Looped now, 2022 E 11th St. **Tonsorial** is at 416 E 11th St, **Cherry & Bark** at 1732 S Boston Ave.
+- **A photo from Wikimedia Commons** needs its photographer and licence in the caption: `tools/photo_credits.py`.
+- **4th Street by the Equality Center** is being rebuilt between Detroit and Lansing until spring 2027 (cityoftulsa.org, July 2026).
+- **Pony Coffee inside The Fur Shop**: The Fur Shop is permanently closed. Pony Coffee is at 1623 S Main St.
 - **The Fur Shop as open**: Permanently closed. Remove from any "where to go" recommendations.
 - **MixCo as open**: Permanently closed Feb 2026. Space is now Rosa restaurant.
 - **Studio 66 as a bar with a fixed address**: It is a roving events collective. 1742 S Boston Ave is Dalesandro's restaurant, not Studio 66.

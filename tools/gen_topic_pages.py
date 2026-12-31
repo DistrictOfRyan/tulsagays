@@ -57,23 +57,23 @@ TOPICS = [
         # below gives it a real H2 heading (the FAQ entry stays, unchanged).
         "title": "Tulsa Gay & Lesbian Bars This Week",
         "h1": "Tulsa Gay Bars This Week",
-        "desc": "Every LGBTQ+ bar in Tulsa, including the state's lesbian bar, Yellow Brick Road. What's on this week: drag, happy hours, parties. Refreshed every Monday.",
+        "desc": "Every LGBTQ+ bar in Tulsa, including its lesbian bar, Yellow Brick Road. What's on this week: drag, happy hours, parties. Refreshed every Monday.",
         "deep_dive": ("/blog/gay-bars-tulsa.html",
                       "Want the history and the feel of each bar before you go? Read our complete guide to Tulsa's gay bars."),
         "first_time_lead": "First time at one of these bars? Read what to expect at",
         "first_time": [("/blog/first-time-club-majestic-tulsa.html", "Club Majestic"),
                        ("/blog/first-time-tulsa-eagle.html", "the Tulsa Eagle"),
                        ("/blog/first-time-ybr-tulsa.html", "Yellow Brick Road")],
-        "intro": "Tulsa's queer nightlife punches well above the city's size. From a long-running leather and bear bar to the only lesbian bar in the state, here is every LGBTQ+ bar in Tulsa, what each is known for, and what is happening this week.",
+        "intro": "Tulsa's queer nightlife punches well above the city's size. From a long-running leather and bear bar to the city's only lesbian bar, here is every LGBTQ+ bar in Tulsa, what each is known for, and what is happening this week.",
         "extra_section": ("Tulsa's Lesbian Bar",
-                           "Yellow Brick Road (YBR), on Cherry Street at 2630 E 15th St, is Tulsa's "
-                           "lesbian bar and one of the few remaining lesbian bars left in the country. "
+                           "Yellow Brick Road (YBR), at 2630 E 15th St between Lewis and Harvard, is Tulsa's only "
+                           "lesbian bar, and one of 36 on the Lesbian Bar Project's list for the whole country. "
                            "It shares the same \"happening this week\" listings above as the city's "
                            "other gay bars, so check there for this week's nights at YBR."),
         "types": ["bar"], "event_kw": ["bar", "drag", "club", "happy hour"], "venue_only": True,
         "faqs": [
-            ("How many gay bars are in Tulsa?", "Tulsa has several dedicated LGBTQ+ bars including Tulsa Eagle, Yellow Brick Road (the state's lesbian bar), and Club Majestic, plus queer-friendly lounges like DVL."),
-            ("What is the lesbian bar in Tulsa?", "Yellow Brick Road (YBR), on Cherry Street at 2630 E 15th St, is Tulsa's lesbian bar and one of the few remaining lesbian bars in the country."),
+            ("How many gay bars are in Tulsa?", "Tulsa has several dedicated LGBTQ+ bars including Tulsa Eagle, Yellow Brick Road (the city's lesbian bar), and Club Majestic, plus queer-friendly lounges like DVL."),
+            ("What is the lesbian bar in Tulsa?", "Yellow Brick Road (YBR), at 2630 E 15th St between Lewis and Harvard. It's one of 36 bars on the Lesbian Bar Project's list for the whole country."),
             ("Where is the gay district in Tulsa?", "There isn't one street. Club Majestic is downtown in the Arts District, the Tulsa Eagle is about a mile east in the Pearl District, and Yellow Brick Road is on East 15th Street. The Dennis R. Neill Equality Center is in the East Village, between the first two."),
         ],
     },

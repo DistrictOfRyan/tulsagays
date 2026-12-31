@@ -37,8 +37,8 @@ ARTICLE_IMAGES = {
             },
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Tulsa_Oklahoma_Downtown_Buildings.jpg",
-                "alt": "Tulsa Oklahoma downtown Cherry Street 15th Street gay bar Yellow Brick Road neighborhood",
-                "caption": "Photo: Tim Morgan / CC BY-SA 3.0 (Wikimedia Commons) — Tulsa's Cherry Street district, home of Yellow Brick Road",
+                "alt": "Buildings in downtown Tulsa, Oklahoma",
+                "caption": "Photo: Tim Morgan / CC BY-SA 3.0 (Wikimedia Commons). Downtown Tulsa",
                 "size": "full"
             }
         ]

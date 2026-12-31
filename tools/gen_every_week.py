@@ -135,7 +135,7 @@ def deck(folder, today=None, doc=None):
         more = sum(1 for r in by_day[day] if not r["slide"])
         pages.append((day, SL._draw(f'{SL._art(plain, pal, 186)}{top(day + "s", "Every week in<br>gay Tulsa")}<div class="box">{cards}</div>'
                                     + foot.format("Look before you go", f"+{more} more, with sources, at tulsagays.com" if more else "Every source is at tulsagays.com"), pal, 590, css=CSS), cards))
-    cards = "".join(f'<div class="g"><h3>{SL.e(r["h"])}</h3><p class="w">{SL.e(r["text"])}</p></div>' for r in E.rides(today, doc))
+    cards = "".join(f'<div class="g"><h3>{SL.e(r["h"])}</h3><p class="w">{SL.e(r["text"])}</p></div>' for r in E.rides(today, doc, slides=True))
     pages.append(("rides", SL._draw(f'{SL._art(plain, "pink", 186)}{top("Get there", "And home again")}<div class="box">{cards}</div>'
                                     + foot.format("Missing a night?", "Tell us: events@tulsagays.com"), "pink", 590, css=CSS), cards))
     out = []

@@ -63,6 +63,8 @@ SELFTESTS = [
     ("no fixed mistake came back", ["tools/known_false.py"]),
     ("owners said so selftest", ["tools/owned_by.py", "--selftest"]),
     ("nobody is called queer-owned without their word", ["tools/owned_by.py"]),
+    ("photo credits selftest", ["tools/photo_credits.py", "--selftest"]),
+    ("every borrowed photo names its photographer", ["tools/photo_credits.py"]),
     ("article facts selftest", ["tools/article_facts.py", "--selftest"]),
     ("no article without its fact sheet", ["tools/article_facts.py", "--sheets"]),
     ("big dates feed selftest", ["scraper/big_dates.py", "--selftest"]),

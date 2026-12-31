@@ -161,9 +161,10 @@ def nights(today=None, doc=None):
     return out
 
 
-def rides(today=None, doc=None):
+def rides(today=None, doc=None, slides=False):
+    """How to get there and home. A row with "slide": false stays off the pinned slides."""
     today, doc = today or date.today(), doc or load()
-    return [r for r in doc["rides"] if fresh(r, 62, today)]
+    return [r for r in doc["rides"] if fresh(r, 62, today) and not (slides and r.get("slide") is False)]
 
 
 def last_said(name, doc=None):
