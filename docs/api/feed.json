@@ -3,9 +3,14 @@
   "city": "Tulsa",
   "generated": "2026-12-30",
   "license": "Free to use with attribution to tulsagays.com",
-  "coverage": {},
+  "coverage": {
+    "coverage_pct": 100.0,
+    "covered": 42,
+    "total": 42,
+    "gaps": 0
+  },
   "source_count": 217,
-  "event_count": 89,
+  "event_count": 88,
   "events_source": "data/events/2026-W53_rendered.json",
   "events": [
     {
@@ -238,13 +243,6 @@
       "time": "11:00 AM",
       "venue": "Coracle Coffee, 314 S Cincinnati Ave",
       "url": "https://www.eventbrite.com/e/1996874487346"
-    },
-    {
-      "name": "Tulsa New Years Eve Bar Crawl 2027",
-      "date": "2026-12-31",
-      "time": "6:00 PM",
-      "venue": "NEFF Brewing",
-      "url": "https://www.eventbrite.com/e/tulsa-new-years-eve-bar-crawl-2027-tickets-2003963458650"
     },
     {
       "name": "Haywire",
