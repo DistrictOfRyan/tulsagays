@@ -13,7 +13,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Venue | Address | Status | Notes |
 |---|---|---|---|
 | Club Majestic | 124 N Boston Ave, Downtown Tulsa | OPEN | Flagship LGBTQ+ nightclub. Drag shows, DJs, theme nights. |
-| Tulsa Eagle | 1338 E 3rd St, Tulsa OK 74120 | OPEN | Leather/bear bar. Arts District neighborhood (E 3rd St), NOT Cherry Street, NOT Brookside. |
+| Tulsa Eagle | 1338 E 3rd St, Tulsa OK 74120 | OPEN | Leather/bear bar. PEARL DISTRICT, just east of downtown (OpenStreetMap, Out x Out and The Tulsa Voice, checked 2026-12-31), NOT the Arts District, NOT Cherry Street, NOT Brookside. No weekly drag night: Friday is happy hour until 8pm and a different 10pm party each week (its own 60 posts, Nov 6 to Dec 30, 2026). |
 | Yellow Brick Road (YBR) | 2630 E 15th St, Cherry Street area | OPEN | Tulsa's ONLY lesbian bar and one of the last in the US (reopened June 2023 after a 2022 fire). INCLUSIVE — everyone is welcome, not just women; the gay-guy crowd skews away from it but shouldn't. FEATURE YBR whenever an event surfaces, and frame it as a welcoming spot for the whole community. Cherry Street neighborhood (E 15th St). Separate venue from the Eagle — different street, different neighborhood. NOT in Brookside. **ybrpub.com is NOT the bar** (it is a South Carolina book publisher, checked 2026-12-30); link @tulsaybr on Instagram. Hours per its own Facebook 2026-12-30: Tue-Sat 4pm-2am, Sun 1pm-midnight, Mon 6pm-midnight. Phone unverified (directories conflict): do not publish one. |
 | The Fur Shop | 1218 E 4th St | **PERMANENTLY CLOSED** | Do not recommend or describe as open. Do not reference Pony Coffee as being inside The Fur Shop. |
 | St. Vitus Bar | 1707 S Boston Ave, Brookside | OPEN | Neighborhood cocktail bar. Reliably queer-friendly. |
@@ -72,7 +72,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Elote Cafe & Catering | 514 S Boston Ave, Tulsa OK 74103 (Deco District, downtown) | OPEN | Mexican and Southwestern. Hosts Tulsa's longest-running Drag Brunch, every 2nd Saturday, two shows (11am & 1:30pm), all ages welcome (21+ for bartop/champagne). Puffy tacos + mimosas. Verified elotetulsa.com + visittulsa.com June 2026. |
 | Dilly Diner | 402 E 2nd St, Tulsa OK 74120 (Blue Dome District) | OPEN | All-day diner: breakfast, brunch, dinner, bakery. McNellie's Group. Welcoming downtown spot. Verified Yelp June 2026. (918) 938-6382. |
 | FarmBar | 1740 S Boston Ave, Brookside | OPEN | Farm-to-table. Verified Yelp April 2026. Tue-Sat 5-9pm. |
-| East Village Bohemian Pizza | 818 E 3rd St, Arts District | OPEN | Verified Yelp April 2026. Previous listing at 1309 E 15th was incorrect. |
+| East Village Bohemian Pizza | 818 E 3rd St, East Village | OPEN | Verified Yelp April 2026. Previous listing at 1309 E 15th was incorrect. |
 | Empire Slice House | 417 N Main St, Arts District | OPEN | NY-style pizza. Verified Yelp April 2026. Previous listing at 1307 E 3rd was incorrect. |
 | Lone Wolf Banh Mi | 203 E Archer St, Arts District | OPEN | Vietnamese sandwiches. Verified Yelp April 2026. Previous listing at 1349 E 15th was incorrect. Former E 11th St location closed Feb 2026. |
 | Trencher's Delicatessen | 2602 S Harvard Ave | OPEN | House-smoked meats. Verified Yelp March 2026. Previous listing at 1307 E 41st was incorrect. |
@@ -146,8 +146,12 @@ to the live OkEq Faith directory rather than asserting its stance.
 
 ## Known Errors to Avoid
 
-- **Eagle + YBR same building or same street**: FALSE. They are in completely different neighborhoods. Eagle = 1338 E 3rd St (Arts District). YBR = 2630 E 15th St (Cherry Street). Do not pair them as neighbors or say they share a complex.
-- **Eagle in Cherry Street or Brookside**: FALSE. The Eagle is on E 3rd St in the Arts District.
+- **Eagle + YBR same building or same street**: FALSE. They are in completely different neighborhoods. Eagle = 1338 E 3rd St (Pearl District). YBR = 2630 E 15th St (Cherry Street). Do not pair them as neighbors or say they share a complex.
+- **"The Arts District runs along East 2nd to 6th"**: FALSE, and it had spread to a dozen articles by 2026-12-31. The Tulsa Arts District is NORTH of the tracks (Club Majestic, Cain's, Guthrie Green, Gypsy Coffee House). The Equality Center (621 E 4th St) is in the East Village, the Eagle in the Pearl District about a mile from Majestic, Elote in the Deco District, The Max and The Rabbit Hole in the Blue Dome District, Circle Cinema in Kendall-Whittier, Pony Coffee at 1623 S Main St, St. Vitus and Mercury Lounge around 18th and Boston (not Brookside), YBR a mile east of Cherry Street proper on 15th.
+- **ICAO is a leather organization**: FALSE. It is the Imperial Court of All Oklahoma, a drag court that raises money for charity.
+- **Oklahoma's longest-running drag brunch (Elote)**: nobody says that. Its own festival program and its owner (Tulsa Flyer, 2026) say TULSA's longest running.
+- **The newsletter comes on Monday**: FALSE. The post is Monday, the newsletter Tuesday at 10am.
+- **Eagle in Cherry Street or Brookside**: FALSE. The Eagle is on E 3rd St in the Pearl District.
 - **YBR in Brookside**: FALSE. YBR is on Cherry Street (E 15th St), which is its own distinct neighborhood.
 - **Pony Coffee inside The Fur Shop**: The Fur Shop is permanently closed. Pony Coffee's current location is unverified. Do not reference the Fur Shop address for Pony Coffee.
 - **The Fur Shop as open**: Permanently closed. Remove from any "where to go" recommendations.

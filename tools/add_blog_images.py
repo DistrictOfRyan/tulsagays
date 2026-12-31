@@ -25,8 +25,8 @@ ARTICLE_IMAGES = {
         "inline": [
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Woody_Guthrie_Center_Tulsa_OK20220414_150921835.jpg",
-                "alt": "Tulsa Arts District Tulsa 3rd Street gay bar Tulsa Eagle neighborhood",
-                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Tulsa Arts District, 3rd Street — the Tulsa Eagle is a short walk from here",
+                "alt": "Downtown Tulsa, Oklahoma, near the city's gay bars",
+                "caption": "Photo: bobistraveling / CC BY 2.0 (Wikimedia Commons) — Downtown Tulsa. Club Majestic is on its north side, and the Eagle is about a mile east on 3rd Street",
                 "size": "right"
             },
             {
@@ -109,7 +109,7 @@ ARTICLE_IMAGES = {
         "inline": [
             {
                 "url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Woody_Guthrie_Center.jpg",
-                "alt": "Tulsa Arts District Tulsa Oklahoma 3rd Street LGBTQ nightlife gay bars queer community hub",
+                "alt": "The Tulsa Arts District in downtown Tulsa, Oklahoma",
                 "caption": "Photo: Peter Greenberg / CC BY-SA 3.0 (Wikimedia Commons) — Tulsa Arts District — your first stop for getting plugged in",
                 "size": "right"
             },
