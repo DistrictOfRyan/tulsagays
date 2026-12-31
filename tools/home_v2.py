@@ -700,7 +700,18 @@ def over_times(e, minutes):
         later = later_activity(e, minutes, max(last, end or 0))
         if later is not None:
             return later, None
+        # a night at a bar that posts no end goes till closing time: at 12:01 on New Year's the page said Club Majestic's party had wrapped (2026-12-31)
+        if end is None and last >= 1200 and _at_a_bar(e):
+            end = max(1560, last + 180)
     return last, end
+
+
+def _at_a_bar(e):
+    try:
+        from eotw_selector import is_bar_venue
+        return is_bar_venue(e)
+    except Exception:
+        return False
 
 
 def _titled(name, esc):
@@ -1582,8 +1593,10 @@ def render_eotw(e, ctx):
                             + (f' data-start="{start_min}"' if start_min < 9998 else ""), 1)
         when = f"{len(runs)} nights" + (f" &middot; {esc(hour)} {esc(ampm)} each night" if hour else "")
     nights = runs or ([e["date"]] if e.get("date") else [])
+    till = over_times(e, ctx["minutes"])[1] if start_min < 9998 else None   # a posted end, or a bar's closing time
     return (f'\n        <div class="featured-banner"><div class="eotw-box" data-nights="{",".join(nights)}"'
             + (f' data-start="{start_min}"' if start_min < 9998 else "")
+            + (f' data-end="{till}"' if till else "")
             + f'><span class="badge">Event of the week</span>'
             f'<div class="l"><h3>{_titled(name, esc)}</h3><span class="at">{where}</span>'
             f'<span class="when">{when}</span>{runs_html}{desc_html}'

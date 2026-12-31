@@ -58,15 +58,15 @@ def clock(minutes):
 
 def event_of_the_week(page, days):
     """The box's event, one row for each of its nights, first on every day up to that night. The row under the box leaves it out."""
-    box = re.search(r'<div class="eotw-box" data-nights="([^"]+)"(?: data-start="(\d+)")?>(.*?)<div class="eotw-next"', page, re.S)
+    box = re.search(r'<div class="eotw-box" data-nights="([^"]+)"(?: data-start="(\d+)")?(?: data-end="(\d+)")?>(.*?)<div class="eotw-next"', page, re.S)
     if not box:
         return []
-    nights, plain = sorted(box[1].split(",")), lambda rx: html.unescape(re.sub(r"<[^>]+>", "", (re.search(rx, box[3], re.S) or ["", ""])[1])).strip()
-    link, out, before = re.search(r'<a class="go" href="([^"]+)"', box[3]), [], ""
+    nights, plain = sorted(box[1].split(",")), lambda rx: html.unescape(re.sub(r"<[^>]+>", "", (re.search(rx, box[4], re.S) or ["", ""])[1])).strip()
+    link, out, before = re.search(r'<a class="go" href="([^"]+)"', box[4]), [], ""
     for n in nights:
         on = [d for d in days if before < d <= n]
         if on:
-            out.append({"date": n, "on": " ".join(f"{d}:0" for d in on), "start": box[2] or "", "end": "", "day": f"{date.fromisoformat(n):%A}", "time": clock(box[2]) if box[2] else "",
+            out.append({"date": n, "on": " ".join(f"{d}:0" for d in on), "start": box[2] or "", "end": box[3] or "", "day": f"{date.fromisoformat(n):%A}", "time": clock(box[2]) if box[2] else "",
                         "title": plain(r"<h3>(.*?)</h3>"), "link": html.unescape(link[1]) if link else "/", "where": plain(r'<span class="at">(.*?)</span>')})
         before = n
     return out

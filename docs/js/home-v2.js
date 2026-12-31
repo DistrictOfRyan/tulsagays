@@ -463,15 +463,15 @@
   if (box) {
     var nowD = new Date(), mins = nowD.getHours() * 60 + nowD.getMinutes();
     var startAt = function (el) { return +(el.getAttribute("data-start") || 1200); };
-    var gone = function (d, st) { return dayMin(d, mins) > st + 180; };
-    var start = startAt(box);
+    var gone = function (d, st, en) { return dayMin(d, mins) > (en ? +en : st + 180); };
+    var start = startAt(box), ends = box.getAttribute("data-end");
     var all = box.getAttribute("data-nights").split(",").filter(Boolean);
     Array.prototype.forEach.call(box.querySelectorAll(".runs span[data-date]"), function (r) {
       var d = r.getAttribute("data-date");
-      if (gone(d, start)) r.classList.add("past");
+      if (gone(d, start, ends)) r.classList.add("past");
       else if (d === today) r.classList.add("now");
     });
-    var next = all.filter(function (d) { return !gone(d, start); })[0];
+    var next = all.filter(function (d) { return !gone(d, start, ends); })[0];
     var show = next || all[all.length - 1];
     var stub = box.querySelector(".stub[data-runs]");
     if (stub && show) {

@@ -603,6 +603,10 @@ def round7_markup(h, wk):
                 or hv.over_times({"time": "10:00 AM - 1:00 PM"}, _band_minutes) != (600, 780)
                 or hv.over_times({"time": "10:00 AM", "source_description": "One-day anime convention, 10 AM to 5 PM Sunday."}, _band_minutes) != (600, 1020)):
             bad.append("R7-3: over_times does not key on the last show and the end of a range")
+        bar = {"venue": "Club Majestic, 124 N Boston Ave", "source": "club_majestic_ig"}
+        if ([hv.over_times(dict(bar, time=t), _band_minutes) for t in ("9:00 PM", "11:30 PM", "2:00 PM", "9:00 PM - 11:00 PM")] != [(1260, 1560), (1410, 1590), (840, None), (1260, 1380)]
+                or hv.over_times({"time": "9:00 PM", "venue": "Tulsa Performing Arts Center"}, _band_minutes) != (1260, None)):
+            bad.append("R9-6: a bar night with no posted end must stay on till closing time, and nothing else may")
     except Exception as e:
         bad.append(f"R7-3: no over_times rule ({type(e).__name__}: {e})")
     js = open(os.path.join(DOCS, "js", "home-v2.js"), encoding="utf-8").read()
