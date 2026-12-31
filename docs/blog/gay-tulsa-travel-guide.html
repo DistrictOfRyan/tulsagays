@@ -646,7 +646,7 @@
 <h3>Sunday</h3>
 <ul>
 <li>Sunday bingo at The Max Retropub, around 2pm, and some weeks it is drag bingo</li>
-<li>Sunday Funday at the Tulsa Eagle at 6pm</li>
+<li>Sunday Funday at the Tulsa Eagle from 2pm, with karaoke at 6pm on the third Sunday and trivia at 6pm on the fourth</li>
 <li>Afternoon at <a href="https://www.philbrook.org" rel="noopener" target="_blank">Philbrook Museum</a>, open 9am to 5pm on Sunday, if you've got time before heading out</li>
 </ul>
 </div>
@@ -665,20 +665,7 @@
 <div id="lew-list"><p class="lew-loading">Loading this week's events...</p></div>
 <a class="lew-more" href="/">See the full calendar at tulsagays.com →</a>
 </div>
-<script>
-(function(){
-    var w = document.getElementById('lew-list');
-    fetch('/data/events-current.json')
-        .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(events){
-            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week\'s full list.</p>'; return; }
-            w.innerHTML = events.slice(0,5).map(function(e){
-                return '<div class="lew-event"><span class="lew-day">' + (e.day_short||e.date||'') + '</span><span class="lew-name">' + e.name + '</span><span class="lew-venue">' + (e.venue||'') + '</span></div>';
-            }).join('');
-        })
-        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week\'s events.</p>'; });
-})();
-</script><div class="venue-maps">
+<script defer src="/js/week-box.js"></script><div class="venue-maps">
 <h2 class="venue-maps-title">Find It</h2>
 <div class="venue-map-item">
 <p class="venue-map-name">Gathering Place: 2650 S John Williams Way E, Tulsa, OK 74114</p>

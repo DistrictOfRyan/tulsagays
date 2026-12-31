@@ -1373,6 +1373,8 @@ try:
                    'list_digest': (_hv2_ctx or {}).get('list_digest'),
                    # the whole week's "Not every week" cards, best first, for the cover and the caption
                    'specials': [_c for _, _c in _hv2.week_specials(_hv2_ctx)] if _hv2_ctx else [],
+                   # the articles' "this week" box (tools/elevate_blog.py writes it to docs/data/events-current.json)
+                   'box': _hv2.box_rows(_hv2_ctx) if _hv2_ctx else [],
                    'eotw': [{'name': _hv2.display_name(_x.get('name', '')), 'raw_name': _x.get('name', ''),
                              'date': _x.get('date', ''), 'time': _x.get('time', ''),
                              'venue': _hv2.unglue_venue(_clean_venue(_x.get('venue', '') or ''))[0],

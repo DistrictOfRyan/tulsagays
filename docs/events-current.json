@@ -1,58 +1,136 @@
 [
-  {
-    "name": "Midweek Meditation (Zoom only)",
-    "venue": "Shambhala Meditation Center of Tulsa",
-    "date": "2026-12-30",
-    "day_short": "WED",
-    "time": "12:00 PM"
-  },
-  {
-    "name": "Underwear Night at Tulsa Eagle",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-30",
-    "day_short": "WED",
-    "time": "8:00 PM"
-  },
-  {
-    "name": "Tulsa Eagle NYE Bash",
-    "venue": "Tulsa Eagle, 1338 E 3rd St",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "10:00 PM"
-  },
-  {
-    "name": "The Rocky Horror Picture Show",
-    "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "10:00 PM"
-  },
-  {
-    "name": "2027 New Years Eve Skate Party",
-    "venue": "Skates, 401 E Broadway Ct, Sand Springs",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "8:00 PM"
-  },
-  {
-    "name": "New Year's Eve Karaoke at Yellow Brick Road",
-    "venue": "Yellow Brick Road, 2630 E 15th St",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "9:00 PM"
-  },
-  {
-    "name": "New Year's 2027 at Club Majestic: Dance, Drag, Celebrate",
-    "venue": "Club Majestic, 124 N Boston Ave",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "9:00 PM"
-  },
-  {
-    "name": "New Years Eve Roaring 20's Masquerade",
-    "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
-    "date": "2026-12-31",
-    "day_short": "THU",
-    "time": "9:00 PM"
-  }
+ {
+  "name": "New Year's 2027: Dance, Drag, Celebrate",
+  "venue": "Club Majestic, 124 N Boston Ave",
+  "place": "Club Majestic",
+  "date": "2026-12-31",
+  "day_short": "THU",
+  "time": "9:00 PM",
+  "when": "9pm",
+  "why": "One night only",
+  "url": "https://www.instagram.com/p/DhP_-qbRf8p/",
+  "till": 1560,
+  "on": [
+   "2026-12-31:0"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "New Year's Eve Karaoke",
+  "venue": "Yellow Brick Road, 2630 E 15th St",
+  "place": "Yellow Brick Road",
+  "date": "2026-12-31",
+  "day_short": "THU",
+  "time": "9:00 PM",
+  "when": "9pm",
+  "why": "One night only",
+  "url": "https://www.instagram.com/p/DgtdMN-B1nT/",
+  "till": 1560,
+  "on": [
+   "2026-12-31:2"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "ASLUT New Year's Eve: Lucky 27",
+  "venue": "The Campbell Hotel (Renaissance Square Event Center)",
+  "place": "The Campbell Hotel",
+  "date": "2026-12-31",
+  "day_short": "THU",
+  "time": "10:00 PM",
+  "when": "10pm",
+  "why": "One night only",
+  "url": "https://www.eventbrite.com/e/aslut-new-years-eve-lucky-27-tickets-2006076491789",
+  "till": 1500,
+  "on": [
+   "2026-12-31:4"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "NYE Bash",
+  "venue": "Tulsa Eagle, 1338 E 3rd St",
+  "place": "Tulsa Eagle",
+  "date": "2026-12-31",
+  "day_short": "THU",
+  "time": "10:00 PM",
+  "when": "10pm",
+  "why": "One night only",
+  "url": "https://www.facebook.com/events/1003884598886555/",
+  "till": 1560,
+  "on": [
+   "2026-12-31:3"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "The Rocky Horror Picture Show",
+  "venue": "Circle Cinema, 10 S Lewis Ave, Tulsa",
+  "place": "Circle Cinema",
+  "date": "2027-01-01",
+  "day_short": "FRI",
+  "time": "10:00 PM",
+  "when": "10pm",
+  "why": "Night 2 of 3",
+  "url": "https://www.instagram.com/reel/DhifAx7B-Bg/",
+  "till": 1500,
+  "on": [
+   "2027-01-01:2"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "Leather Night with Dr Smilo & OkLA",
+  "venue": "Tulsa Eagle, 1338 E 3rd St",
+  "place": "Tulsa Eagle",
+  "date": "2027-01-02",
+  "day_short": "SAT",
+  "time": "10:00 PM",
+  "when": "10pm",
+  "why": "Once a month",
+  "url": "https://www.facebook.com/events/1195651406162995/",
+  "till": 1560,
+  "on": [
+   "2027-01-01:1",
+   "2027-01-02:1"
+  ],
+  "lgbtq_relevant": true
+ },
+ {
+  "name": "Tulsa Anime-Fest",
+  "venue": "DoubleTree by Hilton Tulsa Warren Place, 6110 S Yale Ave",
+  "place": "DoubleTree by Hilton Tulsa Warren Place",
+  "date": "2027-01-03",
+  "day_short": "SUN",
+  "time": "10:00 AM",
+  "when": "10am",
+  "why": "One day only",
+  "url": "https://www.eventbrite.com/e/tulsa-anime-fest-tickets-1987836239704",
+  "till": 780,
+  "on": [
+   "2027-01-01:3",
+   "2027-01-02:2",
+   "2027-01-03:1"
+  ],
+  "lgbtq_relevant": false
+ },
+ {
+  "name": "Shrek Drag Brunch",
+  "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+  "place": "Bricktown Comedy Club",
+  "date": "2027-01-03",
+  "day_short": "SUN",
+  "time": "2:00 PM",
+  "when": "2pm",
+  "why": "New theme",
+  "url": "https://qlist.app/events/tulsa/shrek-drag-brunch/69977",
+  "till": 1020,
+  "on": [
+   "2026-12-31:1",
+   "2027-01-01:0",
+   "2027-01-02:0",
+   "2027-01-03:0"
+  ],
+  "lgbtq_relevant": true
+ }
 ]

@@ -618,20 +618,7 @@ w.querySelectorAll('.twa-b').forEach(function(x){if(x.querySelector('.twa-g')&&!
 <div id="lew-list"><p class="lew-loading">Loading this week's events...</p></div>
 <a class="lew-more" href="/">See the full calendar at tulsagays.com →</a>
 </div>
-<script>
-(function(){
-    var w = document.getElementById('lew-list');
-    fetch('/data/events-current.json')
-        .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(events){
-            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week\'s full list.</p>'; return; }
-            w.innerHTML = events.slice(0,5).map(function(e){
-                return '<div class="lew-event"><span class="lew-day">' + (e.day_short||e.date||'') + '</span><span class="lew-name">' + e.name + '</span><span class="lew-venue">' + (e.venue||'') + '</span></div>';
-            }).join('');
-        })
-        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week\'s events.</p>'; });
-})();
-</script><div class="this-week-at-the-bars" style="margin:2rem 0;padding:1rem 1.25rem;border-left:3px solid var(--gold,#f59e0b);background:rgba(155,30,95,0.08);border-radius:6px;"><p style="margin:0;"><strong>What's on at these bars this week?</strong> Drag nights, happy hours and parties at every LGBTQ+ bar in Tulsa, on our weekly page: <a href="/guides/gay-bars-in-tulsa.html">Tulsa gay bars this week</a>.</p></div>
+<script defer src="/js/week-box.js"></script><div class="this-week-at-the-bars" style="margin:2rem 0;padding:1rem 1.25rem;border-left:3px solid var(--gold,#f59e0b);background:rgba(155,30,95,0.08);border-radius:6px;"><p style="margin:0;"><strong>What's on at these bars this week?</strong> Drag nights, happy hours and parties at every LGBTQ+ bar in Tulsa, on our weekly page: <a href="/guides/gay-bars-in-tulsa.html">Tulsa gay bars this week</a>.</p></div>
 <div class="venue-maps">
 <h2 class="venue-maps-title">Find It</h2>
 <div class="venue-map-item">

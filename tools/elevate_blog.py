@@ -217,20 +217,7 @@ LIVE_EVENTS_WIDGET = """<div class="live-events-block" id="live-events-widget">
     <div id="lew-list"><p class="lew-loading">Loading this week's events...</p></div>
     <a href="/" class="lew-more">See the full calendar at tulsagays.com &rarr;</a>
 </div>
-<script>
-(function(){
-    var w = document.getElementById('lew-list');
-    fetch('/events-current.json')
-        .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(events){
-            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week\\'s full list.</p>'; return; }
-            w.innerHTML = events.slice(0,5).map(function(e){
-                return '<div class="lew-event"><span class="lew-day">' + (e.day_short||e.date||'') + '</span><span class="lew-name">' + e.name + '</span><span class="lew-venue">' + (e.venue||'') + '</span></div>';
-            }).join('');
-        })
-        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week\\'s events.</p>'; });
-})();
-</script>"""
+<script defer src="/js/week-box.js"></script>"""
 
 def newsletter_cta():
     return """<div class="newsletter-cta-block">
@@ -449,6 +436,16 @@ def write_events_current_json():
         with open(events_path, encoding="utf-8") as f:
             data = json.load(f)
         events = data if isinstance(data, list) else data.get("events", [])
+        # 2026-12-31: the box shows what the front page's first rail shows, written down by tools/gen_website_html.py with the page itself.
+        # The first eight rows of the week made 45 articles open with regular nights that were over.
+        shown = ROOT / "data" / "events" / f"{wk}_rendered.json"
+        box = json.loads(shown.read_text(encoding="utf-8")).get("box") if shown.exists() else None
+        if box:
+            for out in (ROOT / "docs" / "events-current.json", ROOT / "docs" / "data" / "events-current.json"):
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(box, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(f"[ok] events-current.json written ({len(box)} specials, as on the front page)")
+            return
         # Filter to this week, sort by date, pick top 8
         from datetime import datetime, timedelta
         today = datetime.now().date()

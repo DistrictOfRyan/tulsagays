@@ -155,7 +155,8 @@ def relevant(e) -> bool:
 
 def venue_name(e) -> str:
     from tools.weekly_reel import short_venue
-    return re.sub(r"(?<=\w{4} \w{4}) Tulsa$", "", short_venue(e.get("venue") or ""))
+    # "The Campbell Hotel (Renaissance Square Event Center)" took two lines on the cover: the room stays on the list and off the slide
+    return re.sub(r"(?<=\w{4} \w{4}) Tulsa$", "", re.sub(r"(?<=\S)\s+\([^()]*\)\s*$", "", short_venue(e.get("venue") or "")))
 
 
 def blocked(e) -> str:
@@ -373,9 +374,25 @@ class Book:
         return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if lab == "Opening night" else 1, 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("date") or ""), str(e.get("time")), e.get("name", ""))
 
 
+_HOLIDAY = re.compile(r"(?i)\b(?:new year'?s?(?: eve| day)?|nye|halloween|christmas(?: eve| day)?|xmas|holidays?|thanksgiving|friendsgiving|valentine'?s?(?: day)?"
+                      r"|st\.? patrick'?s?(?: day)?|mardi gras|(?:fourth|4th) of july|july 4th?|easter|labor day|memorial day|juneteenth|pride|20\d\d)\b")
+_PARTY = {"the", "and", "with", "party", "bash", "ball", "eve", "celebration", "show", "night", "tulsa", "event", "countdown"}
+
+
+def _own_words(e) -> set:
+    """What a name says beyond the holiday, the place and the word party."""
+    s = _HOLIDAY.sub(" ", str(e.get("name") or "").replace("\u2019", "'")).lower()
+    return {w for w in re.findall(r"[a-z0-9]{3,}", s)} - _PARTY - set(re.findall(r"[a-z0-9]{3,}", str(e.get("venue") or "").lower()))
+
+
 def same_show(a, b) -> bool:
     from scraper.runner import _same_event_by_venue
     from tools.weekly_reel import repeat, words
+    if a.get("date") == b.get("date") and all(_HOLIDAY.search(str(e.get("name") or "").replace("\u2019", "'")) and venue_name(e) for e in (a, b)) \
+            and venue_name(a).lower() != venue_name(b).lower():
+        # two places' own parties for one holiday share its name, not the show: on 2026-12-31 Yellow Brick Road's and the Campbell's New Year's
+        # parties fell out behind Club Majestic's, and a roller rink took their place
+        return len(_own_words(a) & _own_words(b)) >= 2
     return ES._same_series(ES._series_key(a), ES._series_key(b)) or _same_event_by_venue(a, b) or (a.get("date") == b.get("date") and repeat(a["name"], [words(b["name"])]))
 
 
@@ -502,7 +519,9 @@ def price_of(e) -> str:
     if re.search(r"(?i)\b(free (?:admission|entry|event|to (?:attend|the public)|and open)|no cover|admission is free)\b", text):
         return "Free"
     m = re.search(r"(?i)(?:\$(\d{1,3})(?:\.00)?\s*(?:cover|at the door|admission)|(?:cover|admission|tickets?)\s*(?:is|are|:)?\s*\$(\d{1,3}))\b", text)
-    return f"${m.group(1) or m.group(2)}" if m else ""
+    # what a visitor pays, not the members' price: "Tickets $13 members, $15 non-members" stood on the page as $13 (2026-12-31)
+    guest = re.match(r"(?i)\s*(?:for\s+)?members?\b.{0,20}?\$(\d{1,3})\s*(?:for\s+)?non-?\s?members?", text[m.end():]) if m else None
+    return f"${guest.group(1) if guest else m.group(1) or m.group(2)}" if m else ""
 
 
 def page_price(e) -> str:
@@ -737,6 +756,13 @@ def selftest() -> int:
         (d / "specials" / "2026-W53.json").write_text(json.dumps({"items": mine}), encoding="utf-8")
         got = chosen(book)
         assert [e["name"] for e, _ in got][:2] == [mine[0]["name"], mine[1]["name"]] and got[0][1]["short"] == "Five queens", got
+        ny = lambda name, venue: dict(name=name, date="2026-12-31", time="9:00 PM", venue=venue)
+        nye = [ny("New Year's 2027 at Club Majestic: Dance, Drag, Celebrate", "Club Majestic, 124 N Boston Ave"), ny("New Year's Eve Karaoke at Yellow Brick Road", "Yellow Brick Road, 2630 E 15th St"),
+               ny("ASLUT New Year\u2019s Eve: Lucky 27", "The Campbell Hotel (Renaissance Square Event Center)"), ny("NYE Party", "Bar One, 1 Main St"), ny("New Year's Eve Party", "Bar Two, 2 Main St")]
+        assert price_of(dict(name="Rocky Horror", source_description="Costumes encouraged. Tickets $13 members, $15 non-members.")) == "$15" and price_of(dict(name="Bingo", source_description="Tickets $10.")) == "$10"
+        assert not any(same_show(x, y) for i, x in enumerate(nye) for y in nye[i + 1:]), "one holiday, five parties"
+        assert same_show(ny("Lucky 27 Disco New Year's Eve", "Campbell Hotel, 2636 E 11th St"), ny("New Year's Eve: Lucky 27 Disco", "Renaissance Square, 2636 E 11th St"))
+        assert not stage(ny("2027 New Years Eve Skate Party", "Skates, 401 E Broadway Ct, Sand Springs")) and stage(ny("Broadway Rave", "Tulsa PAC, 110 E 2nd St"))
         assert got[2][0]["name"] == "Les Miserables" and week_specials("2026-W53", d)["by"] == "hand", got[2]
         (d / "specials" / "2026-W53.json").write_text(json.dumps({"items": mine[:2] + [dict(mine[2], date="2026-12-30")]}), encoding="utf-8")
         assert [e["name"] for e, _ in chosen(book)] == order and week_specials("2026-W53", d)["by"] == "rule"   # one bad line: the rule picks

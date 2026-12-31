@@ -831,13 +831,25 @@ def _special_pool(ctx):
                                          or _listing(e) or closed_notice(e.get("name", "")))]
 
 
-def specials_by_day(ctx):
+def box_rows(ctx):
+    """The rows of the "this week" box in the articles (docs/js/week-box.js): the front page's "Not every week" for each day still to come, with
+    the event of the week. Until 2026-12-31 the box took the first eight rows of the week: it opened New Year's Eve with a Zoom meditation
+    and a weekly bar night, both over."""
+    from tools import specials as S, venue_now as V
+    out = []
+    for e, card, on in specials_by_day(ctx, above=False):
+        out.append({"name": card["title"], "venue": e.get("venue", ""), "place": card["venue"], "date": e["date"], "day_short": f'{S._day(e["date"]):%a}'.upper(), "time": e.get("time", ""),
+                    "when": V.when(e.get("time")), "why": card["tag"], "url": _link(e) or "", "till": V.till(e), "on": on, "lgbtq_relevant": bool(S.gay(e))})
+    return sorted(out, key=lambda r: (r["date"], V.minutes(r["time"]), r["name"]))
+
+
+def specials_by_day(ctx, above=True):
     """[(row, card, ["2027-01-01:0", ...])]: for every day still to come, that day's own list and the row's place in it. The page is built
     once or twice a week, so home-v2.js shows the reader's day; before, the row still opened on New Year's Eve on January 2."""
     from tools import specials as S
     book, pool, out = specials_book(ctx), _special_pool(ctx), {}
     # the box right above this row already has the event of the week, with more room for it: the row starts with the next best (2026-12-31)
-    above = ((ctx.get("eotw_shown") or ("",))[0] or "").strip().lower()
+    above = ((ctx.get("eotw_shown") or ("",))[0] or "").strip().lower() if above else ""
     shown_above = lambda e: bool(above) and (e.get("name") or "").strip().lower() == above  # noqa: E731
     others = [e for e in pool if not shown_above(e)]
     today = ctx["day_dates"][ctx["days_ordered"][0]].isoformat()

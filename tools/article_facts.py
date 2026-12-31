@@ -77,8 +77,9 @@ def tokens(s):
 
 
 def passages(h):
-    """(sentence, everything it stands next to). Blocks our own tools write, menus, footers and code are left out."""
+    """(sentence, everything it stands next to), the preview lines last. Blocks our own tools write, menus, footers and code are left out."""
     title = " ".join(re.findall(r"(?s)<title>(.*?)</title>", h))
+    shown = dict.fromkeys(re.sub(r"\s+", " ", html.unescape(m)).strip() for t in re.findall(r'<meta[^>]+(?:name|property)="(?:og:|twitter:)?description"[^>]*>', h) for m in re.findall(r'content="([^"]*)"', t))
     h = re.sub(r"(?s)<!-- ?([A-Z][A-Z0-9-]+):START ?-->.*?<!-- ?\1:END ?-->", " ", h)
     h = re.sub(r"(?s)<head\b.*?</head>|<(script|style|nav|footer|header|noscript)\b.*?</\1>|<!--.*?-->", " ", h)
     out, head = [], ""
@@ -90,6 +91,8 @@ def passages(h):
             head = t
         for s in re.split(r"(?<=[.!?])[\"\u201d]?\s+(?=[A-Z0-9\"\u201c$@])", t):
             out.append((s.strip(), flat(" ".join((title, head, t)))))
+    for d in shown:   # what a search result or a shared link shows (2026-12-31: the Eagle's preview still promised Friday drag)
+        out += [(s.strip(), flat(f"{title} {d}")) for s in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9$@])", d)]
     return out
 
 

@@ -341,12 +341,16 @@ def is_gay_appeal_show(ev: Dict) -> bool:
     return bool(_GAY_APPEAL_RX.search(ev.get("name") or ""))
 
 
+# a street called Broadway is no Broadway show: a roller rink at "401 E Broadway Ct" was one of the week's specials (2026-12-31)
+_BROADWAY_STREET_RX = re.compile(r"(?i)\b\d+\s+(?:[nsew]\.?\s+|north\s+|south\s+|east\s+|west\s+)?broadway\b(?:\s+(?:ct|court|st|street|ave|avenue|blvd|rd|road|pl|ext)\b)?|\bbroadway\s+(?:ct|court|st|street|ave|avenue|blvd|rd|road|pl|ext)\b")
+
+
 def is_stage_production(ev: Dict) -> bool:
     """A play, musical, ballet or opera performance."""
     name = ev.get("name") or ""
     if _STAGE_NOT_SHOW_RX.search(name):
         return False
-    if _BROADWAY_RX.search(name) or _BROADWAY_RX.search(_location_blob(ev)):
+    if _BROADWAY_RX.search(name) or _BROADWAY_RX.search(_BROADWAY_STREET_RX.sub(" ", _location_blob(ev))):
         return True
     if _STAGE_NAME_RX.search(name):
         return True

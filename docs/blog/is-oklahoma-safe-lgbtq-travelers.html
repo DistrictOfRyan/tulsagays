@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Is Oklahoma Safe for LGBTQ+ Travelers? Honest Answer | Tulsa Gays</title>
-<meta content="Oklahoma has passed serious anti-LGBTQ+ legislation. Here's what the laws say by bill number, what Tulsa protects and what it doesn't, and what to do on a visit." name="description"/>
+<meta content="Oklahoma has passed serious anti-LGBTQ+ legislation. Here's each one by its number, what Tulsa protects and what it doesn't, and what to do on a visit." name="description"/>
 <meta content="is oklahoma safe for lgbtq travelers, is oklahoma gay friendly, lgbtq travel oklahoma, is it safe to be gay in oklahoma, queer travel oklahoma, tulsa lgbtq safety, gay oklahoma travel" name="keywords"/>
 <meta content="index, follow" name="robots"/>
 <meta content="Is Oklahoma Safe for LGBTQ+ Travelers? Honest Answer" property="og:title"/>
@@ -532,20 +532,7 @@
 <div id="lew-list"><p class="lew-loading">Loading this week's events...</p></div>
 <a class="lew-more" href="/">See the full calendar at tulsagays.com &#8594;</a>
 </div>
-<script>
-(function(){
-    var w = document.getElementById('lew-list');
-    fetch('/data/events-current.json')
-        .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
-        .then(function(events){
-            if (!events || !events.length) { w.innerHTML = '<p class="lew-empty">Check <a href="/">tulsagays.com</a> for this week\'s full list.</p>'; return; }
-            w.innerHTML = events.slice(0,5).map(function(e){
-                return '<div class="lew-event"><span class="lew-day">' + (e.day_short||e.date||'') + '</span><span class="lew-name">' + e.name + '</span><span class="lew-venue">' + (e.venue||'') + '</span></div>';
-            }).join('');
-        })
-        .catch(function(){ w.innerHTML = '<p class="lew-empty">See <a href="/">tulsagays.com</a> for this week\'s events.</p>'; });
-})();
-</script>
+<script defer src="/js/week-box.js"></script>
 
 <div class="social-callout">
 <p class="social-callout-title">Follow the Work</p>

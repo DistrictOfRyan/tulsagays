@@ -14,5 +14,6 @@
 {"claim": "Monday, Tuesday, and Wednesday", "with": "Majestic", "url": "https://extensionembed.wanderlog.com/place/details/888623", "words": "Monday: Closed Tu Tuesday: Closed We Wednesday: Closed", "ok": "a58bbdef", "read": "2026-12-31"},
 {"claim": "Thu-Sun, 9:00 PM to 1:45 AM (closed Mon-Wed)", "with": "Majestic", "url": "https://extensionembed.wanderlog.com/place/details/888623", "words": ["Monday: Closed Tu Tuesday: Closed We Wednesday: Closed", "Thursday: 9PM–1:45AM"], "ok": "325f0886", "read": "2026-12-31"},
 {"claim": "1st and Main", "with": "Majestic", "url": "https://outxout.com/venue/clubmajestictulsa", "words": "parking garage sits a block south at 1st and Main", "ok": "5b804ae0", "read": "2026-12-31"},
-{"claim": "Monday to Friday, 8am to 5pm", "url": "https://www.cityoftulsa.org/residents/arts-recreation/downtown-tulsa/downtown-parking/", "words": "is enforced Monday-Friday, 8 a.m. – 5 p.m.", "ok": "a5e78ab0", "read": "2026-12-31"}
+{"claim": "Monday to Friday, 8am to 5pm", "url": "https://www.cityoftulsa.org/residents/arts-recreation/downtown-tulsa/downtown-parking/", "words": "is enforced Monday-Friday, 8 a.m. – 5 p.m.", "ok": "a5e78ab0", "read": "2026-12-31"},
+{"claim": "18+ to enter Thursday, Friday and Sunday, 21+ Saturday", "with": "Majestic", "url": "https://www.travelok.com/listings/view.profile/id.20692", "words": ["Thurs, Fri & Sun: 18 to enter, 21 to drink", "Sat: 21+ only"], "read": "2026-12-31", "ok": "33c80e41"}
 ]

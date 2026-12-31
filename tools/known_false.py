@@ -24,7 +24,7 @@ FALSE = [
     (r"Pony Coffee.{0,30}in the Arts District", r"Riverview|1623", "Pony Coffee is at 1623 S Main St."),
     (r"\bICAO\b.{0,60}(?:leather|kink)", None, "ICAO is the Imperial Court of All Oklahoma, a drag court that raises money for charity."),
     (r"\bEagle\b.{0,90}(?:national|bar) (?:chain|network)|\bEagle\b.{0,120}started in Chicago|\bEagle\b.{0,60}part of (?:a|that|the) (?:national )?(?:chain|network)", r"not a chain|isn't a chain|never a chain", "The first Eagle was the Eagle's Nest in New York, 1970; every bar with the name is its own business (NBC News, 2017-10-24)."),
-    (r"\bEagle\b.{0,80}\bdrag\b.{0,40}\bFridays?\b|\bFridays?\b.{0,40}\bdrag\b.{0,60}\bEagle\b", r"\bnot\b|happy hour|Majestic", "The Eagle has no weekly drag night: Friday is happy hour until 8 and a different party at 10 (its own posts, Nov 6 to Dec 30, 2026)."),
+    (r"\bEagle\b.{0,80}\b[Dd]rag\b.{0,40}\bFridays?\b|\bFridays?\b.{0,40}\b[Dd]rag\b.{0,60}\bEagle\b", r"\bnot\b|happy hour|Majestic", "The Eagle has no weekly drag night: Friday is happy hour until 8 and a different party at 10 (its own posts, Nov 6 to Dec 30, 2026)."),
     (r"\bEagle\b.{0,60}karaoke.{0,20}\b8 ?(?:pm|:00)", None, "Tuesday karaoke at the Eagle starts at 9; the bartenders change at 8."),
     (r"Oklahoma's longest[- ]running drag brunch", None, "Its owner calls Elote's Tulsa's longest running (Tulsa Flyer, 2026)."),
     (r"(?:newsletter|inbox|delivered).{0,40}\bevery Monday|\bevery Monday\b.{0,30}(?:inbox|newsletter)", None, "The post is Monday, the newsletter Tuesday at 10am."),
@@ -50,13 +50,26 @@ def sentences(h):
     return [re.sub(r"\s+", " ", s).strip() for l in h.split("\n") for s in re.split(r"(?<=[.!?])\s+", l) if s.strip()]
 
 
+def previews(h):
+    """What a shared link or a search result shows, each line whole behind the page's title: "Leather bar. Drag on Fridays." says nothing
+    false until you know which bar (2026-12-31)."""
+    title = html.unescape(" ".join(re.findall(r"(?s)<title>(.*?)</title>", h)))
+    shown = [html.unescape(m) for t in re.findall(r'<meta[^>]+(?:name|property)="(?:og:|twitter:)?description"[^>]*>', h) for m in re.findall(r'content="([^"]*)"', t)]
+    return [re.sub(r"\s+", " ", f"{title}: " + re.sub(r"[.!?]\s+", "; ", d)).strip() for d in dict.fromkeys(shown)]
+
+
 def wrong(h):
     out = []
-    for s in dict.fromkeys(sentences(h)):
+
+    def look(s, told=()):
         for bad, unless, truth in FALSE:
-            if re.search(bad, s) and not (unless and re.search(unless, s)):
+            if re.search(bad, s) and not (unless and re.search(unless, s)) and truth not in told:
                 out.append((s[:260], truth))
-                break
+                return
+    for s in dict.fromkeys(sentences(h)):
+        look(s)
+    for s in previews(h):   # a preview adds only what no sentence of the page showed yet
+        look(s, {truth for _, truth in out})
     return out
 
 
@@ -82,6 +95,11 @@ def selftest():
           say("The Tulsa Eagle is part of the national Eagle bar chain."), say("The Eagle runs drag on Fridays year-round."), say("Elote is at 514 S Boston Avenue in Tulsa's Arts District."), say("The Tulsa Arts District (East 2nd to East 6th, roughly) is the center.")]
     fine = [say("Club Majestic is in the Arts District, and the Tulsa Eagle is about a mile east in the Pearl District."), say("It isn't a chain, and the Eagle is its own bar."), say("The Eagle's happy hour runs until 8pm on Fridays."), say("Gypsy Coffee House in the Arts District opens early."),
             say("Lambda Bowling League plays every Monday at 7, not Thursday."), say("Lambda Unity, an open AA meeting, is here on Saturdays at 5 pm."), wrong('<meta name="description" content="A first-timer\'s guide to the Tulsa Eagle"/>') and 1 or 0]
+    eagle = "<title>Your First Time at the Tulsa Eagle | Tulsa Gays</title>"
+    ok += [len(wrong(eagle + '<meta content="Leather bar. Drag on Fridays. Great patio." property="og:description"/>')),
+           len(wrong(eagle + '<meta name="twitter:description" content="Leather bar. Open daily. The Arts District."/>'))]
+    fine += [len(wrong(eagle + '<meta content="Leather bar. Karaoke at 9 on Tuesdays. Happy hour until 8 on Fridays. The Pearl District." property="og:description"/>')),
+             len(wrong('<title>Club Majestic, first time</title><meta content="Two floors. Drag on Fridays. The Arts District." property="og:description"/>'))]
     good = all(x == 1 for x in ok) and not any(fine) and len(wrong('<meta name="description" content="The Tulsa Eagle, a bar in the Arts District"/>')) == 1
     print("known_false selftest:", "PASS" if good else ("FAIL", ok, fine))
     return 0 if good else 1
