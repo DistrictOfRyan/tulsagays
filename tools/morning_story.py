@@ -13,12 +13,16 @@ tonight   5 PM on, up to ten rows
 next      Thursday: Friday, Saturday and Sunday. Other days: tomorrow's ticketed show, plus tomorrow's best other events
 later     4 PM: the picks that start at 7 PM or later, with the venues tagged
 
+Since 2026-12-31 a day is edited first (~/.claude/scripts/story_editor.py: three different kinds of outing, a headline that says why to go,
+at most one bar night) and planned() draws that. The frames above are what goes out on a day without a plan.
+
 Which rows may be shown is tools/tonight_story.py's rule (rows_from): on the website's finished list, confirmed, at a named
 place, not a meeting or a service. An event appears once in a morning's set. The clock, the queue and the records are
 story_day.py's. Exit 0 ok, 1 failed, 2 refused.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -29,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(Path.home() / ".claude" / "scripts")]
 import tonight_story as T  # noqa: E402
 import story_day as SD  # noqa: E402
+import story_editor as ED  # noqa: E402
 from tools import specials as S  # noqa: E402
 from eotw_selector import Freshness, rarity  # noqa: E402
 from content import holiday_theme as HT  # noqa: E402
@@ -223,8 +228,95 @@ def draw_today(s: Set, out: Path, link: bool) -> Path:
     return T.picks_story(s.day, "Today", "The rest of the day is next", [(e["_t"], card(e)) for e in s.picks], out, link)
 
 
+# ---------------------------------------------------------------- the edited day (2026-12-31)
+GAY_BAR = re.compile(r"tulsa eagle|club majestic|yellow brick road|\bybr\b|\bdvl\b|renegade|retropub|\briffs\b|amp bar|track 5|center bar|sports bar|cerveceria|cantina|saloon|tavern", re.I)
+BAR_NIGHT = re.compile(r"karaoke|\bdj\b|happy hour|\bbar crawl\b|jukebox|touchtunes", re.I)
+STAGE = re.compile(r"mercury lounge|the shrine|vanguard|cain's|hard rock live|comedy|theat(?:er|re)|performing arts|river spirit|bok center|\bpac\b|lowdown|whittier bar|soundpony|elote", re.I)
+FILM = re.compile(r"circle cinema|admiral twin|movie|screening|\bfilm\b", re.I)
+
+
+def kind(e) -> str:
+    """bar: a bar, club or lounge night. show: a concert, comedy, theater, a drag brunch. out: everything else."""
+    t = f"{e['name']} {e['_venue']}"
+    if FILM.search(t):
+        return "out"
+    if GAY_BAR.search(e["_venue"]) or BAR_NIGHT.search(e["name"]):
+        return "bar"
+    return "show" if STAGE.search(t) or re.search(r"\bdrag\b|concert|\btour\b|stand-?up", t, re.I) else "out"
+
+
+def options(day: date, facts=True) -> list:
+    """Everything the editor may choose from, each with what its own page says (facts=False leaves that out: the saved pages are 250 MB)."""
+    from content import own_page
+    from content.textclean import short_clock
+    from tools import own_lines as OL
+    d = Day(day)
+    rows = [] if d.problem else [e for e in d.picks + d.more if not (S.blocked(e) and kind(e) == "bar")]
+    pages, doc = (own_page.Pages(rows=rows), OL.load(str(ROOT / "data" / "every_week.json"), {})) if facts else (None, None)
+    return [dict(id=f"{e['date']}|{e['name']}|{e['_venue']}", name=tidy(e), venue=re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"]), clock=short_clock(e["time"]), t=e["_t"], kind=kind(e), queer=e["_site_score"] >= 4,
+                 weekly=bool(e["_weekly"]), label=e["_badge"] or "", price=str(e.get("price") or ""), facts=" ".join(OL.facts(e, pages, doc).values()) if facts else None,   # never our own earlier sentence: an old mistake would vouch for itself
+                 url=e.get("url") or "", row=e) for e in rows]
+
+
+def edited(r, big=True) -> dict:
+    """A plan row as content/brand/scenes.py wants it: the reason to go on top, the event's name under it."""
+    o = r["o"]
+    name = o["name"].title().replace("'S", "'s") if o["name"].isupper() and len(o["name"]) > 5 else o["name"]
+    return dict(title=r["hook"] if r.get("hook") else name, name=name if r.get("hook") else "", venue=o["venue"], tag=o["label"], time=o["clock"],
+                why=(r.get("line") if big else "") if r.get("hook") else r.get("short") or "", score=0)
+
+
+def planned(day: date, frame: str, plan: dict) -> dict:
+    """The day's stories from its edited plan. Three picks, then up to six other things, tomorrow, and the 4 PM reminder."""
+    from content.brand import scenes
+    p = {"tags": [], "text": "tulsagays.com", "link": T.LINK + CAMPAIGN[frame]}
+    by_time, when = lambda rs: sorted(rs, key=lambda r: r["o"]["t"]), lambda d: f"{d:%A}, {d:%B} {d.day}"
+    foot, title, at, tagged = "All of it is on tulsagays.com", "", when(day), False
+    if frame == "today":
+        rows, title, tagged = by_time(plan["picks"]), "Today", True
+        blocks = [("lead", edited(r), r["o"]["label"] if not r["o"]["weekly"] else "", 62) if r is plan["picks"][0] else ("row", edited(r)) for r in rows]
+        p["tags"] = T.tags_for([r["o"]["row"] for r in rows])
+    elif frame == "daytime":
+        return {"skip": "the edited day has one list, not two"}
+    elif frame == "tonight":
+        rows, title = by_time(plan["more"]), "Also today"
+        if len(rows) < 2:
+            return {"skip": f"only {len(rows)} more worth a line today"}
+        blocks = [("row", edited(r)) for r in rows]
+    elif frame == "next":
+        days = [day + timedelta(days=n) for n in ((1, 2, 3) if day.weekday() == 3 else (1,))]
+        plans = [(d, ED.load("tulsa", d, options(d, False))) for d in days]
+        if not all(x for _, x in plans):
+            return {"skip": "tomorrow has no edited plan yet"}
+        rows = [r for _, x in plans for r in by_time(x["picks"])]
+        if len(days) == 1:
+            d, x = plans[0]
+            title, at, foot = "Tomorrow", when(d), "Make a plan tonight"
+            blocks = [("lead", edited(x["picks"][0]), x["picks"][0]["o"]["label"] or "Plan ahead", 62)] + [("row", edited(r, False)) for r in by_time(x["picks"][1:])]
+        else:
+            title, foot = "This weekend", "Pick yours now"
+            at = f"{days[0]:%B} {days[0].day} to {f'{days[-1]:%B} ' if days[0].month != days[-1].month else ''}{days[-1].day}"
+            blocks = [b for d, x in plans for b in [("head", f"{d:%A}")] + [("row", edited(r, False)) for r in by_time(x["picks"])]]
+    else:
+        rows, title, tagged = [r for r in by_time(plan["picks"]) if r["o"]["t"] >= LATE], "Still ahead", True
+        if not rows:
+            return {"skip": "no pick starts at 7 PM or later"}
+        blocks = [("lead", edited(r), "", {1: 88, 2: 68, 3: 56}[len(rows)]) for r in rows]
+        p["tags"] = T.tags_for([r["o"]["row"] for r in rows])
+    solemn = any(HT.is_solemn(r["o"]["row"]) for r in rows)
+    make = lambda out, link: scenes.story(day, title, at, blocks, foot, out, link, solemn=solemn, tagged=tagged and bool(p["tags"]))
+    said = [[b[0], b[1]] if b[0] == "head" else [b[0], b[1], list(b[2:])] for b in blocks]
+    return {**p, "sig": "e" + hashlib.sha1(json.dumps([frame, title, at, said, p["tags"], scenes.LOOK]).encode()).hexdigest()[:15], "make": make,
+            "lines": [f"{r['o']['clock']} | {r.get('hook') or r.get('short')} | {r['o']['name']} | {r['o']['venue']} | {r['o']['kind']}" for r in rows]}
+
+
 # ---------------------------------------------------------------- the frames
 def build(day: date, frame: str) -> dict:
+    plan = ED.load("tulsa", day, options(day, False))
+    if plan:
+        p = planned(day, frame, plan)
+        if frame != "next" or not p.get("skip"):   # tomorrow without a plan is drawn the old way
+            return p
     s = Set(day)
     if s.problem:
         return {"refuse": s.problem}

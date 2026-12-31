@@ -87,6 +87,7 @@ body{width:1080px;height:1920px}.top{position:absolute;left:70px;right:70px;top:
 .r{display:grid;grid-template-columns:calc(178px*var(--k)) 1fr;column-gap:22px;align-items:start}.r+.r{border-top:2px solid color-mix(in srgb,var(--fg) 20%,transparent);padding-top:calc(16px*var(--k))}
 .t{font:400 calc(52px*var(--k))/1.05 Anton;color:var(--ac);white-space:nowrap}h3{font:800 calc(46px*var(--k))/1.08 "Hanken Grotesk";letter-spacing:-.012em;text-wrap:balance}
 .v{margin-top:6px;font:700 calc(33px*var(--k))/1.18 "Hanken Grotesk";opacity:.86}.w{margin-top:8px;font:500 calc(30px*var(--k))/1.26 "Hanken Grotesk";opacity:.9;text-wrap:pretty}
+.nm{margin-top:8px;font:800 calc(34px*var(--k))/1.14 "Hanken Grotesk";color:var(--ac)}.ld .nm{font-size:calc(42px*var(--k));color:var(--fg);margin-top:12px}.nm+.v{margin-top:4px}
 .hd{font:400 calc(40px*var(--k))/1.1 Anton;text-transform:uppercase;color:var(--ac);padding-top:6px}
 .ld{position:relative;border:4px solid var(--ac);border-radius:26px;padding:calc(34px*var(--k)) 36px calc(28px*var(--k));background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 17%,var(--bg)),color-mix(in srgb,var(--fg) 5%,var(--bg)))}
 .ld:first-child:has(u){margin-top:16px}.ld u{position:absolute;top:0;left:30px;transform:translateY(-52%);text-decoration:none;background:var(--ac);color:var(--bg);font:400 30px/1 Anton;letter-spacing:.03em;text-transform:uppercase;padding:9px 16px 10px;border-radius:8px}
@@ -96,21 +97,26 @@ body{width:1080px;height:1920px}.top{position:absolute;left:70px;right:70px;top:
 """
 STORY_JS = """window.fit=()=>{const x=document.querySelector('.box'),r=document.querySelector('.s'),t=document.querySelector('.top .an');t.style.fontSize=Math.min(142,142*940/t.scrollWidth)+'px';
 const used=()=>{x.style.height='auto';const h=x.getBoundingClientRect().height+GAP*(x.children.length-1);x.style.height='';return h},wide=()=>[...x.querySelectorAll('*')].some(q=>q.getBoundingClientRect().right>1012);
-const tries=[];const top=x.children.length<3?1.6:1.4;for(let k=top;k>=.86;k-=.03)tries.push([k,0]);for(let k=1.25;k>=.6;k-=.03)tries.push([k,1]);
+const tries=[];const top=x.children.length<3?1.6:1.4;for(let k=top;k>=(r.querySelector(".nm")?.78:.86);k-=.03)tries.push([k,0]);for(let k=1.25;k>=.6;k-=.03)tries.push([k,1]);
 for(const [k,nw] of tries){r.style.setProperty('--k',k);x.classList.toggle('nw',!!nw);if(used()<=LIMIT&&!wide()){const free=LIMIT-used()+GAP*(x.children.length-1),n=x.children.length;
  if(n<2||free/(n-1)>64){x.style.justifyContent='flex-start';x.style.gap=(n<2?0:64)+'px'}
  const end=x.lastElementChild.getBoundingClientRect().bottom,ft=document.querySelector('.ft'),st=document.querySelector('.st');const f=FOOT||Math.min(1506,end+30);ft.style.top=f+'px';
  st.style.height=Math.max(372,Math.min(TALL,1920-22-(end+100)))+'px';return {k,blurbs:!nw,rows:n}}}return null}"""
 
 
+def _name(x):
+    """An edited day's headline is the reason to go, so the event's own name gets its own line under it (2026-12-31)."""
+    return f'<p class="nm">{e(x["name"])}</p>' if x.get("name") else ""
+
+
 def _row(x):
     hours = e(x["time"]).replace(" + ", " +<br>")  # two shows: the second hour under the first, or it runs into the title
-    return (f'<div class="r"><span class="t">{hours}</span><div><h3>{e(x["title"])}</h3><p class="v">{e(x["venue"])}</p>'
+    return (f'<div class="r"><span class="t">{hours}</span><div><h3>{e(x["title"])}</h3>' + _name(x) + f'<p class="v">{e(x["venue"])}</p>'
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 
 def _lead(x, tag="", size=66):
-    return (f'<div class="ld" style="--h:{size}px">' + (f"<u>{e(tag)}</u>" if tag else "") + f'<h2>{e(x["title"])}</h2><p class="v"><b>{e(x["time"])}</b>{e(x["venue"])}</p>'
+    return (f'<div class="ld" style="--h:{size}px">' + (f"<u>{e(tag)}</u>" if tag else "") + f'<h2>{e(x["title"])}</h2>' + _name(x) + f'<p class="v"><b>{e(x["time"])}</b>{e(x["venue"])}</p>'
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") else "") + (kit.score(x["score"]) if (x.get("score") or 0) >= 3 else "") + "</div>")
 
 
