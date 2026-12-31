@@ -54,7 +54,8 @@
     "6:30"
    ],
    "checked": "2026-12-30",
-   "short": "Miss Gay America, final night"
+   "short": "Miss Gay America, final night",
+   "list": false
   },
   {
    "id": "opera-jazz",
@@ -90,7 +91,8 @@
     "1/28/27 AT 11:59PM"
    ],
    "checked": "2026-12-30",
-   "short": "Last day to join HotMess dodgeball"
+   "short": "Last day to join HotMess dodgeball",
+   "list": false
   },
   {
    "id": "positively-grateful",
@@ -184,7 +186,33 @@
    "okeq": "Twisted Arts: Rue the Day-Golden Girl Tribute",
    "checked": "2026-12-30",
    "short": "Rue the Day, a Golden Girls weekend",
-   "big": true
+   "big": true,
+   "days": [
+    {
+     "date": "2027-02-19",
+     "time": "6pm",
+     "name": "Rue the Day: Night of a Thousand Kaftans",
+     "where": "OKPOP Museum",
+     "street": "422 N Main St",
+     "what": "Come in a kaftan. Rue McClanahan's sister and her son tell the stories, a TU student sings the tribute, and there's an exhibit with a reception. Pay what you can."
+    },
+    {
+     "date": "2027-02-20",
+     "time": "4pm",
+     "name": "Rue the Day: a Golden Girl tribute, cheesecake and drag trivia",
+     "where": "Dennis R. Neill Equality Center",
+     "street": "621 E 4th St",
+     "what": "Golden Girls episodes at 4pm, the best cheesecake in Tulsa at 7pm, and drag queens host the trivia at 8pm. It's free."
+    },
+    {
+     "date": "2027-02-21",
+     "time": "12:30pm",
+     "name": "Rue the Day: the Stay Golden mural dedication",
+     "where": "",
+     "street": "",
+     "what": "Tulsa gets a mural of Rue McClanahan, painted by Dan Rocky. The schedule doesn't say where yet."
+    }
+   ]
   },
   {
    "id": "matteo-lane",
@@ -328,7 +356,16 @@
    "by_eye": "2026-12-30",
    "checked": "2026-12-30",
    "short": "Imperial Court coronation",
-   "big": true
+   "big": true,
+   "days": [
+    {
+     "date": "2027-04-01",
+     "time": "",
+     "name": "Imperial Court of All Oklahoma: Coronation 19 weekend begins",
+     "where": "616 W 7th St",
+     "street": ""
+    }
+   ]
   },
   {
    "id": "death-becomes-her",

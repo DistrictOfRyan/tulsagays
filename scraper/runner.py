@@ -27,6 +27,7 @@ from scraper import (
     churches,
     bars,
     manual_input,
+    big_dates,
     major_events,
     tulsa_arts_district,
     facebook_events,
@@ -1163,6 +1164,7 @@ def run_all_scrapers() -> List[Dict]:
     # Ordered by importance/reliability
     scrapers = [
         ("manual_input", manual_input.scrape),  # Always first — manually curated, priority honored (default 1)
+        ("big_dates", big_dates.scrape),  # the big nights on /guides/dates-worth-saving.html, each in its own week (2026-12-30)
         ("major_events", major_events.scrape),  # Marquee Tulsa civic events (Tulsa Tough, Route 66 centennial, State Fair, Oktoberfest...) — website coverage, priority 3
         ("recurring", recurring.scrape),
         ("okeq_calendar", okeq_calendar.scrape),
