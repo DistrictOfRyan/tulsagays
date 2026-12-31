@@ -124,7 +124,7 @@ RECURRING = [
         "guide": "Ho You Think You Can Dance",
         "day": "Friday",
         "freq": "weekly",
-        "time": "Doors 9 PM, Contest 12:30 AM",
+        "time": "9:00 PM",   # not the contest's 12:30 AM: on a Friday row that reads as the night before
         "venue": "Club Majestic, 124 N Boston Ave",
         "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 2,
@@ -139,7 +139,7 @@ RECURRING = [
         "guide": "Shake It Up Saturday",
         "day": "Saturday",
         "freq": "weekly",
-        "time": "Doors 9 PM",
+        "time": "9:00 PM",
         "venue": "Club Majestic, 124 N Boston Ave",
         "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 2,

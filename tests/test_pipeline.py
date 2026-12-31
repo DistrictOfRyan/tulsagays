@@ -2139,6 +2139,18 @@ def main():
         check("event names carry no HTML entities", True)
     except AssertionError as e:
         check("event names carry no HTML entities", False, str(e))
+    print("the calendar:")
+    for name, fn in (("the week's number over New Year's", test_week_key_new_year), ("every regular night has an hour of its own evening", test_regular_nights_have_a_plain_hour)):
+        try:
+            fn()
+            check(name, True)
+        except AssertionError as e:
+            check(name, False, str(e))
+    # test_week_key_new_year stood here from 2026-12-28 and never ran until 2026-12-31: a test main() doesn't name is a failure
+    import inspect
+    said = inspect.getsource(main)
+    lost = [n for n in globals() if n.startswith("test_") and n not in said]
+    check("every test in this file is run", not lost, ", ".join(lost))
     print()
     if FAILS:
         print(f"[X] {len(FAILS)} FAILED: {', '.join(FAILS)}")
@@ -2357,6 +2369,20 @@ def test_html_entities_never_ship_in_event_names():
     snapshot = dict(ev)
     clean_html_artifacts(events)
     assert events[0] == snapshot
+
+
+def test_regular_nights_have_a_plain_hour():
+    """2026-12-31: "Doors 9 PM" was no hour to the page's check, and "Doors 9 PM, Contest 12:30 AM" put Friday's dance contest on
+    January 8 at 12:30 AM, which reads as Thursday night. A regular night starts between 5 AM and midnight, in an hour the page can sort."""
+    import re
+    from scraper import recurring as RC
+    for e in RC.RECURRING:
+        if "website" in e["time"].lower():
+            continue
+        m = re.match(r"(?:Doors \d{1,2} PM, Show )?(\d{1,2}):?(\d\d)? ([AP]M)", e["time"])
+        assert m, f"{e['name']}: {e['time']!r} is no hour"
+        h = int(m[1]) % 12 + (12 if m[3] == "PM" else 0)
+        assert 5 <= h <= 23, f"{e['name']}: {e['time']!r} belongs to another night"
 
 
 def test_week_key_new_year():
