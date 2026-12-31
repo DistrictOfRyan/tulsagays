@@ -36,6 +36,10 @@ FALSE = [
     (r"\b[Ii]l Seme\b.{0,90}(?:Cherry Street|15th St)|Cherry Street.{0,70}\b[Ii]l Seme\b|1635 E\.? 15th", r"W 5th|downtown|Downtown", "Il Seme is at 15 W 5th St, downtown (its own site)."),
     (r"Ambassador.{0,70}[Mm]idtown|1324 S\.? Main.{0,20}[Mm]idtown", None, "The Ambassador Hotel, 1324 S Main St, is downtown (its own site)."),
     (r"May 14,? 2026.{0,80}(?:SB|Senate Bill) 904|(?:SB|Senate Bill) 904.{0,60}(?:signed|law).{0,30}May 14|Stitt signed (?:it|the bill|the law).{0,12}May 14", None, "SB 904 was approved by the governor on May 12, 2026 (oklegislature.gov)."),
+    (r"(?:HB|House Bill) ?3586.{0,220}(?:protects? (?:parents|families) who support|for (?:being )?(?:willing to support|supporting) a child)", r"backwards|wrong way", "HB 3586 protects adoptive parents who REFUSE to support a child's transition (section 2 of the enrolled bill)."),
+    (r"(?:HB|House Bill) ?1219.{0,160}(?:still (?:sitting|pending|alive|moving)|next February|not yet|could be called)|(?:pride flag (?:ban|bill)).{0,120}(?:still (?:sitting|pending|alive)|next February)", None, "HB 1219 died with the 60th Legislature in May 2026; a new Legislature starts on February 1, 2027."),
+    (r"(?i)\b(?:queer|gay|lgbt\w*\+?)[- ]owned (?:\w+ ){0,2}(?:coffee|roaster|ice cream)", r"(?i)don't know|used to call|is there a", "No Tulsa coffee or ice cream shop's owner says so in public (Pony Coffee, Cherry & Bark and four more read on Dec 31, 2026)."),
+    (r"(?i)city[- ]sanctioned (?:list|director)", None, "The lists are the Equality Center's own, okeq.org/food-drink and okeq.org/eba."),
     (r"Queer Women's Collective.{0,120}\b5(?::00)?(?: ?pm)? ?(?:to|-) ?6:30", None, "The group's own posts say 5:30 to 7:30; OkEq's calendar shows an old hour."),
 ]
 

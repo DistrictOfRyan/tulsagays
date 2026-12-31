@@ -54,6 +54,7 @@ def tokens(s):
     s = html.unescape(s or "").lower().replace("\u2013", "-").replace("\u2014", "-").replace("\u2019", "'")
     s = re.sub(r"\bnoon\b", "12pm", re.sub(r"\bmidnight\b", "12am", s))
     s = re.sub(r"\b(\d{1,2}(?::\d\d)?)(\s*(?:-|to|until|till|and)\s*)(\d{1,2}(?::\d\d)?)\s*([ap])\.?\s?m\b", r"\1\4m\2\3\4m", s)
+    s = re.sub(r"\b(\d{1,2}(?::\d\d)?)(\s*-\s*)(\d{1,2}(?::\d\d)?)([ap])\b(?!\.?\s?m)", r"\1\4m\2\3\4m", s)   # "Mon - Thur 4-9p"
     out = set()
 
     def hour(m):
@@ -63,6 +64,7 @@ def tokens(s):
     def date(m):
         out.add(f"{m[1][:3]} {int(m[2])}")
         return " "
+    s = re.sub(r"\b(0?[1-9]|1[0-2])/(0?[1-9]|[12]\d|3[01])/(20\d\d)\b", lambda m: out.update((f"{MONTHS[int(m[1]) - 1]} {int(m[2])}", m[3])) or " ", s)   # a date as the state writes it: 05/12/2026
     s = re.sub(r"\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s?m\b\.?", hour, s)
     s = re.sub(rf"\b({'|'.join(MONTHS)})[a-z]*\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b", date, s)
     s = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", lambda m: out.add(f"{int(m[1]):02d}:{m[2]}") or " ", s)

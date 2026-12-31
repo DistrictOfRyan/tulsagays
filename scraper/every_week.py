@@ -59,10 +59,18 @@ def read_page(url):
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "tulsagays.com fact check/1.0" if ours else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"})
         with urllib.request.urlopen(req, timeout=30) as r:
-            return r.read().decode("utf-8", "replace")
+            raw = r.read()
+        return pdf_words(raw) if raw.lstrip()[:5] == b"%PDF-" else raw.decode("utf-8", "replace")
     except Exception as ex:  # noqa: BLE001
         print(f"[every-week] not read: {url} ({str(ex)[:80]})")
         return None
+
+
+def pdf_words(raw):
+    """The words of a PDF: a law as signed, a state notice (2026-12-31: an article had told a law backwards; its text is a PDF)."""
+    import io
+    from pypdf import PdfReader
+    return html.escape("\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(raw)).pages))
 
 
 def read_account(handle):

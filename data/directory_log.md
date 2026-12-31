@@ -734,3 +734,27 @@ Tracks new LGBTQ+ owned or friendly businesses added to the directory each week.
 - OkEq Food & Drink, OkEq Real Estate, Tulsa Remote guide: no new listings. The Gayly: no Tulsa business coverage.
 - WebSearch (new LGBTQ business, queer-owned, gay friendly restaurant): no new business. Reddit r/tulsa (both queries): no Reddit results returned.
 - Net result: 8 listings added, 1 removed, 3 marked closed.
+
+### Corrections to existing listings (2026-12-31)
+- CRYBABY (R-0803): "Crybaby Tattoo" was the wrong name. The shop is Crybaby Ink. instagram.com/crybabytattootulsa says "Profile isn't available" (opened 2026-12-31); instagram.com/crybabyinktulsa is live with posts through 2026-12-28 and names four artists (Caroline Divine, Grey Haze, Kii Johnson, Nico Fedelle). Facebook page crybabyinktulsa: "walk-ins welcome". Caroline Divine's Instagram: co-owner, consults Wed to Sun 12-4, "cute, creepy, weird, kitsch". Reviewers call it "extremely inclusive" and BestProsInTown "LGBTQ+ friendly".
+- CRYBABY BADGE: the Queer-Owned badge came off because no page saying it could be opened. Search results quote the shop's TikTok ("only queer owned & operated tattoo shop") and a Killer Ink interview with Nico Fedelle ("first and only LGBTQIA owned and operated studio in Oklahoma"), but TikTok showed a captcha and Killer Ink returned 403. Put the badge back once either is read directly. Third-party listings agree on 6125 S Sheridan Rd, Suite B; not listed, because the shop's own pages opened today do not show it.
+- THE DONUT HOLE: FOX23 (2025-11-30, archived copy) reported it reopened, Fridays through Sundays. Apple Maps now says Permanently Closed. One source only for the current closure, so it is not marked CLOSED; the note now says both. Same fix in the LGBTQ-owned businesses article.
+- SHADES OF BROWN: confirmed by its own live site, https://www.shadescoffee.com/, which shows hours. Link restored to that site.
+- STILL UNCONFIRMED, listings unchanged: The People's Bakery (Yelp title says closed, no second source), Cruise-N Club (Wanderlog says permanently closed; its Instagram is still up with no date), Ritual Electric Tattoo (directory sites only), St. Dunstan's (not re-checked).
+
+### Reviewed but NOT added (2026-12-31 scan)
+- Tulsa Flyer list of 2026 closures (https://tulsaflyer.org/2026/12/29/business/post/tulsa-business-restaurant-closures-2026/) checked against all 161 directory names: only White Lion Pub matched, already marked CLOSED. Empire Slice House was already moved to its open shop.
+- OkEq EBA: the named members read were already listed; new member directory still only promised. OkEq Food & Drink, Tulsa Remote guide: no new listing found. OkEq pages index: nothing but the home page and okeq-program modified in the ten days before 2026-12-24, nothing since.
+- The Gayly: no new Tulsa business coverage on the front page.
+- WebSearch (new LGBTQ business, queer-owned, gay friendly restaurant): no new business. Reddit r/tulsa (both queries): no Reddit results returned.
+- Net result: 0 listings added, 3 corrected.
+
+### Who is a member, who is queer-owned (2026-12-31, second pass)
+- ALLIANCE: the directory called 29 places members of the Equality Business Alliance. https://okeq.org/eba/ was read name by name and logo by logo: 13 of them are on it. The other 16 are on a different page, https://okeq.org/food-drink/, and now say "on the Equality Center's food and drink list".
+- QUEER-OWNED now stands only where the owners, or a magazine that asked them, say it. The names and their pages are in tools/owned_by.py. Off: Pony Coffee, Cherry & Bark and Mom's Closet (no page ever said it), DVL (its source says woman-owned). On: FarmBar (Tasting Table: "Owned by wives Lisa Becklund and Linda Ford") and Crybaby Ink again (its own Google listing: "Identifies as LGBTQ+ owned").
+- REMOVED: Wildflower Salon & Boutique, Solid Esthetics, Aguilar Brothers Lawn & Landscape, Fuentes Flooring. Their only source was a Yelp search page; Wildflower's own Yelp page doesn't mention it, and the log had already noted that none of them says so. Add one back when its own page says it.
+- CLOSED: Cruise-N Club (Google Maps: permanently closed; last Instagram post February 1, 2024). Spexton Jewelry (Google Maps: permanently closed; its site says only "A new chapter. Coming soon.").
+- RENAMED: Mom's Closet is Looped, 2022 E 11th St (its old address momsclosetbst.com opens loopedbst.com). MOVED: Tonsorial is at 416 E 11th St (own site), not 302 S Elgin Ave.
+- CHECK FIRST: Polly Hester Vintage (Google Maps: permanently closed; one source).
+- JO & JUNE: "women-owned" was wrong; its own site says Philip and Danielle, a couple, founded it. THE DONUT HOLE: Google Maps and Wanderlog give (539) 350-7402.
+- HELD: Davies Fox Properties stays off (see 2026-12-10).

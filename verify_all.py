@@ -61,6 +61,8 @@ SELFTESTS = [
     ("next shows selftest", ["tools/next_shows.py", "--selftest"]),
     ("known false selftest", ["tools/known_false.py", "--selftest"]),
     ("no fixed mistake came back", ["tools/known_false.py"]),
+    ("owners said so selftest", ["tools/owned_by.py", "--selftest"]),
+    ("nobody is called queer-owned without their word", ["tools/owned_by.py"]),
     ("article facts selftest", ["tools/article_facts.py", "--selftest"]),
     ("no article without its fact sheet", ["tools/article_facts.py", "--sheets"]),
     ("big dates feed selftest", ["scraper/big_dates.py", "--selftest"]),
