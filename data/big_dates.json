@@ -1,5 +1,5 @@
 {
- "_note": "Big dates ahead in gay Tulsa, one row each, for docs/guides/dates-worth-saving.html and the short list on the home page (tools/gen_big_dates.py). `say` is what the source page must still say; `okeq` is a title on the Equality Center's own calendar for that date. Never add a row without having read its page. `short` is the name on the home page; `big` true = worth naming there weeks ahead. `gay` true = an LGBTQ+ event or performer, false = a big citywide night many of us go to.",
+ "_note": "Big dates ahead in gay Tulsa, one row each, for docs/guides/dates-worth-saving.html and the short list on the home page (tools/gen_big_dates.py). `say` is what the source page must still say; `okeq` is a title on the Equality Center's own calendar for that date. Never add a row without having read its page. `short` is the name on the home page; `big` true = worth naming there weeks ahead. `drag` true = there is drag in it although its name doesn't say so (tools/next_shows.py). `gay` true = an LGBTQ+ event or performer, false = a big citywide night many of us go to.",
  "dates": [
   {
    "id": "les-mis",
@@ -172,6 +172,7 @@
    "end": "2027-02-21",
    "time": "",
    "name": "Rue the Day: a Rue McClanahan weekend",
+   "drag": true,
    "where": "OKPOP Museum and the Equality Center",
    "street": "",
    "cost": "Friday pay what you can, Saturday free",

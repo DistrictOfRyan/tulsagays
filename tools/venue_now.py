@@ -59,7 +59,7 @@ CSS = """<style>
 JS = """<script>(function(){var n=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago'}).format(new Date(Date.now()-18e6)),
 c=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit'}).format(new Date()).split(':'),m=+c[0]*60+ +c[1]+(+c[0]<5?1440:0);
 document.querySelectorAll('.twa').forEach(function(w){if(n<w.dataset.week||n>w.dataset.end)return;
-w.querySelectorAll('.twa-row').forEach(function(r){if(r.dataset.d<n||(r.dataset.d===n&&+r.dataset.till<m))r.hidden=true;if(r.dataset.d===n){r.classList.add('now');r.querySelector('.d b').textContent='Tonight'}});
+w.querySelectorAll('.twa-row').forEach(function(r){if(r.dataset.d<n||(r.dataset.d===n&&+r.dataset.till<m))r.hidden=true;if(r.dataset.d===n){r.classList.add('now');r.querySelector('.d b').textContent=+r.dataset.till<=1140?'Today':'Tonight'}});
 w.querySelectorAll('.twa-g').forEach(function(g){if(!g.querySelector('.twa-row:not([hidden])'))g.hidden=true});
 w.querySelectorAll('.twa-b').forEach(function(x){if(x.querySelector('.twa-g')&&!x.querySelector('.twa-g:not([hidden])')){var p=document.createElement('p');p.textContent='Nothing else listed before Monday.';x.appendChild(p)}})})})();</script>"""
 
@@ -272,7 +272,8 @@ def build():
             s = re.sub(r"(<loc>" + re.escape(BASE + page) + r"</loc>\s*<lastmod>)[^<]*", lambda m: m.group(1) + date.today().isoformat(), s)
         open(sp, "w", encoding="utf-8", newline="").write(s)
     print(f"venue_now: week of {mon}, {len(changed)} pages updated")
-    return 0
+    from tools import next_shows   # the drag shows that already have a date, on the brunch and drag guides
+    return next_shows.build()
 
 
 def check():
@@ -299,8 +300,9 @@ def check():
             own = re.search(re.escape(NIGHTS_START) + r"(.*?)" + re.escape(NIGHTS_END), h, re.S)
             if not own or own[1].count('class="twa-row"') < 5 or "Club Majestic" not in own[1]:
                 bad.append(f"{page}: the standing drag nights are missing")
+    from tools import next_shows
     print("venue_now check:", "OK" if not bad else bad)
-    return 1 if bad else 0
+    return 1 if bad or next_shows.check() else 0
 
 
 def selftest():
