@@ -44,6 +44,12 @@ def problems(row):
     return bad
 
 
+def tie(s):
+    """Keep a date together and hours together, so a line never ends on 'January' or '6 to'."""
+    s = re.sub(r"\b((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2})\b", lambda m: m[1].replace(" ", "\u00a0"), s)
+    return re.sub(r"\b(\d{1,2}(?::\d\d)?(?:am|pm)?) to (\d{1,2}(?::\d\d)?(?:am|pm))\b", "\\1\u00a0to\u00a0\\2", s)
+
+
 def draw(row, folder):
     from content.brand import scenes as SC, slides as SL
     bad = problems(row)
@@ -59,7 +65,7 @@ def draw(row, folder):
                                 f'<div class="p">{e(row["sub"])}</div><div class="box"></div>' + foot("tulsagays.com", row.get("foot") or "Town news"), "pink", 10, css=CSS))]
     for n, c in enumerate(row["cards"]):
         pal = SC.ORDER[n % len(SC.ORDER)]
-        items = "".join(f'<div class="r{"" if i.get("left") else " one"}"><span class="t">{e(i.get("left") or "")}</span><div><h3>{e(i["head"])}</h3><p class="w">{e(i["text"])}</p></div></div>' for i in c["items"])
+        items = "".join(f'<div class="r{"" if i.get("left") else " one"}"><span class="t">{e(i.get("left") or "")}</span><div><h3>{e(tie(i["head"]))}</h3><p class="w">{e(tie(i["text"]))}</p></div></div>' for i in c["items"])
         pages.append((c["title"], SL._draw(f'{SL._art(day, pal, 186)}<div class="top"><div class="an" data-fit="900">{e(c["title"])}</div></div><div class="box">{items}</div>'
                                            + foot(c.get("foot") or "tulsagays.com", c.get("note") or "Heard some news? events@tulsagays.com"), pal, 590, css=CSS)))
     out = []

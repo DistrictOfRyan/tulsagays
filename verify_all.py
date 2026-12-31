@@ -9,6 +9,7 @@ pipeline-tests.yml), so a regression in the hardened pipeline can't ship unnotic
 """
 import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -51,6 +52,13 @@ SELFTESTS = [
     ("community_local selftest", ["scraper/community_local.py", "--selftest"]),
     ("take_submissions selftest", ["tools/take_submissions.py", "--selftest"]),
     ("submit page check", ["tools/gen_submit_page.py", "--check"]),
+    # 2026-12-30: a regular night stays only while its venue announces it, and acting as the Page survives Facebook's short menu.
+    ("every_week selftest", ["scraper/every_week.py", "--selftest"]),
+    ("recurring_verify selftest", ["scraper/recurring_verify.py", "--selftest"]),
+    ("every-week page selftest", ["tools/gen_every_week.py", "--selftest"]),
+    ("town_news selftest", ["tools/town_news.py", "--selftest"]),
+    ("page switch", ["tests/test_page_switch.py"]),
+    ("group confirm", ["tests/test_group_confirm.py"]),
 ]
 
 
@@ -84,16 +92,21 @@ def main():
     else:
         print("  [ok] every file under tests/ is tracked")
 
+    # The suite and the selftests share nothing, so they run side by side (one after another they took over two minutes).
+    pool = ThreadPoolExecutor(6)
+    suite = pool.submit(run, [PY, "tests/test_pipeline.py"])
+    jobs = [(label, pool.submit(run, [PY, *args])) for label, args in SELFTESTS]
+
     print("=== verify_all: regression suite ===")
-    r = run([PY, "tests/test_pipeline.py"])
+    r = suite.result()
     sys.stdout.write(r.stdout)
     if r.returncode != 0:
         fails.append("test_pipeline")
         sys.stderr.write(r.stderr)
 
     print("=== verify_all: fact-accuracy guards ===")
-    for label, args in SELFTESTS:
-        r = run([PY, *args])
+    for label, job in jobs:
+        r = job.result()
         if r.returncode != 0:
             fails.append(label)
             print(r.stdout[-3000:] + r.stderr[-1000:])

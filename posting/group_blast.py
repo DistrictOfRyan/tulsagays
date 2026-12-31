@@ -171,11 +171,36 @@ def _acting_as_page(page) -> bool:
     # prompt names who is posting and never appears in the switcher preview, so it is
     # the stronger signal; the dashboard labels stay as the fallback.
     name = PAGE_NAME.lower()
-    if f"what's on your mind, {name}" in body or f"what’s on your mind, {name}" in body:
+    if re.search(rf"what['’]s on your mind, {re.escape(name)}(?!\s*\w)", body):  # and not a longer name that starts the same
         return True
     return (name in body
             and any(m in body for m in ("professional dashboard", "business dashboard",
                                         "meta business suite")))
+
+
+def _pick_profile(page) -> bool:
+    """In the open account menu, click the row that is exactly this Page.
+
+    2026-12-30: the menu lists only the two Pages used last and keeps the rest behind "See all profiles". A Page made that
+    evening pushed another one off the short list, and the switch then found nothing to click. The full list labels its rows
+    "<Page>" or "<Page>, 2 notifications"."""
+    exact = re.compile(rf"^(Switch to )?{re.escape(PAGE_NAME)}(, \d+ notifications?(, currently selected)?)?$")
+    for step in ("short list", "full list"):
+        if step == "full list":
+            try:
+                page.get_by_text("See all profiles", exact=True).first.click(timeout=4000)
+                page.wait_for_timeout(2500)
+            except Exception:
+                return False
+        for row in page.locator('[role="dialog"] [aria-label]').all():
+            try:
+                if exact.match(row.get_attribute("aria-label") or "") and row.is_visible():
+                    row.scroll_into_view_if_needed(timeout=3000)
+                    row.click(timeout=4000)
+                    return True
+            except Exception:
+                continue
+    return False
 
 
 def _switch_to_page(page):
@@ -209,18 +234,13 @@ def _switch_to_page(page):
                 except Exception:
                     continue
             page.wait_for_timeout(2000)
-            clicked = False
-            try:
-                loc = page.get_by_text(PAGE_NAME, exact=True).first
-                loc.scroll_into_view_if_needed(timeout=3000)
-                loc.click(timeout=4000); clicked = True
-            except Exception:
-                for sel in (f'div[role="button"]:has-text("{PAGE_NAME}")',
-                            f'a:has-text("{PAGE_NAME}")'):
-                    try:
-                        page.locator(sel).first.click(timeout=3000); clicked = True; break
-                    except Exception:
-                        continue
+            clicked = _pick_profile(page)
+            if not clicked:  # a menu labelled some new way: the row whose words are exactly the Page's name
+                try:
+                    page.locator('[role="dialog"]').get_by_text(PAGE_NAME, exact=True).first.click(timeout=3000)
+                    clicked = True
+                except Exception:
+                    pass
             page.wait_for_timeout(5000)
             # FB sometimes shows a "Switch to <Page>?" confirm.
             for sel in ('div[role="button"]:has-text("Switch")', 'span:has-text("Switch Now")'):
