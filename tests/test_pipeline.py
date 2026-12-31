@@ -1396,6 +1396,23 @@ def test_directory_schema_contacts():
           not [p for n, c in contacts.items() for p in validate_contact(n, c)])
 
 
+def _draw_week(mpath):
+    """One old week's day slides: (slides drawn, box off row 1, ran into the footer). A process of its own per week: one after another
+    the 35 slides took 98 of the suite's 140 seconds (2026-12-31)."""
+    from content import image_maker as im
+    slides = moved = cut = 0
+    with open(mpath, encoding="utf-8") as fh:
+        man = json.load(fh)
+    for dname, evs in (man.get("featured_by_day") or {}).items():
+        if len(evs) < 2:
+            continue
+        im.make_day_slide(dname, evs[:3], total_day_events=len(evs))
+        slides += 1
+        moved += im.LAST_DAY_LAYOUT["feat_idx"] > 0
+        cut += bool(im.LAST_DAY_LAYOUT["truncated"])
+    return slides, moved, cut
+
+
 def test_moving_top_pick_box():
     """Regression lock, 2026-12-10: the moving TOP PICK box.
 
@@ -1453,16 +1470,10 @@ def test_moving_top_pick_box():
     manifests = sorted(glob.glob(os.path.join(ROOT, "data", "posts", "2026-W4[6-9]", "slide_manifest.json"))
                        + glob.glob(os.path.join(ROOT, "data", "posts", "2026-W50", "slide_manifest.json")))
     slides = moved = cut = 0
-    for mpath in manifests:
-        with open(mpath, encoding="utf-8") as fh:
-            man = json.load(fh)
-        for dname, evs in (man.get("featured_by_day") or {}).items():
-            if len(evs) < 2:
-                continue
-            im.make_day_slide(dname, evs[:3], total_day_events=len(evs))
-            slides += 1
-            moved += im.LAST_DAY_LAYOUT["feat_idx"] > 0
-            cut += bool(im.LAST_DAY_LAYOUT["truncated"])
+    if manifests:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(min(len(manifests), max(1, (os.cpu_count() or 2) // 2))) as box:
+            slides, moved, cut = (sum(n) for n in zip(*box.map(_draw_week, manifests)))
     if slides:
         check(f"real W46-W50 slides: box leaves row 1 on {moved}/{slides} (needs a third)",
               moved * 3 >= slides)

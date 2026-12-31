@@ -1195,73 +1195,95 @@ def legacy():
                        env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
 
-def browser():
+def first_browser(b, url):
     """1440 + 390: no errors, no sideways scroll; the day tiles, search and clear work; a deep link lands."""
+    bad = []
+    for w, hgt, mob in ((1440, 900, False), (390, 844, True)):
+        pg = b.new_page(viewport={"width": w, "height": hgt}, is_mobile=mob)
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "127.0.0.1" in (m.location or {}).get("url", "127.0.0.1") else None)
+        pg.goto(url, wait_until="load")
+        pg.wait_for_timeout(500)
+        sw = pg.evaluate("document.documentElement.scrollWidth")
+        if sw > w:
+            bad.append(f"{w}: page is {sw}px wide")
+        vis = lambda: pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).length")
+        total = pg.evaluate("document.querySelectorAll('.agenda-day .event-card').length")
+        d0 = vis()
+        # round 6: on a phone the days already gone start behind one button at the end of the list. The button must
+        # state exactly how many rows it holds, and every other row must show (stricter than "all rows show": the
+        # hidden ones are counted, named by the button and one tap away; see past_group_ok)
+        past0, why0 = past_group_ok(pg, mob)
+        if why0:
+            bad.append(f"{w}: {why0}")
+        busiest = pg.evaluate("[...document.querySelectorAll('.day-tab[data-d]')].filter(t=>t.dataset.d).sort((a,b)=>parseInt(b.querySelector('.dct').textContent)-parseInt(a.querySelector('.dct').textContent))[0].dataset.d")
+        on_day = pg.evaluate(f"document.querySelectorAll('.agenda-day .event-card[data-date=\"{busiest}\"]').length")
+        pg.click(f'.day-tab[data-d="{busiest}"]')
+        pg.wait_for_timeout(150)
+        d_day = vis()
+        pg.click('.day-tab[data-d=""]')
+        pg.wait_for_timeout(150)
+        d_all = vis()
+        want_q = pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(c=>(c.dataset.q||'').includes('drag')).length")
+        pg.fill("#wq", "drag")
+        pg.wait_for_timeout(150)
+        d_q = vis()
+        pg.click("#wclear")
+        pg.wait_for_timeout(150)
+        d_clear = vis()
+        sel = pg.evaluate("[...document.querySelectorAll('.day-tab[aria-selected=true]')].map(t=>t.dataset.d)")
+        print({"w": w, "scrollW": sw, "cards": total, "default visible": d0, f"day {busiest}": [d_day, on_day],
+               "all week": d_all, "search drag": [d_q, want_q], "after clear": d_clear, "selected after clear": sel,
+               "errors": errs[:3]})
+        if errs:
+            bad.append(f"{w}: errors {errs[:3]}")
+        if not (total and d0 == total - past0 and d_day == on_day and d_all == total and d_q == want_q and d_q
+                and d_clear == total and sel == [""]):
+            bad.append(f"{w}: controls misbehave")
+        pg.close()
+    # a deep link to the last card on the page lands on it, visible
+    pg = b.new_page(viewport={"width": 1440, "height": 900})
+    pg.goto(url, wait_until="load")
+    target = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.agenda-day .event-card[id]')];return c.length?c[c.length-1].id:''})()")
+    pg.goto(url + "?event=" + target, wait_until="load")
+    pg.wait_for_timeout(1500)
+    ok = bool(target) and pg.evaluate(f"(()=>{{const t=document.getElementById('{target}');if(!t||!t.offsetParent)return false;const r=t.getBoundingClientRect();return r.top>=0&&r.top<innerHeight}})()")
+    print({"deep link": target, "lands": ok})
+    if not ok:
+        bad.append("deep link to the last card does not land on it")
+    return bad
+
+
+BROWSER_PARTS = ("widths_low_browser", "widths_high_browser", "round6_browser", "round7_browser", "rail_browser", "round5_browser", "first_browser", "round8_browser")
+
+
+def _part(name, url):
+    """One part with a browser of its own: (what it found wrong, what it printed)."""
+    import contextlib
+    import io
+    import time as _time
     from playwright.sync_api import sync_playwright
+    began, said = _time.time(), io.StringIO()
+    with contextlib.redirect_stdout(said), sync_playwright() as p:
+        b = p.chromium.launch()
+        try:
+            bad = globals()[name](b, url)
+        except Exception as e:  # noqa: BLE001  a part that stops is a finding, and the others still say theirs
+            bad = [f"{name} stopped: {type(e).__name__}: {str(e).splitlines()[0][:160]}"]
+        b.close()
+    return bad, said.getvalue() + f"[{name} took {_time.time() - began:.0f}s]\n"
+
+
+def browser():
+    """Every browser part, four at a time: one after another they took 225 seconds, and a publish ran out of time over it (2026-12-31)."""
+    from concurrent.futures import ProcessPoolExecutor
     url = os.environ.get("TG_URL", "http://127.0.0.1:8742/")
     bad = []
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        for w, hgt, mob in ((1440, 900, False), (390, 844, True)):
-            pg = b.new_page(viewport={"width": w, "height": hgt}, is_mobile=mob)
-            errs = []
-            pg.on("pageerror", lambda e: errs.append(str(e)))
-            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and "127.0.0.1" in (m.location or {}).get("url", "127.0.0.1") else None)
-            pg.goto(url, wait_until="load")
-            pg.wait_for_timeout(500)
-            sw = pg.evaluate("document.documentElement.scrollWidth")
-            if sw > w:
-                bad.append(f"{w}: page is {sw}px wide")
-            vis = lambda: pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(e=>e.offsetParent).length")
-            total = pg.evaluate("document.querySelectorAll('.agenda-day .event-card').length")
-            d0 = vis()
-            # round 6: on a phone the days already gone start behind one button at the end of the list. The button must
-            # state exactly how many rows it holds, and every other row must show (stricter than "all rows show": the
-            # hidden ones are counted, named by the button and one tap away; see past_group_ok)
-            past0, why0 = past_group_ok(pg, mob)
-            if why0:
-                bad.append(f"{w}: {why0}")
-            busiest = pg.evaluate("[...document.querySelectorAll('.day-tab[data-d]')].filter(t=>t.dataset.d).sort((a,b)=>parseInt(b.querySelector('.dct').textContent)-parseInt(a.querySelector('.dct').textContent))[0].dataset.d")
-            on_day = pg.evaluate(f"document.querySelectorAll('.agenda-day .event-card[data-date=\"{busiest}\"]').length")
-            pg.click(f'.day-tab[data-d="{busiest}"]')
-            pg.wait_for_timeout(150)
-            d_day = vis()
-            pg.click('.day-tab[data-d=""]')
-            pg.wait_for_timeout(150)
-            d_all = vis()
-            want_q = pg.evaluate("[...document.querySelectorAll('.agenda-day .event-card')].filter(c=>(c.dataset.q||'').includes('drag')).length")
-            pg.fill("#wq", "drag")
-            pg.wait_for_timeout(150)
-            d_q = vis()
-            pg.click("#wclear")
-            pg.wait_for_timeout(150)
-            d_clear = vis()
-            sel = pg.evaluate("[...document.querySelectorAll('.day-tab[aria-selected=true]')].map(t=>t.dataset.d)")
-            print({"w": w, "scrollW": sw, "cards": total, "default visible": d0, f"day {busiest}": [d_day, on_day],
-                   "all week": d_all, "search drag": [d_q, want_q], "after clear": d_clear, "selected after clear": sel,
-                   "errors": errs[:3]})
-            if errs:
-                bad.append(f"{w}: errors {errs[:3]}")
-            if not (total and d0 == total - past0 and d_day == on_day and d_all == total and d_q == want_q and d_q
-                    and d_clear == total and sel == [""]):
-                bad.append(f"{w}: controls misbehave")
-            pg.close()
-        # a deep link to the last card on the page lands on it, visible
-        pg = b.new_page(viewport={"width": 1440, "height": 900})
-        pg.goto(url, wait_until="load")
-        target = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.agenda-day .event-card[id]')];return c.length?c[c.length-1].id:''})()")
-        pg.goto(url + "?event=" + target, wait_until="load")
-        pg.wait_for_timeout(1500)
-        ok = bool(target) and pg.evaluate(f"(()=>{{const t=document.getElementById('{target}');if(!t||!t.offsetParent)return false;const r=t.getBoundingClientRect();return r.top>=0&&r.top<innerHeight}})()")
-        print({"deep link": target, "lands": ok})
-        if not ok:
-            bad.append("deep link to the last card does not land on it")
-        import time as _time
-        for part in (round5_browser, round6_browser, round7_browser, round8_browser, rail_browser):
-            began = _time.time()
-            bad += part(b, url)
-            print(f"[{part.__name__} took {_time.time() - began:.0f}s]")
-        b.close()
+    with ProcessPoolExecutor(4) as box:
+        for wrong, said in box.map(_part, BROWSER_PARTS, [url] * len(BROWSER_PARTS)):
+            print(said, end="")
+            bad += wrong
     for x in bad:
         print("FAIL", x)
     return not bad
@@ -1616,22 +1638,35 @@ def round6_browser(b, url):
     return bad
 
 
-def round7_browser(b, url):
-    """Locks for the 2026-12-12 round-7 review (7.8) that need a browser."""
-    import datetime as _dt
-    bad, out = [], {}
-    # 5 no sideways scroll at any width from 320 to 1440
+WIDTHS = sorted(set(list(range(320, 1441, 16)) + [768, 1024, 1280, 1440]))
+
+
+def _widths(b, url, widths):
+    """R7-5: no sideways scroll at any width from 320 to 1440."""
     wide = []
-    for w in sorted(set(list(range(320, 1441, 16)) + [768, 1024, 1280, 1440])):
+    for w in widths:
         pg = b.new_page(viewport={"width": w, "height": 900})
         pg.goto(url, wait_until="load")
         sw = pg.evaluate("document.documentElement.scrollWidth")
         if sw != w:
             wide.append((w, sw))
         pg.close()
-    out["too wide"] = wide
-    if wide:
-        bad.append(f"R7-5: the page scrolls sideways at {wide[:6]}")
+    print({"widths": [widths[0], widths[-1], len(widths)], "too wide": wide})
+    return [f"R7-5: the page scrolls sideways at {wide[:6]}"] if wide else []
+
+
+def widths_low_browser(b, url):
+    return _widths(b, url, WIDTHS[::2])
+
+
+def widths_high_browser(b, url):
+    return _widths(b, url, WIDTHS[1::2])
+
+
+def round7_browser(b, url):
+    """Locks for the 2026-12-12 round-7 review (7.8) that need a browser."""
+    import datetime as _dt
+    bad, out = [], {}   # its item 5, the widths, is widths_low_browser and widths_high_browser
     # 4 a shared link at 768 to 1280 lands with the row's title below the docked filter bar
     pg = b.new_page(viewport={"width": 1024, "height": 900})
     pg.goto(url, wait_until="load")
