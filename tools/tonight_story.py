@@ -123,6 +123,18 @@ def shown_name(name: str) -> str:
     return best or n
 
 
+def to_come(e, start: int):
+    """The row's hours from `start` on, or "" when it is over. A day with two shows is two hours: Les Miserables' Saturday, 2:00 PM
+    and 7:30 PM, went by its first one and would have been missing from the evening's story (2026-12-31)."""
+    from content.textclean import show_times
+    from tools.site_list import showtimes   # the two hours a source gives in its own words, as the page reads them
+    shows = [x for x in (e.get("shows") or []) if x]
+    shows = shows if len(shows) > 1 else show_times(e.get("time")) or showtimes(" ".join(str(e.get(f) or "") for f in ("source_description", "description")))
+    if len(shows) < 2:
+        return e.get("time", "") if start <= IM._parse_event_time(e.get("time", "")) < 9999 else ""
+    return " & ".join(x for m, x in sorted({(IM._parse_event_time(x), x) for x in shows}) if start <= m < 9999)
+
+
 def rows_from(day: date, start: int = EVENING):
     """(problems, the day's rows we may show that start at `start` or later, how many the website has). morning_story.py
     asks from an earlier hour; the rules are the same."""
@@ -132,7 +144,7 @@ def rows_from(day: date, start: int = EVENING):
         return [f"the website list for {wk} is missing"], [], 0
     ev = [e for e in json.loads(p.read_text(encoding="utf-8"))["events"] if e.get("date") == day.isoformat()]
     ts, site = truth_status.load(wk), scores(wk)
-    evening = [e for e in ev if start <= IM._parse_event_time(e.get("time", "")) < 9999 and not R._is_clearly_not_lgbtq(e)]
+    evening = [e for e in ev if to_come(e, start) and not R._is_clearly_not_lgbtq(e)]
     rows = []
     for e in evening:
         text = f"{e.get('name', '')} {e.get('venue', '')}"
@@ -145,7 +157,8 @@ def rows_from(day: date, start: int = EVENING):
             continue
         if not (ts.featurable(e) or (s >= 4 and confirmed_live(e))):
             continue
-        rows.append(dict(e, _site_score=s, _venue=venue, _t=IM._parse_event_time(e["time"])))
+        hours = to_come(e, start)
+        rows.append(dict(e, time=hours, _site_score=s, _venue=venue, _t=IM._parse_event_time(hours)))
     return [], rows, len(evening)
 
 
@@ -182,11 +195,12 @@ def tonight(day: date):
 
 def card(e, name="", why=None) -> dict:
     """One event as content/brand/scenes.py wants it. Stock copy says nothing, so only the line written for this event is shown."""
+    from content.textclean import short_clock
     own = e.get("voice_passed") and e.get("voice_source") == "llm"
     venue = re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"])
     if e.get("_weekly") and e.get("_badge"):
         venue += f" · {e['_badge']}"   # a regular night filling a gap says so
-    return dict(title=name or shown_name(e["name"]), venue=venue, tag=e.get("_badge") or "", no_pick=bool(e.get("_no_pick")), time=re.split(r"\s*-\s*", e["time"])[0].replace(":00", "").replace(" ", "").lower(),
+    return dict(title=name or shown_name(e["name"]), venue=venue, tag=e.get("_badge") or "", no_pick=bool(e.get("_no_pick")), time=short_clock(e["time"]),
                 why=(IM.clean_text(e.get("slide_description") or "") if own else "") if why is None else why, score=e["_site_score"])
 
 
@@ -382,6 +396,9 @@ def selftest() -> int:
     wrong += [a for a, b in names if shown_name(a) != b]
     more = [("Fri/Sat karaoke is not a Sunday event", wrong_day("Weekend Karaoke: Friday and Saturday Nights at Elote Cafe", date(2026, 12, 27))),
             ("it is a Saturday event", not wrong_day("Weekend Karaoke: Friday and Saturday Nights at Elote Cafe", date(2026, 12, 26))),
+            ("a matinee is over by the evening, its second show is not", [to_come({"time": "2:00 PM & 7:30 PM"}, h * 60) for h in (9, 16, 20)] == ["2:00 PM & 7:30 PM", "7:30 PM", ""]),
+            ("one hour, a range and two brunches", [to_come(x, 16 * 60) for x in ({"time": "9:00 PM"}, {"time": "5:00 PM - 10:00 PM"}, {"time": "2:00 PM"}, {"time": "11:00 AM", "shows": ["11:00 AM", "1:30 PM"]}, {"time": ""})]
+             == ["9:00 PM", "5:00 PM - 10:00 PM", "", "", ""]),
             ("Elote is tagged", handle_for("Elote Cafe & Catering") == "elotetulsa"), ("an unknown room is not", handle_for("Garden Deva Sculpture") is None)]
     wrong += [n for n, ok in more if not ok]
     total = len(cases) + len(names) + len(more)

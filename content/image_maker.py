@@ -1802,14 +1802,12 @@ def _plain_engagement_slide(
 # with a printed warning, so a Monday never loses its deck to a picture.
 
 def _card(ev: Dict, name_key: str = "name") -> Dict:
-    t = re.split(r"\s*[-\u2013]\s*", ev.get("time") or "")[0]
-    show = re.search(r"show[^0-9]*(\d{1,2}(?::\d\d)?\s*[AaPp]\.?[Mm])", ev.get("time") or "", re.I)  # "Doors 9 PM, Show 11 PM"
-    t = (show.group(1) if show else t).replace(":00", "").replace(" ", "").replace(".", "").lower()
+    from content.textclean import short_clock
     # the two houses' long names took a second line, and the sentence about the show went to make room (2026-12-30)
     place = re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))).replace("Dennis R. Neill Equality Center", "Equality Center")
     place = re.sub(r"^Tulsa Performing Arts Center(?:\s*[-,]\s*)?", lambda m: "Tulsa PAC" + (", " if m.end() < len(place) else ""), place)
     return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": place,
-            "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
+            "when": short_clock(ev.get("time")), "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
             "tag": ev.get("_badge") or ev.get("badge") or "", "plain": bool(ev.get("_plain"))}
 
 

@@ -104,7 +104,8 @@ for(const [k,nw] of tries){r.style.setProperty('--k',k);x.classList.toggle('nw',
 
 
 def _row(x):
-    return (f'<div class="r"><span class="t">{e(x["time"])}</span><div><h3>{e(x["title"])}</h3><p class="v">{e(x["venue"])}</p>'
+    hours = e(x["time"]).replace(" + ", " +<br>")  # two shows: the second hour under the first, or it runs into the title
+    return (f'<div class="r"><span class="t">{hours}</span><div><h3>{e(x["title"])}</h3><p class="v">{e(x["venue"])}</p>'
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 

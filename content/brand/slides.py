@@ -66,7 +66,8 @@ def _lead(x, tag, own=True):
 
 
 def _row(x, drop=0):
-    return (f'<div class="r"><span class="t">{e(x["when"])}</span><div><h3>{e(x["title"])}</h3><p class="v">{f"<b>{e(x['tag'])}</b> \u00b7 " if x.get("tag") else ""}{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
+    when = e(x["when"]).replace(" + ", " +<br>")  # two shows: the second hour goes under the first, or it runs into the title (2026-12-31)
+    return (f'<div class="r"><span class="t">{when}</span><div><h3>{e(x["title"])}</h3><p class="v">{f"<b>{e(x['tag'])}</b> \u00b7 " if x.get("tag") else ""}{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
             + (f'<p class="w" data-d="{drop}">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 

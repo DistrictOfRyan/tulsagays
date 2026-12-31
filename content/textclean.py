@@ -109,6 +109,19 @@ def show_times(raw: Optional[str]) -> list:
     return out
 
 
+def short_clock(raw: Optional[str]) -> str:
+    """The hour as a slide or a story prints it: '9pm', '7:30pm', '2pm + 7:30pm'. The show's hour when the doors open earlier, the
+    doors' when nothing else is posted ("Doors 9 PM" ran into the title of a story as 'doors9pm', 2026-12-31), the first hour of
+    a range, '' with no hour."""
+    s = raw or ""
+    if show_times(s):
+        return " + ".join(short_clock(x) for x in show_times(s))
+    show = re.search(r"(?i)show[^0-9]*(\d{1,2}(?::\d\d)?\s*[ap]\.?m)", s)
+    t = show.group(1) if show else re.split(r"\s*[-\u2013]\s*", re.sub(r"(?i)^\s*doors?\D*", "", s))[0]
+    t = t.replace(":00", "").replace(" ", "").replace(".", "").lower()
+    return t if re.match(r"\d", t) else ""
+
+
 def clean_time(raw: Optional[str]) -> str:
     """Repair concatenated time strings. Returns '' when nothing is recoverable.
 
@@ -256,6 +269,8 @@ def _selftest() -> int:
     chk(clean_time("2:00 PM5:00 PM") == "2:00 PM - 5:00 PM",
         "double 12-hour range repaired")
     chk(clean_time("9:45 PM") == "9:45 PM", "single time preserved")
+    chk([short_clock(x) for x in ("9:00 PM", "Doors 9 PM", "Doors 9 PM, Show 11 PM", "2:00 PM & 7:30 PM", "5:30 - 7:00 PM", "7:00 PM - 9:30 PM", "", "All day")]
+        == ["9pm", "9pm", "11pm", "2pm + 7:30pm", "5:30", "7pm", "", ""], "the short clock of slides and stories")
     chk(clean_time("2:00 PM & 7:30 PM") == "2:00 PM & 7:30 PM" and show_times("11am and 1:30pm") == ["11:00 AM", "1:30 PM"], "two shows are not a range")
     chk(show_times("7:00 PM - 11:00 PM") == [] and show_times("Doors 9 PM, Show 11 PM") == [] and show_times("7:30 PM") == [], "a range is not two shows")
     chk(clean_time("7:00 PM - 11:00 PM") == "7:00 PM - 11:00 PM", "clean range preserved")
