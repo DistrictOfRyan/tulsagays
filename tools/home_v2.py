@@ -820,7 +820,7 @@ def specials_rail(ctx):
                      + (f"<p>{esc(line)}</p>" if line else "")
                      + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
     return ('<div class="sprail" id="specials"><div class="sp-head"><h3>Not every week</h3>'
-            '<span class="sub">Best first \u00b7 <a href="guides/every-week-in-gay-tulsa.html">The regular nights</a></span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
+            '<span class="sub">Best first \u00b7 <a href="guides/every-week-in-gay-tulsa.html">The regular nights</a> \u00b7 <a href="guides/dates-worth-saving.html">Months ahead</a></span></div><div class="sp-row">' + "".join(cards) + "</div></div>")
 
 
 def boxed(ctx, e):
@@ -1170,8 +1170,6 @@ def render_week(ctx):
                'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
     rail = specials_rail(ctx)   # with it on the page, a day's three picks wait until that day is tapped
     out.append(rail)
-    from tools import gen_big_dates
-    out.append(gen_big_dates.strip(sun))   # the next big dates after this week, with the page that has them all (2026-12-30)
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'
@@ -1299,6 +1297,10 @@ def render_week(ctx):
         out.append('<p class="day-none" hidden>Nothing on this day matches the filters.</p>')
         out.append("</section>")
     out.append("</div>")
+    from tools import gen_big_dates
+    # The next big dates come after the week's list (2026-12-30): above it they pushed the first row 260px down a phone.
+    # The picks' heading links to the page that has them all.
+    out.append(gen_big_dates.strip(sun))
     out.append(_notes(ctx))
     out.append('<p class="empty" id="wnone" hidden>Nothing matches. Try a shorter word, another type or a lower driller '
                'score, or <button class="linkish" type="button" data-clear>clear all filters</button>.'

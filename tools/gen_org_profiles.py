@@ -165,7 +165,7 @@ def render_org(org, events):
 {GA}
 {STYLE}
 </head>
-{_header()}
+{_header("org/")}
 <main class="container">
   <div class="week-header"><h1>{esc(org['name'])}</h1><div class="rainbow-bar rainbow-gradient"></div></div>
   <div class="about-content">

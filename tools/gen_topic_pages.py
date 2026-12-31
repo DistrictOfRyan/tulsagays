@@ -244,7 +244,8 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
-def _header(active=""):
+def _header(path="guides/index.html"):
+    from tools import site_menu
     return f"""<body>
     <header class="site-header">
         <div class="header-inner">
@@ -254,13 +255,7 @@ def _header(active=""):
             </div></a>
             <button class="nav-toggle" aria-label="Toggle navigation" onclick="document.querySelector('nav').classList.toggle('open')">&#9776;</button>
             <nav><ul>
-                <li><a href="/">This Week</a></li>
-                <li><a href="/archive.html">Archive</a></li>
-                <li><a href="/blog/index.html">Blog</a></li>
-                <li><a href="/directory.html">Directory</a></li>
-                <li><a href="/guides/index.html">Guides</a></li>
-                <li><a href="/about.html">About</a></li>
-                <li><a href="/newsletter.html" class="newsletter-cta">Newsletter</a></li>
+                {site_menu.items(path)}
             </ul></nav>
         </div>
     </header>"""
