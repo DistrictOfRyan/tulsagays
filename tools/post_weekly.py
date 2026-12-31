@@ -248,7 +248,7 @@ def generate_caption() -> str:
 
     lines.append(FOMO_CLOSES[week_num % len(FOMO_CLOSES)])
     lines.append("")
-    lines.append("Hundreds of fabulous events every week in Tulsa. Full list at tulsagays.com")
+    lines.append("The whole week, day by day, is at tulsagays.com")
     lines.append("New carousel every Monday. Follow @tulsagays so you don't miss it.")
     lines.append("")
     handle_line = _get_handle_line()

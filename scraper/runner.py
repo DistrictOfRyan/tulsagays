@@ -366,6 +366,23 @@ def _same_event_by_venue(ev_a: Dict, ev_b: Dict) -> bool:
     return len(_tokens(ev_a.get("name")) & _tokens(ev_b.get("name"))) >= 2
 
 
+_CONCERT_LISTING = re.compile(r"songkick\.com/concerts/|bandsintown\.com/", re.I)
+
+
+def _from_concert_listing(ev: Dict) -> bool:
+    return bool(_CONCERT_LISTING.search(ev.get("url") or ""))
+
+
+def _listed_twice(a: Dict, b: Dict) -> bool:
+    """A concert listing names a night after one act, the room's own calendar after the night: "Katnip @ The Vanguard" and "Vanguard
+    Boiler Club presents RAVE ON MAIN" are both January 8 at 9:00 PM, and the page listed two shows (2026-12-30). Same date, same
+    room, same hour, exactly one of them from a listing site: one show."""
+    if _from_concert_listing(a) == _from_concert_listing(b) or not _same_date(a.get("date", ""), b.get("date", "")):
+        return False
+    ta, tb = (_normalize_time_str(str(x.get("time") or "")) for x in (a, b))
+    return bool(ta) and ta == tb and _same_venue_place(a.get("venue"), b.get("venue"))
+
+
 def _merge_showtimes(a: Dict, b: Dict) -> List[str]:
     """['7:00 PM', '9:45 PM'] when a and b are two showtimes of one show from one scraper (single clock starts at
     least 30 minutes apart, or a show list already on either side), else []."""
@@ -411,7 +428,8 @@ def deduplicate(events: List[Dict]) -> List[Dict]:
             if _normalize(event["name"]) != _normalize(existing["name"]) \
                     and _distinct_places(event.get("venue"), existing.get("venue")):
                 continue
-            if (_are_similar(event["name"], existing["name"]) and _same_date(event["date"], existing["date"])) \
+            twice = _listed_twice(event, existing)
+            if twice or (_are_similar(event["name"], existing["name"]) and _same_date(event["date"], existing["date"])) \
                     or _same_event_by_venue(event, existing):
                 is_dup = True
                 # Collect all unique URLs from both events before deciding winner
@@ -425,7 +443,10 @@ def deduplicate(events: List[Dict]) -> List[Dict]:
                 # win the merge silently demoted the week's top event.
                 rec_event = (event.get("source") == "recurring")
                 rec_existing = (existing.get("source") == "recurring")
-                if rec_event != rec_existing:
+                if twice:   # the room's own row keeps its title and its ticket page
+                    if _from_concert_listing(existing):
+                        unique[i] = event
+                elif rec_event != rec_existing:
                     if rec_existing:
                         unique[i] = event
                 elif event["priority"] < existing["priority"]:
@@ -1443,19 +1464,23 @@ def manage_upcoming(raw_events: List[Dict]) -> List[Dict]:
     the caller — the run continues even if the ledger is unreadable."""
     monday, sunday = _get_week_range()
     horizon = sunday + timedelta(weeks=FLAGSHIP_LOOKAHEAD_WEEKS)
-    ledger = _prune_past(_load_upcoming())
-    seen = {_ledger_key(e) for e in ledger}
+    # Rows from the hand list (data/manual_events.json) are read fresh on every run, so last week's copies go: four dodgeball
+    # rows at the wrong place kept coming back after they were taken out of it (2026-12-30).
+    ledger = [e for e in _prune_past(_load_upcoming()) if e.get("source") != "manual"]
+    seen = {_ledger_key(e): i for i, e in enumerate(ledger)}
 
     harvested = 0
     for ev in raw_events:
         if _is_flagship_future(ev, sunday, horizon):
             key = _ledger_key(ev)
+            stored = dict(ev)
+            stored["from_upcoming_ledger"] = True
             if key not in seen:
-                stored = dict(ev)
-                stored["from_upcoming_ledger"] = True
+                seen[key] = len(ledger)
                 ledger.append(stored)
-                seen.add(key)
                 harvested += 1
+            elif ledger[seen[key]].get("source") == ev.get("source"):
+                ledger[seen[key]] = stored   # the same source read again: its newer time and place win
 
     resurfaced = []
     for e in ledger:

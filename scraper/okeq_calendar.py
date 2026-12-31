@@ -40,10 +40,11 @@ _GARBAGE = {
 # Not events a reader can go to: OKEQ's own governance meetings and building
 # closure notices (2026-12-14: "Site Closing at 6:00pm" was W51 Thursday's
 # featured pick, and "(Offsite) OkEq Board Meeting", a members' meeting, came
-# next, listed at the Center though its own title says off-site).
+# next, listed at the Center though its own title says off-site). A children's scout
+# troop that rents a room is nobody's night out either, and its hours are not ours to publish (2026-12-30).
 _NOT_EVENT_RX = re.compile(
     r"\bboard\s+meeting\b|\bsite\s+clos(?:ing|ed)\b|\b(?:center|office|building|clinic)\s+(?:is\s+)?closed\b"
-    r"|^\W*closed\b|\bokeq\s+clos(?:ed|e)\b|\bclose\s+\d",
+    r"|^\W*closed\b|\bokeq\s+clos(?:ed|e)\b|\bclose\s+\d|\b(?:girl|boy|cub)\s+scouts?\b|\bscout\s+troop\b",
     re.I)
 
 # Venue: read the location OKEQ posts on each event, never assume its building
@@ -259,6 +260,11 @@ class OKEQCalendarScraper(BaseScraper):
         # 2026 | 6:30 pm - 8:30 pm"), which says nothing about the event (OKEQ's bare "MAST" row)
         if desc_el and body:
             ev["source_description"] = body[:600]
+        # the row IS the organizer's own dated entry, read this minute; a called-off one says so in its title. Without this no Center
+        # evening could be a pick, because the entry has no page of its own for the source check to open (2026-12-30)
+        ev["human_verified"] = {"evidence_url": CALENDAR_URL, "action": "verified", "seen": re.sub(r"\s+", " ", details_text)[:160],
+                                "by": "the organizer's own calendar: machine read of this day's entry, not a human check",
+                                "at": datetime.now().isoformat(timespec="seconds")}
         return ev
 
 

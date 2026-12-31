@@ -901,6 +901,18 @@ except Exception:
     _eotw_confirmed = None
 _eotw_list = select_eotw_list(all_flat, week_key=config.current_week_key(),
                               confirmed=_eotw_confirmed)
+# what is on every week never gets the banner while something that isn't is on this page (tools/specials.py, 2026-12-30)
+try:
+    from tools import specials as _spc
+    if _eotw_list and not _spc.ES.load_manual_eotw(config.current_week_key()):
+        _spc_book = _spc.Book(config.current_week_key(), rows=all_flat)
+        if not _spc_book.label(_eotw_list[0]):
+            _spc_new = _spc.heroes(config.current_week_key(), all_flat, _eotw_list, _eotw_confirmed)[:1]
+            if _spc_new and _spc_new[0] is not _eotw_list[0]:
+                print(f"[specials] the banner goes to '{_spc_new[0].get('name')}', not '{_eotw_list[0].get('name')}'")
+                _eotw_list = _spc_new
+except Exception as _spe:
+    print(f"[warn] the banner was not checked against the week's specials: {_spe}")
 eotw = _eotw_list[0] if _eotw_list else None
 eotw_key = (eotw.get('name', ''), eotw.get('date', '')) if eotw else None
 eotw_keys = {(e.get('name', ''), e.get('date', '')) for e in _eotw_list}
@@ -1354,6 +1366,8 @@ try:
                    # why a day has fewer than three picks, or keeps one a reader cannot check (round 8)
                    'pick_notes': (_hv2_ctx or {}).get('pick_notes') or {},
                    'list_digest': (_hv2_ctx or {}).get('list_digest'),
+                   # the whole week's "Not every week" cards, best first, for the cover and the caption
+                   'specials': [_c for _, _c in _hv2.week_specials(_hv2_ctx)] if _hv2_ctx else [],
                    'eotw': [{'name': _hv2.display_name(_x.get('name', '')), 'raw_name': _x.get('name', ''),
                              'date': _x.get('date', ''), 'time': _x.get('time', ''),
                              'venue': _hv2.unglue_venue(_clean_venue(_x.get('venue', '') or ''))[0],

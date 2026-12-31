@@ -118,6 +118,12 @@
       "time": "5:30 PM - 7:30 PM",
       "url": "https://www.instagram.com/p/DhdfkwEpDpM/",
       "note": "January 2027 (Wed Jan 6, tiki meetup) confirmed 2026-12-28 from the organizers' own Instagram @qwc_tul, post https://www.instagram.com/p/DhdfkwEpDpM/ (posted 2026-12-27, read via Graph business_discovery): 'Wednesday, Jan 6 / 5:30-7:30 / Saturn Room // 209 N Boulder'."
+    },
+    {
+      "match": "lambda bowling",
+      "venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK",
+      "url": "https://okeq.org/event-calendar/",
+      "note": "Always. The league bowls at AMF Sheridan Lanes; the Equality Center only lists it. Read 2026-12-30 on the Center's own calendar: 'Lambda Bowling League ... 7:00 pm - 9:00 pm AMF Sheridan Lanes, 3121 S Sheridan Rd, Tulsa, OK 74145'. Rows saved before December 10 still carried the Center's own address."
     }
   ]
 }

@@ -1052,8 +1052,9 @@ def supported_copy(e, text, source=None) -> str:
     if source is None and e.get("voice_source") != "llm":
         return t
     src = (source if source is not None else sd).lower()
+    checked = e.get("own_line") or ""   # written from the event's own page and checked against it (tools/own_lines.py, 2026-12-30)
     keep = [x for x in re.split(r"(?<=[.!?])\s+", t)
-            if not any(m.group(1).lower() not in src for rx in (_SETTING, _CLAIMS) for m in rx.finditer(x))]
+            if x in checked or not any(m.group(1).lower() not in src for rx in (_SETTING, _CLAIMS) for m in rx.finditer(x))]
     return " ".join(keep).strip()
 
 

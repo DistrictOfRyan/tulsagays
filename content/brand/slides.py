@@ -32,10 +32,12 @@ body{width:1080px;height:1080px}.sky{left:330px;right:auto;width:600px}.st{right
 .ft{position:absolute;left:62px;bottom:44px;width:720px}.ft b{display:block;font:400 50px/1.1 Anton;text-transform:uppercase;color:var(--ac)}.ft span{display:block;margin-top:4px;font:700 29px/1.25 "Hanken Grotesk"}
 .pill{display:inline-block;font:700 27px/1 "Hanken Grotesk";letter-spacing:.13em;text-transform:uppercase;border:2px solid color-mix(in srgb,var(--fg) 34%,transparent);border-radius:99px;padding:14px 24px}
 """
-# k is the type size; tries go from big to small, first with every line about the events, then only the pick's, then none
+# k is the type size; tries go from big to small, first with every line about the events, then without some of them (a regular night's goes
+# first: data-d), then with only the pick's, then none. A day used to lose every line at once when one was too many (2026-12-30).
 FIT = """window.fit=()=>{const x=document.querySelector('.box'),s=document.querySelector('.s'),L=LIMIT,G=GAP,used=()=>{x.style.height='auto';const h=x.getBoundingClientRect().height+G*(x.children.length-1);x.style.height='';return h},
 wide=()=>[...x.querySelectorAll('*')].some(q=>{const r=q.getBoundingClientRect();return r.width&&r.right>1022});document.querySelectorAll('[data-fit]').forEach(b=>{const w=b.scrollWidth;if(w>+b.dataset.fit)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*b.dataset.fit/w+'px'});
-let hit=null;for(const [c,hi,lo] of [['',TOPK,.8],['nw',1.1,.72],['nl',1.05,.6]]){x.className='box '+c;for(let k=hi;k>=lo&&!hit;k-=.02){s.style.setProperty('--k',k);if(used()<=L&&!wide())hit={k,lines:c}}if(hit)break}
+const W=[...x.querySelectorAll('.r .w')].sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)),T=[['',TOPK,.8,0]];for(let i=1;i<W.length;i++)T.push(['',TOPK,.86,i]);T.push(['nw',1.1,.72,0],['nl',1.05,.6,0]);
+let hit=null;for(const [c,hi,lo,cut] of T){x.className='box '+c;W.forEach((w,i)=>w.style.display=i<cut?'none':'');for(let k=hi;k>=lo&&!hit;k-=.02){s.style.setProperty('--k',k);if(used()<=L&&!wide())hit={k,lines:c||(cut?'less '+cut:'')}}if(hit)break}
 const n=x.children.length,free=hit?(L-used()+G*(n-1))/Math.max(1,n-1):0;if(hit&&(n<2||free>84)){x.style.justifyContent=n<2?'flex-start':'space-evenly'}
 const q=a=>{const r=a.getBoundingClientRect();return [r.top,r.bottom]},ld=x.querySelector('.ld'),u=x.querySelector('.ld u');
 return {fits:!!hit,...(hit||{}),spans:[...x.children].map(q),box:ld?q(ld):null,tag:u?q(u):null,head:document.querySelector('.top')?q(document.querySelector('.top'))[1]:0,foot:q(document.querySelector('.ft'))[0]}}"""
@@ -62,15 +64,17 @@ def _lead(x, tag, own=True):
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") and own else "") + (kit.score(x["score"]) if x["score"] >= 3 else "") + "</div>")
 
 
-def _row(x):
+def _row(x, drop=0):
     return (f'<div class="r"><span class="t">{e(x["when"])}</span><div><h3>{e(x["title"])}</h3><p class="v">{f"<b>{e(x['tag'])}</b> \u00b7 " if x.get("tag") else ""}{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
-            + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
+            + (f'<p class="w" data-d="{drop}">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 
 def day_slide(day: dt.date, cards: list, pick: int, more: int, holiday=None, solemn=False):
     """cards are in start-time order; `pick` is the index of the day's best one, which gets the box."""
     pal = "night" if solemn else SC.ORDER[day.weekday()]
-    rows = "".join(_lead(x, "" if x.get("plain") else x.get("tag") or "Top pick") if i == pick else _row(x) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
+    # which line goes first when they don't all fit: a regular night's, then the least gay one, the latest of the day first
+    order = sorted(range(len(cards)), key=lambda i: (not str(cards[i].get("tag") or "").startswith(("Every ", "Most ", "Some ")), cards[i]["score"], -i))
+    rows = "".join(_lead(x, "" if x.get("plain") else x.get("tag") or "Top pick") if i == pick else _row(x, order.index(i)) for i, x in enumerate(cards)) or '<div class="r"><span></span><h3>Check tulsagays.com for events</h3></div>'
     line = f"+{more} more today" if more > 0 else "Your full queer week"
     return _draw(f'{_art(day, pal, 186, solemn)}<div class="top"><div class="an" data-fit="{560 if holiday else 660}">{day:%A}</div><div class="it">{f"<b>{e(holiday)}</b>" if holiday else ""}{day:%B} {day.day}</div></div>'
                  f'<div class="box">{rows}</div><div class="ft"><b>{line}</b><span>See them all at tulsagays.com</span></div>', pal, 590)
@@ -89,6 +93,27 @@ def cover(day: dt.date, head: str, when: str, tagline: str, label: str, cards: l
             f'<div class="tg">{e(tagline)} <span style="white-space:nowrap;color:var(--ac)">{e(when)}</span></div><div class="box">{f"<div class=two>{boxes}</div>" if two else boxes}</div>'
             f'<div class="ft"><b>tulsagays.com</b><span>{e(foot)}</span></div>')
     return _draw(body, "night", 288, topk=1.12, css=css)
+
+
+def cover_five(day: dt.date, head: str, when: str, cards: list, foot: str, small_top=False):
+    """The week's specials, best first, three to five of them (the plan the owner approved 2026-12-30: "the Reel and the cover show five things at
+    most (new, one night only, about to end), best first, each with reason, place, price"). cards: day, tag, title, time, venue, price, why.
+    The best one gets the box, and its reason. small_top shrinks the name and the driller, so a long list keeps type a phone can show."""
+    name, tall, line_at, box_at, room = (112, 268, 368, 436, 546) if small_top else (148, 356, 456, 532, 448)
+    css = """.hd{position:absolute;left:62px;top:122px;font:700 25px/1.2 "Hanken Grotesk";letter-spacing:.15em;text-transform:uppercase;color:var(--ac)}.wm{position:absolute;left:58px;top:152px;font:400 NAMEpx/1 Anton}.wm i{font-style:normal;color:var(--ac)}
+.tg{position:absolute;left:62px;top:LINEpx;width:660px;font:italic 600 43px/1.1 "Cormorant Garamond";white-space:nowrap}.tg span{color:var(--ac)}.box{top:BOXpx}.ft{bottom:26px;width:956px;display:flex;align-items:baseline;gap:24px}.ft b{font-size:44px}.ft span{font-size:25px;opacity:.9}
+.f{display:grid;grid-template-columns:calc(112px*var(--k)) 1fr;column-gap:18px;align-items:start;padding:0 6px}.f .t{font:400 calc(44px*var(--k))/1.12 Anton;text-transform:uppercase}.f h3{font-size:calc(37px*var(--k));line-height:1.1}.f .v{font-size:calc(26px*var(--k));margin-top:2px;line-height:1.2}.f .v b{color:var(--ac)}
+.ld{padding:calc(27px*var(--k)) 26px calc(16px*var(--k))}.ld h2{font-size:calc(50px*var(--k))}.ld .v{font-size:calc(29px*var(--k));margin-top:2px}.ld .w{font-size:calc(26px*var(--k));margin-top:4px}.ld u{font-size:25px}""".replace("NAME", str(name)).replace("LINE", str(line_at)).replace("BOX", str(box_at))
+    where = lambda x: " \u00b7 ".join(v for v in (x["venue"], x.get("price") or "") if v)
+    top = cards[0]
+    lead = (f'<div class="ld"><u>{e(top["tag"])}</u><h2>{e(top["title"])}</h2><p class="v"><b>{e(f"{top['day']:%a} {top['time']}".strip())}</b>{e(where(top))}</p>'
+            + (f'<p class="w">{e(top["why"])}</p>' if top.get("why") else "") + "</div>")
+    rows = "".join(f'<div class="f"><span class="t">{x["day"]:%a}</span><div><h3>{e(x["title"])}</h3><p class="v"><b>{e(x["tag"])}</b> \u00b7 {e(" \u00b7 ".join(v for v in (x["time"], where(x)) if v))}</p></div></div>'
+                   for x in cards[1:])
+    body = (f'{_art(day, "night", tall, False, ";top:104px;bottom:auto;right:52px")}<div class="hd">{e(head)}</div><div class="wm">TULSA<br><i>GAYS</i></div>'
+            f'<div class="tg">Not every week. <span>{e(when)}</span></div><div class="box">{lead}{rows}</div>'
+            f'<div class="ft"><b>tulsagays.com</b><span>{e(foot)}</span></div>')
+    return _draw(body, "night", room, gap=14, topk=1.3, css=css)
 
 
 def closing(day: dt.date, line: str):

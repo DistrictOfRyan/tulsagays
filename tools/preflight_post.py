@@ -346,7 +346,9 @@ def _check_daynames(text, week_key, where, errors, warnings):
                   text[max(0, m.start() - 40):m.end() + 20].replace("\n", " "))
 
 
-def _check_desc(ev, errors, warnings, is_eotw=False, posted=True):
+def _check_desc(ev, errors, warnings, is_eotw=False, posted=True, page=False):
+    # "page" = the deck was drawn from the home page's list (tools/page_deck.py): its short copy is one sentence checked
+    # against the event's own page, so a short one is not a thin one, and the long copy is only on the website: warnings.
     # "posted" = this event appears on a carousel slide (featured) or is an EOTW,
     # i.e. it actually goes out in the FB/IG post. Website-only filler events
     # (scraped civic/community items that only populate the full site list, never
@@ -367,7 +369,7 @@ def _check_desc(ev, errors, warnings, is_eotw=False, posted=True):
     # FB/IG post. Gate only what's posted: hard-block a missing long desc only
     # for the EOTW hero (held to a high bar); everyone else is a warning.
     if not longd:
-        (errors if is_eotw else warnings).append(
+        (errors if is_eotw and not page else warnings).append(
             f"[desc] {tag} '{name}' has NO website (long) description")
     for field, txt in (("short", short), ("long", longd)):
         low = txt.lower()
@@ -396,10 +398,11 @@ def _check_desc(ev, errors, warnings, is_eotw=False, posted=True):
     if len(short) > 240:
         warnings.append(f"[voice] {tag} '{name}' short desc is {len(short)} chars (long for a slide)")
     if is_eotw:
+        thin = warnings if page else errors
         if len(short) < 50:
-            errors.append(f"[voice] EOTW '{name}' short desc too thin ({len(short)} chars) — needs real sass")
+            thin.append(f"[voice] EOTW '{name}' short desc too thin ({len(short)} chars) — needs real sass")
         if len(longd) < 200:
-            errors.append(f"[voice] EOTW '{name}' long desc too thin ({len(longd)} chars)")
+            thin.append(f"[voice] EOTW '{name}' long desc too thin ({len(longd)} chars)")
         if not any(m in short.lower() for m in VOICE_MARKERS):
             warnings.append(f"[voice] EOTW '{name}' short desc lacks an encouraging/second-person hook")
 
@@ -419,13 +422,15 @@ def run(week_key=None):
     eotw = manifest.get("eotw", [])
     featured_by_day = manifest.get("featured_by_day", {})
     all_shown = manifest.get("all_shown", [])
+    page_deck = manifest.get("drawn_from") == "homepage"
 
     # ── EVENTS ──────────────────────────────────────────────────────────
     if not eotw:
         errors.append("[events] No Event(s) of the Week selected")
     for m in manifest.get("manual_eotw_keys", []):
         frag = (m.get("match") or "").lower()
-        if frag and not any(frag in (e.get("name", "").lower()) for e in eotw):
+        # a cover that names the week's specials keeps its pins there: any card on it counts (2026-12-30)
+        if frag and not any(frag in (e.get("name") or "").lower() for e in eotw + (manifest.get("cover_specials") or [])):
             errors.append(f"[events] manual EOTW '{frag}' was pinned but is not in the cover EOTW set")
 
     # WEEKLY BAR NIGHT AS EVENT OF THE WEEK (the owner 2026-12-23: "try not to
@@ -545,6 +550,19 @@ def run(week_key=None):
                     errors.append(f"[events] {day} features out-of-week event '{e.get('name')}' ({d})")
             except Exception:
                 errors.append(f"[events] featured event '{e.get('name')}' has bad/missing date '{d}'")
+
+    # The cover names the week's specials (2026-12-30), so each of them is held to what a day's picks are held to: inside the week,
+    # confirmed by its source, not called off. They are nearly always that day's pick already; the ones that aren't are added here.
+    _known = {(e.get("name"), e.get("date")) for e in featured_all}
+    for _c in manifest.get("cover_specials") or []:
+        try:
+            _ok = monday <= datetime.strptime(_c.get("date") or "", "%Y-%m-%d").date() <= sunday
+        except ValueError:
+            _ok = False
+        if not _ok:
+            errors.append(f"[events] the cover names '{_c.get('name')}' ({_c.get('date')}), which is not in this week")
+        if (_c.get("name"), _c.get("date")) not in _known:
+            featured_all.append(next((e for e in all_shown if (e.get("name"), e.get("date")) == (_c.get("name"), _c.get("date"))), _c))
 
     if featured_all:
         gay = sum(1 for e in featured_all if e.get("flamingo", 0) >= 4 or e.get("lgbtq_relevant"))
@@ -858,11 +876,12 @@ def run(week_key=None):
         # block it. The automatic voice pass (tools/voice_pass.py) marks every slide
         # it touches voice_passed=True, so LLM copy AND a deliberate rule fallback
         # both clear this gate; only un-voiced template filler trips it.
+        # (a deck drawn from the page prints one sentence per pick and nothing else, so that is what is judged)
+        _printed = ("slide_description",) if page_deck else ("description", "website_description")
         _silent_generic = [
             e for e in _slide_events
-            if not e.get("voice_passed")
-            and (_looks_templated(e.get("description"))
-                 or _looks_templated(e.get("website_description")))]
+            if not (e.get("voice_passed") and not page_deck)
+            and any(_looks_templated(e.get(f)) for f in _printed)]
         if _silent_generic:
             _names = ", ".join(f"'{e.get('name')}'" for e in _silent_generic[:6])
             errors.append(
@@ -904,11 +923,19 @@ def run(week_key=None):
     eotw_names = {(e.get("name"), e.get("date")) for e in eotw}
     featured_names = {(e.get("name"), e.get("date")) for e in featured_all}
     for e in eotw:
-        _check_desc(e, errors, warnings, is_eotw=True, posted=True)
+        _check_desc(e, errors, warnings, is_eotw=True, posted=True, page=page_deck)
+    if page_deck:
+        # all_shown carries the page's titles and featured_by_day the raw ones, so the picks are checked on their own records
+        featured_names |= {(e.get("shown_name"), e.get("date")) for e in featured_all}
+        for e in featured_all:
+            if (e.get("shown_name") or e.get("name"), e.get("date")) not in eotw_names:
+                _check_desc(e, errors, warnings, is_eotw=False, posted=True, page=True)
     for e in all_shown:
         if (e.get("name"), e.get("date")) in eotw_names:
             continue
         on_slide = (e.get("name"), e.get("date")) in featured_names
+        if on_slide and page_deck:
+            continue
         _check_desc(e, errors, warnings, is_eotw=False, posted=on_slide)
 
     # ── DUPLICATE COPY (the 2026-06-08 embarrassment: 6 slides shared the same
@@ -933,6 +960,8 @@ def run(week_key=None):
             key = _norm(e.get(field))
             if not key or len(key) < 25:
                 continue
+            if page_deck and seen.get(key) in (e.get("name"), e.get("shown_name")):
+                continue   # the same show on two nights says the same thing
             if key in seen:
                 errors.append(
                     f"[duplicate] {label} copy is reused on slides: "

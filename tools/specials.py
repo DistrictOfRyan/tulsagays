@@ -37,11 +37,11 @@ import eotw_selector as ES  # noqa: E402
 
 DATA = ROOT / "data"
 MOST, FEWEST, SHORT_MAX, HISTORY_WEEKS = 5, 3, 62, 8
-NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|live\s?stream|support|group|therapy|clinic|meeting|meditation|storytime|story time|book club|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
+NOT_A_NIGHT_OUT = re.compile(r"\b(zoom|online|virtual|webinar|live\s?stream|support|group|therapy|clinic|meeting|meditation|storytime|story time|toddlers?|kids|seniors?|senior's)\b|cancel|postpon", re.I)
 # fine to list, never a pick: services, classes, rehearsals and free-goods days
 LOW_KEY = re.compile(r"\b(town hall|meditat\w*|committee|worship|sunday service|class|workshop|testing|rainbow harvest|second supper|rehearsal|auditions?|teens?|youth|master\s?class)\b", re.I)
 # quiet company: never one of the week's five, but a monthly one leads a day whose only rivals are on every week
-QUIET = re.compile(r"\b(networking|business alliance|eba|mixer|journal\w*|circle(?! cinema)|discussion|canasta|clubhouse|ttrpgs?|bowling)\b", re.I)
+QUIET = re.compile(r"\b(networking|business alliance|eba|mixer|journal\w*|circle(?! cinema)|discussion|book club|canasta|clubhouse|ttrpgs?|bowling)\b", re.I)
 _DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _MONTHLY = re.compile(rf"\b(monthly|(?:every|each) month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
 _REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
@@ -141,7 +141,8 @@ def gay(e) -> bool:
     """Queer in itself or at a queer place. The scraper's lgbtq_relevant flag is on nearly every row, so it says nothing."""
     if ES._is_drag_racing(e):
         return False
-    return ES._is_hh(e) or ES._is_council(e) or ES._is_drag(e) or ES._is_queer_perf(e) or ES._is_lgbtq_strict(e)
+    return (ES._is_hh(e) or ES._is_council(e) or ES._is_drag(e) or ES._is_queer_perf(e) or ES._is_lgbtq_strict(e)
+            or bool(re.search(r"(?i)\bhot ?mess\b", e.get("name") or "")))   # the LGBTQ+ sports league: its posts never say so
 
 
 def relevant(e) -> bool:
@@ -164,7 +165,7 @@ def blocked(e) -> str:
         return "no date"
     if e.get("hide_from_site") or e.get("_hide_reason"):
         return "hidden"
-    if _is_never_feature(e) or ES._is_skip(e) or ES._is_hard_skip(e):
+    if e.get("never_feature") or _is_never_feature(e) or ES._is_skip(e) or ES._is_hard_skip(e):
         return "never featured"
     if is_solemn(e):
         return "memorial"
@@ -208,7 +209,11 @@ class Book:
         self.history = [(ES._series_key(e), _day(e["date"]), e) for e in history]
         self.all = self.history + [(ES._series_key(e), _day(e["date"]), e) for e in here + ahead if not (e.get("hide_from_site") or "cancel" in e["name"].lower())]
         self.fresh = ES.Freshness.for_week(week, data_dir=str(self.data))
-        self._memo = {}
+        # a week written by hand says why each of its events is there, and the day's slide and the page say the same
+        self._memo, self.tags = {}, {}
+        hand, bad = read_hand(self)
+        rows_of = [(row_for(i, self.rows), i["tag"]) for i in hand["items"]] if hand and not bad else []
+        self._memo, self.tags = {}, {(e.get("name"), e.get("date"), e.get("venue")): tag for e, tag in rows_of if e is not None}
 
     # -- what we know about a row's series ------------------------------------------------------
     def dates(self, e, pool=None) -> list:
@@ -232,7 +237,7 @@ class Book:
         """Why this is worth this week, or '' when it is not a special."""
         key = (e.get("name"), e.get("date"), e.get("venue"))
         if key not in self._memo:
-            self._memo[key] = "" if blocked(e) or not relevant(e) else self._label(e)
+            self._memo[key] = self.tags.get(key) or ("" if blocked(e) or not relevant(e) else self._label(e))
         return self._memo[key]
 
     def _label(self, e) -> str:
@@ -353,7 +358,8 @@ class Book:
         day = _day(e.get("date")) or self.monday
         lab = self.label(e)
         own = gay(e) or (stage(e) and tier_of(lab) == 1)
-        return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
+        # of one show's nights the opening itself: the week of January 4 named Les Mis's Sunday matinee, because "2:00 PM" sorts first
+        return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if lab == "Opening night" else 1, 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
 
 
 def same_show(a, b) -> bool:
@@ -375,17 +381,21 @@ def confirmed_rows(book: Book):
 
 
 def pick(book: Book, first: str | None = None, pool: list | None = None, confirmed=None) -> list:
-    """The specials, best first, five at most: [(row, label)]. A show appears once and a place at most twice."""
+    """The specials, best first, five at most: [(row, label)]. A show appears once and a place at most twice. An event pinned by hand
+    (data/manual_eotw.json: a Council Oak show, Pride) comes before all of them."""
     a, b = book.monday.isoformat(), (book.monday + timedelta(6)).isoformat()
     confirmed = confirmed or confirmed_rows(book)
-    ok = [e for e in (book.rows if pool is None else pool) if max(a, first or a) <= (e.get("date") or "") <= b and book.label(e) and not quiet(e) and confirmed(e)]
+    pins = ES.load_manual_eotw(book.week) if book.data == DATA else []
+    pin = lambda e: next((i for i, p in enumerate(pins) if p["match"].lower() in e["name"].lower() and p.get("date") in (None, "", e.get("date"))), len(pins))
+    ok = [e for e in (book.rows if pool is None else pool) if max(a, first or a) <= (e.get("date") or "") <= b
+          and (pin(e) < len(pins) or (book.label(e) and not quiet(e))) and confirmed(e)]
     out, places = [], {}
-    for e in sorted(ok, key=lambda e: (book.rank(e), e["date"])):
+    for e in sorted(ok, key=lambda e: (pin(e), book.rank(e), e["date"])):
         where = venue_name(e).split(" at ")[-1].lower()
         if len(out) == MOST or places.get(where, 0) == 2 or any(same_show(e, x) for x, _ in out):
             continue
         places[where] = places.get(where, 0) + 1
-        out.append((e, book.label(e)))
+        out.append((e, book.label(e) or "Event of the week"))
     return out
 
 
@@ -393,7 +403,7 @@ def day_order(book: Book, day: str, rows: list | None = None, confirmed=None) ->
     """One day's rows that may lead it, best first: the specials, then other things that are not on every week, then the
     regular nights. The first row is the day's lead, so a regular night leads only when nothing else is free."""
     confirmed = confirmed or confirmed_rows(book)
-    ok = [e for e in (book.rows if rows is None else rows) if e.get("date") == day and not blocked(e) and relevant(e)]
+    ok = [e for e in (book.rows if rows is None else rows) if e.get("date") == day and not blocked(e) and (relevant(e) or book.label(e))]
 
     def key(e):
         lab = book.label(e)
@@ -513,6 +523,14 @@ def _clause(s: str) -> str:
     return cut + "." if len(cut) >= 25 and cut.count('"') % 2 == 0 and cut.count("(") == cut.count(")") else s
 
 
+def _stock(text: str) -> bool:
+    try:
+        from tools.preflight_post import _looks_templated
+        return bool(_looks_templated(text))
+    except Exception:
+        return False
+
+
 def short_of(e) -> str:
     """One line why: the fact tools/own_lines.py took from the event's own page, else the checked slide text if its first sentence (or its
     opening clause) fits, else the event's own words, else nothing."""
@@ -521,6 +539,8 @@ def short_of(e) -> str:
     tries = [e.get("slide_description") if e.get("voice_passed") else "", e.get("source_description"), "" if e.get("voice_passed") else e.get("description")]
     said_already = set(re.findall(r"[a-z]+", f"{e.get('name', '')} {e.get('venue', '')} a an and at by for from in is of on s the this to tonight tulsa with".lower()))
     for text in tries:
+        if text and _stock(text):   # a line from the voice bank says nothing about this event ("This one's got your name on it, sugar")
+            continue
         s = _clause(re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", (text or "").strip()))[0].strip())
         if 15 <= len(s) <= SHORT_MAX and s[-1] in ".!?" and not re.search(r"[\u2014\u2013|$]|https?:|\b(20\d\d|\d{1,2}:\d\d)\b|@", s) \
                 and not _BOILERPLATE.search(s) and len(set(re.findall(r"[a-z]+", s.lower())) - said_already) >= 3:
@@ -576,7 +596,7 @@ def check_hand(book: Book, hand: dict) -> list:
             bad.append(f"{who}: has a long dash")
         if re.search(r"(?i)\blast (chance|night)\b", f"{it['tag']} {it.get('short', '')}") and "last date on sale" not in it["tag"].lower():
             bad.append(f"{who}: never 'last chance' or 'last night', later dates get added")
-        row = next((x for x in known if x.get("name") == it["name"] and x.get("date") == it["date"]), None)
+        row = row_for(it, known)
         if row is None:
             bad.append(f"{who}: not on the list for {it['date']}")
         elif blocked(row):
@@ -588,29 +608,62 @@ def check_hand(book: Book, hand: dict) -> list:
     return bad
 
 
+def row_for(item: dict, rows: list):
+    """The listed row a hand-written line is about: the same title, else the same day and place with one title inside the other, so a
+    title the next scrape writes a little differently still counts ("It's Britney, Brunch!" and "It's Britney, Brunch! - Elote's Drag Brunch")."""
+    that_day = [x for x in rows if x.get("date") == item.get("date")]
+    exact = next((x for x in that_day if x.get("name") == item.get("name")), None)
+    if exact is not None:
+        return exact
+    mine, where = _title_words(item.get("name")), (item.get("venue") or "").lower()
+    return next((x for x in that_day if mine and (lambda w: w and (w <= mine or mine <= w))(_title_words(x.get("name")))
+                 and where and (venue_name(x).lower() in where or where in venue_name(x).lower()) and venue_name(x)), None)
+
+
+def read_hand(book: Book) -> tuple:
+    """(the week written by hand or {}, what is wrong with it)."""
+    p = hand_file(book.week, book.data)
+    if not p.exists():
+        return {}, []
+    try:
+        hand = json.loads(p.read_text(encoding="utf-8"))
+    except ValueError as ex:
+        return {}, [f"{p.name} is not readable: {ex}"]
+    return hand, check_hand(book, hand)
+
+
+def chosen(book: Book, first: str | None = None, pool: list | None = None, confirmed=None) -> list:
+    """What the page, the cover, the Reel and the caption all show: [(row, card)], best first, five at most. The week written by hand wins
+    while every line of it holds against the list; one line that doesn't, and the rule picks the whole week."""
+    hand, bad = read_hand(book)
+    if hand and not bad:
+        rows = book.rows if pool is None else pool
+        got = [(row_for(i, rows), dict({"price": "", "short": ""}, **i)) for i in hand["items"] if not first or i["date"] >= first]
+        got = [(e, dict(i, name=e["name"])) for e, i in got if e is not None]
+        if got:
+            return got
+    for b in bad:
+        print(f"[specials] the hand-written {book.week} is not used: {b}")
+    return [(e, card(book, e, lab)) for e, lab in pick(book, first, pool, confirmed)]
+
+
 def week_specials(week: str, data_dir: Path = DATA, first: str | None = None, prices: bool = False) -> dict:
     """{"hook", "items", "by": "hand"|"rule", "problems", "note"}. Fewer than three: the note says to post town news."""
     book = Book(week, data_dir)
-    p = hand_file(week, data_dir)
-    problems = []
-    if p.exists():
-        try:
-            hand = json.loads(p.read_text(encoding="utf-8"))
-        except ValueError as ex:
-            hand, problems = {}, [f"{p.name} is not readable: {ex}"]
-        problems = problems or check_hand(book, hand)
-        items = [dict({"price": "", "short": ""}, **i) for i in hand.get("items") or []]
-        items = [i for i in items if not first or i.get("date", "") >= first]
-        hook = hand.get("hook") or (hook_of(items) if items and not problems else [])
-        by = "hand"
-    else:
-        items = [card(book, e, lab) for e, lab in pick(book, first)]
-        if prices:
-            rows = {(e["name"], e["date"]): e for e in book.rows}
-            items = [i if i["price"] else dict(i, price=page_price(rows[(i["name"], i["date"])])) for i in items]
-        hook, by = (hook_of(items) if items else []), "rule"
+    hand, problems = read_hand(book)
+    by = "hand" if hand and not problems else "rule"
+    got = chosen(book, first)
+    items = [i if i["price"] or not prices else dict(i, price=page_price(e)) for e, i in got]
+    hook = (hand.get("hook") if by == "hand" else None) or (hook_of(items) if items else [])
     note = "" if len(items) >= FEWEST else f"only {len(items)} special(s) this week: post town news instead of a short list"
     return {"week": week, "by": by, "hook": hook, "items": items, "problems": problems, "note": note}
+
+
+def kind_of_book(book) -> tuple:
+    """For the selftest: a monthly queer book club is quiet company, not a service (Queer Affinity Book Club, 2026-12-30)."""
+    e = dict(name="Queer Affinity Book Club", date="2026-12-28", time="6:00 PM", venue="Equality Center, 621 E 4th St", source="okeq_calendar",
+             url="https://okeq.org/x", description="We meet once a month to talk about a queer book.")
+    return book.kind(e), not blocked(e)
 
 
 def selftest() -> int:
@@ -654,6 +707,19 @@ def selftest() -> int:
         assert short_of({"name": "Party", "voice_passed": True, "slide_description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you sparkling into 2027 like you planned it all year."}) == "DJ Konnect on the beat, Shanel Sterling serving drag"
         hand = {"items": [card(book, e, lab) for e, lab in picks]}
         assert check_hand(book, hand) == [], check_hand(book, hand)
+        # the page, the cover and the Reel read one list: the week written by hand, in its order and words, while it holds
+        (d / "specials").mkdir()
+        mine = [dict(hand["items"][4], short="Five queens"), hand["items"][0], dict(hand["items"][1], name="Les Miserables, the musical")]
+        if mine[2]["date"] != "2027-01-01":
+            mine[2] = dict(next(i for i in hand["items"] if i["title"] == "Les Miserables"), name="Les Miserables, the musical")
+        (d / "specials" / "2026-W53.json").write_text(json.dumps({"items": mine}), encoding="utf-8")
+        got = chosen(book)
+        assert [e["name"] for e, _ in got][:2] == [mine[0]["name"], mine[1]["name"]] and got[0][1]["short"] == "Five queens", got
+        assert got[2][0]["name"] == "Les Miserables" and week_specials("2026-W53", d)["by"] == "hand", got[2]
+        (d / "specials" / "2026-W53.json").write_text(json.dumps({"items": mine[:2] + [dict(mine[2], date="2026-12-30")]}), encoding="utf-8")
+        assert [e["name"] for e, _ in chosen(book)] == order and week_specials("2026-W53", d)["by"] == "rule"   # one bad line: the rule picks
+        (d / "specials" / "2026-W53.json").unlink()
+        assert kind_of_book(book) == (1.5, True)
         hand["items"][0].update(name="Underwear Night", date="2026-12-31", short="x" * 63)
         bad = " ".join(check_hand(book, hand))
         assert "every week" in bad and "characters" in bad, bad

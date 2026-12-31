@@ -134,6 +134,10 @@ def _build_events_block(events: list[dict]) -> str:
             parts.append(f"   Time: {ev['time']}")
         if ev.get("venue"):
             parts.append(f"   Venue: {ev['venue']}")
+        if ev.get("price"):
+            parts.append(f"   Price: {ev['price']}")
+        if ev.get("why_now"):
+            parts.append(f"   Why this week: {ev['why_now']}")
         if ev.get("description"):
             parts.append(f"   Info: {ev['description'][:200]}")
         if ev.get("url"):
@@ -294,9 +298,14 @@ def generate_post_caption(
     events: list[dict],
     post_type: str = "weekend",
     date_range: str = "",
+    keep_order: bool = False,
+    count: int | None = None,
 ) -> dict:
     """
     Generate an Instagram caption from event data.
+
+    keep_order: the list is already the page's own picks, best first (tools/page_deck.py), so it is used as it stands: not
+    re-sorted, not searched for a better lead. count: how many events the page lists this week, for the closing line.
 
     Args:
         events: list of event dicts with keys:
@@ -338,7 +347,10 @@ def generate_post_caption(
         date_in = [e for e in events if _in_current_week(e)]
         skip_filtered = [e for e in date_in if not _is_skip(e)]
         # Sort LGBTQ events first so they get into the AI's attention budget
-        skip_filtered.sort(key=lambda e: (0 if _is_lgbtq(e) else 1))
+        if keep_order:
+            skip_filtered = date_in   # every row already passed the page's own rules (tools/specials.py blocked())
+        else:
+            skip_filtered.sort(key=lambda e: (0 if _is_lgbtq(e) else 1))
         events_for_caption = skip_filtered
         # Check whether Homo Hotel Happy Hour is actually in this week's events
         # so we can tell the AI NOT to fabricate it when it isn't.
@@ -366,7 +378,16 @@ def generate_post_caption(
 
     events_text = _build_events_block(events_for_caption)
 
-    if hhhh_this_week:
+    if keep_order:
+        hhhh_instruction = (
+            "Write about every event in the list, in this order; the first one is the event of the week. Each says why it is "
+            "worth going out for THIS week (opening night, once a month, a new theme): say that reason in its line in plain "
+            "words, and the price when there is one. Copy each day, date, time and venue exactly.")
+        if count:
+            hhhh_instruction += f" The closing line says all {count} events of the week are at tulsagays.com."
+        if not hhhh_this_week:
+            hhhh_instruction += " Homo Hotel Happy Hour is NOT this week, so never mention it."
+    elif hhhh_this_week:
         hhhh_instruction = (
             "Homo Hotel Happy Hour goes FIRST and gets the most love. Then pick "
             "the 3-5 most interesting other events from the list."

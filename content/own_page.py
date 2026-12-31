@@ -31,6 +31,7 @@ SALES = re.compile(r"(?i)[^.!?]*\b(refunds?|non-?refundable|all sales|ticket lim
                    r"seats? (?:are )?(?:only )?guaranteed|item minimum|follow us|sign up for|newsletter|parking (?:is|will)|check[- ]in|"
                    r"is a general admission|standing room venue|valid id unless|ticket price is more)\b[^.!?]*[.!?]+")
 WHEN = re.compile(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? [A-Z][a-z]{2,8}\.? \d{1,2}\b")
+NO_PLACE = re.compile(r"(?i)^\W*$|^(tba|tbd|to be (announced|determined|shared)|online|virtual|zoom|various|multiple)\b|^(downtown )?tulsa\W*(ok(lahoma)?)?\W*$")
 SITE = re.compile(r"(?i)^(event in .{3,90} by .+ on \w+day|see posts, photos|find meetup events|log in|page not found)")
 
 
@@ -52,14 +53,14 @@ def cut(s, n=LONGEST):
     return t[:end + 1] if end > n // 2 else t.rsplit(" ", 1)[0]
 
 
-def _events(x):
+def _events(x, has="description"):
     out, stack = [], [x]
     while stack:
         y = stack.pop()
         if isinstance(y, list):
             stack += y
         elif isinstance(y, dict):
-            if "Event" in str(y.get("@type")) and y.get("description"):
+            if "Event" in str(y.get("@type")) and y.get(has):
                 out.append(y)
             stack += [v for v in y.values() if isinstance(v, (dict, list))]
     return out
@@ -112,6 +113,31 @@ def from_page(body, name, day):
                 continue
     found = [cut(SALES.sub(" ", x).strip()) for x in found if not SITE.search(x)]
     return max(found, key=len, default="")
+
+
+def place(body, name, day, cities=()):
+    """Where the page's own event entry says it happens, "Elote Cafe & Catering, 514 South Boston Avenue, Tulsa, OK 74103", or
+    ''. An online event, a place still to be announced and a town outside `cities` give ''."""
+    for m in LD.finditer(body):
+        try:
+            entries = _events(json.loads(m[1].strip(), strict=False), "location")
+        except Exception:
+            continue
+        for y in entries:
+            if _day(y.get("startDate")) not in ("", day) or not (len(entries) == 1 or _words(y.get("name")) & _words(name)):
+                continue
+            for s in y["location"] if isinstance(y["location"], list) else [y["location"]]:
+                if not isinstance(s, dict) or "Virtual" in str(s.get("@type")):
+                    continue
+                a = s.get("address")
+                town = str(a.get("addressLocality") or "").strip() if isinstance(a, dict) else ""
+                street = str((a.get("streetAddress") if isinstance(a, dict) else a) or "").strip()
+                who = re.sub(r"\s+", " ", html.unescape(str(s.get("name") or ""))).strip()
+                if NO_PLACE.match(who) or (cities and town and town.lower() not in cities):
+                    continue
+                got = who if not street or street.lower() in who.lower() else who + ", " + html.unescape(street)
+                return got if not town or town.lower() in got.lower() else got + ", " + town
+    return ""
 
 
 def summary(body):

@@ -407,7 +407,33 @@ def from_wix(own, base, tz):
         end, p = when(c.get("endDate"), zone), e.get("location") or {}
         addr = p.get("address")
         out.append(ev(e["title"], w[0], False, end[0] if end else None, p.get("name"), addr if isinstance(addr, str) else (addr or {}).get("formatted"), "",
-                      urllib.parse.urljoin(base, "/event-details/" + e["slug"]) if e.get("slug") else base, e.get("description")))
+                      urllib.parse.urljoin(base, "/event-details/" + e["slug"]) if e.get("slug") else base, e.get("description"),
+                      series=bool((c.get("recurrences") or {}).get("categoryId"))))
+    return out
+
+
+def wix_dates(rows, get, hi):
+    """The other dates of a repeating Wix show. Its list carries only the next one; its own page links to a few more, and each
+    address ends in the day and hour ("...-2027-01-29-20-00"). On 2026-12-30 a bar's list had 8 shows and 20-odd more dates."""
+    out = []
+    for e in rows[:40]:
+        m = re.search(r"/event-details/(.+?)-(\d{4}-\d\d-\d\d-\d\d-\d\d)$", e["url"])
+        if not (e["series"] and m):
+            continue
+        have, u, long = {m.group(2)}, e["url"], (e["end"] - e["start"]) if e["end"] else None
+        for _ in range(5):
+            q = get(u)
+            new = sorted(set(re.findall(re.escape(m.group(1)) + r"-(\d{4}-\d\d-\d\d-\d\d-\d\d)\b", q.text)) - have) if q.status == 200 else []
+            for s in new:
+                try:
+                    d = dt.datetime.strptime(s, "%Y-%m-%d-%H-%M")
+                except ValueError:
+                    continue
+                u = e["url"].replace(m.group(2), s)
+                out.append(dict(e, start=d, end=d + long if long else None, url=u))
+            have |= set(new)
+            if not new or new[-1][:10] > hi.isoformat():
+                break
     return out
 
 
@@ -1036,6 +1062,8 @@ def read(url, tz=TZ, today=None, days=120, near="", get=fetch, follow=25, draw=N
         if many(rows) and done("ics", rows):
             return True
         kind, got = page_events(p, zone, today, one=bool(EVENT_PATH.search(urllib.parse.urlsplit(p.url).path)))
+        if kind == "wix":
+            got = got + wix_dates(got, get, hi)
         q, been = p, {p.url}
         for _ in range(5):
             u = next_page(q) if got else ""
@@ -1229,13 +1257,17 @@ END:VCALENDAR""".split("\n"))
     sq = json.dumps({"website": {"timeZone": "America/Chicago"}, "upcoming": [{"title": "Fringe", "startDate": 1800144000000, "fullUrl": "/events/fringe", "location": {"addressTitle": "Studio"}}, {"title": "Two", "startDate": 1800230400000, "fullUrl": "/events/two"}]})
     wix = '<script type="application/json" id="wix-warmup-data">%s</script>' % json.dumps({"x": {"events": [{"title": "Winter concert", "slug": "winter", "scheduling": {"config": {"startDate": "2027-01-23T01:30:00.000Z", "timeZoneId": "America/Chicago"}}, "location": {"name": "Church", "address": "5 Elm"}},
                                                                                                          {"title": "Date to come", "slug": "tbd", "scheduling": {"config": {"startDate": "2027-01-24T01:30:00.000Z", "scheduleTbd": True}}}]}})
+    wix2 = '<script type="application/json" id="wix-warmup-data">%s</script>' % json.dumps({"x": {"events": [{"title": "Soul", "slug": "soul-2027-01-15-20-00", "scheduling": {"config": {
+        "startDate": "2027-01-16T02:00:00.000Z", "endDate": "2027-01-16T04:00:00.000Z", "timeZoneId": "America/Chicago", "recurrences": {"categoryId": "x", "status": 2}}}}]}})
     fbt = '<title>Rainbow Cafe</title>{"__typename":"Event","name":"Trivia","day_time_sentence":"Tue, Jan 5, 2027 at 7:00 PM CST","url":"https://www.facebook.com/events/1/?x","event_place":{"contextual_name":"Rainbow Cafe"}} {"__typename":"Event","name":"Old","day_time_sentence":"Thu, May 21 at 7:00 PM CDT"}'
     web = {
         "https://calendar.google.com/calendar/ical/a%40b.com/public/basic.ics": ("text/calendar", ics),
         "https://ld.example/events": ("text/html", ld),
         "https://t.example/": ("text/html", "<title>Stage</title><div class='tribe-events'></div>"),
         "https://sq.example/events": ("text/html", "<title>Sq</title>Static.SQUARESPACE_CONTEXT = {}"), "https://sq.example/events?format=json": ("application/json", sq),
-        "https://wix.example/": ("text/html", wix),
+        "https://wix.example/": ("text/html", wix), "https://wix2.example/": ("text/html", wix2),
+        "https://wix2.example/event-details/soul-2027-01-15-20-00": ("text/html", '<a href="/event-details/soul-2027-01-29-20-00">Jan 29</a><a href="/event-details/soulful-2027-01-30-20-00">x</a>'),
+        "https://wix2.example/event-details/soul-2027-01-29-20-00": ("text/html", '<a href="/event-details/soul-2027-02-12-20-00">Feb 12</a>'),
         "https://www.facebook.com/rainbowcafe/events": ("text/html", fbt), "https://www.facebook.com/hidden/events": ("text/html", "<title>Facebook</title>"),
         "https://www.facebook.com/events/77": ("text/html", '<title>Trivia</title>"event_creator":{"__typename":"User","url":"https:\\/\\/www.facebook.com\\/rainbowcafe"}'),
         "https://list.example/": ("text/html", "<title>List</title><a href='/shows/one'>One</a><a href='/shows/two'>Two</a><a href='/about'>About</a>"),
@@ -1294,6 +1326,7 @@ END:VCALENDAR""".split("\n"))
         ("WordPress calendar", [e["title"] for e in t["events"]] == ["Cabaret \u2013 opening", "Encore"] and t["events"][0]["start"].hour == 21),
         ("Squarespace, in the city's own time", [e["start"] for e in q["events"]] == [dt.datetime(2027, 1, 16, 18), dt.datetime(2027, 1, 17, 18)]),
         ("Wix, without the date to come", [(e["title"], e["start"].strftime("%d %H%M")) for e in x["events"]] == [("Winter concert", "22 1930")]),
+        ("a repeating Wix show, all its dates", [e["start"].strftime("%m%d %H%M") for e in rd("https://wix2.example")["events"]] == ["0115 2000", "0129 2000", "0212 2000"]),
         ("a Facebook page, past ones out", [e["title"] for e in f["events"]] == ["Trivia"] and f["events"][0]["start"].hour == 19),
         ("a hidden Facebook page says so", "signed in" in rd("https://www.facebook.com/hidden")["note"]),
         ("a list of event pages", [e["title"] for e in rd("https://list.example")["events"]] == ["One", "Two"]),

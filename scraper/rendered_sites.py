@@ -271,6 +271,7 @@ class RenderedSitesScraper(BaseScraper):
                     else:
                         v_cands = block.select(vsel)[:1]
                     v_txt = v_cands[0].get_text(" ", strip=True) if v_cands else ""
+                    v_txt = re.sub(r"\s*[-\u2013|]\s*(?:buy )?tickets\s*$", "", re.sub(r"\s+", " ", v_txt), flags=re.I)
                     if v_txt and len(v_txt) <= 120 and not self._parse_date(v_txt, "auto"):
                         # venue_format: "{v}, Expo Square" names the hall AND the grounds
                         ev_venue = (spec.get("venue_format") or "{v}").replace("{v}", v_txt)
@@ -282,15 +283,22 @@ class RenderedSitesScraper(BaseScraper):
                 if tsel:
                     t_el2 = block.select_one(tsel)
                     t_txt = re.sub(r"\s+", " ", t_el2.get_text(" ", strip=True)) if t_el2 else ""
-                    if re.search(r"\b\d{1,2}(?::\d{2})?\s*[AaPp]\.?\s*[Mm]\b", t_txt) and len(t_txt) <= 40:
-                        ev_time = t_txt
+                    clocks = re.findall(r"\b\d{1,2}(?::\d{2})?\s*[AaPp]\.?\s*[Mm]\b", t_txt)
+                    if clocks and len(t_txt) <= 40:
+                        # "Jan 09 8PM" (River Spirit) is the date and the hour in one line: only the hour is the time
+                        ev_time = " - ".join(clocks[:2]) if self._parse_date(t_txt, "auto") else t_txt
                 url = base_url
                 if link_sel:
                     l_el = block.select_one(link_sel)
                     if l_el and l_el.get(link_attr):
-                        url = urljoin(base_url, l_el.get(link_attr))
+                        url = urljoin(base_url, l_el.get(link_attr).strip())
+                # Optional: the organizer's own words about it, the paragraphs after the date and the place
+                about = ""
+                if spec.get("about") and date_idx is not None:
+                    said = [re.sub(r"\s+", " ", p.get_text(" ", strip=True)) for p in block.select(spec["about"])]
+                    about = " ".join(x for x in said if x and x not in (d_raw, v_txt if vsel else "") and not re.search(r"(?i)\btickets$", x))[:900]
                 events.append(self.make_event(
-                    name=name, date=date_str, time=ev_time, venue=ev_venue, url=url, priority=priority))
+                    name=name, date=date_str, time=ev_time, venue=ev_venue, description=about, url=url, priority=priority))
             except Exception:
                 continue
         return events
@@ -404,6 +412,9 @@ class RenderedSitesScraper(BaseScraper):
         # behaviour is unchanged: venue falls back to the spec name.
         vk = spec.get("json_venue_key")
         lk = spec.get("json_link_key")
+        # json_link_format: the event's own page when the feed gives only its number (Gathering Place), "{EventModuleId}" and "{date}"
+        # filled in; json_desc_key: what the organizer says about it
+        lf, dsk = spec.get("json_link_format"), spec.get("json_desc_key")
         venue = spec["name"]
         priority = int(spec.get("priority", 2))
         events = []
@@ -452,8 +463,18 @@ class RenderedSitesScraper(BaseScraper):
                 if cand:
                     ev_url = urljoin(spec["url"],
                                      spec.get("json_link_prefix", "") + cand)
-            events.append(self.make_event(name=name, date=date_str, time=time_str, venue=ev_venue,
-                                          url=ev_url, priority=priority))
+            own = lf and all(it.get(k) or k == "date" for k in re.findall(r"\{(\w+)\}", lf))
+            if own and ev_url == spec["url"]:
+                ev_url = re.sub(r"\{(\w+)\}", lambda m: date_str if m.group(1) == "date" else str(it[m.group(1)]), lf)
+            about = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _html.unescape(str(it.get(dsk) or "")))).strip()[:900] if dsk else ""
+            ev = self.make_event(name=name, date=date_str, time=time_str, venue=ev_venue, description=about,
+                                 url=ev_url, priority=priority)
+            if own:
+                # the feed is the organizer's own calendar, one entry a day, and the link opens that day's entry
+                ev["human_verified"] = {"evidence_url": ev_url, "action": "verified", "seen": f"{name} on {it.get('DateTimeText') or date_str}",
+                                        "by": "the organizer's own calendar: machine read of this day's entry, not a human check",
+                                        "at": datetime.now().isoformat(timespec="seconds")}
+            events.append(ev)
         return events
 
     def _extract_elfsight(self, spec: Dict) -> List[Dict]:
@@ -587,7 +608,73 @@ class RenderedSitesScraper(BaseScraper):
             ev.setdefault("listing_page", spec.get("url"))
         if spec.get("detail_time_re") or spec.get("detail_doors_re"):
             self._detail_times(spec, evs)
+        if spec.get("performances"):
+            evs = self._each_performance(spec, evs)
         return evs
+
+    # "Fri \u2022 Jan 08, 2027 \u2022 07:30 PM" (the PAC's box office), "Friday, February 5 @ 7:30 PM" (Givebutter), and
+    # "March 6, 2027 Saturday Matinee (2:00pm)" (Celebrity Attractions)
+    _PERFORMANCE = (
+        re.compile(r"\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\W{1,4}(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})"
+                   r"(?:,\s*(20\d\d))?\W{1,4}(\d{1,2}(?::\d{2})?\s*[ap]\.?m\b)", re.I),
+        re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),\s*(20\d\d)\s+[A-Z][a-z]+day\s+"
+                   r"(?:Matinee|Evening|Afternoon|Morning)\s*\((\d{1,2}(?::\d{2})?\s*[ap]m)\)", re.I))
+
+    @classmethod
+    def _performance_times(cls, text: str, near) -> Dict[str, List[str]]:
+        """{"2027-01-09": ["2:00 PM", "7:30 PM"], ...}: every performance a page prints. `near` gives the year when it doesn't."""
+        out: Dict[str, List[str]] = {}
+        for rx in cls._PERFORMANCE:
+            for mon, day, yr, clock in rx.findall(text):
+                try:
+                    d = datetime.strptime(f"{mon[:3]} {day} {yr or near.year}", "%b %d %Y").date()
+                except ValueError:
+                    continue
+                if not yr and (d - near).days < -200:
+                    d = d.replace(year=d.year + 1)
+                t = _clock(clock)
+                if t and t not in out.setdefault(d.isoformat(), []):
+                    out[d.isoformat()].append(t)
+        minutes = lambda t: datetime.strptime(t, "%I:%M %p")
+        return {d: sorted(ts, key=minutes) for d, ts in sorted(out.items())}
+
+    def _each_performance(self, spec: Dict, evs: List[Dict]) -> List[Dict]:
+        """One row per day a show plays, with its hours, read from the show's own ticket page.
+
+        A season page gives only "January 8 - 24", so a run was listed on its opening night alone, with no hour, and its later
+        weekends were missing (Les Miserables, 2026-12-30). A show more than twelve days away, or a page that doesn't say, keeps
+        its one row. The page is the box office itself, so what it prints counts as the check a pick needs."""
+        from bs4 import BeautifulSoup
+        today, out = datetime.now().date(), []
+        for ev in evs:
+            url = (ev.get("url") or "").strip()
+            try:
+                first = datetime.strptime(ev.get("date") or "", "%Y-%m-%d").date()
+            except ValueError:
+                out.append(ev)
+                continue
+            if not url.startswith("http") or url == spec["url"] or not -75 <= (first - today).days <= 12:
+                out.append(ev)
+                continue
+            days, text = {}, ""
+            for wait in (int(spec.get("performances_wait_ms", 7000)), 18000):   # the box office fills its list in late, so a slow night gets a second look
+                soup = BeautifulSoup(self._render(url, "domcontentloaded", wait) or "", "html.parser")
+                for x in soup(["script", "style"]):
+                    x.decompose()
+                text = re.sub(r"\s+", " ", soup.get_text(" "))
+                days = {d: ts for d, ts in self._performance_times(text, first).items() if d >= (today - timedelta(days=7)).isoformat()}
+                if days:
+                    break
+            if not days:
+                out.append(ev)
+                continue
+            for d, ts in days.items():
+                seen = re.search(r".{0,40}\b" + datetime.strptime(d, "%Y-%m-%d").strftime("%b") + r"[a-z]*\.? 0?" + str(int(d[8:])) + r"\b.{0,30}", text)
+                out.append({**ev, "date": d, "time": " & ".join(ts), "human_verified": {
+                    "evidence_url": url, "action": "verified", "seen": (seen.group(0) if seen else "").strip(),
+                    "by": "box office page: machine read of the show's own ticket page, not a human check",
+                    "at": datetime.now().isoformat(timespec="seconds")}})
+        return out
 
     def _detail_times(self, spec: Dict, evs: List[Dict]) -> None:
         """A calendar index that prints only the date (the Tulsa Zoo's events page, Prekindle's Mercury Lounge list):
@@ -609,8 +696,13 @@ class RenderedSitesScraper(BaseScraper):
                 continue
             if u not in seen:
                 try:
-                    r = self.session.get(u, timeout=20)
-                    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _html.unescape(r.text if r.status_code == 200 else "")))
+                    # detail_render: the site answers a browser only (Living Arts closes the door on a plain request)
+                    if spec.get("detail_render"):
+                        page = self._render(u, "domcontentloaded", 2500) or ""
+                    else:
+                        r = self.session.get(u, timeout=20)
+                        page = r.text if r.status_code == 200 else ""
+                    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", _html.unescape(page)))
                     m = rx.search(txt) if rx else None
                     dm = drx.search(txt) if drx else None
                     seen[u] = ([_clock(g) or _clock24(g) for g in m.groups() if g] if m else [],

@@ -77,7 +77,8 @@ def build(wk, root=ROOT, out_dir=None):
         images = im.create_carousel({}, "all", date_range, logo if os.path.exists(logo) else None,
                                     events_by_day=events_by_day, featured_event=eotw[0] if eotw else None,
                                     featured_events=eotw or None,
-                                    day_totals={d: deck[d]["count"] for d in DAYS})
+                                    day_totals={d: deck[d]["count"] for d in DAYS},
+                                    specials=rendered.get("specials"), week_count=rendered.get("count"))
     finally:
         im.make_day_slide = real
         im.FLAMINGO_LABELS.update(labels0)
@@ -147,15 +148,28 @@ def build(wk, root=ROOT, out_dir=None):
         for f in ("description", "website_description"):
             if base.get(f):
                 base[f] = _sl.supported_copy(base, base[f])
+        # the sentence the slide prints, checked against the event's own page (tools/own_lines.py), is the pick's short copy
+        # everywhere: Tuesday's newsletter prints this field, and it used to print the first deck's unchecked one (2026-12-30)
+        base["description"] = r.get("line") or base.get("description") or ""
+        # and its long copy is what its own page prints, not the paragraph written before anyone had read the source
+        # ("have one song request ready", for a casino band nobody had looked up)
+        if base.get("own_line"):
+            from tools.home_v2 import event_line
+            base["website_description"] = event_line(base, limit=320)
         return base
 
     def slim(e):
         from tools.home_v2 import shown_title
         return {k: e.get(k, "") for k in ("name", "date", "time", "venue", "url", "description", "slide_description")} | {
             "flamingo": im._flamingo_score(e), "source": "homepage", "shown_name": shown_title(e)}
+
+    def hero(e, x):
+        """The event of the week, with the long copy its own page shows (the check before posting reads it)."""
+        r = record(x, e)
+        return slim(e) | {k: r[k] for k in ("website_description", "voice_passed", "voice_source", "human_verified") if r.get(k)}
     picks = {d: [slim(e) for e, r in zip(events_by_day[d], deck[d]["rows"]) if r["pick"]] for d in DAYS}
     manifest = {"week_key": wk, "post_type": "all", "date_range": date_range,
-                "eotw": [slim(e) for e in eotw], "manual_eotw_keys": old.get("manual_eotw_keys") or [],
+                "eotw": [hero(e, x) for e, x in zip(eotw, rendered.get("eotw") or [])], "manual_eotw_keys": old.get("manual_eotw_keys") or [],
                 # the page's picks, by their raw titles so home_v2.day_picks finds them again on the next build, top
                 # pick first, each a full record
                 "featured_by_day": {d: [record(r, e) for e, r in zip(events_by_day[d], deck[d]["rows"]) if r["pick"]]
@@ -171,6 +185,8 @@ def build(wk, root=ROOT, out_dir=None):
                 # (round 8: the cover promised "NYE plans" on a week with none)
                 "cover_tagline": (im.LAST_COVER or {}).get("tagline", ""),
                 "cover_footer": (im.LAST_COVER or {}).get("footer", ""),
+                # what the cover names, best first ([] when it leads with the event of the week alone)
+                "cover_specials": (im.LAST_COVER or {}).get("specials", []),
                 "carry_rows": carry}
     os.makedirs(os.path.dirname(man_path), exist_ok=True)
     json.dump(manifest, open(man_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

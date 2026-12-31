@@ -52,6 +52,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import config  # noqa: E402
+from content import own_page  # noqa: E402
 from scraper.tz_guard import LOCAL_TZ, weekday_mismatch_in_text, local_offset_hours, weekday_index  # noqa: E402
 
 try:
@@ -584,9 +585,11 @@ def audit(events: list, workers: int = 8, only: set | None = None) -> dict:
                 except Exception as e:  # never let one page kill the audit
                     v = {"verdict": "unverifiable", "reason": f"parser error {type(e).__name__}: {e}",
                          "src_date": None, "src_time": None}
+            # a row with no place gets the one its own page gives: Elote's Britney brunch came from a search list without one (2026-12-30)
+            where = "" if (ev.get("venue") or "").strip() else own_page.place(html, ev.get("name") or "", str(ev.get("date") or "")[:10], metro)
             rows.append({"name": ev.get("name"), "date": ev.get("date"), "time": ev.get("time"),
                          "venue": ev.get("venue"), "source": ev.get("source"), "url": u, **v,
-                         "_ev": ev})
+                         **({"src_venue": where} if where else {}), "_ev": ev})
     rows.extend(skipped_rows)
     _reconcile_series(rows)
     _verify_livewhale(rows)
@@ -645,7 +648,7 @@ def apply_fixes(res: dict) -> dict:
     """Adopt the source's date/time where the source is confident; hide stale /
     foreign rows from the site and bar them from featuring. Mutates the event
     dicts in place (they are the same objects as the loaded container)."""
-    n_time = n_date = n_hide = 0
+    n_time = n_date = n_hide = n_place = 0
     try:
         wk_mon = date.fromisocalendar(*[int(x) for x in config.current_week_key().replace("W", "").split("-")], 1)
         wk_sun = wk_mon + timedelta(days=6)
@@ -654,6 +657,9 @@ def apply_fixes(res: dict) -> dict:
     for r in res["rows"]:
         ev = r["_ev"]
         v = r["verdict"]
+        if r.get("src_venue") and v not in ("stale_page", "foreign_city") and not (ev.get("venue") or "").strip():
+            ev["venue"], ev["venue_from"] = r["src_venue"], "its own page"
+            n_place += 1
         if v not in CONFIRMED:
             continue
         # Organizer-submitted rows (manual entries, direct submissions) came from
@@ -707,7 +713,7 @@ def apply_fixes(res: dict) -> dict:
             ev["hide_from_site"] = True
             ev["_truth_verdict"] = f"{v}: {r['reason']}"
             n_hide += 1
-    return {"time_fixed": n_time, "date_fixed": n_date, "hidden": n_hide}
+    return {"time_fixed": n_time, "date_fixed": n_date, "hidden": n_hide, "place_filled": n_place}
 
 
 def _events_container(path: str):
@@ -817,6 +823,16 @@ def _selftest() -> int:
     ck("series row before start -> stale_page", rs[0]["verdict"] == "stale_page")
     ck("series rows after start -> unverifiable, not moved", rs[1]["verdict"] == rs[2]["verdict"] == "unverifiable")
     ck("single-row mismatch still a date_mismatch", rs[3]["verdict"] == "date_mismatch")
+    # Elote's Britney brunch: no place on our row, one on its own page.
+    ld = json.dumps({"@type": "SocialEvent", "name": "It's Britney, Brunch!", "startDate": "2027-01-09T11:00:00-06:00", "location": {"@type": "Place",
+                     "name": "Elote Cafe & Catering", "address": {"addressLocality": "Tulsa", "streetAddress": "514 South Boston Avenue, Tulsa, OK 74103"}}})
+    pg, ev = f'<script type="application/ld+json">{ld}</script>', {"name": "It's Britney, Brunch! - Elote's Drag Brunch", "date": "2027-01-09", "venue": ""}
+    ck("a blank place comes from the page", own_page.place(pg, ev["name"], ev["date"], metro) == "Elote Cafe & Catering, 514 South Boston Avenue, Tulsa, OK 74103")
+    ck("not from a page about another day", own_page.place(pg, ev["name"], "2027-01-16", metro) == "")
+    ck("not when the town is elsewhere", own_page.place(pg.replace("Tulsa", "Denver"), ev["name"], ev["date"], metro) == "")
+    ck("not when it is still to be announced", own_page.place(pg.replace("Elote Cafe & Catering", "TBA"), ev["name"], ev["date"], metro) == "")
+    res = {"rows": [{"verdict": "ok", "src_venue": "Elote, 514 S Boston", "_ev": ev}, {"verdict": "ok", "src_venue": "Elsewhere", "_ev": {"name": "x", "venue": "Majestic"}}]}
+    ck("only a blank place is filled", apply_fixes(res)["place_filled"] == 1 and ev["venue"] == "Elote, 514 S Boston" and res["rows"][1]["_ev"]["venue"] == "Majestic")
     print("\nSELFTEST", "PASS" if not fails else f"FAIL ({len(fails)})")
     return 0 if not fails else 1
 

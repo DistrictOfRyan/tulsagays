@@ -647,6 +647,8 @@ def _parse_event_time(time_str: str) -> int:
 # ── Slide Generators ──────────────────────────────────────────────────────
 
 LAST_COVER: Dict = {}
+# the smallest type the cover of the week's specials may use: at .92 its small line is 24 of 1080 pixels, which a phone still shows
+COVER_TYPE_MIN = 0.92
 
 
 def _plain_cover_slide(post_type: str, date_range: str,
@@ -917,14 +919,14 @@ def _plain_cover_slide(post_type: str, date_range: str,
         _thin_divider(draw, scale_top, margin=PAD, color="#2a2a2a")
         _draw_gay_scale(draw, scale_top + 12, font_size=16)
 
-    # Footer — prominent TULSAGAYS.COM with "hundreds of events" call-to-action
+    # Footer — prominent TULSAGAYS.COM and what is there
     _pink_bar(draw, H - 100, height=2)
     _draw_centered(draw, "TULSAGAYS.COM", H - 88, f_footer, WHITE)
     f_footer_cta = _font("segoe", 17)
     # a seasonal line that names a kind of event prints only when the week has one (round 8: "NYE plans" on a week
     # with no New Year's Eve event); LAST_COVER keeps what was drawn for the slide manifest
     _foot = (footer_note or _ht.pick_line(_theme, "footer_note", events=week_events)
-             or "Hundreds of fabulous events this week \u00b7 visit to see the full list")
+             or week_line())
     LAST_COVER.clear()
     LAST_COVER.update({"tagline": tagline or "", "footer": _foot})
     _draw_centered(draw, _foot, H - 48, f_footer_cta, LIGHT_GRAY)
@@ -1430,7 +1432,7 @@ def _plain_closing_slide() -> Image.Image:
     _ctheme = _ht.theme_for()
     _ht.decorate_corners(img, _ctheme, y=40, size=110)
     y = _draw_centered(draw, _ht.pick_line(_ctheme, "closing_line")
-                       or "Hundreds of fabulous events this week in Tulsa.", y, f_sub, LIGHT_GRAY)
+                       or "Every event this week is on the site.", y, f_sub, LIGHT_GRAY)
     y += 10
     y = _draw_centered(draw, "Visit tulsagays.com to see the full list.", y, f_sub, LIGHT_GRAY)
     y += 24
@@ -1469,8 +1471,12 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
                     featured_event: Optional[Dict] = None,
                     upcoming_event: Optional[Dict] = None,
                     featured_events: Optional[List[Dict]] = None,
-                    day_totals: Optional[Dict[str, int]] = None) -> List[Image.Image]:
+                    day_totals: Optional[Dict[str, int]] = None,
+                    specials: Optional[List[Dict]] = None,
+                    week_count: Optional[int] = None) -> List[Image.Image]:
     """Build full carousel: Cover → (extra Featured slides) → Mon-Sun → CTA.
+
+    specials / week_count: the page's "Not every week" cards and its event count (tools/week_deck.py), for the cover and the last slide.
 
     featured_events: optional list of 1+ Events of the Week. The first leads the
     cover; any additional ones each get their own featured slide and lead their
@@ -1607,7 +1613,8 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
     slides.append(make_cover_slide(post_type, date_range, featured_event=eotw,
                                    upcoming_event=upcoming_event,
                                    featured_events=_promote,
-                                   week_events=[e for _d in (events_by_day or {}).values() for e in (_d or [])] or None))
+                                   week_events=[e for _d in (events_by_day or {}).values() for e in (_d or [])] or None,
+                                   specials=specials, week_count=week_count))
 
     # Slide 2 (only some weeks): an org spotlight styled after that org's own flyer.
     # the owner 2026-12-02: "We do this every time Council Oak has something that
@@ -1665,7 +1672,7 @@ def create_carousel(events_by_category: Dict[str, List[Dict]],
                 slides.append(make_day_slide(day, []))
 
     # Slide 10: CTA
-    slides.append(make_closing_slide())
+    slides.append(make_closing_slide(week_count))
 
     return slides
 
@@ -1798,7 +1805,10 @@ def _card(ev: Dict, name_key: str = "name") -> Dict:
     t = re.split(r"\s*[-\u2013]\s*", ev.get("time") or "")[0]
     show = re.search(r"show[^0-9]*(\d{1,2}(?::\d\d)?\s*[AaPp]\.?[Mm])", ev.get("time") or "", re.I)  # "Doors 9 PM, Show 11 PM"
     t = (show.group(1) if show else t).replace(":00", "").replace(" ", "").replace(".", "").lower()
-    return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))),
+    # the two houses' long names took a second line, and the sentence about the show went to make room (2026-12-30)
+    place = re.sub(r" Hotel & Casino Tulsa$", " Casino", clean_venue(ev.get("venue", ""))).replace("Dennis R. Neill Equality Center", "Equality Center")
+    place = re.sub(r"^Tulsa Performing Arts Center(?:\s*[-,]\s*)?", lambda m: "Tulsa PAC" + (", " if m.end() < len(place) else ""), place)
+    return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": place,
             "when": t if re.match(r"\d", t) else "", "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
             "tag": ev.get("_badge") or ev.get("badge") or "", "plain": bool(ev.get("_plain"))}
 
@@ -1821,7 +1831,8 @@ def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[L
     """The day in start-time order, with the TOP PICK box on the day's best event wherever it falls (events[0] is the pick)."""
     rows = [e for e in list(events) + list(also_happening or []) if not _is_garbage(e)][:4]
     pick = rows[0] if rows else None
-    order = sorted(rows, key=lambda e: _parse_event_time(e.get("time", "")))
+    late = lambda m: m + 1440 if m < 300 else m   # half past midnight is the end of the night, not the start of the day
+    order = sorted(rows, key=lambda e: late(_parse_event_time(e.get("time", ""))))
     at = next((i for i, e in enumerate(order) if e is pick), 0)
     if pick and pick.get("_no_pick"):
         at = -1   # nothing that day is worth a "Top pick" box
@@ -1845,10 +1856,45 @@ def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[L
     return img
 
 
+def week_line(count: Optional[int] = None) -> str:
+    """Under the web address. It said "Hundreds of fabulous events this week" on weeks with 70; now it is the page's own count, or no number."""
+    return f"All {count} events this week, day by day" if count else "The whole week, day by day"
+
+
+def _cover_of_specials(specials, date_range, feats, headline=None, footer_note=None, week_count=None):
+    """The cover that lists the week's specials (tools/specials.py cards, best first), or None when it can't be drawn: fewer than three,
+    a memorial leading the week, or type too small for a phone. As many of them as stay readable, five at most, never under three."""
+    if len(specials or []) < 3 or any(_ht.is_solemn(e) for e in feats):
+        return None
+    try:
+        from content.brand import slides as _look
+        cards = [{"day": datetime.strptime(x["date"], "%Y-%m-%d").date(), "tag": x["tag"], "title": clean_text(x["title"]), "time": x.get("time") or "",
+                  "venue": clean_text(x.get("venue") or ""), "price": x.get("price") or "", "why": clean_text(x.get("short") or "")} for x in specials[:5]]
+        foot = footer_note or week_line(week_count)
+        for n in range(len(cards), 2, -1):
+            for small_top in ((True,) if n > 4 else (False, True)):
+                img, m = _look.cover_five(cards[0]["day"], headline or "Your LGBTQIA+ week in Tulsa", date_range, cards[:n], foot, small_top)
+                if m["fits"] and m["k"] >= COVER_TYPE_MIN:
+                    LAST_COVER.clear()
+                    LAST_COVER.update({"tagline": "Not every week.", "footer": foot, "size": m["k"],
+                                       "specials": [{k: x.get(k) or "" for k in ("name", "title", "date", "time", "venue", "price", "tag", "short")} for x in specials[:n]]})
+                    return img
+    except Exception as ex:  # noqa: BLE001
+        print(f"[look] WARNING: the cover of the week's specials was not drawn: {ex}")
+        return None
+    print("[look] the week's specials do not fit a readable cover; the event of the week gets it instead")
+    return None
+
+
 def make_cover_slide(post_type: str, date_range: str, featured_event: Optional[Dict] = None, tagline: Optional[str] = None,
                      upcoming_event: Optional[Dict] = None, featured_events: Optional[List[Dict]] = None, headline: Optional[str] = None,
-                     feature_label: Optional[str] = None, footer_note: Optional[str] = None, week_events: Optional[List[Dict]] = None) -> Image.Image:
-    """Slide 1. headline / feature_label / footer_note let the same cover front something other than the week."""
+                     feature_label: Optional[str] = None, footer_note: Optional[str] = None, week_events: Optional[List[Dict]] = None,
+                     specials: Optional[List[Dict]] = None, week_count: Optional[int] = None) -> Image.Image:
+    """Slide 1. headline / feature_label / footer_note let the same cover front something other than the week. specials: the week's
+    three to five from tools/specials.py; with them the cover lists what does not happen every week, best first."""
+    listed = _cover_of_specials(specials, date_range, [e for e in (featured_events or [featured_event]) if e], headline, footer_note, week_count)
+    if listed is not None:
+        return listed
     plain = lambda: _plain_cover_slide(post_type, date_range, featured_event, tagline, upcoming_event, featured_events, headline, feature_label, footer_note, week_events)
     feats = ([e for e in (featured_events or []) if e and not _is_garbage(e)] or ([featured_event] if featured_event and not _is_garbage(featured_event) else []))[:2]
     if not feats:
@@ -1860,7 +1906,7 @@ def make_cover_slide(post_type: str, date_range: str, featured_event: Optional[D
         theme = _ht.theme_unless_solemn(_ht.theme_for(), feats)
         words = tagline or ("This week we show up for each other." if solemn else _ht.pick_line(theme, "taglines", events=week_events)
                             or COVER_TAGLINES[datetime.now().isocalendar()[1] % len(COVER_TAGLINES)])
-        foot = footer_note or _ht.pick_line(theme, "footer_note", events=week_events) or "Hundreds of fabulous events this week \u00b7 visit to see the full list"
+        foot = footer_note or _ht.pick_line(theme, "footer_note", events=week_events) or week_line(week_count)
         cards = [dict(_card(e, "cover_name"), when=" \u00b7 ".join(x for x in (_event_day([e], day).strftime("%a"), _card(e)["when"]) if x)) for e in feats]
         img, m = _look.cover(day, headline or "Your LGBTQIA+ week in Tulsa", date_range, words, feature_label or "Event of the week", cards, foot, solemn)
     except Exception as ex:  # noqa: BLE001
@@ -1873,11 +1919,12 @@ def make_cover_slide(post_type: str, date_range: str, featured_event: Optional[D
     return img
 
 
-def make_closing_slide() -> Image.Image:
+def make_closing_slide(week_count: Optional[int] = None) -> Image.Image:
     try:
         from content.brand import slides as _look
         theme = _ht.theme_for()
-        return _look.closing(_ht._ref_date(None) or datetime.now().date(), _ht.pick_line(theme, "closing_line") or "Hundreds of fabulous events this week in Tulsa.")[0]
+        line = f"All {week_count} events this week are on the site." if week_count else "Every event this week is on the site."
+        return _look.closing(_ht._ref_date(None) or datetime.now().date(), _ht.pick_line(theme, "closing_line") or line)[0]
     except Exception as ex:  # noqa: BLE001
         print(f"[look] WARNING: closing slide drawn plain: {ex}")
         return _plain_closing_slide()

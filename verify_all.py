@@ -61,6 +61,9 @@ SELFTESTS = [
     ("own_page selftest", ["content/own_page.py"]),
     ("own_lines selftest", ["tools/own_lines.py", "--selftest"]),
     ("page switch", ["tests/test_page_switch.py"]),
+    ("page picks", ["tests/test_page_picks.py"]),
+    ("page deck selftest", ["tools/page_deck.py", "--selftest"]),
+    ("saved future events", ["tests/test_upcoming_ledger.py"]),
     ("group confirm", ["tests/test_group_confirm.py"]),
 ]
 

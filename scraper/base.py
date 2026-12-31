@@ -331,6 +331,17 @@ class BaseScraper:
             date_str, re.I)
         if m:
             mon, day, yr = m.group(1), m.group(2), m.group(3)
+            if not yr:
+                # "July 17-19, 2026", "October 23, 24, 30 & 31, 2026", "April 23 - May 2, 2027": the year is printed once, at the end of
+                # the run. It used to be dropped, so last summer's shows came back dated a year later (2026-12-30).
+                _end = re.match(
+                    r"(?:st|nd|rd|th)?(?:\s*(?:[-\u2013\u2014&,]|and|to|thru|through)\s*(?:(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s*)?"
+                    r"\d{1,2}(?:st|nd|rd|th)?(?!\d))+\s*,?\s*(20\d\d)\b", date_str[m.end(2):], re.I)
+                if _end:
+                    yr = _end.group(2)
+                    _order = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+                    if _end.group(1) and _order.index(_end.group(1)[:3].lower()) < _order.index(mon[:3].lower()):
+                        yr = str(int(yr) - 1)      # "December 27 - January 3, 2027" starts in 2026
             if not yr and _resolve_yearless is not None:
                 # Weekday immediately before the month token ("Fri, Sep 19 7pm")
                 _pre = date_str[:m.start()]

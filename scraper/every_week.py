@@ -30,6 +30,7 @@ MONTHLY = {"1st": "First", "2nd": "Second", "3rd": "Third", "4th": "Fourth", "la
 KEEP = {"weekly": 24, "most": 24, "some": 45}   # days a night stays in the guide after its venue last said it; a monthly one 62
 KEEP_FACT = 45
 DATED = 15   # a weekly night is a dated row of the week only when it was announced this recently (monthly: 45)
+HOLIDAYS = ((12, 24), (12, 25), (12, 31), (1, 1))   # bars drop or replace the weekly night on these
 
 
 def load():
@@ -158,12 +159,22 @@ def last_said(name, doc=None):
     return None, None
 
 
+def holidays_on(day, seen, today):
+    """How many of the night's own weekdays since `seen` were holidays. In 2026 Christmas Eve and New Year's Eve were both
+    Thursdays, so Club Majestic's Thursday show went 20 days unannounced without missing a single regular week."""
+    return sum(1 for i in range((today - seen).days) for d in [seen + timedelta(days=i)] if (d.month, d.day) in HOLIDAYS and DAYS[d.weekday()] == day)
+
+
 def on_this_week(name, today=None, doc=None):
-    """May this night be a dated row of the week? Only when its venue announced it lately. -> (yes, seen, where)"""
+    """May this night be a dated row of the week? Only when its venue announced it lately; a holiday on the night's own
+    weekday doesn't count against it. -> (yes, seen, where)"""
     today, doc = today or date.today(), doc or load()
-    freq = next((n["freq"] for n in doc["nights"] if n["name"] == name), "")
+    night = next((n for n in doc["nights"] if n["name"] == name), {})
     seen, at = last_said(name, doc)
-    return bool(seen) and (today - seen).days <= (DATED if freq in KEEP else 45), seen, at
+    if not seen:
+        return False, seen, at
+    room = DATED + 7 * holidays_on(night.get("day"), seen, today) if night.get("freq") in KEEP else 45
+    return (today - seen).days <= room, seen, at
 
 
 def write_doc(doc):
@@ -198,6 +209,11 @@ def selftest():
     assert not nights(date(2027, 3, 30), doc)["Monday"], "nothing stays for ever"
     assert refresh(doc, date(2026, 12, 31), page=lambda u: "<p>closed</p>", account=lambda h: [])  # words gone are reported
     assert on_this_week("On", date(2027, 1, 4), doc)[0] and not on_this_week("On", date(2027, 1, 14), doc)[0]
+    # Christmas Eve and New Year's Eve were both Thursdays: the Thursday show, last announced on December 15, is on again on January 7
+    thu = {"about": "", "checked": "", "places": {}, "rides": [], "nights": [dict(base, name="Thursday show", day="Thursday", proof=say("x", seen="2026-12-15")), dict(base, name="Friday show", day="Friday", proof=say("x", seen="2026-12-10"))]}
+    assert on_this_week("Thursday show", date(2027, 1, 4), thu)[0] and not on_this_week("Thursday show", date(2027, 1, 14), thu)[0]
+    assert holidays_on("Friday", date(2026, 12, 10), date(2027, 1, 4)) == 2 and on_this_week("Friday show", date(2027, 1, 4), thu)[0]
+    assert holidays_on("Monday", date(2026, 12, 10), date(2027, 1, 4)) == 0
     assert on_this_week("Monthly", date(2026, 12, 20), doc)[0] and not on_this_week("Nobody", date(2026, 12, 30), doc)[0]
     real = load()
     assert all(n["day"] in DAYS and (n["freq"] in KEEP or n["freq"] in MONTHLY) and (minutes(n["start"]) < 1440 or n["freq"] == "month") for n in real["nights"])
