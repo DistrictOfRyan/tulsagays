@@ -75,7 +75,8 @@ def flamingo_score(ev: dict) -> int:
     name   = ev.get('name', '').lower()
     venue  = ev.get('venue', '').lower()
     source = ev.get('source', '')
-    content = f"{name} {venue}"
+    from content.textclean import place_words
+    content = f"{name} {place_words(venue)}"
     if any(kw in content for kw in _FIVE_FL): return 5
     if any(bar in venue for bar in _GAY_BAR_VENUES): return 5
     if any(kw in content for kw in _FOUR_FL): return 4

@@ -334,7 +334,9 @@ def _flamingo_score(ev: dict) -> int:
     name    = ev.get('name', '').lower()
     venue   = ev.get('venue', '').lower()   # raw, before address cleaning
     source  = ev.get('source', '')
-    content = f"{name} {venue}"
+    from content.textclean import place_words
+    place   = place_words(venue)            # the words are read without the street
+    content = f"{name} {place}"
 
     try:
         from eotw_selector import (_is_lgbtq_strict as _strict_lgbtq,
@@ -342,7 +344,7 @@ def _flamingo_score(ev: dict) -> int:
         is_strict_lgbtq = _strict_lgbtq(ev)
         # "Tulsa Pagan Pride Day" is not a Pride event (W40 rated it Super Gay).
         name = _strip_pride(name)
-        content = f"{name} {venue}"
+        content = f"{name} {place}"
     except Exception:
         is_strict_lgbtq = False
 

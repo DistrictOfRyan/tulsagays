@@ -211,6 +211,13 @@ def split_sold_out(name: Optional[str]) -> tuple:
     return (out, True) if out != n.strip() and out else (n, False)
 
 
+def place_words(venue: Optional[str]) -> str:
+    """The venue's own name, its street left out: "Skates, 401 E Broadway Ct, Sand Springs" gives "Skates, Sand Springs". The scores read words,
+    and the skating rink on Broadway Court was Very LGBTQIA+ on New Year's Eve, as if it were a Broadway show (2026-12-31)."""
+    parts = (venue or "").split(",")
+    return ",".join(p for i, p in enumerate(parts) if not (i and re.match(r"\s*\d+\s", p)))
+
+
 def scrub_voice(text: Optional[str]) -> str:
     """Swap AI-marketing filler for plain phrasing. Safe on empty input.
 
@@ -256,6 +263,7 @@ def scrub_copy(text: Optional[str], max_token: int = 40) -> str:
 
 def _selftest() -> int:
     ok = True
+    assert place_words("Skates, 401 E Broadway Ct, Sand Springs") == "Skates, Sand Springs" and place_words("36th Street North Event Center") == "36th Street North Event Center"
 
     def chk(cond, msg):
         nonlocal ok

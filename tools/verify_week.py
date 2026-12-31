@@ -122,7 +122,8 @@ def _flamingo_score(ev: dict) -> int:
     name = (ev.get("name") or "").lower()
     venue = (ev.get("venue") or "").lower()
     source = (ev.get("source") or "").lower()
-    content = f"{name} {venue}"
+    from content.textclean import place_words
+    content = f"{name} {place_words(venue)}"
 
     _FIVE_KW = [
         "drag show", "drag bingo", "drag brunch", "drag queen", "drag king",

@@ -219,13 +219,6 @@
       "url": "https://www.patientfusion.com/external/appointment/a320b001-5843-4ef7-886d-4478d3170c50?origin=doctor"
     },
     {
-      "name": "2027 New Years Eve Skate Party",
-      "date": "2026-12-31",
-      "time": "8:00 PM",
-      "venue": "Skates, 401 E Broadway Ct, Sand Springs",
-      "url": "https://www.facebook.com/events/1571943894690395/"
-    },
-    {
       "name": "Storytime at Philbrook",
       "date": "2026-12-31",
       "time": "10:00 AM",
@@ -287,6 +280,13 @@
       "time": "8:00 PM",
       "venue": "Mercury Lounge",
       "url": "http://www.prekindle.com/event/41387-johnny-mullenaxs-new-years-eve-git-down-tulsa"
+    },
+    {
+      "name": "2027 New Years Eve Skate Party",
+      "date": "2026-12-31",
+      "time": "8:00 PM",
+      "venue": "Skates, 401 E Broadway Ct, Sand Springs",
+      "url": "https://www.facebook.com/events/1571943894690395/"
     },
     {
       "name": "Randy Rogers Band @ Regent Bank Amphitheater",

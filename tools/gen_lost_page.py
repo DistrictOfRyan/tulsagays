@@ -2,8 +2,8 @@
 
 Every event has its own share page while its week is up, and the next build removes it, so a link shared last month, or one Google still
 knows (103 of them on 2026-12-31), opened GitHub's own error page: grey, technical, no way back. This page says the night is over, with
-its date when the address carries one, and shows what is still to come: the home page's own "Not every week" row, read back out of it, by
-the same rule, so a party that is over makes room for the next one. Only the date is taken from the address, never its words.
+its date when the address carries one, and shows what is still to come: the home page's event of the week and its "Not every week" row, read
+back out of it, by the same rule, so a party that is over makes room for the next one. Only the date is taken from the address, never its words.
 
     python tools/gen_lost_page.py              write it (the page build does this too)
     python tools/gen_lost_page.py --check      fail when the menu, the row or a link is missing
@@ -12,6 +12,7 @@ import html
 import os
 import re
 import sys
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tools import gen_topic_pages as G  # noqa: E402
@@ -49,8 +50,30 @@ if(iso(d)<night)w.textContent='That one was '+s+', and it\\u2019s over. Tulsa is
 })();</script>""" % SHOWN
 
 
+def clock(minutes):
+    """1260 -> '9pm', 1170 -> '7:30pm', the way the row writes it."""
+    h, m = divmod(int(minutes) % 1440, 60)
+    return f"{h % 12 or 12}" + (f":{m:02d}" if m else "") + ("pm" if h >= 12 else "am")
+
+
+def event_of_the_week(page, days):
+    """The box's event, one row for each of its nights, first on every day up to that night. The row under the box leaves it out."""
+    box = re.search(r'<div class="eotw-box" data-nights="([^"]+)"(?: data-start="(\d+)")?>(.*?)<div class="eotw-next"', page, re.S)
+    if not box:
+        return []
+    nights, plain = sorted(box[1].split(",")), lambda rx: html.unescape(re.sub(r"<[^>]+>", "", (re.search(rx, box[3], re.S) or ["", ""])[1])).strip()
+    link, out, before = re.search(r'<a class="go" href="([^"]+)"', box[3]), [], ""
+    for n in nights:
+        on = [d for d in days if before < d <= n]
+        if on:
+            out.append({"date": n, "on": " ".join(f"{d}:0" for d in on), "start": box[2] or "", "end": "", "day": f"{date.fromisoformat(n):%A}", "time": clock(box[2]) if box[2] else "",
+                        "title": plain(r"<h3>(.*?)</h3>"), "link": html.unescape(link[1]) if link else "/", "where": plain(r'<span class="at">(.*?)</span>')})
+        before = n
+    return out
+
+
 def rows(page):
-    """[{date, on, start, end, day, time, title, link, where}] from the home page's row, the whole week of it."""
+    """[{date, on, start, end, day, time, title, link, where}]: the event of the week, then the home page's row, the whole week of it."""
     out = []
     for attrs, card in re.findall(r'<article class="spk"([^>]*)>(.*?)</article>', page, re.S):
         a = dict(re.findall(r'data-(\w+)="([^"]*)"', attrs))
@@ -59,7 +82,7 @@ def rows(page):
         where = re.search(r'<div class="at">(.*?)</div>', card, re.S)
         out.append({"date": a["date"], "on": a["on"], "start": a.get("start", ""), "end": a.get("end", ""), "day": day.split(",")[0], "time": clock,
                     "title": html.unescape(re.sub(r"<[^>]+>", "", name)).strip(), "link": html.unescape(link), "where": html.unescape(re.sub(r"<[^>]+>", "", where[1])) if where else ""})
-    return out
+    return event_of_the_week(page, sorted({x.split(":")[0] for r in out for x in r["on"].split()})) + out
 
 
 def render(week):

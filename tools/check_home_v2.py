@@ -126,7 +126,7 @@ def hooks():
     bad += r7
     r8 = round8_markup(h, wk)
     bad += r8
-    r9 = rail_markup(h)
+    r9 = rail_markup(h) + front_markup(h)
     bad += r9
     print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5),
            "round6 problems": len(r6), "round7 problems": len(r7), "round8 problems": len(r8), "row problems": len(r9)})
@@ -1029,6 +1029,29 @@ def rail_markup(h):
     return bad
 
 
+def front_markup(h):
+    """The first screen (2026-12-31): one place for tonight's picks, an event of the week that says a thing once, a row under it that starts with
+    something else, and no score earned by the name of a street."""
+    import html as _h
+    sys.path.insert(0, ROOT)
+    from content.image_maker import _flamingo_score
+    from tools.home_v2 import says_more, split_sentences
+    bad = []
+    if h.count('id="now"') != 1 or not h.find('id="now"') < h.find('class="ctas"'):
+        bad.append("R9-2: the place for tonight's picks is not above the buttons, once")
+    box = re.search(r'<div class="eotw-box".*?<div class="eotw-next"', h, re.S)
+    name = _h.unescape(re.sub(r"<[^>]+>", "", re.search(r"<h3>(.*?)</h3>", box.group(0), re.S).group(1))).strip() if box else ""
+    for copy in re.findall(r'<p class="d"[^>]*>(.*?)</p>', box.group(0) if box else "", re.S):
+        sents = split_sentences(_h.unescape(copy))
+        long = [(k, x) for k, x in enumerate(sents) if k and len(x) > 60]
+        bad += [f"R9-3: the event of the week says it twice: {x!r}" for k, x in long if not says_more(x, " ".join(sents[:k]))]
+    if name and name in [_h.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r'<article class="spk".*?<h4>(.*?)</h4>', h, re.S)]:
+        bad.append(f"R9-4: the row under the event of the week repeats it ({name})")
+    if _flamingo_score({"name": "New Years Eve Skate Party", "venue": "Skates, 401 E Broadway Ct, Sand Springs", "source": "facebook_events"}) >= 4:
+        bad.append("R9-5: a rink on Broadway Court scores as a Broadway show")
+    return bad
+
+
 def rail_browser(b, url):
     """The same row in a browser: on no day still to come does it show a night that is over."""
     import datetime as _dt
@@ -1041,7 +1064,15 @@ def rail_browser(b, url):
             pg.goto(url, wait_until="load")
             got = pg.evaluate("[...document.querySelectorAll('#specials .spk')].filter(e => e.offsetParent).map(e => [e.dataset.date, +(e.dataset.start || 1439), +(e.dataset.end || 0)])")
             built = pg.evaluate("[...document.querySelectorAll('#specials .spk')].map(e => e.dataset.on.slice(0, 10)).sort()[0] || ''")
+            tonight = pg.evaluate("(() => {const n = document.getElementById('now'); return n && n.offsetParent ? [n.dataset.day, [...n.querySelectorAll('li')].map(e => [+(e.dataset.start || 1439), +(e.dataset.end || 0)]), Math.round(n.getBoundingClientRect().top), n.querySelector('.now-h b').textContent] : null})()")
             ctx.close()
+            # the first screen names what is on, and nothing that is over (R9-2)
+            if not tonight and (d, hm) != (_week_dates()[-1], "22:00"):
+                bad.append(f"R9-2: on {d} at {hm} the first screen names nothing")
+            elif tonight:
+                mins = int(hm[:2]) * 60 + (1440 if tonight[0] < d else 0)
+                if tonight[0] <= d and any((en or st + 180) < mins for st, en in tonight[1]) or tonight[2] > 700:
+                    bad.append(f"R9-2: on {d} at {hm} the first screen shows {tonight}")
             if not built or d < built:   # built later in the week: nothing to show for the days before
                 continue
             out[f"{d} {hm}"] = len(got)

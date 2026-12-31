@@ -367,6 +367,52 @@
     });
   })();
 
+  // a phone's first screen answers "what's on tonight?": the day's own picks, the ones not over yet, else the next day's (2026-12-31,
+  // the owner: "people know that we're looking for a quick answer as to what's happening tonight")
+  (function () {
+    var box = document.getElementById("now");
+    if (!box) return;
+    var m = now.getHours() * 60 + now.getMinutes();
+    var open = function (d) {
+      return $$('.dpicks[data-day="' + d + '"] .dpick').filter(function (p) {
+        var st = p.getAttribute("data-start"), en = p.getAttribute("data-end");
+        return st === null ? d >= today : dayMin(d, m) <= (en !== null ? +en : +st + 180);
+      });
+    };
+    var day = "", picks = [];
+    isos.slice().sort().forEach(function (d) { if (!day && open(d).length) { day = d; picks = open(d); } });
+    if (!day) return;
+    var timed = picks.filter(function (p) { return p.getAttribute("data-start") !== null; });
+    if (timed.length > 1) picks = timed;   // an exhibition with no hour is not what is on tonight
+    var a = new Date(day + "T12:00:00"), gap = Math.round((a - new Date(today + "T12:00:00")) / 864e5);
+    var word = gap < 0 || (gap === 0 && m >= 960) ? "Tonight" : gap === 0 ? "Today" : gap === 1 ? "Tomorrow" : a.toLocaleDateString("en-US", { weekday: "long" });
+    var add = function (to, tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; to.appendChild(n); return n; };
+    var hd = add(box, "div", "now-h");
+    add(hd, "b", "", word); add(hd, "span", "", a.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }));
+    var ul = add(box, "ul");
+    picks.forEach(function (p) {
+      var li = add(ul, "li");
+      li.setAttribute("data-start", p.getAttribute("data-start") || ""); li.setAttribute("data-end", p.getAttribute("data-end") || "");
+      var t = $(".event-time", p), ap = $(".event-ampm", p), l = $("h4 a", p), w = $(".at", p), tag = $(".tag", p);
+      var tm = add(li, "div", "tm"); add(tm, "b", "", t ? t.textContent : ""); add(tm, "small", "", ap ? ap.textContent : "");
+      var bd = add(li, "div", "bd"), link = add(bd, "a", "", ($("h4", p) || p).textContent.trim());
+      if (l) { link.href = l.href; if (l.target) { link.target = l.target; link.rel = "noopener"; } }
+      var sub = add(bd, "div", "sub"), why = tag ? tag.textContent.trim() : "";
+      if (why && why !== "Top pick") { add(sub, "i", "", why); sub.appendChild(document.createTextNode(" \u00b7 ")); }
+      sub.appendChild(document.createTextNode(w ? w.textContent.trim() : ""));
+    });
+    var n = $$('.event-card[data-date="' + day + '"]', agenda).length;
+    var all = add(box, "a", "all", "All " + plural(n) + (gap === 0 ? " today" : " on " + a.toLocaleDateString("en-US", { weekday: "long" })));
+    all.href = "#days";
+    all.addEventListener("click", function (ev) {
+      var tile = days.querySelector('.day-tab[data-d="' + day + '"]');
+      if (!tile) return;
+      ev.preventDefault(); tile.click(); days.scrollIntoView({ block: "start" });
+    });
+    box.setAttribute("data-day", day);
+    box.hidden = false;
+  })();
+
   // "Not every week": the reader's day has its own list, best first (data-on="2027-01-01:0" is a card's place that day), so a party
   // that is over makes room for the next one (2026-12-31: New Year's Eve would have led the row until Monday). A night runs to 5 AM.
   (function () {

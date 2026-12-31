@@ -536,8 +536,19 @@ def _performers(e):
     return out
 
 
+_SAID_STOP = set("with from that this they them their your into have will been just also only then than when what where here there some more most very".split())
+
+
+def says_more(sent, said):
+    """Does a sentence tell the reader something the words before it didn't? At least two new words, and half of what it says. (2026-12-31: the
+    event of the week named the DJ, the drag host and the toast, then named all three again in the bar's words.)"""
+    key = lambda t: {w[:4] for w in re.findall(r"[a-z0-9]+", (t or "").lower()) if (len(w) > 3 or w.isdigit()) and w not in _SAID_STOP}  # noqa: E731
+    new = key(sent)
+    return len(new - key(said)) >= max(2, len(new) / 2)
+
+
 def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("source_description", "description", "website_description"),
-               strict=False):
+               strict=False, said=""):
     """One line: what the event is and why you'd go, from its own short description (then the longer site copy
     if the short one held nothing real). Template filler, scraped junk and a line that repeats the title are
     dropped sentence by sentence. Nothing usable means no line at all, never a stand-in."""
@@ -546,7 +557,7 @@ def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("source_descriptio
     # a sentence written from the event's own page and checked against it (tools/own_lines.py, 2026-12-30) comes first; the
     # event's own page has room for the organizer's words after it
     if e.get("own_line"):
-        rest = event_line({k: v for k, v in e.items() if k not in ("own_line", "description", "website_description")}, common, limit - len(e["own_line"])) if limit > LINE_MAX else ""
+        rest = event_line({k: v for k, v in e.items() if k not in ("own_line", "description", "website_description")}, common, limit - len(e["own_line"]), said=f"{e['own_line']} {name}") if limit > LINE_MAX else ""
         return (e["own_line"] + " " + rest).strip()
     from tools.site_list import generator_voice
     for field in fields:
@@ -560,7 +571,7 @@ def event_line(e, common=frozenset(), limit=LINE_MAX, fields=("source_descriptio
         if e.get("source") != "manual" and any(generator_voice(x) in ("persona", "stock") for x in split_sentences(raw)):
             continue
         keep = [_tidy_line(x.strip(), name) for x in sents]
-        keep = [x for x in keep if _usable(x, name, venue, _performers(e), strict) and not _stale(x, e.get("date"))]
+        keep = [x for x in keep if _usable(x, name, venue, _performers(e), strict) and not _stale(x, e.get("date")) and (not said or says_more(x, said))]
         if not keep:
             continue
         line = keep[0]
@@ -814,11 +825,15 @@ def specials_by_day(ctx):
     once or twice a week, so home-v2.js shows the reader's day; before, the row still opened on New Year's Eve on January 2."""
     from tools import specials as S
     book, pool, out = specials_book(ctx), _special_pool(ctx), {}
+    # the box right above this row already has the event of the week, with more room for it: the row starts with the next best (2026-12-31)
+    above = ((ctx.get("eotw_shown") or ("",))[0] or "").strip().lower()
+    shown_above = lambda e: bool(above) and (e.get("name") or "").strip().lower() == above  # noqa: E731
+    others = [e for e in pool if not shown_above(e)]
     today = ctx["day_dates"][ctx["days_ordered"][0]].isoformat()
     for d in sorted(x.isoformat() for x in ctx["day_dates"].values() if x.isoformat() >= today):
-        got = S.chosen(book, first=d, pool=pool)
+        got = [x for x in S.chosen(book, first=d, pool=pool) if not shown_above(x[0])]
         if len(got) < S.FEWEST and d > today:   # a week written by hand runs short by the weekend: the rule fills it up
-            more = [(e, S.card(book, e, lab)) for e, lab in S.pick(book, d, pool) if not any(S.same_show(e, x) for x, _ in got)]
+            more = [(e, S.card(book, e, lab)) for e, lab in S.pick(book, d, others) if not any(S.same_show(e, x) for x, _ in got)]
             got = got + more[:S.FEWEST - len(got)]
         for n, (e, card) in enumerate(got):
             out.setdefault(id(e), (e, card, []))[2].append(f"{d}:{n}")

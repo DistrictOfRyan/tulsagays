@@ -267,7 +267,8 @@ def _flamingo_score(ev) -> int:
         name = name.replace('pride', ' ')
     # who is behind it ("Shared by ..." on a Facebook event): read for keywords, never as a venue
     host = (ev.get('_host') or '').lower()
-    content = f"{name} {venue} {host}".strip()
+    from content.textclean import place_words as _place_words
+    content = f"{name} {_place_words(venue)} {host}".strip()   # never the street it stands on
 
     if any(kw in content for kw in _NOT_GAY_GUARD):
         return 1
@@ -1159,7 +1160,7 @@ _hv2_ctx = None
 if _HV2:
     from tools import home_v2 as _hv2
     _hv2_ctx = {
-        'esc': esc, 'events_by_day': events_by_day, 'day_dates': day_dates, 'eotw_keys': eotw_keys or set(),
+        'esc': esc, 'events_by_day': events_by_day, 'day_dates': day_dates, 'eotw_keys': eotw_keys or set(), 'eotw_shown': eotw_key,
         'days_ordered': DAYS_ORDERED, 'days_past': DAYS_PAST,
         'featured_by_day': _hv2.manifest_picks(_ROOT_DIR, wk),
         'score': _flamingo_score, 'parse_minutes': _parse_minutes,

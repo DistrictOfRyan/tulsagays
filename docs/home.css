@@ -777,3 +777,26 @@ body.tgv2{
 .tgv2 .ahd .dt{font:400 18px/1 var(--deco);color:var(--pink-hi);white-space:nowrap}.tgv2 .ahd .nm b{display:block;color:var(--white);font-weight:700;font-size:15.5px;margin-bottom:2px}
 .tgv2 .ahd li a:hover b{color:var(--pink-hi)}
 @media (min-width:900px){.tgv2 .ahd ul{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px}.tgv2 .ahd li+li{border-top:0}.tgv2 .ahd li a{grid-template-columns:auto 1fr}}
+
+/* a phone's first screen: tonight's picks under the name of the site. The four counts and the long sentence make room; wider screens already
+   show the event of the week without scrolling (2026-12-31) */
+.tgv2 .now{display:none}
+@media (max-width:640px){
+  .tgv2 .now:not([hidden]){display:block;order:4;width:100%;box-sizing:border-box;margin-top:14px;padding:13px 16px 12px;text-align:left;background:rgba(11,10,15,.78);border:2px solid var(--pink);border-radius:18px}
+  .tgv2 .ctas{order:5}.tgv2 .hero .freshness-note{order:7}
+  .tgv2 .now-h{display:flex;align-items:baseline;justify-content:space-between}
+  .tgv2 .now-h b{font:400 25px/1 var(--deco);text-transform:uppercase;color:var(--pink-hi)}
+  .tgv2 .now-h span{font:italic 500 17px/1.1 var(--serif);color:var(--white)}
+  .tgv2 .now ul{list-style:none;margin:4px 0 0;padding:0}
+  .tgv2 .now li{display:grid;grid-template-columns:50px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .tgv2 .now li:first-child{border-top:0}
+  .tgv2 .now .tm b{display:block;font:400 20px/1.05 var(--deco);color:var(--white)}
+  .tgv2 .now .tm small{font:600 10px/1 var(--label);letter-spacing:.12em;color:var(--muted)}
+  .tgv2 .now .bd a{display:block;font:700 15.5px/1.25 var(--body);color:var(--white);text-decoration:none;overflow-wrap:anywhere}
+  .tgv2 .now .sub{font:500 13px/1.35 var(--body);color:var(--muted);margin-top:2px}
+  .tgv2 .now .sub i{font-style:normal;color:var(--pink-hi)}
+  .tgv2 .now .all{display:block;padding:11px 0 2px;border-top:1px solid var(--line);font:700 12px/1.2 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--pink-hi);text-decoration:none}
+  .tgv2 .now:not([hidden])~.answer-bluf,.tgv2 .now:not([hidden])~.freshness-note{display:none}
+  .tgv2 .hero:has(.now:not([hidden])){padding-bottom:var(--s4)}
+  .tgv2 .hero:has(.now:not([hidden]))+.band{display:none}
+}
