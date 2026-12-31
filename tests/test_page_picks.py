@@ -59,6 +59,13 @@ def main():
     craft = dict(name="Queer Crafters Club", time="6:00 PM", venue="Dennis R. Neill Equality Center, 621 E 4th St", s=4, source="recurring", description="Every Friday, for queer people who make things")
     got, _ = picks([contest, sing, craft, price])
     check("a contest, karaoke and a queer craft club before a drink price", price["name"] not in [e["name"] for e in got] and len(got) == 3, [e["name"] for e in got])
+    ig = "https://www.instagram.com/"
+    drag = dict(name="Power Up Wednesdays: Drag at The Max Retropub", time="10:00 PM", venue="The Max Retropub, 114 S Elgin Ave", s=5, source="recurring", url=ig + "themaxretropub/")
+    under = dict(name="Underwear Night", time="8:00 PM", venue="Tulsa Eagle, 1338 E 3rd St", s=5, source="recurring", url=ig + "tulsaeagle/")
+    social = dict(name="Queer Women's Collective Tulsa", time="5:30 PM - 7:30 PM", venue="Saturn Room, 209 N Boulder Ave, Tulsa", s=5, source="okeq")
+    got, _ = picks([under, drag, house, social], day="Wednesday", iso="2027-01-06")
+    names = [e["name"] for e in got]
+    check("a drag show on the first and third Wednesday comes before a night that is on every Wednesday", drag["name"] in names and under["name"] not in names and house["name"] in names, names)
     got, ctx = picks([contest, price])
     check("a day of regular nights has no box", not hv.boxed(ctx, got[0]))
     got, ctx = picks([play, contest])

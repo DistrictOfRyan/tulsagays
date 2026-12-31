@@ -972,6 +972,8 @@ def day_picks(ctx, day, rows):
             return 0   # an opening, a one-night party or a new theme: the Eagle's New Year's Eve gave way to a film (W53)
         if kind < 2 and (checkable(e) or kind == 0):
             return 0 if checkable(e) else 1
+        if kind == 1 and S.gay(e) and conf(e):
+            return 1.5   # The Max's drag show, first and third Wednesday, links to the bar's Instagram only: still before a weekly night (2026-12-31)
         # the regular nights that fill what is left: something to see before a drink price, and a gay bar whose night was read off its
         # own posts isn't put behind a book group for linking to Instagram only (2026-12-30)
         if kind == 2 and S.gay(e) and (checkable(e) or conf(e)):

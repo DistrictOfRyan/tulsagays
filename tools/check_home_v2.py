@@ -573,6 +573,8 @@ def round7_markup(h, wk):
             bad.append("R7-2: link_check does not read a page's schema.org EventCancelled")
         if not sl.page_cancelled({"url": "https://x.test/e"}, {"https://x.test/e": {"status": 200, "cancelled": True}}):
             bad.append("R7-2: site_list.page_cancelled misses a canceled event page")
+        if sl.page_cancelled({"name": "(Cancelled) Bar Crawl", "url": "https://x.test/e"}, {"https://x.test/e": {"status": 200, "cancelled": True}}):
+            bad.append("R7-2: a night already marked as called off loses its line in the note once its own page confirms it")
     except Exception as e:
         bad.append(f"R7-2: no canceled-page check ({type(e).__name__}: {e})")
     from bs4 import BeautifulSoup

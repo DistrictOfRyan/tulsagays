@@ -344,10 +344,11 @@ class Book:
 
     def kind(self, e) -> float:
         """What may lead a day, lowest first: 0 a special, 1 something else that isn't on every week, 1.5 a quiet monthly
-        group, 2 a regular night, 3 any other quiet group."""
+        group, 2 a regular night, 3 any other quiet group. A gay night on twice a month isn't on every week: the drag show at The Max on
+        the first and third Wednesday comes before Underwear Night, which is every Wednesday (2026-12-31)."""
         if quiet(e):
             return 1.5 if self.label(e) else 3
-        return 0 if self.label(e) else 2 if self.weekly(e) else 1
+        return 0 if self.label(e) else 1 if gay(e) and self.every(e) == "Twice a month" else 2 if self.weekly(e) else 1
 
     @staticmethod
     def same_night(a, b) -> bool:
@@ -732,6 +733,13 @@ def selftest() -> int:
         for twice in (row("Power Up Wednesdays: Drag at The Max Retropub", "2027-01-06", "The Max Retropub, 114 S Elgin Ave", source="recurring"),
                       row("Movie Mondays", "2026-12-28", description="On the 2nd and 4th Monday of the month.")):
             assert (book.label(twice), book.every(twice), book.weekly(twice)) == ("", "Twice a month", True), (twice["name"], book.label(twice), book.every(twice))
+        max_, under = row("Power Up Wednesdays: Drag at The Max Retropub", "2027-01-06", "The Max Retropub, 114 S Elgin Ave", source="recurring", time="10:00 PM"), row("Underwear Night", "2027-01-06", source="recurring", time="8:00 PM")
+        assert (book.kind(max_), book.kind(under)) == (1, 2) and [e["name"] for e in day_order(book, "2027-01-06", [under, max_], confirmed=lambda e: True)][0] == max_["name"]
+        # a word like Fest says nothing about what it is
+        fest = dict(name="Freedom Fest", date="2027-01-02", time="9:00 AM - 6:00 PM", venue="Pavilion, Expo Square", source="rendered_sites")
+        for words, big in (({}, False), ({"description": "Freedom Fest is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win."}, False),
+                           ({"source_description": "Three stages of jazz and blues on the Greenwood lawn, with food trucks and free entry."}, True), ({"own_line": "Three stages of jazz and blues."}, True)):
+            assert relevant({**fest, **words}) is big, (words, relevant({**fest, **words}))
         assert not book.every(row("(Cancelled) Movie Mondays", "2026-12-28", description="On the 2nd and 4th Monday of the month."))
         for apart, words in (((7, 14), "Every Saturday"), ((14, 28), ""), ((14, 21), "Every Saturday")):
             book.history, keep = [(ES._series_key(row("Bear Hour", "2027-01-02")), book.monday + timedelta(days=5 - a), row("Bear Hour", "2027-01-02")) for a in apart], book.history

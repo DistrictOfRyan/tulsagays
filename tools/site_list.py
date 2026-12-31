@@ -978,7 +978,12 @@ def is_dead(u, status=None) -> bool:
 def page_cancelled(e, status=None) -> bool:
     """True when the row's own event page says the event is cancelled (tools/link_check.py reads its schema.org
     eventStatus). Such a row is not on the page at all: the canceled Meetup outing to the Christmas parade would
-    otherwise merge into the parade's own row and mark the parade itself called off (round 7)."""
+    otherwise merge into the parade's own row and mark the parade itself called off (round 7).
+    A row already marked "(Cancelled)" stays for the "Called off this week" note: when its ticket page confirmed it, the line about the
+    New Year's Eve bar crawl fell off the page on New Year's Eve (2026-12-31)."""
+    from tools.home_v2 import _off_tag
+    if _off_tag(e.get("name") or "")[0]:
+        return False
     st = status if status is not None else link_status()
     own = [u for u in [e.get("url") or ""] + list(e.get("source_urls") or []) if u]
     return bool(own) and (st.get(own[0]) or {}).get("cancelled") is True

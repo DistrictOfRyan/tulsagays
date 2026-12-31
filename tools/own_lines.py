@@ -119,6 +119,15 @@ def their_words(e):
     return " ".join(out)
 
 
+def theirs(text):
+    """False for the filler our own pipeline writes when it knows nothing. Such a sentence was kept as the event's source text, so the next
+    step read it as the organizer's words ("Freedom Fest is where you go to be around your people", a cheerleading contest; 2026-12-31)."""
+    from tools.home_v2 import is_filler, split_sentences
+    from tools.site_list import generator_voice
+    s = own_page.fix_letters(own_page.plain(text or ""))
+    return bool(s.strip()) and not any(generator_voice(x) in ("persona", "stock") or is_filler(x) for x in split_sentences(s))
+
+
 def regular_night(e, doc=None):
     """What we checked about a night that is on every week (data/every_week.json)."""
     doc = doc if doc is not None else load(os.path.join(config.DATA_DIR, "every_week.json"), {})
@@ -280,7 +289,7 @@ def write(rows, F, last, call=None, batch=12, workers=4, model="sonnet", others=
 
 def put(e, line, short):
     """The same sentence everywhere: the site and the specials read own_line/own_short, the slides and stories the older fields."""
-    e.setdefault("source_description", e.get("description") or "")
+    e.setdefault("source_description", e.get("description") if theirs(e.get("description")) else "")
     e.update(own_line=line, own_short=short, description=line, slide_description=line, voice_passed=True, voice_source="llm", copy_locked=True)
 
 
@@ -373,6 +382,8 @@ def selftest():
     shows += [("the slides use it", row["slide_description"] == ok[0] and row["voice_passed"]), ("the first text is kept", row["source_description"] == "Ogres, drag, and layers"),
               ("a person's sentence is found on its day only", by_hand(e, [{"name": "Shrek Drag Brunch", "venue": "Bricktown Comedy Club", "date": "2027-01-03", "line": "x"}]) is not None
                and by_hand(e, [{"name": "Shrek Drag Brunch", "venue": "Bricktown Comedy Club", "date": "2027-01-10", "line": "x"}]) is None),
+              ("filler is never kept as the source's words", not theirs("Freedom Fest is where you go to be around your people without performing for them. Soak it in, say hi to one person, call it a win.")
+               and theirs("Ogres, drag, and layers")),
               ("our own old copy is not a fact", their_words({"source_description": "Going solo to Gaymer Night is a power move, sugar. Claim a corner, settle in, and stay.", "voice_passed": True}) == ""),
               ("what we checked about a regular night", "well cocktails" in regular_night({"name": "Gaymer Night", "venue": "Tulsa Eagle", "date": "2027-01-04"},
                                                                                           {"places": {"eagle": ["Tulsa Eagle"]}, "nights": [{"day": "Monday", "name": "Gaymer Night", "place": "eagle", "tip": {"text": "$5 well cocktails all day"}}]}))]

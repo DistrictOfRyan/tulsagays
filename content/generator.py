@@ -879,7 +879,9 @@ def voice_enrich(events: list[dict], budget_s: int = 240, batch: int = 6) -> dic
                 try:
                     from tools.site_list import supported_copy as _supported
                     _src = events[k].get("source_description") or events[k].get("description") or ""
-                    events[k].setdefault("source_description", _src)
+                    from tools.own_lines import theirs as _theirs
+                    if _theirs(_src):   # never our own filler: the next step would read it as the organizer's words (2026-12-31)
+                        events[k].setdefault("source_description", _src)
                     got = {kk: (_supported(events[k], vv, source=_src) if kk in ("S", "L") else vv) for kk, vv in got.items()}
                 except Exception as _sc_err:
                     print(f"[voice_enrich] support check skipped: {_sc_err}")

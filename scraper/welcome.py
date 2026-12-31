@@ -251,10 +251,13 @@ _CLOSED_AUDIENCE_RX = _rx(
 # a DJ in a casino lounge is welcoming but small: it stays on the website and is
 # never on a slide.
 _BIG_NAME_RX = re.compile(
-    r"(?<![a-z0-9])(?:festivals?|fest|oktoberfest|mayfest|winterfest|juneteenth|"
+    r"(?<![a-z0-9])(?:oktoberfest|mayfest|winterfest|juneteenth|"
     r"(?<!a )parades?|centennial|100 years of route 66|route 66 birthday|state fair|"
-    r"street fair|art crawl|block party|carnival|fireworks|holiday lights|"
+    r"street fair|art crawl|fireworks|holiday lights|"
     r"christmas lights|tulsa tough)(?![a-z0-9])", re.IGNORECASE)
+# These words are on anything: "Freedom Fest" at the fairgrounds (January 9) was a cheerleading contest and took one of Saturday's three
+# places. A name with one of them counts as big only when the organizer's own words say what it is (2026-12-31).
+_ANY_FEST_RX = re.compile(r"(?<![a-z0-9])(?:festivals?|fest|block party|carnival)(?![a-z0-9])", re.IGNORECASE)
 # Small formats that borrow a big word.
 _SMALL_FORMAT_RX = _rx(
     r"book club", r"volunteers?", r"volunteer opportunity", r"co-?working",
@@ -362,7 +365,20 @@ def is_big_event(ev: Dict) -> bool:
     if (ev.get("source") or "").lower() == "major_tulsa":
         return True
     name = ev.get("name") or ""
-    return bool(_BIG_NAME_RX.search(name) and not _SMALL_FORMAT_RX.search(name))
+    if _SMALL_FORMAT_RX.search(name):
+        return False
+    return bool(_BIG_NAME_RX.search(name)) or bool(_ANY_FEST_RX.search(name)) and says_what_it_is(ev)
+
+
+def says_what_it_is(ev: Dict) -> bool:
+    """The organizer's own words are on the row, or a sentence written from their page. Our filler and a bare name are not."""
+    if ev.get("own_line") or (ev.get("source") or "").lower() in ("manual", "submission"):
+        return True
+    try:
+        from tools.own_lines import their_words
+        return len(their_words(ev).split()) >= 6
+    except Exception:
+        return False
 
 
 def earns_slide_without_being_gay(ev: Dict) -> bool:
