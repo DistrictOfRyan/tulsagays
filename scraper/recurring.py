@@ -1,8 +1,8 @@
-"""Hardcoded recurring LGBTQ+ events for Tulsa.
+"""Recurring LGBTQ+ events for Tulsa: the words for each, dated for the current week (Monday to Sunday).
 
-Calculates which events fall in the current week (Monday-Sunday) and returns
-them with proper YYYY-MM-DD dates. No scraping needed -- these are known,
-stable recurring events.
+A row with "guide" is one of the nights in data/every_week.json, which keeps the venue's own words for it.
+scraper/every_week.py reads those again before every weekly build, and the row is made only when the venue announced the
+night in the last two weeks (a monthly one in the last 45 days).
 """
 
 import sys
@@ -22,11 +22,12 @@ RECURRING = [
     # Weekly
     {
         "name": "Lambda Bowling League",
+        "guide": "Lambda Bowling League",
         "day": "Monday",
         "freq": "weekly",
-        "time": "7:00 PM",
+        "time": "7:00 PM - 9:00 PM",
         "venue": "AMF Sheridan Lanes, 3121 S Sheridan Rd",
-        "url": "https://www.facebook.com/groups/4177858394",
+        "url": "https://okeq.org/event-calendar/",
         "priority": 1,
     },
     {
@@ -39,12 +40,19 @@ RECURRING = [
         "priority": 1,
     },
     {
-        "name": "Gender Outreach Support Group",
+        "name": "Gender Support Group",
+        "guide": "Gender Support",
         "day": "Wednesday",
         "freq": "weekly",
-        "time": "7:00 PM - 9:00 PM",
+        "time": "7:00 PM - 8:30 PM",
         "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
-        "url": "https://okeq.org",
+        "url": "https://okeq.org/event-calendar/",
+        "description": ("Oklahomans for Equality's weekly support group for transgender and intersex people. "
+                        "Before a first visit, call 918-743-4297 for a short interview."),
+        "website_description": ("Gender Support meets every Wednesday from 7 to 8:30 PM at the Dennis R. Neill Equality Center, "
+                                "621 E 4th St. It's support, education and company for transgender and intersex people. Second "
+                                "Wednesdays split into groups for non-binary people, trans men and trans women. Before your first "
+                                "meeting there's a short interview: call 918-743-4297 to set it up."),
         "priority": 1,
     },
     {
@@ -68,43 +76,72 @@ RECURRING = [
                                 "Presbyterian, Thursdays 7 to 8:30 PM at 712 S Columbia Ave. The organizer's "
                                 "flyer asks first-timers to text 918-405-7399 before a first visit."),
     },
-    # aaoklahoma.org/meetings/lambda-unity/ (read 2026-12-11): "Tuesday 7:00 PM - 8:00 PM CST ... Closed ... LGBTQ
-    # ... Online ... Zoom Meeting Only", and the group's other meeting "Saturday 5:00 pm". This rule said Wednesday,
-    # no time, at Fellowship Congregational Church, so the page listed a 5-flamingo AA meeting on the wrong night in
-    # the wrong format (round 5 review). The Saturday meeting's place is not on that page, so it carries none.
-    {
-        "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
-        "day": "Tuesday",
-        "freq": "weekly",
-        "time": "7:00 PM - 8:00 PM",
-        "venue": "Online, on Zoom",
-        "description": "Closed LGBTQ meeting. Zoom Meeting Only.",
-        "url": "https://aaoklahoma.org/meetings/lambda-unity/",
-        "priority": 3,
-    },
+    # The Tuesday Zoom meeting ended: AA Oklahoma's own data, changed 2026-12-28, says "There will no longer be a
+    # Tuesday night ZOOM meeting. In person only on Saturday."
     # AA Oklahoma's meeting guide data (read 2026-12-12, round 8): the Saturday meeting is "lambda-unity-3", 17:00 to
     # 18:00, in person at Fellowship Congregational, 2900 S Harvard Ave, an open meeting ("Now in person at new
     # location"). This entry had no place and linked the Tuesday Zoom meeting's page.
     {
         "name": "Lambda Unity Group (LGBTQ+ AA Meeting)",
+        "guide": "Lambda Unity, an open LGBTQ+ AA meeting",
         "day": "Saturday",
         "freq": "weekly",
         "time": "5:00 PM - 6:00 PM",
         "venue": "Fellowship Congregational Church, 2900 S Harvard Ave",
-        "description": "Open LGBTQ meeting, in person.",
+        "description": "An open LGBTQ+ AA meeting, in person, every Saturday from 5 to 6.",
+        "website_description": ("Lambda Unity is an LGBTQ+ AA meeting at Fellowship Congregational, 2900 S Harvard Ave, every "
+                                "Saturday from 5 to 6 PM. It's an open meeting, so anyone may sit in, and the last Saturday of "
+                                "the month is a birthday and speaker meeting."),
         "url": "https://aaoklahoma.org/meetings/lambda-unity-3/",
         "priority": 3,
     },
+    # Club Majestic runs a different show under a different name each week and posts it by about Wednesday, so its own post
+    # replaces these rows once it is out (tools/site_list.yields_to_dated). This one used to say DRAGNIFICENT! at 10, a name
+    # the club last used on 2026-10-22 for a show that starts at 11.
     {
-        "name": "DRAGNIFICENT! Drag Show",
+        "name": "Thursday Drag Show at Club Majestic",
+        "guide": "Thursday drag show",
         "day": "Thursday",
         "freq": "weekly",
-        "time": "Doors 9 PM, Show 10 PM",
+        "time": "Doors 9 PM, Show 11 PM",
         "venue": "Club Majestic, 124 N Boston Ave",
-        # was downtowntulsa.com/do/dragnificent-at-club-majestic-1, which now redirects to
-        # that site's generic calendar (2026-12-11); the club posts the show on Instagram
         "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 1,
+        "description": ("Club Majestic's Thursday drag show. Doors at 9, show at 11, 18 to enter. The name changes every week, "
+                        "and the club posts it on Instagram."),
+        "website_description": ("Drag every Thursday at Club Majestic, 124 N Boston Ave. Doors are at 9 PM, the show starts at "
+                                "11, and you can enter at 18. The show and its name change from week to week (lately the first "
+                                "Thursday is Drag Roulette, where the crowd picks the music), and the club posts each one on "
+                                "Instagram, @clubmajestictulsa, a few days ahead."),
+    },
+    {
+        "name": "Ho You Think You Can Dance",
+        "guide": "Ho You Think You Can Dance",
+        "day": "Friday",
+        "freq": "weekly",
+        "time": "Doors 9 PM, Contest 12:30 AM",
+        "venue": "Club Majestic, 124 N Boston Ave",
+        "url": "https://www.instagram.com/clubmajestictulsa/",
+        "priority": 2,
+        "description": ("Club Majestic's Friday dance contest. Doors at 9, 18 to enter. Sign up at the DJ booth by midnight; "
+                        "the contest starts at 12:30 AM."),
+        "website_description": ("Friday is dance contest night at Club Majestic, 124 N Boston Ave. Doors are at 9 PM and you can "
+                                "enter at 18. Sign up at the DJ booth by midnight, and the contest starts at 12:30 AM. Most "
+                                "Fridays open with a drag show at 9:30 PM; the club names it on Instagram, @clubmajestictulsa."),
+    },
+    {
+        "name": "Shake It Up Saturday",
+        "guide": "Shake It Up Saturday",
+        "day": "Saturday",
+        "freq": "weekly",
+        "time": "Doors 9 PM",
+        "venue": "Club Majestic, 124 N Boston Ave",
+        "url": "https://www.instagram.com/clubmajestictulsa/",
+        "priority": 2,
+        "description": "Club Majestic's Saturday dance party. Doors at 9, 21 to enter, no cover until 10.",
+        "website_description": ("Saturday is the dance party at Club Majestic, 124 N Boston Ave. Doors are at 9 PM, it's 21 to "
+                                "enter, and there's no cover until 10. Lately the first and third Saturdays start with a drag "
+                                "show at 9:30 PM; the club posts which on Instagram, @clubmajestictulsa."),
     },
     # REMOVED 2026-06-23 (the owner): the "Drag Bingo Bongo at Saturn Room" rule
     # FABRICATED a drag event. saturnroom.com only says generic "bingo every
@@ -152,15 +189,12 @@ RECURRING = [
     # below names the two posts that confirm it, so any future session can re-check
     # the claim instead of trusting this comment.
     #
-    # DELIBERATELY NOT LISTED - seen ONCE only, so unconfirmed by the rule above:
-    #   Underwear Night (Wed 8pm, 09-02 only), Thirsty Thursday + the "weekly Dart
-    #   Tourny" (Thu 2pm/6pm, 09-03 only), Tulsa Eagle Bingo (Sat 3pm, 09-05 only).
-    #   The Saturday and Sunday 10pm parties change name every week (Leather Night,
-    #   ICAO Comedy, Pop Bang, Robo-Techno, TouchTunes), so there is no recurring
-    #   NAME to publish - those must keep coming from the live IG scrape.
-    # Promote any of the above only after a second week's post confirms it.
+    # DELIBERATELY NOT LISTED: the Friday, Saturday and Sunday 10pm parties change name every week (Leather Night,
+    # Robo-Techno, Holiday Hangover), so there is no recurring NAME to publish - those come from the live IG scrape. Eagle
+    # Bingo (Saturdays at 3) happens some weeks only, so it is in the guide and not here.
     {
         "name": "Monday Movie Night",
+        "guide": "Monday Movie Night",
         "day": "Monday",
         "freq": "weekly",
         "time": "7:00 PM",
@@ -174,6 +208,7 @@ RECURRING = [
     },
     {
         "name": "Gaymer Night",
+        "guide": "Gaymer Night",
         "day": "Monday",
         "freq": "weekly",
         "time": "8:00 PM",
@@ -185,6 +220,7 @@ RECURRING = [
     },
     {
         "name": "Tea Party Tuesday",
+        "guide": "Tea Party Tuesday",
         "day": "Tuesday",
         "freq": "weekly",
         "time": "2:00 PM - 8:00 PM",
@@ -197,17 +233,20 @@ RECURRING = [
     },
     {
         "name": "Tulsa Eagle Tuesday Karaoke",
+        "guide": "Tuesday Karaoke",
         "day": "Tuesday",
         "freq": "weekly",
-        "time": "8:00 PM",
+        "time": "9:00 PM",
         "venue": "Tulsa Eagle, 1338 E 3rd St",
         "url": "https://www.instagram.com/tulsaeagle/",
         "priority": 2,
         # Confirmed: 2026-09-01 (/p/DcwJ2RDCm71/) and 2026-09-08
         # (/p/DdCLZsqFM8J/), both "Tulsa Eagle Tuesday Karaoke @8 w/ KJ G-RAY".
+        # By December it says "Karaoke @9" (2026-12-29); the bar opens the evening at 8.
     },
     {
         "name": "Friday Happy Hour at Tulsa Eagle",
+        "guide": "Friday Happy Hour",
         "day": "Friday",
         "freq": "weekly",
         "time": "2:00 PM - 8:00 PM",
@@ -218,14 +257,46 @@ RECURRING = [
         # 2026-09-04 (/p/Dc34PLCAcU7/, "Friday Happy Hour"). The 10pm Friday
         # party is named differently every week, so it is NOT listed here.
     },
+    # Underwear Night: every Wednesday from 2026-11-04 through 2026-12-30 in the bar's own posts. Thirsty Thursday: 2026-09-03
+    # and every Thursday since November, the last on 2026-12-24. (Read again every week by scraper/every_week.py.)
     {
-        "name": "Sunday Showdown Open Talent Night",
+        "name": "Underwear Night",
+        "guide": "Underwear Night",
+        "day": "Wednesday",
+        "freq": "weekly",
+        "time": "8:00 PM",
+        "venue": "Tulsa Eagle, 1338 E 3rd St",
+        "url": "https://www.instagram.com/tulsaeagle/",
+        "priority": 2,
+        "description": "Every Wednesday at the Tulsa Eagle, from 8 until close. Domestic bottles are $3 or $4 until 8.",
+    },
+    {
+        "name": "Thirsty Thursday at Tulsa Eagle",
+        "guide": "Thirsty Thursday",
+        "day": "Thursday",
+        "freq": "weekly",
+        "time": "2:00 PM - 8:00 PM",
+        "venue": "Tulsa Eagle, 1338 E 3rd St",
+        "url": "https://www.instagram.com/tulsaeagle/",
+        "priority": 3,
+        "description": "The Tulsa Eagle's Thursday happy hour: $7 Western Son cocktails until 8.",
+    },
+    {
+        "name": "The Sunday Show at Club Majestic",
+        "guide": "The Sunday show",
         "day": "Sunday",
         "freq": "weekly",
         "time": "Doors 9 PM, Show 11 PM",
         "venue": "Club Majestic, 124 N Boston Ave",
-        "url": "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808",
+        "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 1,
+        "description": ("Club Majestic's Sunday show. Doors at 9, 18 to enter. Often it's the Sunday Showdown, an open talent "
+                        "night for the first five to sign up; the club posts each week's on Instagram."),
+        "website_description": ("Sunday is show night at Club Majestic, 124 N Boston Ave. Doors are at 9 PM, the show usually "
+                                "starts at 11, and you can enter at 18. Many Sundays it's the Sunday Showdown, an open talent "
+                                "night: sign-up starts at 9 and only the first five get in. The last Sunday of the month is the "
+                                "Sunday Spotlight, with guest performers. The club posts each week's show on Instagram, "
+                                "@clubmajestictulsa."),
     },
     # allsoulschurch.org/visiting (read 2026-12-12): "All Souls offers two services every Sunday ... 9:00AM The Point
     # Humanist Service in Emerson Hall ... 11:00AM Sunday Service in the All Souls Sanctuary". This rule said one row
@@ -233,6 +304,7 @@ RECURRING = [
     # bylaws vote (allsoulschurch.org/congregationalmeetingdec: "Sunday, December 13, 2026 ... 10-11 AM") (round 6).
     {
         "name": "All Souls: The Point Humanist Service",
+        "guide": "All Souls Unitarian services",
         "day": "Sunday",
         "freq": "weekly",
         "time": "9:00 AM",
@@ -243,6 +315,7 @@ RECURRING = [
     },
     {
         "name": "All Souls Unitarian Sunday Service",
+        "guide": "All Souls Unitarian services",
         "day": "Sunday",
         "freq": "weekly",
         "time": "11:00 AM",
@@ -254,6 +327,7 @@ RECURRING = [
     # 1st occurrence of the month
     {
         "name": "Homo Hotel Happy Hour (HHHH)",
+        "guide": "Homo Hotel Happy Hour",
         "day": "Friday",
         "freq": "1st",
         "time": "6:00 PM - 8:00 PM",
@@ -263,11 +337,17 @@ RECURRING = [
     },
     {
         "name": "PFLAG Tulsa Monthly Meeting",
+        "guide": "PFLAG Tulsa",
         "day": "Saturday",
         "freq": "1st",
         "time": "7:00 PM",
         "venue": "Youth Services of Tulsa, 311 S Madison Ave, Tulsa",
-        "url": "https://pflag.org/chapter/pflag-tulsa",
+        "url": "https://tulsapflag.org/",
+        "description": ("PFLAG Tulsa's monthly meeting for LGBTQ+ people, their families and allies, on the first Saturday "
+                        "at 7."),
+        "website_description": ("PFLAG Tulsa meets on the first Saturday of each month at 7 PM, at Youth Services of Tulsa, "
+                                "311 S Madison Ave. It's for LGBTQ+ people, their families and the friends who want to back them "
+                                "up. Check tulsapflag.org first: December's meeting was across the street in the annex."),
         "priority": 1,
     },
     {
@@ -276,12 +356,16 @@ RECURRING = [
         # monthly venue comes from data/venue_overrides.json, and preflight_post
         # hard-blocks featuring this without a confirmed venue for the month.
         "name": "Queer Women's Collective",
+        "guide": "Queer Women's Collective",
         "day": "Wednesday",
         "freq": "1st",
-        "time": "Evening",
+        "time": "5:00 PM - 6:30 PM",
         "venue": "",
         "venue_varies": True,
         "url": "https://www.facebook.com/queerwomenscollectivetulsa",
+        # okeq.org/event-calendar (read 2026-12-30): "First Wednesday of the month", 5 to 6:30, "Allied Women are always welcome"
+        "description": ("A monthly get-together for LGBTQ+ women, on the first Wednesday, 5 to 6:30. Allied women are welcome. "
+                        "The place changes every month."),
         "priority": 1,
     },
     {
@@ -296,6 +380,7 @@ RECURRING = [
     # 2nd occurrence of the month
     {
         "name": "Tulsa Area Prime Timers",
+        "guide": "Tulsa Area Prime Timers",
         "day": "Tuesday",
         "freq": "2nd",
         "time": "7:00 PM",
@@ -303,14 +388,18 @@ RECURRING = [
         # the group's own site, which OKEQ's calendar links for the Dec 8 meeting (round 6)
         "url": "http://www.tulsaareaprimetimers.com/",
         "priority": 2,
+        "description": ("The Prime Timers' monthly meeting for mature-minded gay and bisexual men, 21 and over, on the second "
+                        "Tuesday. Visitors are welcome."),
     },
     {
         "name": "Elote Drag Brunch",
+        "guide": "Elote Drag Brunch",
         "day": "Saturday",
         "freq": "2nd",
         "time": "11:00 AM and 1:30 PM (two seatings)",
         "venue": "Elote Cafe & Catering, 514 S Boston Ave",
-        "url": "https://www.eventbrite.com/o/elote-cafe-catering-17620608823",
+        "url": "https://www.elotetulsa.com/events",
+        "description": "Elote's monthly drag brunch, on the second Saturday: two shows, 11 AM and 1:30 PM.",
         "priority": 1,
     },
     {
@@ -339,10 +428,13 @@ RECURRING = [
     },
     {
         "name": "Green Country Bears Monthly Meetup",
+        "guide": "Green Country Bears",
         "day": "Thursday",
         "freq": "2nd",
         "time": "7:00 PM",
-        "venue": "Restaurant varies -- check greencountrybears.com",
+        "venue": "A local restaurant (see the club's calendar)",
+        "description": ("Green Country Bears' monthly dinner, the second Thursday at 7:00 pm, at a local restaurant the club "
+                        "names on its calendar and Facebook page."),
         "url": "https://greencountrybears.com",
         "priority": 2,
     },
@@ -419,7 +511,8 @@ class RecurringScraper(BaseScraper):
     source_name = "recurring"
 
     def scrape(self) -> List[Dict]:
-        events = []
+        from scraper import every_week
+        events, guide = [], every_week.load()
         week_dates = _get_week_dates()
 
         for entry in RECURRING:
@@ -427,6 +520,13 @@ class RecurringScraper(BaseScraper):
             if target_weekday is None:
                 logger.warning(f"[recurring] Unknown day '{entry['day']}' for '{entry['name']}'")
                 continue
+
+            seen = at = None
+            if entry.get("guide"):
+                on, seen, at = every_week.on_this_week(entry["guide"], doc=guide)
+                if not on:
+                    logger.info(f"[recurring] '{entry['name']}' left out: last announced {seen or 'never'}")
+                    continue
 
             for date in week_dates:
                 if date.weekday() != target_weekday:
@@ -462,6 +562,8 @@ class RecurringScraper(BaseScraper):
                 # not to trust a blank/stale venue (e.g. Queer Women's Collective).
                 if entry.get("venue_varies"):
                     ev["venue_varies"] = True
+                if seen:
+                    ev["announced"], ev["announced_at"] = seen.isoformat(), at
                 events.append(ev)
                 # Each entry should only match once per week
                 break

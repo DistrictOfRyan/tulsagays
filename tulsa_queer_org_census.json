@@ -112,9 +112,10 @@
     },
     {
       "id": "gender_outreach",
-      "name": "Gender Outreach Support Group",
+      "name": "Gender Support Group",
       "type": "org",
       "aliases": [
+        "gender support",
         "gender outreach"
       ],
       "note": "Oklahomans for Equality's Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time."
@@ -285,13 +286,17 @@
     },
     {
       "id": "dragnificent",
-      "name": "DRAGNIFICENT! / Sunday Showdown",
+      "name": "Drag at Club Majestic",
       "type": "event",
       "aliases": [
-        "dragnificent",
-        "sunday showdown"
+        "thursday drag show at club majestic",
+        "sunday show at club majestic",
+        "sunday showdown",
+        "sunday spotlight",
+        "drag roulette",
+        "dragnificent"
       ],
-      "note": "Weekly drag at Majestic."
+      "note": "Club Majestic, 124 N Boston Ave, has drag every Thursday (show at 11pm) and Sunday (usually 11pm), 18 to enter, and most Fridays and some Saturdays at 9:30pm. The names change; the club posts each show on Instagram, @clubmajestictulsa."
     },
     {
       "id": "elote_drag",
@@ -347,8 +352,12 @@
       "name": "Boston Avenue UMC",
       "type": "church",
       "aliases": [
-        "boston ave",
-        "boston avenue"
+        "boston avenue united methodist",
+        "boston avenue umc",
+        "boston ave umc",
+        "boston avenue church",
+        "boston avenue methodist",
+        "1301 s boston"
       ],
       "note": "Affirming-leaning."
     },

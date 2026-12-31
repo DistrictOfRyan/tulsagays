@@ -96,6 +96,14 @@
       "note": "January 2027 is the SECOND Friday (Fri Jan 8, 6-8 PM), moved because of New Year's Day. Confirmed 2026-12-24 against two first-party HHHH sources: their Instagram post https://www.instagram.com/p/DhBu8DthAC4/ (2026-12-16, 'Friday, January 8, 6p to 8p, thecampbellhotel, 2636 E 11th St, Tulsa') and the homohotelhappyhour.com next-event block."
     },
     {
+      "match": "thursday drag show at club majestic",
+      "month": "2026-12",
+      "not_on": [
+        "2026-12-31"
+      ],
+      "note": "Club Majestic's New Year's 2027 party replaces the Thursday show: https://www.instagram.com/p/DhP_-qbRf8p/ (read 2026-12-28)."
+    },
+    {
       "match": "dragnificent",
       "month": "2026-12",
       "not_on": [

@@ -1491,6 +1491,17 @@ def main():
     logger.info(f"Date range: {monday.date()} to {sunday.date()}")
     logger.info("=" * 60)
 
+    # 0. Read the bars' and groups' own words for their regular nights again; a night they stopped announcing makes no row
+    # (scraper/every_week.py). A source that doesn't open changes nothing.
+    try:
+        from scraper import every_week
+        _nights = every_week.load()
+        for _line in every_week.refresh(_nights):
+            logger.info("[every-week] gone or changed: %s", _line)
+        every_week.write_doc(_nights)
+    except Exception as exc:
+        logger.error(f"[every-week] refresh failed (non-fatal): {exc}", exc_info=True)
+
     # 1. Run all scrapers
     raw_events = run_all_scrapers()
     logger.info(f"\nTotal raw events: {len(raw_events)}")

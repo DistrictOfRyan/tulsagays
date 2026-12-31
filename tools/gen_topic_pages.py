@@ -87,7 +87,7 @@ TOPICS = [
         "types": [], "match_kw": ["drag", "majestic", "dragnificent", "elote", "house of drag"],
         "event_kw": ["drag", "dragnificent", "showdown", "brunch", "pageant"],
         "faqs": [
-            ("Where can I see a drag show in Tulsa?", "Club Majestic hosts DRAGNIFICENT! and the Sunday Showdown weekly, and Elote Cafe runs a monthly drag brunch. Check this week's listings above for exact dates."),
+            ("Where can I see a drag show in Tulsa?", "Club Majestic, 124 N Boston Ave, has drag every Thursday and Sunday at about 11pm, plus 9:30pm shows on most Fridays and some Saturdays. Elote Cafe has a drag brunch on the second Saturday of the month, at 11am and 1:30pm. This week's listings above have the exact dates."),
             ("Is there drag brunch in Tulsa?", "Yes, Elote Cafe & Catering downtown hosts a popular drag brunch, typically on the second Saturday of the month with two seatings."),
         ],
     },
@@ -100,8 +100,8 @@ TOPICS = [
         "types": [], "match_kw": ["support", "outreach", "pflag", "prime timers", "two-spirit", "youth", "relationships", "gender", "black queer"],
         "event_kw": ["support", "group", "meeting", "pflag", "outreach"],
         "faqs": [
-            ("Where can I find LGBTQ+ support in Tulsa?", "The Dennis R. Neill Equality Center (Oklahomans for Equality) hosts many recurring support programs, including gender outreach, prime timers, and more. PFLAG Tulsa meets monthly."),
-            ("Is there a trans support group in Tulsa?", "Yes. Oklahomans for Equality runs a Gender Outreach support group, and several affirming therapists in Tulsa specialize in trans care."),
+            ("Where can I find LGBTQ+ support in Tulsa?", "The Dennis R. Neill Equality Center (Oklahomans for Equality) hosts many recurring support programs, including Gender Support on Wednesdays, the Prime Timers, and more. PFLAG Tulsa meets monthly."),
+            ("Is there a trans support group in Tulsa?", "Yes. Oklahomans for Equality's Gender Support group meets Wednesdays from 7 to 8:30pm (call 918-743-4297 before a first visit), and several affirming therapists in Tulsa specialize in trans care."),
         ],
     },
     {

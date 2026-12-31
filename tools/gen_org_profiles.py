@@ -65,8 +65,7 @@ from scraper.venue_overrides import drop_wrong_rows  # noqa: E402
 def _aggregate_events(org, weeks=16):
     """Every distinct event matching this org's aliases across recent history."""
     aliases = [a.lower() for a in org.get("aliases", []) if a] + [org["name"].lower()]
-    files = sorted(glob.glob(os.path.join(config.EVENTS_DIR, "*_all.json")),
-                   key=os.path.getmtime)[-weeks:]
+    files = sorted(glob.glob(os.path.join(config.EVENTS_DIR, "*_all.json")))[-weeks:]   # by week, not by when a file was last touched
     seen, out = set(), []
     for f in files:
         try:
@@ -76,8 +75,8 @@ def _aggregate_events(org, weeks=16):
         events = data.get("events", []) if isinstance(data, dict) else data
         # Moved dates and closing notices never belong on a profile (2026-12-28: the Homo Hotel page said Jan 1, not Jan 8).
         for e in drop_wrong_rows([x for x in events if isinstance(x, dict)]):
-            if e.get("hide_from_site"):
-                continue
+            if e.get("hide_from_site") or str(e.get("name", "")).lower().startswith("dragnificent! drag show"):
+                continue   # the second: our own weekly row, made every Thursday whether or not the club had that show
             blob = (str(e.get("name", "")) + " " + str(e.get("venue", ""))).lower()
             if any(a in blob for a in aliases):
                 key = (re.sub(r"\W+", "", str(e.get("name", "")).lower()), e.get("date", ""))
@@ -200,8 +199,11 @@ def run():
     made, skipped = [], []
     for org in census:
         events = _aggregate_events(org)
-        if len(events) >= MIN_EVENTS or org["id"] in ANCHORS:
-            open(os.path.join(ORG_DIR, f"{org['id']}.html"), "w", encoding="utf-8").write(
+        page = os.path.join(ORG_DIR, f"{org['id']}.html")
+        # A page that is already up is always written again, even with nothing on it now: a church's page kept 26 of Club
+        # Majestic's drag shows (its old short name was the club's street) because "too thin" meant "leave the old one".
+        if len(events) >= MIN_EVENTS or org["id"] in ANCHORS or os.path.exists(page):
+            open(page, "w", encoding="utf-8").write(
                 render_org(org, events))
             made.append((org["id"], len(events)))
         else:

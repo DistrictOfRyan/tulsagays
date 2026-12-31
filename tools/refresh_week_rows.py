@@ -189,12 +189,6 @@ def recurring_rows(monday, sunday):
     return [e for e in out if _in_week(e, monday, sunday)]
 
 
-def community_rows(monday, sunday):
-    from scraper.community_groups import CommunityGroupsScraper
-    out = [e for e in CommunityGroupsScraper()._get_recurring_events() if _in_week(e, monday, sunday)]
-    return out
-
-
 def file_rows(path, monday, sunday):
     data = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
     return [e for e in data if isinstance(e, dict) and _in_week(e, monday, sunday)]
@@ -230,7 +224,9 @@ def refresh(wk, offline=False):
     # a weekly rule's rows reach the week file through the scrape's dedup and yield rules, which drop the ones a
     # venue's own dated post or another source already covers; only a rule that is new or renamed adds a row
     rec = recurring_rows(monday, sunday)
-    renamed = {"All Souls: The Point Humanist Service", "All Souls Unitarian Sunday Service"}
+    renamed = {"All Souls: The Point Humanist Service", "All Souls Unitarian Sunday Service",
+               # 2026-12-30: the names and hours the bars and the Center use now
+               "The Sunday Show at Club Majestic", "Thursday Drag Show at Club Majestic", "Gender Support Group"}
     reconcile(rows, rec, owns=lambda r: r.get("source") == "recurring", log=log,
               add=lambda f: f.get("name") in renamed,
               evidence=lambda e: e.get("url") or "scraper/recurring.py")
@@ -242,8 +238,6 @@ def refresh(wk, offline=False):
             log.append({"removed": r.get("name"), "date": r.get("date"), "time": r.get("time"),
                         "why": "scraper/recurring.py replaced this rule with the 9:00 and 11:00 services the church "
                                "lists", "evidence_url": "https://allsoulschurch.org/visiting"})
-    reconcile(rows, community_rows(monday, sunday), owns=lambda r: r.get("source") == "community_groups", log=log,
-              add=lambda f: False, evidence=lambda e: e.get("url") or "scraper/community_groups.py")
     # the same weekly rules reach the week file merged into another source's row (the Prime Timers row is OKEQ's,
     # and it kept the community rule's dead link in source_urls); a dead link from a rule leaves those rows too
     reconcile(rows, file_rows("data/manual_events.json", monday, sunday), owns=same("manual"), log=log,

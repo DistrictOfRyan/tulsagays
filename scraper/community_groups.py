@@ -120,9 +120,6 @@ class CommunityGroupsScraper(BaseScraper):
             except Exception as e:
                 logger.error(f"[community_groups] Failed scraping {source_key}: {e}")
 
-        # Add known recurring events for this week
-        events.extend(self._get_recurring_events())
-
         return events
 
     def _scrape_source(self, source_key: str, url: str) -> List[Dict]:
@@ -259,122 +256,6 @@ class CommunityGroupsScraper(BaseScraper):
                     priority=2,
                 ))
         logger.info("[community_groups] %s Squarespace JSON: %d events", source_key, len(events))
-        return events
-
-    def _get_recurring_events(self) -> List[Dict]:
-        """Generate entries for known recurring events happening this week."""
-        events = []
-        today = datetime.now()
-        monday = today - timedelta(days=today.weekday())
-        week_dates = [monday + timedelta(days=i) for i in range(7)]
-
-        for d in week_dates:
-            day_of_week = d.weekday()  # 0=Mon, 6=Sun
-            day_of_month = d.day
-            date_str = d.strftime("%Y-%m-%d")
-
-            # PFLAG Tulsa: 1st Saturday, 7pm
-            if day_of_week == 5 and day_of_month <= 7:
-                events.append(self.make_event(
-                    name="PFLAG Tulsa Monthly Meeting",
-                    date=date_str,
-                    time="7:00 PM",
-                    venue="Youth Services of Tulsa, 311 S Madison Ave, Tulsa",
-                    description="Monthly support and education meeting for LGBTQ+ families and allies. Alternates between social/support and education formats.",
-                    url="https://tulsapflag.org/",
-                    priority=2,
-                ))
-
-            # Queer Women's Collective: 1st Wednesday
-            if day_of_week == 2 and day_of_month <= 7:
-                events.append(self.make_event(
-                    name="Queer Women's Collective Happy Hour",
-                    date=date_str,
-                    time="6:00 PM",
-                    venue="Varies (check social media)",
-                    description="Monthly social gathering for queer women and allies. Good drinks, great people, zero pretension.",
-                    url="https://www.facebook.com/queerwomenscollectivetulsa/",
-                    priority=2,
-                ))
-
-            # Prime Timers: 2nd Tuesday, 7pm
-            if day_of_week == 1 and 8 <= day_of_month <= 14:
-                events.append(self.make_event(
-                    name="Tulsa Area Prime Timers",
-                    date=date_str,
-                    time="7:00 PM",
-                    venue="Dennis R. Neill Equality Center, 621 E 4th St",
-                    # tulsaareaprimetimers.com: "a social organization for mature minded gay and bisexual men who are
-                    # over the age of 21". The okeq.org/okeq-events/ page this linked is a 404 (round 6), and OKEQ's own
-                    # calendar links the group's site for the meeting.
-                    description="Monthly social for mature-minded gay and bisexual men, 21 and over, on the second Tuesday.",
-                    url="http://www.tulsaareaprimetimers.com/",
-                    priority=2,
-                ))
-
-            # Green Country Bears: 2nd Thursday
-            if day_of_week == 3 and 8 <= day_of_month <= 14:
-                events.append(self.make_event(
-                    name="Green Country Bears Monthly Meetup",
-                    date=date_str,
-                    time="7:00 PM",
-                    # greencountrybears.com: "The group formally meets the second Thursday of the month for Dinner at
-                    # 7:00pm ... The location is announced on our calendar and on Facebook." The old line ("Chill vibes,
-                    # good food, friendly crowd") was ours, and "Restaurant (varies, check website)" lost its bracket on
-                    # the page (round 6).
-                    venue="A local restaurant (see the club's calendar)",
-                    description=("Green Country Bears' monthly dinner, the second Thursday at 7:00 pm, at a local "
-                                 "restaurant the club names on its calendar and Facebook page."),
-                    url="https://greencountrybears.com/",
-                    priority=2,
-                ))
-
-            # Elote Drag Brunch: 2nd Saturday
-            if day_of_week == 5 and 8 <= day_of_month <= 14:
-                events.append(self.make_event(
-                    name="Elote Drag Brunch",
-                    date=date_str,
-                    time="11:00 AM + 1:30 PM (two seatings)",
-                    venue="Elote Cafe & Catering",
-                    description="Elote's monthly themed drag brunch, with two seatings.",  # round 6: no adjectives the source lacks
-                    url="https://www.elotetulsa.com/events",
-                    priority=2,
-                ))
-
-            # Equality Business Alliance: no generated row. This used to add a "last Thursday, 6 PM" mixer every month,
-            # including 2026-12-31, when the Center closes at 4. okeq.org/eba says the networking events are quarterly, and
-            # the real ones (2026-09-10, 2026-11-12) come from OKEQ's own calendar through okeq_calendar.py.
-
-            # OkEq Gender Outreach Support: every Wednesday, 7-9pm
-            if day_of_week == 2:
-                events.append(self.make_event(
-                    name="Gender Outreach Support Group",
-                    date=date_str,
-                    time="7:00 PM - 9:00 PM",
-                    venue="Dennis R. Neill Equality Center, 621 E 4th St",
-                    description="Weekly support group for trans, intersex, and gender-diverse adults 18+. Safe space, real talk.",
-                    url="https://okeq.org/transgender-support/",
-                    priority=2,
-                ))
-
-            # DRAGNIFICENT: every Thursday at Club Majestic
-            if day_of_week == 3:
-                events.append(self.make_event(
-                    name="DRAGNIFICENT! Drag Show",
-                    date=date_str,
-                    time="10:00 PM",
-                    venue="Club Majestic",
-                    description="Weekly Thursday drag show hosted by the legendary Shanel Sterling. High energy, great performances.",
-                    # The downtowntulsa.com listing now redirects to its generic calendar
-                    # (2026-12-11); Club Majestic posts the show on its own Instagram.
-                    url="https://www.instagram.com/clubmajestictulsa/",
-                    priority=3,
-                ))
-
-        # Typed in above, not read from a page: recurring_verify must never count these as proof (2026-12-29, a wrong
-        # PFLAG address in this list had been marking itself verified every week).
-        for ev in events:
-            ev["typed_in"] = True
         return events
 
     def _venue_for_source(self, source_key: str) -> str:

@@ -475,11 +475,11 @@ SOURCES = {
         "description": "Tulsa drag scene landing page â€” show listings, performer directory, merch. tulsahouseofdrag.com ECONNREFUSED on 2026-04-16; use Facebook or Instagram @tulsahouseofdrag.",
     },
     "dragnificent_majestic": {
-        "name": "DRAGNIFICENT! at Club Majestic",
-        "url": "https://downtowntulsa.com/do/dragnificent-at-club-majestic-1",
+        "name": "Thursday drag show at Club Majestic",
+        "url": "https://www.instagram.com/clubmajestictulsa/",
         "priority": 2,
         "type": "arts",
-        "description": "Every Thursday drag show hosted by Shanel Sterling",
+        "description": "Drag every Thursday at 11pm; the show's name changes every week",
     },
     # â”€â”€ Sports (expanded) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     "pride_sports_kickball": {
@@ -519,7 +519,7 @@ SOURCES = {
         "url": "",  # 2026-11-02: page 404 (2 fetches). Covered by the `okeq` source (okeq.org/event-calendar/ lists Gender Support Group).
         "priority": 2,
         "type": "community",
-        "description": "Every Wednesday 7-9pm at Equality Center for trans/intersex 18+",
+        "description": "Every Wednesday 7 to 8:30pm at the Equality Center for transgender and intersex people",
     },
     # â”€â”€ Professional â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     "equality_business_alliance": {

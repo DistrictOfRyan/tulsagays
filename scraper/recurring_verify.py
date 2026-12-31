@@ -186,8 +186,11 @@ def verify_recurring(recurring_events, live_events, today_str, ledger):
     report = {"dropped": [], "live_confirmed": [], "venue_adopted": [],
               "seeded": [], "venue_conflicts": []}
     kept = []
-    # A row typed into our own code can't vouch for another one (community_groups._get_recurring_events).
+    # A row typed into our own code can't vouch for another one.
     live = [lv for lv in live_events if (lv.get("source") or "") != "recurring" and not lv.get("typed_in")]
+    # Neither can a row for some other month: data/manual_events.json still held "Monday Movie Night" for June 1, and on
+    # 2026-12-30 that vouched for a December night the bar had stopped posting.
+    live = [lv for lv in live if (d := _days_since(lv.get("date"), today_str)) is None or -31 <= d <= 8]
 
     for ev in recurring_events:
         name = ev.get("name", "")
@@ -201,6 +204,15 @@ def verify_recurring(recurring_events, live_events, today_str, ledger):
         if entry.get("status") in ("paused", "dead"):
             report["dropped"].append(f"{name} ({entry.get('status')})")
             events_map[k] = entry  # keep so it can be resumed
+            continue
+
+        if ev.get("announced"):   # scraper/every_week.py read it at the venue's own page or account
+            entry.update(last_verified=ev["announced"], verified_by="venue:" + (ev.get("announced_at") or ""))
+            entry.setdefault("verified_venue", ev.get("venue", ""))
+            ev["recurring_confirmed_live"] = True
+            report["live_confirmed"].append(name)
+            events_map[k] = entry
+            kept.append(ev)
             continue
 
         rec_venue = (ev.get("venue") or "").strip()
@@ -315,6 +327,9 @@ def _selftest():
         # Same name and venue, but typed into our own code -> proves nothing.
         {"name": "DRAGNIFICENT! Drag Show", "date": "2026-07-02",
          "venue": "Club Majestic", "source": "community_groups", "typed_in": True},
+        # Same name and venue, typed by hand for another month -> proves nothing either.
+        {"name": "DRAGNIFICENT! Drag Show", "date": "2026-02-05",
+         "venue": "Club Majestic", "source": "manual"},
     ]
     ledger["events"][_key("Ghost Bar Night")] = {
         "status": "dead", "last_verified": "2026-01-01",
@@ -342,6 +357,12 @@ def _selftest():
     # DRAGNIFICENT not corroborated -> seeded, not falsely confirmed.
     de = ledger["events"][_key("DRAGNIFICENT! Drag Show")]
     assert de["verified_by"] == "seed-baseline", de
+
+    # A night read at the venue's own account keeps the day it was announced, not today's.
+    said = {"name": "Underwear Night", "date": "2026-07-01", "venue": "Tulsa Eagle", "source": "recurring", "announced": "2026-06-24", "announced_at": "ig:tulsaeagle"}
+    kept2, _ = verify_recurring([said], [], today, ledger)
+    ue = ledger["events"][_key("Underwear Night")]
+    assert kept2[0]["recurring_confirmed_live"] and ue["last_verified"] == "2026-06-24" and ue["verified_by"] == "venue:ig:tulsaeagle", ue
 
     # Listing: a live confirmation lists, a seed-baseline stamp never does (round 8)
     assert listing_confirmed(ledger["events"][_key("Gaymer Night at YBR")], today, ledger)

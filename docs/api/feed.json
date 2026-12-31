@@ -3,12 +3,7 @@
   "city": "Tulsa",
   "generated": "2026-12-30",
   "license": "Free to use with attribution to tulsagays.com",
-  "coverage": {
-    "coverage_pct": 100.0,
-    "covered": 42,
-    "total": 42,
-    "gaps": 0
-  },
+  "coverage": {},
   "source_count": 217,
   "event_count": 90,
   "events_source": "data/events/2026-W53_rendered.json",
@@ -128,7 +123,7 @@
     {
       "name": "Gender Support Group",
       "date": "2026-12-30",
-      "time": "7:00 PM",
+      "time": "7:00 PM - 8:30 PM",
       "venue": "Dennis R. Neill Equality Center, 621 E 4th St",
       "url": "https://okeq.org/event-calendar/"
     },
@@ -602,11 +597,11 @@
       "url": "https://qlist.app/events/tulsa/shrek-drag-brunch/69977"
     },
     {
-      "name": "Sunday Showdown Open Talent Night",
+      "name": "The Sunday Show at Club Majestic",
       "date": "2027-01-03",
       "time": "11:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "https://qlist.app/events/Tulsa/The-Sunday-Showdown-Open-Talent-Night-at-Club-Majestic/16808"
+      "url": "https://www.instagram.com/clubmajestictulsa/"
     },
     {
       "name": "All Souls: The Point Humanist Service",

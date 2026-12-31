@@ -1868,15 +1868,22 @@ def test_round5_review_locks():
     from scraper import recurring, aa_meetings
     lam = [r for r in recurring.RECURRING if r.get("name", "").startswith("Lambda Unity")]
     # round 8: AA Oklahoma's meeting guide data (read 2026-12-12) puts the Saturday meeting ("lambda-unity-3") in person
-    # at Fellowship Congregational, 2900 S Harvard Ave, 17:00 to 18:00; the Tuesday one stays online. Round 5 had
-    # cleared the church along with the wrong Wednesday; the guide names it for Saturday.
-    check("R5-7 Lambda Unity is Tuesday 7:00 PM on Zoom, and Saturday 5:00 PM at Fellowship Congregational (the page said Wednesday at a church)",
-          sorted((r["day"], r["time"]) for r in lam) == [("Saturday", "5:00 PM - 6:00 PM"), ("Tuesday", "7:00 PM - 8:00 PM")]
-          and all(("fellowship" in (r.get("venue") or "").lower()) == (r["day"] == "Saturday") for r in lam)
-          and all(r["day"] != "Wednesday" for r in lam)
-          and [r["url"] for r in lam if r["day"] == "Saturday"] == ["https://aaoklahoma.org/meetings/lambda-unity-3/"], lam)
-    aa = [m for m in aa_meetings.TULSA_LGBTQ_MEETINGS if m["name"].startswith("Lambda Unity")]
-    check("R5-7 the AA scraper agrees", aa and aa[0]["day"] == "Tuesday" and aa[0]["time"] == "7:00 PM", aa)
+    # at Fellowship Congregational, 2900 S Harvard Ave, 17:00 to 18:00. The Tuesday Zoom meeting ended: the same data,
+    # changed 2026-12-28, says "There will no longer be a Tuesday night ZOOM meeting. In person only on Saturday."
+    check("R5-7 Lambda Unity is Saturday 5:00 PM at Fellowship Congregational, and no other day (the page said Wednesday at a church)",
+          [(r["day"], r["time"]) for r in lam] == [("Saturday", "5:00 PM - 6:00 PM")]
+          and "fellowship" in (lam[0].get("venue") or "").lower()
+          and lam[0]["url"] == "https://aaoklahoma.org/meetings/lambda-unity-3/", lam)
+    aas = aa_meetings.AAMeetingsScraper()
+    aas.fetch_json = lambda url, params=None: [
+        {"name": "Lambda Unity", "day": 6, "time": "17:00", "end_time": "18:00", "types": ["O", "LGBTQ"], "slug": "lambda-unity-3",
+         "location": "Fellowship Congregational", "formatted_address": "2900 S Harvard Ave, Tulsa, OK 74114, USA"},
+        {"name": "Live And Let Live", "day": 1, "time": "17:30", "types": ["LGBTQ"], "formatted_address": "Oklahoma City, OK"},
+        {"name": "Early Birds", "day": 2, "time": "06:00", "types": ["O"], "formatted_address": "Tulsa, OK"}]
+    aa = aas.scrape()
+    check("R5-7 the AA scraper reads the meeting guide's own data, Tulsa's LGBTQ meetings only",
+          [(datetime.fromisoformat(e["date"]).strftime("%A"), e["time"], e["venue"]) for e in aa]
+          == [("Saturday", "5:00 PM - 6:00 PM", "Fellowship Congregational, 2900 S Harvard Ave")], aa)
     check("R5-7 two shows named by the source are both kept",
           sl.showtimes("Join us for Merry Christmas Mommie Dearest! There are 2 Showtimes, at 9:30pm and 11pm.") == ["9:30 PM", "11:00 PM"]
           and sl.showtimes("a holiday drag brunch. Two shows: 11am & 1:30pm.") == ["11:00 AM", "1:30 PM"])
