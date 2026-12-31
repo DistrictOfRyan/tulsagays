@@ -104,10 +104,10 @@ ARTICLE_META = {
     },
     "lgbtq-sports-tulsa": {
         "published": "2026-04-08",
-        "verified": "2026-05-13",
+        "verified": "2026-12-31",
         "maps": [
-            {"name": "Gathering Place (outdoor fields)", "address": "2650 S John Williams Way E, Tulsa, OK 74114",
-             "q": "Gathering+Place+Tulsa+OK+sports"},
+            {"name": "Owen Park Community Center (dodgeball)", "address": "560 N Maybelle Ave, Tulsa, OK",
+             "q": "Owen+Park+Community+Center+560+N+Maybelle+Ave+Tulsa+OK"},
         ],
         "socials": [
             {"name": "Tulsa Gays", "ig": "tulsagays", "fb": "https://www.facebook.com/profile.php?id=61575591958277"},
@@ -117,9 +117,9 @@ ARTICLE_META = {
     },
     "gilcrease-uncrease-free-arts-series": {
         "published": "2026-04-07",
-        "verified": "2026-05-13",
+        "verified": "2026-12-31",
         "maps": [
-            {"name": "Gilcrease Museum", "address": "2100 N Gilcrease Museum Rd, Tulsa, OK 74127",
+            {"name": "Gilcrease Museum", "address": "1400 N Gilcrease Museum Rd, Tulsa, OK 74127",
              "q": "Gilcrease+Museum+Tulsa+OK"},
         ],
         "socials": [
@@ -146,8 +146,8 @@ BLOG_INDEX = {
     "gay-tulsa-travel-guide": "Gay Tulsa Travel Guide: Is Tulsa LGBTQ+ Friendly? (Yes. Here's Proof.)",
     "new-to-tulsa-queer-starter-pack": "New to Tulsa? Here's Your Queer Starter Pack",
     "date-night-queer-tulsa": "Date Night Ideas for Queer Couples in Tulsa",
-    "lgbtq-sports-tulsa": "LGBTQ+ Sports in Tulsa: Bowling, Kickball, Softball, and More",
-    "gilcrease-uncrease-free-arts-series": "Gilcrease UnCrease: A Free Arts Series Running All Spring",
+    "lgbtq-sports-tulsa": "LGBTQ+ Sports in Tulsa: What Plays When",
+    "gilcrease-uncrease-free-arts-series": "Gilcrease Museum Reopens March 6: How to Get in Early",
     "how-we-find-every-queer-event": "How We Find Every Queer Event in Tulsa (So You Don't Have To)",
 }
 

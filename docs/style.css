@@ -586,6 +586,8 @@ nav a.newsletter-cta:hover { border-color: var(--tg-pink); color: var(--tg-pink)
     margin-bottom: 1rem;
 }
 .about-content p { color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.7; }
+/* A link inside a sentence looks like a link: 102 of them on ten pages looked just like the words around them (2026-12-31). */
+.about-content p a:not([class]), .about-content li a:not([class]) { color: var(--tg-pink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 .about-content ul { list-style: none; margin: 1rem 0 2rem; }
 .about-content ul li { padding: 0.5rem 0; color: var(--text-secondary); border-bottom: 1px solid var(--line); }
 .about-content ul li::before { content: "\25C6"; color: var(--tg-pink); margin-right: 0.5rem; font-size: 0.7rem; }

@@ -269,6 +269,22 @@
    "checked": "2026-12-30"
   },
   {
+   "id": "gilcrease",
+   "date": "2027-03-06",
+   "time": "",
+   "name": "Gilcrease Museum reopens",
+   "where": "Gilcrease Museum",
+   "street": "1400 N Gilcrease Museum Rd",
+   "cost": "",
+   "gay": false,
+   "what": "Closed since 2021, brand new from the ground up. Members get in from February 12, Valentine's Day included.",
+   "url": "https://gilcrease.org/",
+   "say": [
+    "March 6, 2027"
+   ],
+   "checked": "2026-12-31"
+  },
+  {
    "id": "merrily",
    "date": "2027-03-12",
    "end": "2027-03-21",

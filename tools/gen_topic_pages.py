@@ -531,6 +531,12 @@ def _restamp_preferred_source():
                    capture_output=True, text=True, timeout=120)
 
 
+def share_cards():
+    """The pages just written get their share picture back; a new title gets a new one (tools/gen_share_cards.py)."""
+    from tools import gen_share_cards
+    gen_share_cards.build(os.path.dirname(GUIDES_DIR))
+
+
 def run():
     os.makedirs(GUIDES_DIR, exist_ok=True)
     census, events = _load_census(), _load_events()
@@ -545,6 +551,7 @@ def run():
         written.append((t["slug"], len(orgs), len(evs)))
     open(os.path.join(GUIDES_DIR, "index.html"), "w", encoding="utf-8").write(_render_index(TOPICS))
     _restamp_preferred_source()
+    share_cards()
     added = _update_sitemap([t["slug"] for t in TOPICS])
     print(f"[topic-pages] wrote {len(written)} guides + index; sitemap +{added} urls")
     for slug, no, ne in written:

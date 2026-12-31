@@ -272,6 +272,7 @@ def build(read_again=False):
     os.replace(path + ".tmp", path)
     G._update_sitemap([SLUG])
     G._restamp_preferred_source()
+    G.share_cards()
     print(f"[big-dates] {len(rows)} dates ahead, {sum(r['gay'] for r in rows)} of them LGBTQ+ -> docs/guides/{SLUG}.html")
     return rows
 

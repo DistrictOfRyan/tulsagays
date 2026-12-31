@@ -95,6 +95,7 @@ def build(read=False):
     os.replace(tmp, path)
     G._update_sitemap([SLUG])
     G._restamp_preferred_source()
+    G.share_cards()
     print(f"[every-week] {sum(map(len, by_day.values()))} of {len(doc['nights'])} nights still announced -> docs/guides/{SLUG}.html")
     return by_day
 

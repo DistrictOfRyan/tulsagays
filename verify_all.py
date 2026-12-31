@@ -69,6 +69,8 @@ SELFTESTS = [
     ("venue_overrides selftest", ["scraper/venue_overrides.py"]),
     ("page deck selftest", ["tools/page_deck.py", "--selftest"]),
     ("venue and group pages selftest", ["tools/gen_org_profiles.py", "--selftest"]),
+    ("share cards selftest", ["tools/gen_share_cards.py", "--selftest"]),
+    ("a share picture on every page", ["tools/gen_share_cards.py", "--check"]),
     ("saved future events", ["tests/test_upcoming_ledger.py"]),
     ("group confirm", ["tests/test_group_confirm.py"]),
 ]

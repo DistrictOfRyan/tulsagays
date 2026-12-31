@@ -405,6 +405,8 @@ def run():
             made.append((org["id"], len(events)))
         else:
             skipped.append(org["id"])
+    from tools import gen_topic_pages
+    gen_topic_pages.share_cards()
     added = _update_sitemap([m[0] for m in made])
     print(f"[org-profiles] wrote {len(made)} profiles ({len(skipped)} skipped as thin); sitemap +{added}")
     for i, n in made:
