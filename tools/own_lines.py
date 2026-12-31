@@ -62,8 +62,8 @@ Hard rules:
    time, a theme, a crowd, a room or a history. No number that is not in the item. The page is an advert: take its facts, leave its adjectives.
 2. "line": one sentence, or two short ones, 60 to 135 characters. "short": the same fact in at most 58 characters, no wit needed.
 3. No em dashes or en dashes, no hashtags, no emoji, at most one "!". None of: vibes, experience, unforgettable, elevate, ultimate,
-   unique, magic, "don't miss", "whether you're", "people-watching", "come solo", "power move". At most one pet name (honey, sugar,
-   baby, darling) in the whole answer, better none.
+   unique, magic, "don't miss", "whether you're", "people-watching", "come solo", "power move". No pet names (honey, sugar, baby,
+   darling): the page refuses a sentence that has one.
 4. Don't repeat the title, don't start with the venue's name, and don't spend the line on the time or the price: the row already shows
    them. "Free" is worth saying.
 5. Health, recovery, support groups, meditation, church and memorials: warm and plain. Say what you get and that it's free if the item
@@ -160,7 +160,7 @@ def problems(e, line, short, src):
         extra |= {n for n, rx in WORDRX.items() if rx.search(s)} - have - {len(re.findall(r",", src)) + 1}
         if extra:
             bad.append("%s numbers not in the source: %s" % (what, sorted(map(str, extra))))
-        dull = [m[0] for m in [FILLER.search(s)] if m] + [p for p in BANNED_PHRASES if p.lower() in s.lower()] + (["a stock phrase"] if generator_voice(s) == "stock" else [])
+        dull = [m[0] for m in [FILLER.search(s)] if m] + [p for p in BANNED_PHRASES if p.lower() in s.lower()] + {"stock": ["a stock phrase"], "persona": ["a pet name"]}.get(generator_voice(s), [])
         if dull:
             bad.append("%s filler: %s" % (what, dull[0]))
         who = {w for w in NAME.findall(s) if fold(w) not in KNOWN and fold(w).rstrip("s") not in low}
@@ -201,6 +201,15 @@ def by_hand(e, rows=None):
     k = key(dict(e, time="")).rstrip("|")
     return next((h for h in (load(HAND, []) if rows is None else rows)
                  if key({"name": h["name"], "venue": h.get("venue"), "time": ""}).rstrip("|") == k and h.get("date") in (None, e.get("date"))), None)
+
+
+def saved_for(saved, e):
+    """(what we saved for this very day, the newest sentence of the same event on another day). Until 2026-12-31 a sentence was saved
+    without its day, so a film on three nights kept only one of them and every run wrote the other two again."""
+    k, day = key(e), e.get("date")
+    own = saved.get("%s|%s" % (k, day)) or (saved[k] if (saved.get(k) or {}).get("date") == day else None)
+    other = [v for x, v in saved.items() if (x == k or x.startswith(k + "|")) and v.get("date") != day and v.get("line")]
+    return own or {}, max(other, key=lambda v: v.get("date") or "", default={})
 
 
 def ask(system, items, model, call=None):
@@ -289,7 +298,7 @@ def run(week, again=False, show=False, call=None, log=print):
     n = collections.Counter()
     need, last = [], {}
     for i, e in enumerate(rows):
-        h, old = by_hand(e, hand), (saved.get(key(e)) or {})
+        h, (old, other) = by_hand(e, hand), saved_for(saved, e)
         if h:
             bad = problems(e, h["line"], h["short"], source(e, F[i]) + " " + (h.get("facts") or ""))
             if bad:
@@ -297,11 +306,11 @@ def run(week, again=False, show=False, call=None, log=print):
             else:
                 put(e, h["line"], h["short"]); n["by hand"] += 1
                 continue
-        if not again and old.get("date") == e["date"] and not problems(e, old["line"], old["short"], source(e, F[i]) + " " + (old.get("facts") or "")):
+        if not again and old and not problems(e, old["line"], old["short"], source(e, F[i]) + " " + (old.get("facts") or "")):
             put(e, old["line"], old["short"]); n["kept"] += 1
             continue
-        if old.get("line") and old.get("date") != e["date"]:
-            last[i] = old["line"]
+        if other:
+            last[i] = other["line"]
         need.append(i)
     if show:
         for i, e in enumerate(rows):
@@ -311,7 +320,9 @@ def run(week, again=False, show=False, call=None, log=print):
     done, why = write(sub, [F[i] for i in need], {need.index(i): v for i, v in last.items()}, call, others=[e["own_line"] for e in rows if e.get("own_line")])
     for j, (line, short) in done.items():
         put(sub[j], line, short)
-        saved[key(sub[j])] = {"date": sub[j]["date"], "line": line, "short": short, "facts": " ".join(F[need[j]].values())[:1500]}
+        if (saved.get(key(sub[j])) or {}).get("date") == sub[j]["date"]:
+            del saved[key(sub[j])]
+        saved["%s|%s" % (key(sub[j]), sub[j]["date"])] = {"date": sub[j]["date"], "line": line, "short": short, "facts": " ".join(F[need[j]].values())[:1500]}
     old = (dt.date.today() - dt.timedelta(days=60)).isoformat()
     json.dump({k: v for k, v in sorted(saved.items()) if v["date"] >= old}, open(SAVED, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     json.dump(raw, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
@@ -332,6 +343,7 @@ def selftest():
              ("an invented name", any("Trixie" in x for x in problems(e, "The Widow Von Du hosts with Trixie Mattel, and nobody leaves clean.", ok[1], src))),
              ("an invented number", bool(problems(e, "The Widow Von Du hosts 4 queens, and nobody leaves that swamp clean.", ok[1], src))),
              ("a number in words", bool(problems(e, "The Widow Von Du hosts seven queens, and nobody leaves that swamp clean.", ok[1], src))),
+             ("a pet name the page refuses", bool(problems(e, "The Widow Von Du hosts, and nobody leaves that swamp clean, darling.", ok[1], src))),
              ("filler", bool(problems(e, "The Widow Von Du hosts an unforgettable afternoon in the swamp.", ok[1], src))),
              ("an instruction nobody gave", bool(problems(e, "The Widow Von Du hosts, so bring your green lipstick to that swamp.", ok[1], src))),
              ("too long for a slide", bool(problems(e, "The Widow Von Du hosts, " + "and nobody leaves that swamp clean " * 5 + ".", ok[1], src)))]
@@ -352,6 +364,10 @@ def selftest():
               ("the third row with one joke is the one sent back", worn({0: "Free, so your wallet rests.", 1: "Free, and the wallet naps.", 2: "Free, so the wallet sings.", 3: "Free, and so is the balcony."},
                                                                        {i: "free" for i in range(4)}) == {2: "wallet"}),
               ("no model, no crash", write(rows[:1], [f], {}, lambda *a, **k: "")[0] == {})]
+    three = {key(e): {"date": "2027-01-02", "line": "old"}, key(e) + "|2027-01-03": {"date": "2027-01-03", "line": "today"}, key(e) + "|2027-01-01": {"date": "2027-01-01", "line": "older"}}
+    shows += [("each night keeps its own sentence", saved_for(three, e)[0]["line"] == "today" and saved_for(three, dict(e, date="2027-01-02"))[0]["line"] == "old"),
+              ("the last one printed is known", saved_for(three, e)[1]["line"] == "old" and saved_for(three, dict(e, date="2027-01-09"))[1]["line"] == "today"
+               and saved_for(three, dict(e, date="2027-01-09"))[0] == {})]
     row = dict(e, description="Ogres, drag, and layers")
     put(row, *ok)
     shows += [("the slides use it", row["slide_description"] == ok[0] and row["voice_passed"]), ("the first text is kept", row["source_description"] == "Ogres, drag, and layers"),
