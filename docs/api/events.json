@@ -2,7 +2,7 @@
   "api_version": "1",
   "city": "Tulsa, OK",
   "publisher": "Tulsa Gays",
-  "generated_at": "2026-12-30T21:45:50Z",
+  "generated_at": "2026-12-31T00:08:07Z",
   "license": "CC BY 4.0 — attribute Tulsa Gays (tulsagays.com)",
   "count": 8,
   "events": [
@@ -11,6 +11,15 @@
       "date": "2026-12-30",
       "time": "12:00 PM",
       "venue": "Shambhala Meditation Center of Tulsa",
+      "url": "",
+      "lgbtq_relevant": true,
+      "city": "Tulsa, OK"
+    },
+    {
+      "name": "Underwear Night at Tulsa Eagle",
+      "date": "2026-12-30",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"
@@ -65,15 +74,6 @@
       "date": "2026-12-31",
       "time": "9:00 PM",
       "venue": "Club Majestic, 124 N Boston Ave",
-      "url": "",
-      "lgbtq_relevant": true,
-      "city": "Tulsa, OK"
-    },
-    {
-      "name": "New Years Eve Roaring 20's Masquerade",
-      "date": "2026-12-31",
-      "time": "9:00 PM",
-      "venue": "Happy's Bar, 1111 S 124th E Ave, Tulsa",
       "url": "",
       "lgbtq_relevant": true,
       "city": "Tulsa, OK"

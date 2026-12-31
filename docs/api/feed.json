@@ -10,7 +10,7 @@
     "gaps": 0
   },
   "source_count": 217,
-  "event_count": 79,
+  "event_count": 90,
   "events_source": "data/events/2026-W53_rendered.json",
   "events": [
     {
@@ -133,6 +133,13 @@
       "url": "https://okeq.org/event-calendar/"
     },
     {
+      "name": "Underwear Night at Tulsa Eagle",
+      "date": "2026-12-30",
+      "time": "8:00 PM",
+      "venue": "Tulsa Eagle, 1338 E 3rd St",
+      "url": "https://www.instagram.com/p/DhlQB6eo1CN/"
+    },
+    {
       "name": "OKEQ Health Clinic",
       "date": "2026-12-30",
       "time": "9:00 AM",
@@ -166,6 +173,13 @@
       "time": "6:30 PM",
       "venue": "Jones Co. Coffee",
       "url": "https://www.eventbrite.com/e/bottled-truth-piece-by-piece-tickets-2006439121424"
+    },
+    {
+      "name": "NEVER ENDING Open Mic Night",
+      "date": "2026-12-30",
+      "time": "7:00 PM",
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+      "url": "https://www.bricktowntulsa.com/shows/384903"
     },
     {
       "name": "Rusty Meyers",
@@ -231,6 +245,13 @@
       "url": "https://www.philbrook.org/events/storytime-at-philbrook-37401"
     },
     {
+      "name": "Mindful Wellness Walk in Tulsa",
+      "date": "2026-12-31",
+      "time": "11:00 AM",
+      "venue": "Coracle Coffee, 314 S Cincinnati Ave",
+      "url": "https://www.eventbrite.com/e/1996874487346"
+    },
+    {
       "name": "Tulsa New Years Eve Bar Crawl 2027",
       "date": "2026-12-31",
       "time": "6:00 PM",
@@ -257,6 +278,20 @@
       "time": "7:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Bryan Callen",
+      "date": "2026-12-31",
+      "time": "7:30 PM",
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+      "url": "https://www.bricktowntulsa.com/shows/366335"
+    },
+    {
+      "name": "Tulsa's Ultimate New Years Eve Party Starring The 3 Headliners",
+      "date": "2026-12-31",
+      "time": "8:00 PM",
+      "venue": "36th Street North Event Center",
+      "url": "https://www.eventbrite.com/e/tulsas-ultimate-new-years-eve-party-starring-the-3-headliners-tickets-2007663999066"
     },
     {
       "name": "Big Daddy",
@@ -308,13 +343,6 @@
       "url": "https://www.eventbrite.com/e/aslut-new-years-eve-lucky-27-tickets-2006076491789"
     },
     {
-      "name": "Jerm x Mi Tea New Years Black Out",
-      "date": "2026-12-31",
-      "time": "10:00 PM",
-      "venue": "Mi Tea Lounge",
-      "url": "https://www.eventbrite.com/e/jerm-x-mi-tea-new-years-black-out-tickets-2005999020069"
-    },
-    {
       "name": "The Rocky Horror Picture Show",
       "date": "2026-12-31",
       "time": "10:00 PM",
@@ -357,6 +385,13 @@
       "url": "https://www.instagram.com/tulsaeagle/"
     },
     {
+      "name": "Ho You Think You Can Dance",
+      "date": "2027-01-01",
+      "time": "9:00 PM",
+      "venue": "Club Majestic, 124 N Boston Ave",
+      "url": "https://www.instagram.com/p/Dhk2lGMxP1M/"
+    },
+    {
       "name": "TouchTunes Takeover at Tulsa Eagle",
       "date": "2027-01-01",
       "time": "10:00 PM",
@@ -376,6 +411,13 @@
       "time": "6:00 AM",
       "venue": "yogaQuest, Tulsa",
       "url": "https://www.tulsayogaquest.com/events/january-jump-start"
+    },
+    {
+      "name": "2027 Round Suncatcher",
+      "date": "2027-01-01",
+      "time": "6:00 PM",
+      "venue": "Agitsi Stained Glass, 2615 W 40th Pl",
+      "url": "https://www.eventbrite.com/e/2027-round-suncatcher-tickets-2007920847306"
     },
     {
       "name": "Hangover Ball 2027",
@@ -399,6 +441,13 @@
       "url": "https://www.songkick.com/concerts/43546030-doctor-junior-at-shrine?utm_medium=organic&utm_source=microformat"
     },
     {
+      "name": "Tom Cotter",
+      "date": "2027-01-01",
+      "time": "7:30 PM",
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+      "url": "https://www.bricktowntulsa.com/shows/399344"
+    },
+    {
       "name": "Paul Bogart",
       "date": "2027-01-01",
       "time": "8:00 PM",
@@ -411,6 +460,13 @@
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Dull Drums + Some Hearts",
+      "date": "2027-01-01",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge, 1747 S Boston Ave",
+      "url": "http://www.prekindle.com/event/44661-dull-drums-and-some-hearts-tulsa"
     },
     {
       "name": "Los Varones de California @ Cerveceria 28 Sports Bar",
@@ -434,7 +490,7 @@
       "url": "https://www.gatheringplace.org/parkcalendar/"
     },
     {
-      "name": "Saturday Eagle Bingo with Brian",
+      "name": "Saturday Eagle Bingo with Isaac",
       "date": "2027-01-02",
       "time": "3:00 PM",
       "venue": "Tulsa Eagle, 1338 E 3rd St",
@@ -490,6 +546,13 @@
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
     },
     {
+      "name": "Tom Cotter",
+      "date": "2027-01-02",
+      "time": "6:00 PM",
+      "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+      "url": "https://www.bricktowntulsa.com/shows/399345"
+    },
+    {
       "name": "THE WHITE AFFAIR: SATURDAY LATIN NIGHT SOCIAL 2027",
       "date": "2027-01-02",
       "time": "7:00 PM",
@@ -502,6 +565,20 @@
       "time": "8:00 PM",
       "venue": "Riffs at Hard Rock Hotel & Casino Tulsa",
       "url": "https://www.hardrockcasinotulsa.com/entertainment/"
+    },
+    {
+      "name": "Paul Benjaman",
+      "date": "2027-01-02",
+      "time": "8:00 PM",
+      "venue": "Mercury Lounge, 1747 S Boston Ave",
+      "url": "http://www.prekindle.com/event/57933-paul-benjaman-tulsa"
+    },
+    {
+      "name": "Comedy Night with Evan Hughes presents Rockee Harjo (18+)",
+      "date": "2027-01-02",
+      "time": "9:00 PM",
+      "venue": "The Vanguard, 222 N Main St",
+      "url": "https://www.thevanguardtulsa.com/shows/comedy-night-with-evan-hughes-presents-rockee-harjo-18-02-jan"
     },
     {
       "name": "Jason Young",
@@ -553,11 +630,11 @@
       "url": "https://tulsa.shambhala.org/event/867635-first-sunday-cafe/"
     },
     {
-      "name": "December Book Club",
+      "name": "Tulsa Anime-Fest",
       "date": "2027-01-03",
-      "time": "11:00 AM",
-      "venue": "Bradford Grill",
-      "url": "https://www.meetup.com/tulsa-book-club-meetup/events/317957406/"
+      "time": "10:00 AM",
+      "venue": "DoubleTree by Hilton Tulsa Warren Place, 6110 S Yale Ave",
+      "url": "https://www.eventbrite.com/e/tulsa-anime-fest-tickets-1987836239704"
     },
     {
       "name": "Bluegrass Brunch with Johnny Mullenax",
