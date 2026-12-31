@@ -27,6 +27,7 @@ import config  # noqa: E402
 DOCS = os.path.join(config.PROJECT_DIR, "docs")
 BASE = "https://www.tulsagays.com/blog/"
 START, END = "<!-- THIS-WEEK-AT:START -->", "<!-- THIS-WEEK-AT:END -->"
+NIGHTS_START, NIGHTS_END = "<!-- DRAG-NIGHTS:START -->", "<!-- DRAG-NIGHTS:END -->"   # the drag guide's standing nights, from data/every_week.json
 esc = lambda s: html.escape(str(s or ""), quote=True)
 
 VENUES = {
@@ -61,6 +62,19 @@ document.querySelectorAll('.twa').forEach(function(w){if(n<w.dataset.week||n>w.d
 w.querySelectorAll('.twa-row').forEach(function(r){if(r.dataset.d<n||(r.dataset.d===n&&+r.dataset.till<m))r.hidden=true;if(r.dataset.d===n){r.classList.add('now');r.querySelector('.d b').textContent='Tonight'}});
 w.querySelectorAll('.twa-g').forEach(function(g){if(!g.querySelector('.twa-row:not([hidden])'))g.hidden=true});
 w.querySelectorAll('.twa-b').forEach(function(x){if(x.querySelector('.twa-g')&&!x.querySelector('.twa-g:not([hidden])')){var p=document.createElement('p');p.textContent='Nothing else listed before Monday.';x.appendChild(p)}})})})();</script>"""
+
+
+def drag_nights(today=None, doc=None):
+    """The standing drag nights for the drag guide, by weekday, each only while its own room still announces it."""
+    from scraper import every_week as E
+    short = {"1st": "1st", "2nd": "2nd", "3rd": "3rd", "4th": "4th", "last": "Last", "1st+3rd": "1st and 3rd", "month": "Once a month", "weekly": "Every", "most": "Most", "some": "Some"}
+    first = lambda s: s[:1].upper() + s[1:]
+    rows = [(d, r) for d, rs in E.nights(today, doc).items() for r in rs if r["drag"]]
+    li = "".join(
+        f'<li class="twa-row"><span class="d">{short[r["freq"]]} <b>{d}{"s" if r["freq"] in ("most", "some") else ""}</b></span><span class="e"><a href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(r["name"])}</a>'
+        f'<span class="w">{esc(" \u00b7 ".join(x for x in (r["time"], r["place"], r["street"]) if x))}</span>'
+        f'<span class="s">{esc(". ".join(x for x in (first(", ".join(y for y in (r["who"], r["cost"]) if y)), r["tip"]) if x))}{"." if r["tip"] or r["who"] or r["cost"] else ""}</span></span></li>' for d, r in rows)
+    return len(rows), f'{NIGHTS_START}\n<div class="twa"><ul>{li}</ul></div>\n{NIGHTS_END}'
 
 
 def load_week():
@@ -242,6 +256,10 @@ def build():
         crlf = "\r\n" in h
         b, n = block(keys, events, mon)
         new = put(h.replace("\r\n", "\n"), b)
+        if keys == "drag" and NIGHTS_START in new:
+            k, own = drag_nights()
+            new = re.sub(re.escape(NIGHTS_START) + r".*?" + re.escape(NIGHTS_END), lambda m: own, new, count=1, flags=re.S)
+            print(f"venue_now: {page}: {k} standing drag nights")
         new = new.replace("\n", "\r\n") if crlf else new
         if new != h:
             open(p, "w", encoding="utf-8", newline="").write(new)
@@ -277,6 +295,10 @@ def check():
             bad.append(f"{page}: em dash")
         for j in re.findall(r'<script type="application/ld\+json">(.*?)</script>', b, re.S):
             json.loads(j)
+        if keys == "drag":
+            own = re.search(re.escape(NIGHTS_START) + r"(.*?)" + re.escape(NIGHTS_END), h, re.S)
+            if not own or own[1].count('class="twa-row"') < 5 or "Club Majestic" not in own[1]:
+                bad.append(f"{page}: the standing drag nights are missing")
     print("venue_now check:", "OK" if not bad else bad)
     return 1 if bad else 0
 
@@ -298,7 +320,11 @@ def selftest():
     d, dn = block("drag", ev, mon, lab)
     y, yn = block(["ybr"], ev, mon, lab)
     at = lambda time, venue="Tulsa Eagle": till(dict(time=time, venue=venue))
-    ok = [[at("2:00 PM - 8:00 PM"), at("3:00 PM"), at("8:00 PM"), at("8:00 PM", "Circle Cinema"), at("10:00 PM - 2:00 AM"), at("Doors 9 PM, Show 11 PM")] == [1200, 1080, 1560, 1380, 1560, 1560], n == 2, b.index("Not every week") < b.index("Christmas Latin Night with DJ Bleiz") < b.index("The regular nights") < b.index("Potluck") and 'l hot">One night only' in b, "Cancelled" not in b, "Old night" not in b, "Gun Show" not in b,
+    say = lambda **kw: dict(dict(day="Friday", freq="weekly", start="9pm", time="9pm", name="Queens on Friday", place=["Bar", "1 St", "https://bar.example"], drag=True, proof=dict(at="x", say="x", seen="2026-12-20")), **kw)
+    nights = drag_nights(date(2026, 12, 21), {"places": {}, "nights": [say(), say(name="Bingo", drag=False), say(name="Long gone", proof=dict(at="x", say="x", seen="2026-09-01")),
+                                                                       say(name="Dinner & Drag", freq="4th", who=dict(text="all ages", at="x", say="x", seen="2026-12-20"))]})
+    ok = [nights[0] == 2 and "4th <b>Friday</b>" in nights[1] and "All ages." in nights[1] and "Bingo" not in nights[1] and "Long gone" not in nights[1] and "Dinner &amp; Drag" in nights[1],
+          [at("2:00 PM - 8:00 PM"), at("3:00 PM"), at("8:00 PM"), at("8:00 PM", "Circle Cinema"), at("10:00 PM - 2:00 AM"), at("Doors 9 PM, Show 11 PM")] == [1200, 1080, 1560, 1380, 1560, 1560], n == 2, b.index("Not every week") < b.index("Christmas Latin Night with DJ Bleiz") < b.index("The regular nights") < b.index("Potluck") and 'l hot">One night only' in b, "Cancelled" not in b, "Old night" not in b, "Gun Show" not in b,
           dn == 3 and "Elote Cafe" in d and "Dragon" not in d and "Racing" not in d and "Rocky Horror" in d.split("Drag some weeks")[0] and "Sunday Bingo" in d.split("Drag some weeks")[1], yn == 0 and "Nothing dated is listed for Yellow Brick Road" in y, when("2:00 PM - 8:00 PM") == "2 to 8pm", nice("Dinner & Drag: Dec. 26th - Ho Ho Ho") == "Dinner & Drag: Ho Ho Ho", when("11:00 AM - 2:00 PM") == "11am to 2pm",
           when("6:30 PM") == "6:30pm", '"startDate": "2026-12-25T22:00:00-06:00"' in b, put('a<div class="toc-box">', b).count(START) == 1, put(put('a<div class="toc-box">', b), y).count(START) == 1]
     print("venue_now selftest:", "PASS" if all(ok) else "FAIL %s" % [i for i, x in enumerate(ok) if not x], f"{sum(ok)}/{len(ok)}")

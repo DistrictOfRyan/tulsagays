@@ -235,7 +235,7 @@ LIVE_EVENTS_WIDGET = """<div class="live-events-block" id="live-events-widget">
 def newsletter_cta():
     return """<div class="newsletter-cta-block">
     <p class="ncta-title">Get it in your inbox</p>
-    <p class="ncta-sub">Every Monday morning: the full Tulsa queer event calendar, delivered before you need it.</p>
+    <p class="ncta-sub">Every Tuesday morning: the full Tulsa queer event calendar, delivered before you need it.</p>
     <a href="/newsletter.html" class="ncta-btn">Subscribe &rarr;</a>
 </div>"""
 

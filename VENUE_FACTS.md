@@ -69,7 +69,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Roosevelt's | 1551 E 15th St, Cherry Street | OPEN | Bar/gastropub. No confirmed "rooftop" — do not describe as a rooftop bar or place at "6th and Peoria." |
 | Burn Co. Barbecue | 1738 S Boston Ave (CLOSED); 500 Riverwalk Ter, Jenks (OPEN) | TULSA LOCATION CLOSED | Do NOT recommend the Tulsa location. Jenks only. |
 | Il Seme | Cherry Street (E 15th St area) | OPEN | Queer-owned Italian. Address unverified — do not publish street number. Book ahead. |
-| Elote Cafe & Catering | 514 S Boston Ave, Tulsa OK 74103 (Deco District, downtown) | OPEN | Mexican and Southwestern. Hosts Oklahoma's longest-running Drag Brunch, every 2nd Saturday, two shows (11am & 1:30pm), all ages welcome (21+ for bartop/champagne). Puffy tacos + mimosas. Verified elotetulsa.com + visittulsa.com June 2026. |
+| Elote Cafe & Catering | 514 S Boston Ave, Tulsa OK 74103 (Deco District, downtown) | OPEN | Mexican and Southwestern. Hosts Tulsa's longest-running Drag Brunch, every 2nd Saturday, two shows (11am & 1:30pm), all ages welcome (21+ for bartop/champagne). Puffy tacos + mimosas. Verified elotetulsa.com + visittulsa.com June 2026. |
 | Dilly Diner | 402 E 2nd St, Tulsa OK 74120 (Blue Dome District) | OPEN | All-day diner: breakfast, brunch, dinner, bakery. McNellie's Group. Welcoming downtown spot. Verified Yelp June 2026. (918) 938-6382. |
 | FarmBar | 1740 S Boston Ave, Brookside | OPEN | Farm-to-table. Verified Yelp April 2026. Tue-Sat 5-9pm. |
 | East Village Bohemian Pizza | 818 E 3rd St, Arts District | OPEN | Verified Yelp April 2026. Previous listing at 1309 E 15th was incorrect. |

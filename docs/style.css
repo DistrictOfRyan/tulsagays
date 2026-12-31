@@ -789,3 +789,6 @@ form input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=h
     width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid rgba(246,239,228,.22); border-radius: 10px;
     background: #16161d; color: var(--cream); font: 400 1rem/1.4 var(--font-ui);
 }
+
+/* the small line above or under an article's title kept the title's tight line height and ran into it on a phone (2026-12-31) */
+.week-header h1 .this-week[style]{display:block;line-height:1.4;margin:.35rem 0}

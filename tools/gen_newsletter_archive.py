@@ -99,7 +99,7 @@ def render_archive(broadcasts):
   <div class="arch-eyebrow">Tulsa Gays</div>
   <h1 class="arch-title">Newsletter Archive</h1>
   <p class="arch-sub">Every weekly LGBTQ+ event digest, public and searchable.
-  Not subscribed yet? <a href="/newsletter.html">Join the list</a> and get it every Monday.</p>
+  Not subscribed yet? <a href="/newsletter.html">Join the list</a> and get it every Tuesday.</p>
   <a class="arch-cta" href="/newsletter.html">Subscribe free &rarr;</a>
   <div>
 {items}
