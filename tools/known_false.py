@@ -1,0 +1,87 @@
+"""Things this site published that were wrong, so they can't come back (2026-12-31).
+
+"The Arts District runs along East 2nd to 6th" had been copied from one article into a dozen, because every new article learns from the old ones.
+Each row below is a mistake that really stood here, with what is true and where that was read. Fix one, add a row.
+
+    python tools/known_false.py [FILE...]    every page without FILE; exit 1 names the page, the sentence and the truth
+    python tools/known_false.py --selftest
+"""
+import glob
+import html
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# (what must not be said in one sentence, unless the sentence also has this, what is true)
+FALSE = [
+    (r"\bEagle\b.*Arts District|Arts District.*\bEagle\b|1338 E.{0,60}Arts District", r"Pearl|mile|short ride|short drive|parking|just east|route went", "The Eagle, 1338 E 3rd St, is in the Pearl District, just east of downtown (OpenStreetMap)."),
+    (r"(?:Equality Center|621 E\.? 4th).*(?:in|,)\s+(?:the\s+)?(?:Tulsa'?s?\s+)?Arts District", r"East Village|just east|outside", "The Equality Center, 621 E 4th St, is in the East Village (OpenStreetMap)."),
+    (r"Arts District.{0,40}(?:East 2nd|E 2nd).{0,12}(?:6th)", None, "The Tulsa Arts District is the part of downtown north of the tracks."),
+    (r"514 S\.? Boston.{0,40}Arts District|Elote.{0,60}in (?:the |Tulsa's )?Arts District", None, "Elote, 514 S Boston Ave, is in the Deco District."),
+    (r"Circle Cinema.{0,80}Arts District|Arts District.{0,40}Circle Cinema", r"Kendall|two miles|close to|its own evening|film festival", "Circle Cinema, 10 S Lewis Ave, is in Kendall-Whittier, about two miles east of downtown."),
+    (r"Pony Coffee.{0,30}in the Arts District", r"Riverview|1623", "Pony Coffee is at 1623 S Main St."),
+    (r"\bICAO\b.{0,60}(?:leather|kink)", None, "ICAO is the Imperial Court of All Oklahoma, a drag court that raises money for charity."),
+    (r"\bEagle\b.{0,90}(?:national|bar) (?:chain|network)|\bEagle\b.{0,120}started in Chicago|\bEagle\b.{0,60}part of (?:a|that|the) (?:national )?(?:chain|network)", r"not a chain|isn't a chain|never a chain", "The first Eagle was the Eagle's Nest in New York, 1970; every bar with the name is its own business (NBC News, 2017-10-24)."),
+    (r"\bEagle\b.{0,80}\bdrag\b.{0,40}\bFridays?\b|\bFridays?\b.{0,40}\bdrag\b.{0,60}\bEagle\b", r"\bnot\b|happy hour|Majestic", "The Eagle has no weekly drag night: Friday is happy hour until 8 and a different party at 10 (its own posts, Nov 6 to Dec 30, 2026)."),
+    (r"\bEagle\b.{0,60}karaoke.{0,20}\b8 ?(?:pm|:00)", None, "Tuesday karaoke at the Eagle starts at 9; the bartenders change at 8."),
+    (r"Oklahoma's longest[- ]running drag brunch", None, "Its owner calls Elote's Tulsa's longest running (Tulsa Flyer, 2026)."),
+    (r"(?:newsletter|inbox|delivered).{0,40}\bevery Monday|\bevery Monday\b.{0,30}(?:inbox|newsletter)", None, "The post is Monday, the newsletter Tuesday at 10am."),
+    (r"Saturn Room.{0,40}drag bingo|drag bingo.{0,40}Saturn Room", None, "Saturn Room's bingo was never a drag bingo; that event was made up."),
+    (r"Lambda (?:Bowling|League).{0,60}(?:Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)s?\b", r"Monday", "Lambda Bowling League plays Mondays at 7."),
+    (r"(?:Yellow Brick Road|YBR).{0,60}(?:Tuesday karaoke|karaoke (?:on |every )?Tuesdays?)", None, "YBR moves its nights and names them in its own posts each week."),
+    (r"Catrina.{0,40}\bgay bar\b", None, "Not a gay bar."),
+]
+
+
+def sentences(h):
+    """Every sentence a reader or a search engine gets: the text, the descriptions and the answers in the structured data."""
+    meta = " \n".join(re.findall(r'<meta[^>]+(?:name|property)="(?:description|og:description|twitter:description)"[^>]*>', h) + re.findall(r'alt="[^"]*"', h))
+    h = re.sub(r"(?s)<style\b.*?</style>|<!--.*?-->", "", h)
+    h = re.sub(r'(?s)<script(?! type="application/ld\+json")\b.*?</script>', "", h) + "\n" + re.sub(r'[<>]|\b(?:meta|name|property|content|alt)=', " ", meta)
+    h = re.sub(r"</(?:p|h[1-6]|li|div|tr|figcaption|script|td)>|\"\}|\", \"", "\n", h)
+    h = re.sub(r"\n(?=\s*[a-z])", " ", re.sub(r"[ \t\r]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))))
+    return [re.sub(r"\s+", " ", s).strip() for l in h.split("\n") for s in re.split(r"(?<=[.!?])\s+", l) if s.strip()]
+
+
+def wrong(h):
+    out = []
+    for s in dict.fromkeys(sentences(h)):
+        for bad, unless, truth in FALSE:
+            if re.search(bad, s) and not (unless and re.search(unless, s)):
+                out.append((s[:260], truth))
+                break
+    return out
+
+
+def pages():
+    ps = [p.replace("\\", "/") for p in glob.glob(os.path.join(ROOT, "docs", "**", "*.html"), recursive=True)]
+    return sorted(p for p in ps if "/docs/e/" not in p and "/archive" not in p and "/newsletter/" not in p)
+
+
+def main(argv):
+    n, files = 0, argv or pages()
+    for p in files:
+        with open(p, encoding="utf-8") as f:
+            for s, truth in wrong(f.read()):
+                n += 1
+                print(f"{os.path.relpath(p, ROOT)}: {s}\n    true: {truth}")
+    print(f"known_false: {len(files)} pages, {n} sentences to fix" if n else f"known_false: OK, {len(files)} pages")
+    return 1 if n else 0
+
+
+def selftest():
+    say = lambda s: len(wrong(f"<p>{s}</p>"))
+    ok = [say("The Tulsa Eagle is a leather bar in the Arts District."), say("1338 E 3rd St, Arts District"), say("The ICAO, a national leather and kink organization, holds nights."), say("Get the newsletter every Monday."),
+          say("The Tulsa Eagle is part of the national Eagle bar chain."), say("The Eagle runs drag on Fridays year-round."), say("Elote is at 514 S Boston Avenue in Tulsa's Arts District."), say("The Tulsa Arts District (East 2nd to East 6th, roughly) is the center.")]
+    fine = [say("Club Majestic is in the Arts District, and the Tulsa Eagle is about a mile east in the Pearl District."), say("It isn't a chain, and the Eagle is its own bar."), say("The Eagle's happy hour runs until 8pm on Fridays."), say("Gypsy Coffee House in the Arts District opens early."),
+            say("Lambda Bowling League plays every Monday at 7, not Thursday."), say("Lambda Unity, an open AA meeting, is here on Saturdays at 5 pm."), wrong('<meta name="description" content="A first-timer\'s guide to the Tulsa Eagle"/>') and 1 or 0]
+    good = all(x == 1 for x in ok) and not any(fine) and len(wrong('<meta name="description" content="The Tulsa Eagle, a bar in the Arts District"/>')) == 1
+    print("known_false selftest:", "PASS" if good else ("FAIL", ok, fine))
+    return 0 if good else 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(selftest() if sys.argv[1:] == ["--selftest"] else main(sys.argv[1:]))
