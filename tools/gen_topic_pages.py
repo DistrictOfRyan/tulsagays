@@ -28,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import config
+from tools.venue_now import nice, when as clock  # noqa: E402
 
 DOCS = os.path.join(config.PROJECT_DIR, "docs")
 GUIDES_DIR = os.path.join(DOCS, "guides")
@@ -264,7 +265,7 @@ def _header(path="guides/index.html"):
 FOOTER = """    <footer class="site-footer"><div class="footer-inner">
         <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a> &middot; <a href="https://linktr.ee/tulsagays" target="_blank" rel="noopener">All Links</a> &middot; <a href="https://safespacealliance.com" target="_blank" rel="noopener">Verified Safe Space</a></p>
         <p>Updated weekly &middot; Your guide to LGBTQ+ Tulsa</p>
-        <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; 2026 Tulsa Gays&#8482;</p>
+        <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; Tulsa Gays&#8482;</p>
     </div></footer>
 </body></html>"""
 
@@ -364,14 +365,24 @@ def _org_card(o):
     return f'<div class="event-card"><h3>{name}</h3><p>{esc(o.get("note", ""))}</p></div>'
 
 
+# a listed night leaves the page when it is over (a night out runs to 5am); the page is written once or twice a week
+GONE_JS = """<script>(function(){var n=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago'}).format(new Date(Date.now()-18e6)),u=document.querySelector('.topic-events'),k=0;
+u.querySelectorAll('[data-until]').forEach(function(x){if(x.dataset.until<n)x.remove();else k++});if(!k)u.outerHTML='<p>Check the <a href="/">weekly calendar</a> for the latest dates.</p>'})();</script>"""
+
+
+def said_when(e):
+    """'Thu, Dec 31 · 9pm · Club Majestic, 124 N Boston Ave'. It said '2026-12-31 9:00 PM' until 2026-12-31."""
+    d = datetime.strptime(str(e.get("date"))[:10], "%Y-%m-%d")
+    return " · ".join(x for x in (f"{d:%a}, {d:%b} {d.day}", clock(e.get("time")), re.sub(r"\s*[\u2013\u2014]\s*", ", ", str(e.get("venue") or ""))) if x)
+
+
 def render_page(topic, orgs, events):
     url = f"{BASE}/guides/{topic['slug']}.html"
     org_cards = "\n".join(_org_card(o) for o in orgs) or "<p>Listings coming soon.</p>"
     if events:
         ev = "\n".join(
-            f'<li><strong>{esc(e.get("name"))}</strong> &middot; {esc(e.get("date"))} '
-            f'{esc(e.get("time",""))} &middot; {esc(e.get("venue",""))}</li>' for e in events)
-        events_block = f'<h2>Happening this week</h2><ul class="topic-events">{ev}</ul>'
+            f'<li data-until="{esc(str(e.get("date"))[:10])}"><strong>{esc(nice(e.get("name")))}</strong><br>{esc(said_when(e))}</li>' for e in events)
+        events_block = f'<h2>Happening this week</h2><ul class="topic-events">{ev}</ul>{GONE_JS}'
     else:
         events_block = ('<h2>Happening this week</h2><p>Check the '
                         '<a href="/">weekly calendar</a> for the latest dates.</p>')

@@ -96,6 +96,19 @@ def doors_time(raw: Optional[str]) -> str:
     return _bare_hours(m["doors"]).split(" - ")[0]
 
 
+def show_times(raw: Optional[str]) -> list:
+    """['2:00 PM', '7:30 PM'] for "2:00 PM & 7:30 PM", else []. Two shows of one day: read as a range, Les Miserables' Saturday
+    evening show was gone from the page (2026-12-31)."""
+    parts = [x.strip() for x in re.split(r"\s*(?:&|\+|,|\band\b)\s*", raw or "", flags=re.I) if x.strip()]
+    if len(parts) < 2 or not all(re.fullmatch(r"(?i)\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?", x) for x in parts):
+        return []
+    out = []
+    for x in parts:
+        h, mm, ap = re.fullmatch(r"(?i)(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?", x).groups()
+        out.append(f"{int(h)}:{mm or '00'} {ap.upper()}M")
+    return out
+
+
 def clean_time(raw: Optional[str]) -> str:
     """Repair concatenated time strings. Returns '' when nothing is recoverable.
 
@@ -107,6 +120,8 @@ def clean_time(raw: Optional[str]) -> str:
         s = s.replace(ch, " ")
     if not s:
         return ""
+    if show_times(s):
+        return " & ".join(show_times(s))
     # "Doors 9 PM, Show 11 PM" starts at 11. It used to come back empty (no H:MM, over 20 characters), so the
     # Sunday Showdown read "TBA" on the site in 32 weekly lists; "Doors 9:00pm, Showtime 9:30pm" read as a range.
     ds = _DOORS_SHOW.search(s)
@@ -241,6 +256,8 @@ def _selftest() -> int:
     chk(clean_time("2:00 PM5:00 PM") == "2:00 PM - 5:00 PM",
         "double 12-hour range repaired")
     chk(clean_time("9:45 PM") == "9:45 PM", "single time preserved")
+    chk(clean_time("2:00 PM & 7:30 PM") == "2:00 PM & 7:30 PM" and show_times("11am and 1:30pm") == ["11:00 AM", "1:30 PM"], "two shows are not a range")
+    chk(show_times("7:00 PM - 11:00 PM") == [] and show_times("Doors 9 PM, Show 11 PM") == [] and show_times("7:30 PM") == [], "a range is not two shows")
     chk(clean_time("7:00 PM - 11:00 PM") == "7:00 PM - 11:00 PM", "clean range preserved")
     chk(clean_time("") == "", "empty time stays empty")
     chk(clean_time("12:00 AM") == "", "lone midnight all-day marker dropped")

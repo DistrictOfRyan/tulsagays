@@ -11,7 +11,18 @@
         "dennis r. neill",
         "okeq"
       ],
-      "note": "Hub org; many sub-programs."
+      "note": "Oklahomans for Equality, founded in 1980, runs the Dennis R. Neill Equality Center downtown. Support groups, clubs, a health clinic and shows in the Lynn Riggs Theater all happen under its roof.",
+      "street": "621 E 4th St",
+      "links": [
+        [
+          "Calendar",
+          "https://okeq.org/event-calendar/"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/oklahomansforequality/"
+        ]
+      ]
     },
     {
       "id": "tulsa_pride",
@@ -20,7 +31,17 @@
       "aliases": [
         "tulsa pride"
       ],
-      "note": "Annual + year-round programming."
+      "note": "Tulsa's Pride parade and festival. In 2026 both were on Saturday, October 17, downtown at 6th and Frankfort.",
+      "links": [
+        [
+          "What we know about 2027",
+          "/blog/tulsa-pride-2027.html"
+        ],
+        [
+          "Website",
+          "https://www.tulsapride.org"
+        ]
+      ]
     },
     {
       "id": "pflag_tulsa",
@@ -29,7 +50,17 @@
       "aliases": [
         "pflag"
       ],
-      "note": "PFLAG Tulsa is the local chapter of PFLAG, the national organization for LGBTQ+ people and their parents, families and allies. Its monthly meeting is the first Saturday at 7 pm; our recent listings place it at Youth Services of Tulsa, 311 S Madison Ave. Come as you are and share only if you want to."
+      "note": "PFLAG Tulsa is the local chapter of PFLAG, the national organization for LGBTQ+ people and their parents, families and allies. Its monthly meeting is the first Saturday at 7 pm; our recent listings place it at Youth Services of Tulsa, 311 S Madison Ave. Come as you are and share only if you want to.",
+      "links": [
+        [
+          "Website",
+          "https://tulsapflag.org/"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/pflagtulsa/"
+        ]
+      ]
     },
     {
       "id": "black_queer_tulsa",
@@ -38,7 +69,17 @@
       "aliases": [
         "black queer tulsa"
       ],
-      "note": "3rd Sunday brunch + events."
+      "note": "A nonprofit that celebrates Tulsa's Black queer community. The monthly brunch is for Black queer folks, and its date and place go out in the group's private Facebook group. Allies are welcome at the open events.",
+      "links": [
+        [
+          "Website",
+          "https://www.blackqueertulsa.org/"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/blackqueertulsa/"
+        ]
+      ]
     },
     {
       "id": "qwc",
@@ -48,7 +89,13 @@
         "queer women",
         "qwc"
       ],
-      "note": "1st Wednesday monthly."
+      "note": "An easy, come-and-go evening for LGBTQ+ women on the first Wednesday of the month. Allied women are welcome. The place changes every month, so look it up first.",
+      "links": [
+        [
+          "Facebook",
+          "https://www.facebook.com/queerwomenscollectivetulsa"
+        ]
+      ]
     },
     {
       "id": "tulsa_winds",
@@ -79,7 +126,14 @@
         "tulsa lambda league",
         "lambda league"
       ],
-      "note": "Weekly Monday."
+      "note": "An LGBTQ+ and allies bowling league, Mondays from 7 to 9 pm at AMF Sheridan Lanes.",
+      "street": "3121 S Sheridan Rd",
+      "links": [
+        [
+          "Facebook",
+          "https://www.facebook.com/tulsalambdaleague/"
+        ]
+      ]
     },
     {
       "id": "green_country_bears",
@@ -88,7 +142,7 @@
       "aliases": [
         "green country bears"
       ],
-      "note": "2nd Thursday monthly."
+      "note": "Tulsa's bear club goes out to dinner on the second Thursday of the month at 7 pm, and to breakfast on the fourth Sunday at 10 am. They name the place on Facebook."
     },
     {
       "id": "prime_timers",
@@ -97,7 +151,8 @@
       "aliases": [
         "prime timers"
       ],
-      "note": "2nd Tuesday monthly."
+      "note": "A social club for mature-minded gay and bisexual men, 21 and over. It meets on the second Tuesday of the month at 7 pm at the Equality Center, and visitors are welcome. Some months the night moves.",
+      "street": "621 E 4th St"
     },
     {
       "id": "all_nations_2s",
@@ -108,7 +163,13 @@
         "two-spirit",
         "two spirit"
       ],
-      "note": "Indigenous queer."
+      "note": "The Two-Spirit society that grew out of the Tulsa Two-Spirit Society in 2022. Below are the Two-Spirit gatherings we've listed around Tulsa and Tahlequah, whoever hosted them.",
+      "links": [
+        [
+          "Website",
+          "https://www.antss.co"
+        ]
+      ]
     },
     {
       "id": "gender_outreach",
@@ -118,7 +179,14 @@
         "gender support",
         "gender outreach"
       ],
-      "note": "Oklahomans for Equality's Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time."
+      "note": "Oklahomans for Equality's Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time.",
+      "street": "621 E 4th St",
+      "links": [
+        [
+          "OKEQ calendar",
+          "https://okeq.org/event-calendar/"
+        ]
+      ]
     },
     {
       "id": "rotb",
@@ -127,7 +195,8 @@
       "aliases": [
         "relationships outside the box"
       ],
-      "note": "Relationships Outside the Box is a discussion group that has met at the Dennis R. Neill Equality Center, 621 E 4th St, on the first Thursday of the month from 7 to 8 pm (every month we listed it, June through November 2026). It does not appear on OKEQ's December 2026 calendar, so check with OKEQ (918-743-4297) before going."
+      "note": "A discussion group about relationships outside the box that met at the Dennis R. Neill Equality Center on first Thursdays. We last listed it in November 2026 and it isn't on the center's December or January calendar, so call OKEQ at 918-743-4297 before you go.",
+      "street": "621 E 4th St"
     },
     {
       "id": "tulsa_house_drag",
@@ -135,9 +204,16 @@
       "type": "org",
       "aliases": [
         "tulsa house of drag",
-        "house of drag"
+        "house of drag",
+        "daq, dank"
       ],
-      "note": "Drag collective."
+      "note": "The place to look for who's doing drag in Tulsa this week: the shows at the gay bars, and the ones at galleries, arcades and smoke shops. It also puts on its own, Daq, Dank & Drag, 21 and over.",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/tulsahouseofdrag/"
+        ]
+      ]
     },
     {
       "id": "twisted_arts",
@@ -146,7 +222,17 @@
       "aliases": [
         "twisted arts"
       ],
-      "note": "Queer arts."
+      "note": "Since 2020, Twisted Arts has put LGBTQ+ film and performance on Tulsa's screens and stages, with a film festival every fall.",
+      "links": [
+        [
+          "Website",
+          "https://twistedfest.org/"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/twistedartstulsa/"
+        ]
+      ]
     },
     {
       "id": "queer_lit",
@@ -189,13 +275,19 @@
     },
     {
       "id": "osu_tulsa_queer",
-      "name": "OSU Tulsa Queer Support Group",
+      "name": "OSU Tulsa: Queering Body Image Group",
       "type": "group",
       "aliases": [
-        "osu tulsa",
-        "queer support group"
+        "queering body image"
       ],
-      "note": "Weekly Tuesday."
+      "note": "The Al Carlozzi Center for Counseling at OSU Tulsa runs a free Queering Body Image Group for LGBTQ+ people on Wednesdays at 4 pm. It's open to the public and you register first. The Tuesday queer support group we used to list is no longer on the center's page.",
+      "street": "700 N Greenwood Ave",
+      "links": [
+        [
+          "Groups and sign-up",
+          "https://tulsa.okstate.edu/counselingcenter"
+        ]
+      ]
     },
     {
       "id": "amplify_youth",
@@ -228,7 +320,18 @@
         "1338 e 3rd",
         "1330 e 3rd"
       ],
-      "note": "Leather/bear bar."
+      "note": "Tulsa's leather and bear bar, and by its own description a place to be yourself and have a good time with no drama. It posts the night's plan on Instagram around noon.",
+      "street": "1338 E 3rd St",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/tulsaeagle/"
+        ],
+        [
+          "First time? Read this",
+          "/blog/first-time-tulsa-eagle.html"
+        ]
+      ]
     },
     {
       "id": "ybr",
@@ -239,7 +342,18 @@
         "ybr",
         "2630 e 15th"
       ],
-      "note": "Lesbian bar, Cherry Street."
+      "note": "Tulsa's lesbian bar, and everybody's welcome. Look for karaoke, open stages, game nights and fundraisers.",
+      "street": "2630 E 15th St",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/tulsaybr/"
+        ],
+        [
+          "First time? Read this",
+          "/blog/first-time-ybr-tulsa.html"
+        ]
+      ]
     },
     {
       "id": "club_majestic",
@@ -250,7 +364,18 @@
         "majestic",
         "124 n boston"
       ],
-      "note": "Drag/dance bar."
+      "note": "Downtown's LGBTQ+ dance club, open Thursday to Sunday from 9 pm to 1:45 am. Most nights are 18 and over to enter; Saturday is 21.",
+      "street": "124 N Boston Ave",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/clubmajestictulsa/"
+        ],
+        [
+          "First time? Read this",
+          "/blog/first-time-club-majestic-tulsa.html"
+        ]
+      ]
     },
     {
       "id": "studio66",
@@ -260,7 +385,14 @@
         "studio 66",
         "s66"
       ],
-      "note": "Dance club."
+      "note": "A roving crew that throws queer nights around Tulsa: dance parties, video bars and the city's Drag Race watch party, back every Friday at The Rabbit Hole from January 8.",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/studio.66_/"
+        ]
+      ],
+      "nights": "drag race watch"
     },
     {
       "id": "dvl",
@@ -271,7 +403,14 @@
         "302 s frankfort",
         "302 south frankfort"
       ],
-      "note": "Queer-friendly lounge."
+      "note": "A dance club in the Blue Dome District, 21 and over. Its own page gives the hours as Friday and Saturday, 9 pm to 2 am.",
+      "street": "302 S Frankfort Ave",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/dvltulsa/"
+        ]
+      ]
     },
     {
       "id": "pump_bar",
@@ -296,7 +435,15 @@
         "drag roulette",
         "dragnificent"
       ],
-      "note": "Club Majestic, 124 N Boston Ave, has drag every Thursday (show at 11pm) and Sunday (usually 11pm), 18 to enter, and most Fridays and some Saturdays at 9:30pm. The names change; the club posts each show on Instagram, @clubmajestictulsa."
+      "note": "Club Majestic, 124 N Boston Ave, has drag every Thursday (show at 11pm) and Sunday (usually 11pm), 18 to enter, and most Fridays and some Saturdays at 9:30pm. The names change; the club posts each show on Instagram, @clubmajestictulsa.",
+      "street": "124 N Boston Ave",
+      "links": [
+        [
+          "Instagram",
+          "https://www.instagram.com/clubmajestictulsa/"
+        ]
+      ],
+      "nights": "thursday drag show|the sunday show|ho you think you can dance|shake it up"
     },
     {
       "id": "elote_drag",
@@ -305,7 +452,18 @@
       "aliases": [
         "elote"
       ],
-      "note": "2nd Saturday drag brunch."
+      "note": "Elote is a downtown restaurant with a drag brunch on the second Saturday of the month, at 11 am and 1:30 pm, a drag dinner now and then, and free karaoke on Fridays and Saturdays.",
+      "street": "514 S Boston Ave",
+      "links": [
+        [
+          "Tickets",
+          "https://www.elotetulsa.com/events"
+        ],
+        [
+          "Instagram",
+          "https://www.instagram.com/elotetulsa/"
+        ]
+      ]
     },
     {
       "id": "all_souls",
@@ -314,7 +472,14 @@
       "aliases": [
         "all souls"
       ],
-      "note": "Affirming; Sunday services + events."
+      "note": "A welcoming Unitarian congregation in midtown, with services on Sundays at 9 and 11 am. The 9 am one has ASL interpretation.",
+      "street": "2952 S Peoria Ave",
+      "links": [
+        [
+          "Website",
+          "https://allsoulschurch.org/visiting"
+        ]
+      ]
     },
     {
       "id": "fellowship_congregational",
@@ -324,7 +489,14 @@
         "fellowship congregational",
         "fellowship congregation"
       ],
-      "note": "Affirming; CRAFT CLUBS. Also Lambda Unity AA."
+      "note": "An open and affirming United Church of Christ, with worship on Sundays at 10:30 am. Lambda Unity, an open LGBTQ+ AA meeting, is here on Saturdays at 5 pm.",
+      "street": "2900 S Harvard Ave",
+      "links": [
+        [
+          "Website",
+          "https://www.ucctulsa.org"
+        ]
+      ]
     },
     {
       "id": "mcc_tulsa",
@@ -359,7 +531,8 @@
         "boston avenue methodist",
         "1301 s boston"
       ],
-      "note": "Affirming-leaning."
+      "note": "A United Methodist church downtown. A group from the church walked in the 2026 Tulsa Pride parade.",
+      "street": "1301 S Boston Ave"
     },
     {
       "id": "shambhala",
@@ -368,7 +541,13 @@
       "aliases": [
         "shambhala"
       ],
-      "note": "Sound baths, meditation."
+      "note": "Free meditation, open to everyone, with instruction for beginners: Tuesdays at 6:30 pm in person, Wednesdays at noon on Zoom, and an open house on the first Sunday of the month at 10 am.",
+      "links": [
+        [
+          "Website",
+          "https://tulsa.shambhala.org/"
+        ]
+      ]
     },
     {
       "id": "queer_crafters_club",
@@ -377,9 +556,16 @@
       "aliases": [
         "queer crafters"
       ],
-      "note": "Queer craft night on Thursday evenings in the Equality Center gallery. Bring knitting, crochet, scrapbooking or sketching.",
+      "note": "Queer craft night, Thursdays from 6 to 8 pm in the Equality Center gallery. Bring your own knitting, crochet, scrapbooking or sketching.",
       "source": "okeq.org/event-calendar; downtowntulsa.com/do/queer-crafters-club",
-      "added": "2026-12-20"
+      "added": "2026-12-20",
+      "street": "621 E 4th St",
+      "links": [
+        [
+          "OKEQ calendar",
+          "https://okeq.org/event-calendar/"
+        ]
+      ]
     },
     {
       "id": "queer_night_ywca",
@@ -400,9 +586,16 @@
         "tulsa leather community",
         "tlc oklahoma"
       ],
-      "note": "Monthly takeover of a different hotel bar, with proceeds going to local queer charities.",
+      "note": "A group for people who live the leather life, or want to know more about it. It meets on the first Wednesday of the month, 6:30 to 8:30 pm, in the Equality Center's Wellness Room.",
       "source": "downtowntulsa / allevents listings",
-      "added": "2026-12-20"
+      "added": "2026-12-20",
+      "street": "621 E 4th St",
+      "links": [
+        [
+          "OKEQ calendar",
+          "https://okeq.org/event-calendar/"
+        ]
+      ]
     },
     {
       "id": "hope_unitarian",
@@ -426,7 +619,8 @@
       ],
       "note": "More Light (LGBTQ-affirming) Presbyterian congregation near TU, home of the weekly Rainbow Reconstruction queer study and support group.",
       "source": "mlp.org/more-light-churches; scraped events 2026-10-29..2026-12-17",
-      "added": "2026-12-20"
+      "added": "2026-12-20",
+      "street": "712 S Columbia Ave"
     },
     {
       "id": "homo_hotel_happy_hour",
@@ -436,9 +630,15 @@
         "homo hotel",
         "hhhh"
       ],
-      "note": "Monthly LGBTQ+ cocktail mixer at a downtown Tulsa hotel bar.",
+      "note": "A free LGBTQ+ happy hour at a different Tulsa hotel every month, usually the first Friday from 6 to 8 pm.",
       "source": "allevents.in/tulsa/lgbt-pride",
-      "added": "2026-12-20"
+      "added": "2026-12-20",
+      "links": [
+        [
+          "Website",
+          "https://homohotelhappyhour.com/"
+        ]
+      ]
     },
     {
       "id": "edq_educators",
@@ -450,7 +650,8 @@
       ],
       "note": "Meetups for queer educators at the Dennis R. Neill Equality Center.",
       "source": "downtowntulsa.com/do/edq-educators-for-equality",
-      "added": "2026-12-20"
+      "added": "2026-12-20",
+      "street": "621 E 4th St"
     }
   ]
 }

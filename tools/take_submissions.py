@@ -32,7 +32,7 @@ PY = sys.executable
 OURS = r"tulsagays\.com|aka\.ms|google\.com/(?:maps|url)|apps\.apple|play\.google|wa\.me|get\.?outlook|mail\.|unsubscribe|formspree"
 # the weekly run's own order for the website and the lists other programs read (task-runner/tasks/tulsagays_weekly_prep.py). A new event can change
 # the day's picks, and the slides on the page have to show the same ones: page, slides, page again. Its sentence is written first.
-BUILD = (["tools/own_lines.py"], ["tools/gen_website_html.py"], ["tools/week_deck.py", "WEEK"], ["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/venue_now.py"],
+BUILD = (["tools/own_lines.py"], ["tools/gen_website_html.py"], ["tools/week_deck.py", "WEEK"], ["tools/gen_website_html.py"], ["tools/elevate_blog.py"], ["tools/build_events_api.py"], ["tools/export_feed.py"], ["tools/gen_topic_pages.py"], ["tools/gen_org_profiles.py"], ["tools/venue_now.py"],
          ["tools/gen_submit_page.py"], ["tools/refresh_sitemap_freshness.py"])
 CHECKS = (["tools/check_home_v2.py", "hooks"], ["tools/specials.py", "--selftest"], ["scraper/community_sources.py", "--check"], ["tools/gen_submit_page.py", "--check"])
 

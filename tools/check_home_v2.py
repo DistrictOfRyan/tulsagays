@@ -126,8 +126,10 @@ def hooks():
     bad += r7
     r8 = round8_markup(h, wk)
     bad += r8
+    r9 = rail_markup(h)
+    bad += r9
     print({"cards": len(cards), "rendered": rendered, **v2, "gallery": g, "slides": len(slides), "round5 problems": len(r5),
-           "round6 problems": len(r6), "round7 problems": len(r7), "round8 problems": len(r8)})
+           "round6 problems": len(r6), "round7 problems": len(r7), "round8 problems": len(r8), "row problems": len(r9)})
     for b in bad:
         print("FAIL", b)
     return not bad
@@ -598,7 +600,8 @@ def round7_markup(h, wk):
     # gives one; the script reads data-end
     try:
         if (hv.over_times({"time": "11:00 AM", "shows": ["11:00 AM", "1:30 PM"]}, _band_minutes) != (810, None)
-                or hv.over_times({"time": "10:00 AM - 1:00 PM"}, _band_minutes) != (600, 780)):
+                or hv.over_times({"time": "10:00 AM - 1:00 PM"}, _band_minutes) != (600, 780)
+                or hv.over_times({"time": "10:00 AM", "source_description": "One-day anime convention, 10 AM to 5 PM Sunday."}, _band_minutes) != (600, 1020)):
             bad.append("R7-3: over_times does not key on the last show and the end of a range")
     except Exception as e:
         bad.append(f"R7-3: no over_times rule ({type(e).__name__}: {e})")
@@ -1008,6 +1011,47 @@ def round8_markup(h, wk):
     return bad
 
 
+def rail_markup(h):
+    """"Not every week" (2026-12-31): every day still to come has its own list, and no list holds an event from before that day."""
+    bad, rows = [], [dict(re.findall(r'data-(on|date|start|end)="([^"]*)"', a)) for a in re.findall(r'<article class="spk"([^>]*)>', h)]
+    if not rows:
+        return bad
+    on = {}
+    for x in rows:
+        for y in x.get("on", "").split():
+            on.setdefault(y.split(":")[0], []).append((int(y.split(":")[1]), x["date"]))
+    days = [d for d in _week_dates() if d >= min(on, default="9")]
+    if sorted(on) != days:
+        bad.append(f"R9-1: the 'Not every week' row has lists for {sorted(on)}, the days still to come are {days}")
+    for d, got in on.items():
+        if any(x < d for _, x in got) or sorted(n for n, _ in got) != list(range(len(got))) or len(got) > 5:
+            bad.append(f"R9-1: the list for {d} holds {sorted(got)}")
+    return bad
+
+
+def rail_browser(b, url):
+    """The same row in a browser: on no day still to come does it show a night that is over."""
+    import datetime as _dt
+    bad, out = [], {}
+    for d in _week_dates():
+        for hm in ("03:00", "12:00", "22:00"):
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, timezone_id="America/Chicago")
+            pg = ctx.new_page()
+            pg.clock.install(time=_dt.datetime.fromisoformat(f"{d}T{hm}:00-06:00"))
+            pg.goto(url, wait_until="load")
+            got = pg.evaluate("[...document.querySelectorAll('#specials .spk')].filter(e => e.offsetParent).map(e => [e.dataset.date, +(e.dataset.start || 1439), +(e.dataset.end || 0)])")
+            built = pg.evaluate("[...document.querySelectorAll('#specials .spk')].map(e => e.dataset.on.slice(0, 10)).sort()[0] || ''")
+            ctx.close()
+            if not built or d < built:   # built later in the week: nothing to show for the days before
+                continue
+            out[f"{d} {hm}"] = len(got)
+            late = [x for x in got if x[0] < d and hm != "03:00" or (x[0] == d and hm == "22:00" and (x[2] or x[1] + 180) < 22 * 60)]
+            if late:
+                bad.append(f"R9-1: on {d} at {hm} the 'Not every week' row still shows {late}")
+    print("rail:", out)
+    return bad
+
+
 def round8_browser(b, url):
     """Locks for the 2026-12-12 round-8 review (8.2) that need a browser and a clock."""
     import datetime as _dt
@@ -1041,17 +1085,18 @@ def round8_browser(b, url):
                 bad.append(f"R8-5: at {iso[:16]} Bad Boys On The Block's pick reads {r}")
     # 10 the search hint fits its box at every width from 320 to 1440
     cut = []
+    pg = b.new_page(viewport={"width": 320, "height": 900})   # one page made wider, not 75 loads: the script refits on every resize
+    pg.goto(url, wait_until="load")
     for w in sorted(set(list(range(320, 1441, 16)) + [360, 375, 390, 414, 768, 1024, 1440])):
-        pg = b.new_page(viewport={"width": w, "height": 900})
-        pg.goto(url, wait_until="load")
-        pg.wait_for_timeout(60)
+        pg.set_viewport_size({"width": w, "height": 900})
+        pg.wait_for_timeout(40)
         r = pg.evaluate("""(() => {const i = document.getElementById('wq'); const c = document.createElement('canvas').getContext('2d');
             const s = getComputedStyle(i); c.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
             return {need: Math.ceil(c.measureText(i.placeholder).width),
                     have: Math.floor(i.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), ph: i.placeholder}})()""")
         if r["need"] > r["have"]:
             cut.append((w, r["ph"], r["need"], r["have"]))
-        pg.close()
+    pg.close()
     out["hint cut"] = cut
     if cut:
         bad.append(f"R8-10: the search hint is cut off at {cut[:4]}")
@@ -1173,10 +1218,11 @@ def browser():
         print({"deep link": target, "lands": ok})
         if not ok:
             bad.append("deep link to the last card does not land on it")
-        bad += round5_browser(b, url)
-        bad += round6_browser(b, url)
-        bad += round7_browser(b, url)
-        bad += round8_browser(b, url)
+        import time as _time
+        for part in (round5_browser, round6_browser, round7_browser, round8_browser, rail_browser):
+            began = _time.time()
+            bad += part(b, url)
+            print(f"[{part.__name__} took {_time.time() - began:.0f}s]")
         b.close()
     for x in bad:
         print("FAIL", x)

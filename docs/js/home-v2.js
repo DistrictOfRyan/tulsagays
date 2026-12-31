@@ -367,6 +367,40 @@
     });
   })();
 
+  // "Not every week": the reader's day has its own list, best first (data-on="2027-01-01:0" is a card's place that day), so a party
+  // that is over makes room for the next one (2026-12-31: New Year's Eve would have led the row until Monday). A night runs to 5 AM.
+  (function () {
+    var rail = document.getElementById("specials"), row = rail && $(".sp-row", rail);
+    if (!row) return;
+    var m = now.getHours() * 60 + now.getMinutes(), c = new Date(now.getTime() - 5 * 36e5);
+    var night = c.getFullYear() + "-" + pad(c.getMonth() + 1) + "-" + pad(c.getDate());
+    var cards = $$(".spk[data-on]", row), dates = [];
+    var place = function (k, d) {
+      var x = (" " + k.getAttribute("data-on")).split(" " + d + ":")[1];
+      return x === undefined ? -1 : parseInt(x, 10);
+    };
+    var over = function (k) {
+      var d = k.getAttribute("data-date"), st = k.getAttribute("data-start"), en = k.getAttribute("data-end"), x = dayMin(d, m);
+      return st === null ? d < night : x > (en !== null ? +en : +st + 180);
+    };
+    var list = function (d) {
+      return cards.filter(function (k) { return place(k, d) >= 0; }).sort(function (a, b) { return place(a, d) - place(b, d); });
+    };
+    cards.forEach(function (k) {
+      k.getAttribute("data-on").split(" ").forEach(function (x) { x = x.split(":")[0]; if (dates.indexOf(x) < 0) dates.push(x); });
+    });
+    dates.sort();
+    if (!cards.length || night < dates[0]) return; // built ahead of its week: leave it as it is
+    var from = dates.filter(function (d) { return d >= night; });
+    var show = [], most = from.length ? list(from[0]).length : 0;
+    from.forEach(function (d) {
+      list(d).forEach(function (k) { if (show.length < most && !over(k) && show.indexOf(k) < 0) show.push(k); });
+    });
+    cards.forEach(function (k) { k.hidden = show.indexOf(k) < 0; });
+    show.concat(cards.filter(function (k) { return k.hidden; })).forEach(function (k) { row.appendChild(k); });
+    rail.hidden = !show.length;
+  })();
+
   // a build that is late on Monday leaves last week up: say so at the top, with the way to the archive
   (function () {
     var st = document.getElementById("stale"), end = st && st.getAttribute("data-end");

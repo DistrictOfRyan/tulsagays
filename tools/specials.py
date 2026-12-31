@@ -5,7 +5,7 @@ any repeating events ... our reels are just going to look the same every week". 
 the home page, the daily story and preflight, so they never disagree.
 
 Every special carries a label a reader can check on the event's own page:
-  1  Opening night (a dated run), One night only (One day only before 5pm), Once a year, New theme (a themed show whose theme we have not listed before)
+  1  Opening night (a dated run), Season premiere or finale (of a weekly watch party or league), One night only (One day only before 5pm), Once a year, New theme (a themed show whose theme we have not listed before)
   2  Closes <day> (the run says when it ends), Last date on sale
   3  Once a month, First / Night 2 / Last of N nights, New on the list (we have not listed it in eight weeks, and nothing proves it is one night only)
 Everything that is on every week is a regular night: it never goes in the Reel or on the cover, never leads a day while a
@@ -52,13 +52,14 @@ THEMED_SHOW = re.compile(r"drag\s+brunch|dinner\s*(?:&|and)\s*drag|drag\s+sing(?
 _NOT_THEME = set("the a an and of at in on by with w for to drag brunch dinner sing along singalong lunch show shows presented presents present elote elotes cafe catering tulsa "
                  "jan january feb february mar march apr april may jun june jul july aug august sep sept september oct october nov november dec december "
                  "st nd rd th all ages".split())
-TIER = {"Opening night": 1, "Opening week": 1, "One night only": 1, "One day only": 1, "New theme": 1.5, "Once a year": 1, "Last date on sale": 2, "Once a month": 3, "New on the list": 3}
+TIER = {"Opening night": 1, "Opening week": 1, "Season premiere": 1, "Season finale": 1, "One night only": 1, "One day only": 1, "New theme": 1.5, "Once a year": 1, "Last date on sale": 2, "Once a month": 3, "New on the list": 3}
 # "One night only" is a promise to a reader, so it needs proof: the listing's own words, a ticket for one date, or the same
 # venue's calendar read a week past it without the event coming back. Not being on our list before is no proof (2026-12-30).
 # A holiday party on the holiday itself needs no other proof, and "12th Annual" says once a year in its own words.
 _ON_ITS_DAY = [(re.compile(r"\bnye\b|\bnew year", re.I), {(12, 31), (1, 1)}), (re.compile(r"\bhalloween\b", re.I), {(10, 31)}), (re.compile(r"\bvalentine", re.I), {(2, 14)}),
                (re.compile(r"\b(?:fourth|4th) of july\b|\bindependence day\b", re.I), {(7, 4)}), (re.compile(r"\bst\.? patrick", re.I), {(3, 17)}), (re.compile(r"\bchristmas (?:eve|day)\b", re.I), {(12, 24), (12, 25)})]
 _ANNUAL = re.compile(r"\bannual\b|\bonce a year\b", re.I)
+_PREMIERE = re.compile(r"\bseason(?: \d+)? (?:premiere|opener|finale)\b", re.I)   # the one night of a weekly thing that isn't like the others
 _NTH_ANNUAL = re.compile(r"\b\d+(?:st|nd|rd|th)\s+annual\b", re.I)
 _SAYS_ONE = re.compile(r"\bone[- ]night[- ]only\b|\bfor one night\b|\bone show only\b", re.I)
 _TICKET = re.compile(r"eventbrite\.|ticketmaster\.|etix\.|tickettailor\.|showpass\.|\baxs\.com|ticketweb\.|prekindle\.|universe\.com|seetickets\.|stubwire\.|//tickets?\.|/tickets?/", re.I)
@@ -244,6 +245,8 @@ class Book:
         day, text = _day(e["date"]), said(e)
         if ES._is_hh(e):
             return "Once a month"
+        if _PREMIERE.search(e["name"]):
+            return "Season finale" if "finale" in e["name"].lower() else "Season premiere"
         theme = theme_of(e["name"])
         if THEMED_SHOW.search(e["name"]):
             old = {theme_of(x["name"]) for _, d, x in self.all if d < day}
@@ -359,7 +362,7 @@ class Book:
         lab = self.label(e)
         own = gay(e) or (stage(e) and tier_of(lab) == 1)
         # of one show's nights the opening itself: the week of January 4 named Les Mis's Sunday matinee, because "2:00 PM" sorts first
-        return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if lab == "Opening night" else 1, 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("time")), e.get("name", ""))
+        return (0 if own else 1, tier_of(lab), 0 if e.get("time") else 1, 0 if gay(e) else 1, -self.score(e), 0 if lab == "Opening night" else 1, 0 if day.weekday() >= 4 else 1, link_rank(e.get("url") or ""), str(e.get("date") or ""), str(e.get("time")), e.get("name", ""))
 
 
 def same_show(a, b) -> bool:
@@ -476,6 +479,8 @@ def title_of(e) -> str:
 
 def time_of(e) -> str:
     from tools.weekly_reel import short_time
+    if len(e.get("shows") or []) > 1:
+        return " + ".join(short_time(x) for x in e["shows"][:2])
     t = e.get("time") or ""
     two = re.split(r"\s+(?:and|&|\+)\s+", re.sub(r"\([^)]*\)", "", t))
     return " + ".join(short_time(x) for x in two[:2] if short_time(x)) if len(two) > 1 else short_time(t)
@@ -732,6 +737,12 @@ def selftest() -> int:
         bad = lead_problems("2026-W53", {"Saturday": [sat]}, d, confirmed=yes)
         assert bad and "every week" in bad[0], bad
         assert lead_problems("2026-W53", {"Saturday": [rows[1]]}, d, confirmed=yes) == []
+    with tempfile.TemporaryDirectory() as tmp:   # the first night of a weekly season is news, the second is not (Studio 66, January 2027)
+        d = Path(tmp)
+        (d / "events").mkdir()
+        race = [dict(name="RuPaul's Drag Race Watch Party" + x, date=day, time="7:00 PM", venue="The Rabbit Hole, 116 S Elgin Ave", source="manual", lgbtq_relevant=True, url="https://instagram.com/p/x/",
+                     description="Hosted by Studio 66, and it's back every Friday this season.") for x, day in ((": Season Premiere", "2027-01-08"), ("", "2027-01-15"))]
+        assert [Book(week_key(_day(r["date"])), d, rows=[r]).label(r) for r in race] == ["Season premiere", ""]
     print("specials selftest OK")
     return 0
 

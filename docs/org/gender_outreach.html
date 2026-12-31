@@ -30,6 +30,11 @@
     details.faq p{margin:.6rem 0 0;line-height:1.55;opacity:.88}
     .topic-cta{margin-top:2rem;padding:1rem 1.2rem;background:rgba(255,45,111,.1);border-radius:10px}
     </style>
+    <style>
+    .org-facts{margin:-.6rem 0 1.6rem;font-size:.98rem}.org-facts a{font-weight:600}.org-facts a,.topic-cta a{text-decoration:underline;text-underline-offset:3px}
+    .topic-events .w{display:block;color:var(--text-muted);font-size:.93rem;margin-top:.1rem}.topic-events b{font-weight:700}
+    .org-off{margin:-.8rem 0 2rem;font-size:.95rem;opacity:.85}[hidden]{display:none!important}
+    </style>
 </head>
 <body>
     <header class="site-header">
@@ -56,30 +61,19 @@
   <div class="week-header"><h1>Gender Support Group</h1><div class="rainbow-bar rainbow-gradient"></div></div>
   <div class="about-content">
     <p class="topic-intro">Oklahomans for Equality&#x27;s Gender Support Group meets every Wednesday, 7:00 to 8:30 pm, in the Event Center at the Dennis R. Neill Equality Center, 621 E 4th St, Tulsa. OKEQ describes it as support, education and social time for transgender and intersex people. New members need a first-time interview before their first meeting, so contact OKEQ (918-743-4297) ahead of time.</p>
-    <h2>Events we've tracked (17)</h2><ul class="topic-events"><li><strong>Gender Support Group</strong> &middot; 2026-12-30 7:00 PM - 8:30 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-12-23 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-12-16 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-12-09 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-12-02 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-11-25 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-11-18 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-11-11 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-11-04 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-10-28 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-10-21 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Outreach Support Group</strong> &middot; 2026-10-21 7:00 PM - 9:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-10-14 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-10-07 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Outreach Support Group</strong> &middot; 2026-09-30 7:00 PM - 9:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-09-23 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li>
-<li><strong>Gender Support Group</strong> &middot; 2026-09-16 7:00 PM &middot; Dennis R. Neill Equality Center, 621 E 4th St</li></ul>
-    <p class="topic-cta">See more in our <a href="/guides/lgbtq-support-groups-tulsa.html">lgbtq support groups tulsa</a> guide,
-       the full <a href="/directory.html">directory</a>, or this week's <a href="/">calendar</a>.</p>
+    <p class="org-facts"><a href="https://www.google.com/maps/search/?api=1&amp;query=621+E+4th+St%2C+Tulsa%2C+OK" target="_blank" rel="noopener">621 E 4th St</a> · <a href="https://okeq.org/event-calendar/" target="_blank" rel="noopener">OKEQ calendar</a></p>
+    <h2>Coming up</h2>
+    <ul class="topic-events" id="soon"><li data-until="2027-04-10"><b><a href="https://okeq.org/event-calendar/" target="_blank" rel="noopener">Positively Grateful chili cook-off</a></b><span class="w">Sat, Apr 10 · 1pm</span></li></ul><p id="soon-none" hidden>Nothing out of the ordinary on the calendar right now. The regular nights are below.</p>
+    <h2>Regular nights</h2><ul class="topic-events"><li><b>Gender Support</b><span class="w">Every Wednesday · 7 to 8:30pm · Transgender and intersex people</span><span class="w">First visit: call 918-743-4297 ahead for a short interview. Second Wednesdays are breakout groups</span></li></ul>
+    <p class="topic-cta">More: <a href="/">everything on this week</a>, the <a href="/guides/every-week-in-gay-tulsa.html">regular nights by weekday</a>, our guide to <a href="/guides/lgbtq-support-groups-tulsa.html">support groups</a> and the full <a href="/directory.html">directory</a>.</p>
   </div>
 </main>
+<script>(function(){var n=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago'}).format(new Date(Date.now()-18e6)),left=0;
+document.querySelectorAll('[data-until]').forEach(function(x){if(x.dataset.until<n)x.hidden=true;else if(x.closest('#soon'))left++});
+var s=document.getElementById('soon'),e=document.getElementById('soon-none');if(s&&e&&!left){s.hidden=true;e.hidden=false}})();</script>
     <footer class="site-footer"><div class="footer-inner">
         <p>Follow us on Instagram: <a href="https://instagram.com/tulsagays" target="_blank" rel="noopener">@tulsagays</a> &middot; <a href="https://linktr.ee/tulsagays" target="_blank" rel="noopener">All Links</a> &middot; <a href="https://safespacealliance.com" target="_blank" rel="noopener">Verified Safe Space</a></p>
         <p>Updated weekly &middot; Your guide to LGBTQ+ Tulsa</p>
-        <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; 2026 Tulsa Gays&#8482;</p>
+        <p style="font-size:0.75em;opacity:0.55;margin-top:0.5em">&copy; Tulsa Gays&#8482;</p>
     </div></footer>
 </body></html>

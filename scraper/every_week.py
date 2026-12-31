@@ -26,7 +26,7 @@ import config  # noqa: E402
 
 DATA = os.path.join(config.PROJECT_DIR, "data", "every_week.json")
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-MONTHLY = {"1st": "First", "2nd": "Second", "3rd": "Third", "4th": "Fourth", "last": "Last", "month": "One"}
+MONTHLY = {"1st": "First", "2nd": "Second", "3rd": "Third", "4th": "Fourth", "last": "Last", "month": "One", "1st+3rd": "First and third"}
 KEEP = {"weekly": 24, "most": 24, "some": 45}   # days a night stays in the guide after its venue last said it; a monthly one 62
 KEEP_FACT = 45
 DATED = 15   # a weekly night is a dated row of the week only when it was announced this recently (monthly: 45)
@@ -122,6 +122,11 @@ def fresh(c, days, today):
         return False
 
 
+def begun(n, today):
+    """A season with a "from" day (a watch party) shows from six days before its first night, never earlier."""
+    return not n.get("from") or date.fromisoformat(n["from"]) <= today + timedelta(days=6)
+
+
 def minutes(t):
     """'7pm' -> 1140; no hour given sorts last."""
     m = re.match(r"(\d{1,2})(?::(\d\d))?([ap])m", t)
@@ -133,7 +138,7 @@ def nights(today=None, doc=None):
     today, doc = today or date.today(), doc or load()
     out = {d: [] for d in DAYS}
     for n in doc["nights"]:
-        if not fresh(n["proof"], KEEP.get(n["freq"], 62), today):
+        if not fresh(n["proof"], KEEP.get(n["freq"], 62), today) or not begun(n, today):
             continue
         place, street, url = doc["places"][n["place"]] if isinstance(n["place"], str) else n["place"]
         fact = {k: n[k]["text"] if fresh(n.get(k), KEEP_FACT, today) else "" for k in ("who", "cost", "tip")}
@@ -214,6 +219,10 @@ def selftest():
     assert on_this_week("Thursday show", date(2027, 1, 4), thu)[0] and not on_this_week("Thursday show", date(2027, 1, 14), thu)[0]
     assert holidays_on("Friday", date(2026, 12, 10), date(2027, 1, 4)) == 2 and on_this_week("Friday show", date(2027, 1, 4), thu)[0]
     assert holidays_on("Monday", date(2026, 12, 10), date(2027, 1, 4)) == 0
+    race = {"about": "", "checked": "", "places": {}, "rides": [], "nights": [dict(base, **{"from": "2027-01-08"}, name="Season", day="Friday", proof=say("x", seen="2026-12-30")),
+                                                                              dict(base, name="Twice", day="Wednesday", freq="1st+3rd", proof=say("x", seen="2026-12-16"))]}
+    assert not nights(date(2027, 1, 1), race)["Friday"] and nights(date(2027, 1, 2), race)["Friday"], "a season shows from six days before it starts"
+    assert nights(date(2027, 1, 5), race)["Wednesday"][0]["every"] == "First and third Wednesday of the month"
     assert on_this_week("Monthly", date(2026, 12, 20), doc)[0] and not on_this_week("Nobody", date(2026, 12, 30), doc)[0]
     real = load()
     assert all(n["day"] in DAYS and (n["freq"] in KEEP or n["freq"] in MONTHLY) and (minutes(n["start"]) < 1440 or n["freq"] == "month") for n in real["nights"])

@@ -65,17 +65,20 @@ def load_week():
 def nice(name):
     """CHRISTMAS LATIN NIGHT W/ DJ BLEIZ -> Christmas Latin Night with DJ Bleiz. Mixed case is left alone."""
     s = re.sub(r"\s*[\u2014\u2013]\s*", ": ", str(name or "").strip())
-    s = re.sub(r":\s*[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?\s*[-:]\s*", ": ", s)  # the row already carries the date
+    s = re.sub(r":\s*[A-Za-z]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?\s*[-:]\s*(?!\d)", ": ", s)  # the row already carries the date
     letters = [c for c in s if c.isalpha()]
     if len(letters) > 5 and sum(c.isupper() for c in letters) / len(letters) > .7:
         small = {"and", "the", "of", "at", "in", "a", "an", "on", "for", "to", "with"}
         s = re.sub(r"\bW/\s*", "with ", s, flags=re.I)
-        s = " ".join(w if w in ("DJ", "MC", "YBR", "BYOB", "LGBTQ+") else (w.lower() if w.lower() in small and i else w[:1].upper() + w[1:].lower()) for i, w in enumerate(s.split()))
+        s = " ".join(w if w in ("DJ", "MC", "YBR", "BYOB", "LGBTQ+", "ICAO", "OKEQ", "NYE", "EBA", "HIV") else (w.lower() if w.lower() in small and i else w[:1].upper() + w[1:].lower()) for i, w in enumerate(s.split()))
     return s
 
 
 def when(t):
-    """'2:00 PM - 8:00 PM' -> '2 to 8pm'; '6:30 PM' -> '6:30pm'."""
+    """'2:00 PM - 8:00 PM' -> '2 to 8pm'; '6:30 PM' -> '6:30pm'; '2:00 PM & 7:30 PM' -> '2pm and 7:30pm'."""
+    from content.textclean import show_times
+    if show_times(t):
+        return " and ".join(when(x) for x in show_times(t))
     ps = re.findall(r"(\d{1,2})(?::(\d\d))?\s*([AP])\.?M", str(t or ""), re.I)
     f = lambda p, ap=True: p[0] + (":" + p[1] if p[1] and p[1] != "00" else "") + (p[2].lower() + "m" if ap else "")
     return "" if not ps else (f(ps[0]) if len(ps) == 1 else f"{f(ps[0], ps[0][2].lower() != ps[1][2].lower())} to {f(ps[1])}")

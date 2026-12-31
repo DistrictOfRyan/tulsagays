@@ -68,6 +68,7 @@ SELFTESTS = [
     ("page picks", ["tests/test_page_picks.py"]),
     ("venue_overrides selftest", ["scraper/venue_overrides.py"]),
     ("page deck selftest", ["tools/page_deck.py", "--selftest"]),
+    ("venue and group pages selftest", ["tools/gen_org_profiles.py", "--selftest"]),
     ("saved future events", ["tests/test_upcoming_ledger.py"]),
     ("group confirm", ["tests/test_group_confirm.py"]),
 ]

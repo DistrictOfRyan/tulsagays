@@ -32,7 +32,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 |---|---|---|---|
 | OkEq / Dennis R. Neill Equality Center | 621 E 4th St | OPEN | Tulsa's LGBTQ+ anchor organization since 1980. Also see: event calendar at okeq.org/event-calendar/ |
 | PFLAG Tulsa | Youth Services of Tulsa (YST), 311 S Madison Ave, Tulsa OK 74120 | OPEN | First Saturday each month, 7pm. Verified tulsapflag.org July 2026. NOT at OkEq (prior listing here was wrong). |
-| Tulsa Pride | Varies (festival) | ACTIVE | Annual late-June festival. tulsapride.org |
+| Tulsa Pride | Varies (festival) | ACTIVE | In 2026 the parade and festival were on Saturday, October 17, downtown at 6th and Frankfort (not in June). Look up the year's date before writing one. tulsapride.org |
 | Freedom Oklahoma | Statewide advocacy | ACTIVE | Not a physical venue to visit. Runs a Trans+ Resources page (freedomoklahoma.org/youth/trans-resources) with national hotlines, legal/policy navigation via A4TE, and links to TACO. freedomoklahoma.org |
 | OkEq Gender Support Group | Dennis R. Neill Equality Center, 621 E 4th St | OPEN | Every Wednesday 7:00-8:30pm. Second Wednesday of the month adds breakout groups by identity (non-binary, trans men, trans women, partners of trans people). First-time interview required before attending — call 918-743-4297. Verified okeq.org July 2026. |
 | OkEq Health Clinic | Dennis R. Neill Equality Center, 621 E 4th St | OPEN | HRT, PrEP/PEP, STI/HIV screening for 2SLGBTQIA+ community. Ages 18+. Tue-Wed 9am-4pm, Thu 9am-12pm, Fri 1pm-4pm. Appointment required 24hrs ahead: 918-938-6537. Verified okeq.org July 2026. |

@@ -80,10 +80,13 @@ READS = {"okeq.org": "Oklahomans for Equality", "circlecinema.easy-ware-ticketin
 _NAMES = _GAVE = None
 
 
+_BARE = {"qlist.app"}   # www.qlist.app does not exist: the submit page linked a dead address until 2026-12-31
+
+
 def reading_now():
     """[(name, link)] of the calendars in READS whose events reached our list in the last weeks."""
     gave = _gave_events(paths=True)
-    return [(n, "https://%s%s" % ("www." if h.count(".") == 1 and "/" not in h or h.startswith(("instagram", "facebook", "meetup")) else "", h)) for h, n in READS.items() if h in gave]
+    return [(n, "https://%s%s" % ("" if h in _BARE else "www." if h.count(".") == 1 and "/" not in h or h.startswith(("instagram", "facebook", "meetup")) else "", h)) for h, n in READS.items() if h in gave]
 
 
 def already(url):

@@ -667,6 +667,9 @@ def later_activity(e, minutes, after):
     return max(later) if later else None
 
 
+_HOURS = re.compile(r"(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)\s*(?:-|\u2013|\bto\b|\btill?\b|\buntil\b)\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)", re.I)
+
+
 def over_times(e, minutes):
     """(last start, end) in page minutes for the Over rule: the latest of the row's showtimes, and the end of a time
     range when the row has one, else None. A later activity its source posts (a competition after the show) moves
@@ -675,6 +678,11 @@ def over_times(e, minutes):
     last = max(starts)
     m = re.search(r"(?:-|\u2013|\bto\b)\s*(\d{1,2}(?::\d{2})?\s*[ap]\.?\s*m\.?)\s*$", e.get("time") or "", re.I)
     end = minutes(m.group(1)) if m else None
+    if end is None and last < 9998:   # its own text gives the hours: "10 AM to 5 PM" was read as a second start at 5 (Tulsa Anime-Fest)
+        for f in ("source_description", "description"):
+            for x, y in _HOURS.findall(str(e.get(f) or "")):
+                if end is None and minutes(x) == last:
+                    end = minutes(y)
     if end is not None and (end >= 9998 or end <= last):
         end = None
     if last < 9998:
@@ -792,10 +800,29 @@ def week_specials(ctx, first=None):
     """[(row, card)]: the week's specials among the rows this page shows. The rail shows what is still ahead; the build writes the whole
     week's list down (data/events/<wk>_rendered.json) for the slides, so the cover never names what the page doesn't."""
     from tools import specials as S
+    return S.chosen(specials_book(ctx), first=first, pool=_special_pool(ctx))
+
+
+def _special_pool(ctx):
     book, nf0, offs = specials_book(ctx), _never_feature(), ctx.get("off_links") or {}
-    pool = [e for e in book.rows if not (nf0(e) or _off_tag(e.get("name", ""))[0] or (e.get("date", ""), _link(e)) in offs
+    return [e for e in book.rows if not (nf0(e) or _off_tag(e.get("name", ""))[0] or (e.get("date", ""), _link(e)) in offs
                                          or _listing(e) or closed_notice(e.get("name", "")))]
-    return S.chosen(book, first=first, pool=pool)
+
+
+def specials_by_day(ctx):
+    """[(row, card, ["2027-01-01:0", ...])]: for every day still to come, that day's own list and the row's place in it. The page is built
+    once or twice a week, so home-v2.js shows the reader's day; before, the row still opened on New Year's Eve on January 2."""
+    from tools import specials as S
+    book, pool, out = specials_book(ctx), _special_pool(ctx), {}
+    today = ctx["day_dates"][ctx["days_ordered"][0]].isoformat()
+    for d in sorted(x.isoformat() for x in ctx["day_dates"].values() if x.isoformat() >= today):
+        got = S.chosen(book, first=d, pool=pool)
+        if len(got) < S.FEWEST and d > today:   # a week written by hand runs short by the weekend: the rule fills it up
+            more = [(e, S.card(book, e, lab)) for e, lab in S.pick(book, d, pool) if not any(S.same_show(e, x) for x, _ in got)]
+            got = got + more[:S.FEWEST - len(got)]
+        for n, (e, card) in enumerate(got):
+            out.setdefault(id(e), (e, card, []))[2].append(f"{d}:{n}")
+    return list(out.values())
 
 
 def specials_rail(ctx):
@@ -803,18 +830,20 @@ def specials_rail(ctx):
     from tools import specials as S
     esc = ctx["esc"]
     today = ctx["day_dates"][ctx["days_ordered"][0]].isoformat()
-    picks = week_specials(ctx, first=today)
+    picks = specials_by_day(ctx)
     if not picks:
         return ""
     cards = []
-    for e, card in picks:
+    for e, card, on in picks:
+        st, en = over_times(e, ctx["minutes"])
         cid, url = ctx["card_id"](e), _link(e)
         href, ext = (esc(url), ' target="_blank" rel="noopener"') if url else (f"/e/{cid}.html", "")
         day = S._day(e["date"])
         where = " \u00b7 ".join(x for x in (card["venue"], card["price"]) if x)
         line = card["short"]
         title = _titled(row_title(e), esc) if card["title"] == S.title_of(e) else esc(card["title"])
-        cards.append(f'<article class="spk" data-date="{e["date"]}"><span class="why">{esc(card["tag"])}</span>'
+        cards.append(f'<article class="spk" data-date="{e["date"]}" data-on="{" ".join(on)}"' + (f' data-start="{st}"' if st < 9998 else "")
+                     + (f' data-end="{en}"' if en else "") + ("" if on[0].startswith(today) else " hidden") + f'><span class="why">{esc(card["tag"])}</span>'
                      f'<div class="wd">{day:%A}, {day:%b} {day.day} \u00b7 {esc(card["time"])}</div>'
                      f'<h4><a href="{href}"{ext}>{title}</a></h4><div class="at">{esc(where)}</div>'
                      + (f"<p>{esc(line)}</p>" if line else "")

@@ -360,6 +360,15 @@ ORGS: List[Dict] = [
         "priority": 2,
         "blurb": "A Miss Gay Oklahoma America pageant night. Details on Instagram @missgayoklahomaamerica.",
     },
+    {
+        # An arcade bar, not a queer source: only its drag posts are read (drag on the first and third Wednesday, 2026-12-31).
+        "username": "themaxretropub",
+        "source_name": "max_retropub_ig",
+        "default_venue": "The Max Retropub, 114 S Elgin Ave",
+        "priority": 2,
+        "only": r"\bdrag\b",
+        "blurb": "A drag night at The Max Retropub. Details on Instagram @themaxretropub.",
+    },
 ]
 
 

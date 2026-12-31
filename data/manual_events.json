@@ -1573,6 +1573,31 @@
     }
   },
   {
+    "name": "RuPaul's Drag Race Watch Party: Season Premiere",
+    "date": "2027-01-08",
+    "time": "7:00 PM",
+    "venue": "The Rabbit Hole, 116 S Elgin Ave, Tulsa, OK",
+    "description": "Studio 66 opens its fifth year of Drag Race watch parties with the season premiere at The Rabbit Hole, a downtown bar and grill. Tracy La Louisianne hosts, and it's back every Friday this season.",
+    "url": "https://www.instagram.com/reel/DhldSS6J1BY/",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "never_feature": false,
+    "tags": [
+      "drag",
+      "lgbtq",
+      "watch_party"
+    ],
+    "source_note": "Added 2026-12-31 from Studio 66's own posts of December 30. The later Fridays come from scraper/recurring.py while Studio 66 keeps announcing them.",
+    "human_verified": {
+      "evidence_url": "https://www.instagram.com/reel/DhldSS6J1BY/",
+      "action": "verified",
+      "seen": "studio.66_ post, Dec 30: 'STUDIO66 is taking over The Rabbit Hole every damn Friday this season for our 5th year of hosting Tulsa's premier RuPaul's Drag Race watch party ... premiers NEXT Friday Jan 8th @ 7:00pm CST'; the bar's own posts and downtowntulsa.com give 116 S Elgin Ave",
+      "by": "read of the organizer's own post or page, 2026-12-31",
+      "at": "2026-12-31T00:50:00"
+    }
+  },
+  {
     "name": "HotMess Tulsa Dodgeball: Free Open Play",
     "date": "2027-01-07",
     "time": "6:15 PM",

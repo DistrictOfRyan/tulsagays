@@ -1,9 +1,10 @@
 {
- "about": "The owner saw these four, in this order, on the sample for January 4 to 10 and approved it on 2026-12-30. Read again at the source that night: Elote's own post of December 28 (five queens, two shows; its page says 11am and 1:30pm), the box office's page for Les Miserables, homohotelhappyhour.com, and HotMess Sports' post of December 26.",
+ "about": "The owner saw these four, in this order, on the sample for January 4 to 10 and approved it on 2026-12-30. Read again at the source that night: Elote's own post of December 28 (five queens, two shows; its page says 11am and 1:30pm), the box office's page for Les Miserables, homohotelhappyhour.com, and HotMess Sports' post of December 26. The Drag Race watch party was announced by Studio 66 on December 30, after he saw the sample, and was added on 2026-12-31 as the fifth; the four he approved keep their order.",
  "hook": ["It's Britney,", "Brunch!", "Saturday"],
  "items": [
   {"date": "2027-01-09", "name": "It's Britney, Brunch! - Elote's Drag Brunch", "title": "It's Britney, Brunch!", "tag": "New theme", "time": "11am + 1:30pm", "venue": "Elote, downtown", "price": "from $11", "short": "Five drag queens, two shows, nothing but Britney"},
   {"date": "2027-01-08", "name": "Les Misérables", "title": "Les Misérables", "tag": "Opening night", "time": "7:30pm", "venue": "Tulsa PAC", "price": "theatretulsa.org for tickets", "short": "Theatre Tulsa, on stage only until January 24"},
+  {"date": "2027-01-08", "name": "RuPaul's Drag Race Watch Party: Season Premiere", "title": "Drag Race watch party", "tag": "Season premiere", "time": "7pm", "venue": "The Rabbit Hole, downtown", "price": "", "short": "Studio 66's Friday watch party is back for a fifth year"},
   {"date": "2027-01-08", "name": "Homo Hotel Happy Hour - New Year at The Campbell", "title": "Homo Hotel Happy Hour", "tag": "Once a month", "time": "6pm", "venue": "The Campbell Hotel", "price": "Free", "short": "Name tags and a networking table make it easy to come alone"},
   {"date": "2027-01-07", "name": "HotMess Tulsa Dodgeball: Free Open Play", "title": "Queer dodgeball, open play", "tag": "First of 3 nights", "time": "6:15pm", "venue": "Owen Community Center", "price": "Free", "short": "Try it solo before the HotMess season starts in February"}
  ]

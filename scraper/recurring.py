@@ -31,12 +31,17 @@ RECURRING = [
         "priority": 1,
     },
     {
-        "name": "OSU Tulsa Queer Support Group",
-        "day": "Tuesday",
+        # The Tuesday queer support group stood here until 2026-12-31. The counseling center's own page no longer lists it; it lists this one,
+        # free and open to the public, with sign-up. The term starts January 11, 2027.
+        "name": "Queering Body Image Group at OSU Tulsa",
+        "guide": "Queering Body Image Group",
+        "day": "Wednesday",
         "freq": "weekly",
-        "time": "6:00 PM",
-        "venue": "OSU Tulsa Campus, 700 N Greenwood Ave",
-        "url": "https://events.tulsa.okstate.edu",
+        "from": "2027-01-13",
+        "time": "4:00 PM",
+        "venue": "OSU Tulsa, 700 N Greenwood Ave",
+        "url": "https://tulsa.okstate.edu/counselingcenter",
+        "description": "A free group for LGBTQ+ people at OSU Tulsa's counseling center, open to the public. Sign up on its page first.",
         "priority": 1,
     },
     {
@@ -324,6 +329,32 @@ RECURRING = [
         "priority": 2,
         "description": "All Souls' 11:00 Sunday service in the sanctuary.",
     },
+    # Two bars side by side on S Elgin, neither of them a gay bar; found on 2026-12-31 on Tulsa House of Drag's list of the month's shows.
+    {
+        # @themaxretropub, 2026-12-16: "Do you like drag shows?! We got em! First and third Wednesday of the month!"; shows at 10 on 11/18, 12/2, 12/16
+        "name": "Power Up Wednesdays: Drag at The Max Retropub",
+        "guide": "Power Up Wednesdays",
+        "day": "Wednesday",
+        "freq": "1st+3rd",
+        "time": "10:00 PM",
+        "venue": "The Max Retropub, 114 S Elgin Ave",
+        "url": "https://www.instagram.com/themaxretropub/",
+        "description": "Drag in an eighties arcade bar, hosted by Karma Eclectic, on the first and third Wednesday. 21 and over.",
+        "priority": 1,
+    },
+    {
+        # @studio.66_, 2026-12-30: "taking over The Rabbit Hole every damn Friday this season". The first night, January 8, is its own row in manual_events.json.
+        "name": "RuPaul's Drag Race Watch Party",
+        "guide": "Drag Race watch party",
+        "day": "Friday",
+        "freq": "weekly",
+        "from": "2027-01-15",
+        "time": "7:00 PM",
+        "venue": "The Rabbit Hole, 116 S Elgin Ave",
+        "url": "https://www.instagram.com/studio.66_/",
+        "description": "Studio 66 shows the new episode every Friday this season, with Tracy La Louisianne hosting.",
+        "priority": 1,
+    },
     # 1st occurrence of the month
     {
         "name": "Homo Hotel Happy Hour (HHHH)",
@@ -499,10 +530,7 @@ def _matches_occurrence(date: datetime, freq: str) -> bool:
     # and Last-Monday Gaymer Night (added 2026-06-24).
     if freq == "last":
         return (date + timedelta(days=7)).month != date.month
-    if freq in OCCURRENCE_RANGES:
-        lo, hi = OCCURRENCE_RANGES[freq]
-        return lo <= date.day <= hi
-    return False
+    return any(lo <= date.day <= hi for lo, hi in (OCCURRENCE_RANGES[f] for f in freq.split("+") if f in OCCURRENCE_RANGES))   # "1st+3rd" is both
 
 
 class RecurringScraper(BaseScraper):
@@ -539,6 +567,8 @@ class RecurringScraper(BaseScraper):
                 # every Tuesday of the year and W44 featured a Broken Arrow summer
                 # concert on 10/27.
                 if entry.get("months") and date.month not in entry["months"]:
+                    continue
+                if date.strftime("%Y-%m-%d") < entry.get("from", ""):   # a season that hasn't started
                     continue
 
                 date_str = date.strftime("%Y-%m-%d")
