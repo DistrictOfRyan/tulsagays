@@ -23,6 +23,7 @@ Verdicts per row
   time_mismatch    source start time differs from ours by 30+ minutes
   stale_page       source text's weekday contradicts our date (last year's page)
   foreign_city     Facebook places it outside the metro
+  called_off       the event's own page says cancelled or postponed (2026-12-31)
   unverifiable     no machine-readable date on the source (fails OPEN)
 
 Usage
@@ -276,6 +277,31 @@ def _page_text(html: str) -> str:
 
 # ── the verdict ──────────────────────────────────────────────────────────────
 
+_OFF_RX = re.compile(r"\b(?:cancell?ed|postponed)\b", re.I)
+
+
+def called_off(ev: dict, html: str) -> str:
+    """What the event's own page says when the night is off, or ''. Its event data first, then its title and first heading. A venue's
+    page lists other nights too, so the entry has to carry our name, or be the only one there (2026-12-31)."""
+    found = parse_jsonld_events(html)
+    names = {e.get("name") for e in found}
+    for e in found:
+        if not re.search(r"Event(?:Cancelled|Postponed)$", str(e.get("eventStatus") or "")):
+            continue
+        if len(names) > 1 and _name_overlap(ev.get("name"), e.get("name") or "") < 0.5:
+            continue
+        sd = e.get("startDate")
+        d, _ = _iso_to_local(sd[0] if isinstance(sd, list) and sd else sd) if sd else (None, None)
+        if d is None or d.isoformat() == str(ev.get("date") or "")[:10]:
+            return "its own page says " + ("postponed" if "Postponed" in str(e.get("eventStatus")) else "cancelled")
+    if len(names) <= 1:
+        for a, b in re.findall(r"(?is)<title[^>]*>(.*?)</title>|<h1[^>]*>(.*?)</h1>", html or "")[:3]:
+            head = _html.unescape(re.sub(r"<[^>]+>", " ", a or b))
+            if _OFF_RX.search(head) and _name_overlap(ev.get("name"), head) >= 0.5:
+                return "its own page is headed %r" % re.sub(r"\s+", " ", head).strip()[:80]
+    return ""
+
+
 def verdict_from_source(ev: dict, html: str, url: str, metro: set) -> dict:
     """Return {"verdict", "reason", "src_date", "src_time"} for one row."""
     ours_date = str(ev.get("date") or "")[:10]
@@ -314,6 +340,11 @@ def verdict_from_source(ev: dict, html: str, url: str, metro: set) -> dict:
             return out
         out["verdict"] = "ok"
         out["reason"] = "facebook date agrees (time not stated by Facebook)"
+        return out
+
+    off = called_off(ev, html)
+    if off:
+        out.update(verdict="called_off", reason=off, src_date=ours_date or None)
         return out
 
     # 2. schema.org Event JSON-LD.
@@ -600,7 +631,7 @@ def audit(events: list, workers: int = 8, only: set | None = None) -> dict:
             "counts": counts, "rows": rows}
 
 
-CONFIRMED = ("date_mismatch", "time_mismatch", "stale_page", "foreign_city")
+CONFIRMED = ("date_mismatch", "time_mismatch", "stale_page", "foreign_city", "called_off")
 
 RECURRING_CONFLICTS = os.path.join(ROOT, "data", "recurring_truth_conflicts.json")
 
@@ -648,7 +679,7 @@ def apply_fixes(res: dict) -> dict:
     """Adopt the source's date/time where the source is confident; hide stale /
     foreign rows from the site and bar them from featuring. Mutates the event
     dicts in place (they are the same objects as the loaded container)."""
-    n_time = n_date = n_hide = n_place = 0
+    n_time = n_date = n_hide = n_place = n_off = 0
     try:
         wk_mon = date.fromisocalendar(*[int(x) for x in config.current_week_key().replace("W", "").split("-")], 1)
         wk_sun = wk_mon + timedelta(days=6)
@@ -661,6 +692,13 @@ def apply_fixes(res: dict) -> dict:
             ev["venue"], ev["venue_from"] = r["src_venue"], "its own page"
             n_place += 1
         if v not in CONFIRMED:
+            continue
+        if v == "called_off":  # it stays on the page under its own name, in the list of what is called off
+            if not _OFF_RX.search(ev.get("name") or ""):
+                ev["name"] = ("(Postponed) " if "postponed" in r["reason"].lower() else "(Cancelled) ") + (ev.get("name") or "")
+                n_off += 1
+            ev["never_feature"] = True
+            ev["truth_fixed"] = r["reason"]
             continue
         # Organizer-submitted rows (manual entries, direct submissions) came from
         # the people running the event, which beats a web page: reported, never
@@ -713,7 +751,7 @@ def apply_fixes(res: dict) -> dict:
             ev["hide_from_site"] = True
             ev["_truth_verdict"] = f"{v}: {r['reason']}"
             n_hide += 1
-    return {"time_fixed": n_time, "date_fixed": n_date, "hidden": n_hide, "place_filled": n_place}
+    return {"time_fixed": n_time, "date_fixed": n_date, "hidden": n_hide, "place_filled": n_place, "called_off": n_off}
 
 
 def _events_container(path: str):
@@ -814,6 +852,19 @@ def _selftest() -> int:
     ck("explicit past-year long date -> stale_page", v["verdict"] == "stale_page", str(v))
     v = verdict_from_source({"name": "Fest", "date": "2026-09-19", "time": ""}, "<p>nothing dated here</p>", "https://x.org/g", metro)
     ck("no date on page -> unverifiable (fails open)", v["verdict"] == "unverifiable")
+    # A New Year's Eve crawl was off on its own Eventbrite page while the site still sent people to it (2026-12-30).
+    off = lambda st, name="Tulsa New Year's Eve Bar Crawl 2027", day="2026-12-31": json.dumps({"@type": "SocialEvent", "name": name, "startDate": day + "T20:00:00-06:00", "eventStatus": "https://schema.org/" + st})
+    page = lambda *ld: "".join(f'<script type="application/ld+json">{x}</script>' for x in ld)
+    crawl = {"name": "Tulsa New Year's Eve Bar Crawl 2027 | NYE Party", "date": "2026-12-31", "time": "8:00 PM"}
+    ck("a cancelled page -> called_off", verdict_from_source(crawl, page(off("EventCancelled")), "https://x.org/c", metro)["verdict"] == "called_off")
+    ck("a postponed page says so", "postponed" in verdict_from_source(crawl, page(off("EventPostponed")), "https://x.org/c", metro)["reason"])
+    ck("a scheduled page is on", verdict_from_source(crawl, page(off("EventScheduled")), "https://x.org/c", metro)["verdict"] == "ok")
+    ck("another night's cancellation is not ours", verdict_from_source(crawl, page(off("EventScheduled"), off("EventCancelled", "Drag Bingo")), "https://x.org/c", metro)["verdict"] == "ok")
+    ck("a cancelled headline", verdict_from_source({"name": "Queer Crafters Club", "date": "2026-12-31", "time": ""}, "<h1>CANCELED: Queer Crafters Club</h1>", "https://x.org/q", metro)["verdict"] == "called_off")
+    ck("free cancellation is not a cancellation", verdict_from_source({"name": "Sunset cruise", "date": "2026-12-31", "time": ""}, "<title>Sunset cruise, free cancellation</title>", "https://x.org/s", metro)["verdict"] == "unverifiable")
+    res = {"rows": [{"verdict": "called_off", "reason": "its own page says cancelled", "_ev": crawl}]}
+    ck("the row says so in its name and can't be a pick", apply_fixes(res)["called_off"] == 1 and crawl["name"].startswith("(Cancelled) Tulsa New Year") and crawl["never_feature"])
+    ck("it isn't marked twice", apply_fixes(res)["called_off"] == 0 and crawl["name"].count("(Cancelled)") == 1)
     # Daily run whose page exposes only the first day (W38 September Gallery Hours).
     rs = [{"name": "September Gallery Hours", "url": "https://g.org/h", "date": d, "verdict": "date_mismatch",
            "src_date": "2026-09-15", "reason": "x"} for d in ("2026-09-14", "2026-09-16", "2026-09-17")]

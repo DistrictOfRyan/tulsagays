@@ -35,6 +35,7 @@ CORE = [
 SELFTESTS = [
     ("tz_guard selftest", ["scraper/tz_guard.py"]),
     ("verify_week_truth selftest", ["tools/verify_week_truth.py", "--selftest"]),
+    ("still_on selftest", ["tools/still_on.py", "--selftest"]),
     # Event of the Week freshness (2026-11-23): weekly shows, repeat series and
     # the same building must not keep taking the hero slot.
     ("eotw_selector selftest", ["eotw_selector.py", "--selftest"]),

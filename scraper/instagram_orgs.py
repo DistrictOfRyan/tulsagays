@@ -351,6 +351,15 @@ ORGS: List[Dict] = [
         "priority": 2,
         "blurb": "A Theatre Tulsa production. Details on Instagram @theatretulsa.",
     },
+    {
+        # The state pageant (Tulsa Little Theatre, September 25-26, 2026) and its preliminaries through the year.
+        # The preliminaries move between towns, so a post that names no place gets none.
+        "username": "missgayoklahomaamerica",
+        "source_name": "miss_gay_oklahoma_ig",
+        "default_venue": "",
+        "priority": 2,
+        "blurb": "A Miss Gay Oklahoma America pageant night. Details on Instagram @missgayoklahomaamerica.",
+    },
 ]
 
 

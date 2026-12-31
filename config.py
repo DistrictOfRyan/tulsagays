@@ -1304,6 +1304,7 @@ LGBTQ_SOURCES = {
     "community_lgbtq",  # calendars LGBTQ+ places and groups sent us (scraper/community_sources.py); a regular venue's rows come as community_friendly and are not in here
     # City-specific (Tulsa)
     "okeq_ig",  # @oklahomansforequality, the Equality Center's own posts
+    "miss_gay_oklahoma_ig",  # @missgayoklahomaamerica, the state pageant and its preliminaries
     "okeq", "okeq_calendar", "homo_hotel", "twisted_arts",
     "council_oak", "hotmess_sports", "all_souls_special",
     "studio_66",  # @studio.66_ — LGBTQIA+ nonprofit / roving events collective
