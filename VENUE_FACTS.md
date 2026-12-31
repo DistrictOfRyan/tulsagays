@@ -148,6 +148,7 @@ to the live OkEq Faith directory rather than asserting its stance.
 
 - **Eagle + YBR same building or same street**: FALSE. They are in completely different neighborhoods. Eagle = 1338 E 3rd St (Pearl District). YBR = 2630 E 15th St (Cherry Street). Do not pair them as neighbors or say they share a complex.
 - **"The Arts District runs along East 2nd to 6th"**: FALSE, and it had spread to a dozen articles by 2026-12-31. The Tulsa Arts District is NORTH of the tracks (Club Majestic, Cain's, Guthrie Green, Gypsy Coffee House). The Equality Center (621 E 4th St) is in the East Village, the Eagle in the Pearl District about a mile from Majestic, Elote in the Deco District, The Max and The Rabbit Hole in the Blue Dome District, Circle Cinema in Kendall-Whittier, Pony Coffee at 1623 S Main St, St. Vitus and Mercury Lounge around 18th and Boston (not Brookside), YBR a mile east of Cherry Street proper on 15th.
+- **The Eagle is part of a national chain that began in Chicago**: FALSE, it stood on two pages until 2026-12-31. The first was the Eagle's Nest in New York, 1970; the bars that took the name since are separate businesses (NBC News, 2017-10-24).
 - **ICAO is a leather organization**: FALSE. It is the Imperial Court of All Oklahoma, a drag court that raises money for charity.
 - **Oklahoma's longest-running drag brunch (Elote)**: nobody says that. Its own festival program and its owner (Tulsa Flyer, 2026) say TULSA's longest running.
 - **The newsletter comes on Monday**: FALSE. The post is Monday, the newsletter Tuesday at 10am.

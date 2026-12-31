@@ -384,6 +384,20 @@ def _listed_twice(a: Dict, b: Dict) -> bool:
     return bool(ta) and ta == tb and _same_venue_place(a.get("venue"), b.get("venue"))
 
 
+_ACTIVITY = re.compile(r"\b(bingo|karaoke|trivia|brunch|happy ?hour|gaymer night|movie night|open mic|open stage|darts?|drag race)\b", re.I)
+
+
+def _regular_night_again(a: Dict, b: Dict) -> bool:
+    """A bar's own posting of a night our table already has, under another name: "Saturday Eagle Bingo with Isaac" and "Tulsa Eagle
+    Bingo", both January 2 at 3 PM (2026-12-31). Exactly one of the two comes from the table; same date, room and start, and the
+    same thing going on in both titles. Two groups meeting at one hour in the Equality Center share no such word and stay two."""
+    if (a.get("source") == "recurring") == (b.get("source") == "recurring") or not _same_date(a.get("date", ""), b.get("date", "")):
+        return False
+    ta, tb = (_normalize_time_str(str(x.get("time") or "")).split(" - ")[0].strip() for x in (a, b))
+    kinds = [{re.sub(r"\W", "", m).lower().rstrip("s") for m in _ACTIVITY.findall(x.get("name") or "")} for x in (a, b)]
+    return bool(ta) and ta == tb and bool(kinds[0] & kinds[1]) and _same_venue_place(a.get("venue"), b.get("venue"))
+
+
 def _merge_showtimes(a: Dict, b: Dict) -> List[str]:
     """['7:00 PM', '9:45 PM'] when a and b are two showtimes of one show from one scraper (single clock starts at
     least 30 minutes apart, or a show list already on either side), else []."""
@@ -431,7 +445,7 @@ def deduplicate(events: List[Dict]) -> List[Dict]:
                 continue
             twice = _listed_twice(event, existing)
             if twice or (_are_similar(event["name"], existing["name"]) and _same_date(event["date"], existing["date"])) \
-                    or _same_event_by_venue(event, existing):
+                    or _same_event_by_venue(event, existing) or _regular_night_again(event, existing):
                 is_dup = True
                 # Collect all unique URLs from both events before deciding winner
                 merged_urls = list(dict.fromkeys(

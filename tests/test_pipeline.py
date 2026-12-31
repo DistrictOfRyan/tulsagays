@@ -2140,7 +2140,8 @@ def main():
     except AssertionError as e:
         check("event names carry no HTML entities", False, str(e))
     print("the calendar:")
-    for name, fn in (("the week's number over New Year's", test_week_key_new_year), ("every regular night has an hour of its own evening", test_regular_nights_have_a_plain_hour)):
+    for name, fn in (("the week's number over New Year's", test_week_key_new_year), ("every regular night has an hour of its own evening", test_regular_nights_have_a_plain_hour),
+                     ("a regular night and the bar's own posting of it are one event", test_regular_night_and_its_own_posting)):
         try:
             fn()
             check(name, True)
@@ -2383,6 +2384,20 @@ def test_regular_nights_have_a_plain_hour():
         assert m, f"{e['name']}: {e['time']!r} is no hour"
         h = int(m[1]) % 12 + (12 if m[3] == "PM" else 0)
         assert 5 <= h <= 23, f"{e['name']}: {e['time']!r} belongs to another night"
+
+
+def test_regular_night_and_its_own_posting():
+    """2026-12-31: the Eagle posts "Saturday Eagle Bingo with Isaac" and our table has "Tulsa Eagle Bingo", January 2, 3 PM: one event, the
+    bar's row wins. Two groups at the Equality Center at one hour, or karaoke at another hour, stay two."""
+    from scraper import runner as R
+    eagle = {"date": "2027-01-02", "time": "3:00 PM", "venue": "Tulsa Eagle, 1338 E 3rd St", "url": "", "priority": 2}
+    live, table = dict(eagle, name="Saturday Eagle Bingo with Isaac", source="facebook_events"), dict(eagle, name="Tulsa Eagle Bingo", source="recurring")
+    for pair in ([live, table], [table, live]):
+        got = R.deduplicate([dict(x) for x in pair])
+        assert [e["source"] for e in got] == ["facebook_events"], got
+    assert len(R.deduplicate([dict(live, name="Karaoke with KJ Thomas", time="6:00 PM"), dict(table)])) == 2
+    center = {"date": "2027-01-05", "time": "6:00 PM", "venue": "Dennis R. Neill Equality Center, 621 E 4th St", "url": "", "priority": 2}
+    assert len(R.deduplicate([dict(center, name="Seniors' Potluck", source="okeq_calendar"), dict(center, name="Rainbow Reconstruction", source="recurring")])) == 2
 
 
 def test_week_key_new_year():

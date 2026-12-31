@@ -195,8 +195,19 @@ RECURRING = [
     # the claim instead of trusting this comment.
     #
     # DELIBERATELY NOT LISTED: the Friday, Saturday and Sunday 10pm parties change name every week (Leather Night,
-    # Robo-Techno, Holiday Hangover), so there is no recurring NAME to publish - those come from the live IG scrape. Eagle
-    # Bingo (Saturdays at 3) happens some weeks only, so it is in the guide and not here.
+    # Robo-Techno, Holiday Hangover), so there is no recurring NAME to publish - those come from the live IG scrape.
+    {
+        # The bar's posts and Facebook events put it on 5/2, 9/19, 10/3, 11/7, 11/21, 12/5, 12/19 and 1/2: always a first or third Saturday, always at 3.
+        "name": "Tulsa Eagle Bingo",
+        "guide": "Eagle Bingo",
+        "day": "Saturday",
+        "freq": "1st+3rd",
+        "time": "3:00 PM",
+        "venue": "Tulsa Eagle, 1338 E 3rd St",
+        "url": "https://www.instagram.com/tulsaeagle/",
+        "description": "Bingo at 3 in the afternoon at the Tulsa Eagle, on the first and third Saturday of the month.",
+        "priority": 2,
+    },
     {
         "name": "Monday Movie Night",
         "guide": "Monday Movie Night",
