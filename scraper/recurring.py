@@ -413,12 +413,12 @@ RECURRING = [
         "guide": "Queer Women's Collective",
         "day": "Wednesday",
         "freq": "1st",
-        "time": "5:00 PM - 6:30 PM",
+        "time": "5:30 PM - 7:30 PM",
         "venue": "",
         "venue_varies": True,
-        "url": "https://www.facebook.com/queerwomenscollectivetulsa",
-        # okeq.org/event-calendar (read 2026-12-30): "First Wednesday of the month", 5 to 6:30, "Allied Women are always welcome"
-        "description": ("A monthly get-together for LGBTQ+ women, on the first Wednesday, 5 to 6:30. Allied women are welcome. "
+        "url": "https://www.instagram.com/qwc_tul/",
+        # the group's own posts of August, November 23 and December 27, 2026 all say 5:30-7:30; okeq.org's calendar still shows 5 to 6:30
+        "description": ("A monthly get-together for queer women, on the first Wednesday, 5:30 to 7:30. Trans and nonbinary people are part of it, allies are welcome. "
                         "The place changes every month."),
         "priority": 1,
     },

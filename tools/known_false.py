@@ -32,6 +32,11 @@ FALSE = [
     (r"Lambda (?:Bowling|League).{0,60}(?:Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)s?\b", r"Monday", "Lambda Bowling League plays Mondays at 7."),
     (r"(?:Yellow Brick Road|YBR).{0,60}(?:Tuesday karaoke|karaoke (?:on |every )?Tuesdays?)", None, "YBR moves its nights and names them in its own posts each week."),
     (r"Catrina.{0,40}\bgay bar\b", None, "Not a gay bar."),
+    (r"Vitus.{0,90}(?:18th and Boston|18th & Boston|Brookside|S(?:outh|\.)? Boston)|1707 S(?:outh|\.)? Boston", r"Elgin", "St. Vitus is at 112 S Elgin Ave, downtown (its own site)."),
+    (r"\b[Ii]l Seme\b.{0,90}(?:Cherry Street|15th St)|Cherry Street.{0,70}\b[Ii]l Seme\b|1635 E\.? 15th", r"W 5th|downtown|Downtown", "Il Seme is at 15 W 5th St, downtown (its own site)."),
+    (r"Ambassador.{0,70}[Mm]idtown|1324 S\.? Main.{0,20}[Mm]idtown", None, "The Ambassador Hotel, 1324 S Main St, is downtown (its own site)."),
+    (r"May 14,? 2026.{0,80}(?:SB|Senate Bill) 904|(?:SB|Senate Bill) 904.{0,60}(?:signed|law).{0,30}May 14|Stitt signed (?:it|the bill|the law).{0,12}May 14", None, "SB 904 was approved by the governor on May 12, 2026 (oklegislature.gov)."),
+    (r"Queer Women's Collective.{0,120}\b5(?::00)?(?: ?pm)? ?(?:to|-) ?6:30", None, "The group's own posts say 5:30 to 7:30; OkEq's calendar shows an old hour."),
 ]
 
 

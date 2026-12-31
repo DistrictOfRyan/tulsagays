@@ -16,7 +16,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Tulsa Eagle | 1338 E 3rd St, Tulsa OK 74120 | OPEN | Leather/bear bar. PEARL DISTRICT, just east of downtown (OpenStreetMap, Out x Out and The Tulsa Voice, checked 2026-12-31), NOT the Arts District, NOT Cherry Street, NOT Brookside. No weekly drag night: Friday is happy hour until 8pm and a different 10pm party each week (its own 60 posts, Nov 6 to Dec 30, 2026). |
 | Yellow Brick Road (YBR) | 2630 E 15th St, Cherry Street area | OPEN | Tulsa's ONLY lesbian bar and one of the last in the US (reopened June 2023 after a 2022 fire). INCLUSIVE — everyone is welcome, not just women; the gay-guy crowd skews away from it but shouldn't. FEATURE YBR whenever an event surfaces, and frame it as a welcoming spot for the whole community. Cherry Street neighborhood (E 15th St). Separate venue from the Eagle — different street, different neighborhood. NOT in Brookside. **ybrpub.com is NOT the bar** (it is a South Carolina book publisher, checked 2026-12-30); link @tulsaybr on Instagram. Hours per its own Facebook 2026-12-30: Tue-Sat 4pm-2am, Sun 1pm-midnight, Mon 6pm-midnight. Phone unverified (directories conflict): do not publish one. |
 | The Fur Shop | 1218 E 4th St | **PERMANENTLY CLOSED** | Do not recommend or describe as open. Do not reference Pony Coffee as being inside The Fur Shop. |
-| St. Vitus Bar | 1707 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Neighborhood cocktail bar. Reliably queer-friendly. |
+| St. Vitus | 112 S Elgin Ave, downtown (stvitustulsa.com, read 2026-12-31; this file said 1707 S Boston until then) | OPEN | Night club, not a gay bar; marked LGBTQ+ friendly on Google Maps. Thu to Sat 8pm to 2am, Sun 2pm to 2am. |
 | Mercury Lounge | 1747 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Live music venue. Queer-friendly crowd. |
 | Studio 66 | No fixed address | OPEN | Roving queer events collective. Produces shows at rotating venues. Follow @studio.66_ on Instagram for locations. Do NOT publish a street address. |
 | MixCo | Former location: Downtown Tulsa | **PERMANENTLY CLOSED** | Confirmed closed Yelp Feb 2026. Space now occupied by restaurant Rosa. Do not recommend. |
@@ -68,7 +68,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | McNellie's | 409 E 1st St (Downtown); 7031 S Zurich Ave (South) | OPEN | Gastropub. Both locations active April 2026. |
 | Roosevelt's | 1551 E 15th St, Cherry Street | OPEN | Bar/gastropub. No confirmed "rooftop" — do not describe as a rooftop bar or place at "6th and Peoria." |
 | Burn Co. Barbecue | 1738 S Boston Ave (CLOSED); 500 Riverwalk Ter, Jenks (OPEN) | TULSA LOCATION CLOSED | Do NOT recommend the Tulsa location. Jenks only. |
-| Il Seme | Cherry Street (E 15th St area) | OPEN | Queer-owned Italian. Address unverified — do not publish street number. Book ahead. |
+| Il Seme | 15 W 5th St, downtown (ilsemetulsa.com, read 2026-12-31; never on Cherry Street) | OPEN | Queer-owned Italian (Lisa Becklund and Linda Ford). Dinner Tue to Sat 5 to 9pm. Book ahead on Tock. |
 | Elote Cafe & Catering | 514 S Boston Ave, Tulsa OK 74103 (Deco District, downtown) | OPEN | Mexican and Southwestern. Hosts Tulsa's longest-running Drag Brunch, every 2nd Saturday, two shows (11am & 1:30pm), all ages welcome (21+ for bartop/champagne). Puffy tacos + mimosas. Verified elotetulsa.com + visittulsa.com June 2026. |
 | Dilly Diner | 402 E 2nd St, Tulsa OK 74120 (Blue Dome District) | OPEN | All-day diner: breakfast, brunch, dinner, bakery. McNellie's Group. Welcoming downtown spot. Verified Yelp June 2026. (918) 938-6382. |
 | FarmBar | 1740 S Boston Ave, around 18th and Boston (not Brookside) | OPEN | Farm-to-table. Verified Yelp April 2026. Tue-Sat 5-9pm. |
@@ -112,7 +112,7 @@ as NEEDS VERIFICATION, either verify it or omit the address entirely.
 | Venue | Address | Status | Notes |
 |---|---|---|---|
 | Mayo Hotel | Downtown | OPEN | Historic 1925 skyscraper. Rooftop bar. Art Deco. Address unverified — do not publish street number. |
-| Ambassador Hotel | Midtown | OPEN | Boutique, gay-friendly. Address unverified — do not publish street number. |
+| Ambassador Hotel | 1324 S Main St, downtown (ambassadortulsa.com, read 2026-12-31) | OPEN | Boutique hotel. |
 
 ---
 

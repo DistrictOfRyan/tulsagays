@@ -54,8 +54,10 @@ def stands(say, text):
 
 
 def read_page(url):
+    # one public Instagram post shows its words to a link preview; a browser gets an empty page and a sign-in box
+    ours = re.search(r"instagram\.com/(?:p|reel)/", url)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"})
+        req = urllib.request.Request(url, headers={"User-Agent": "tulsagays.com fact check/1.0" if ours else "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"})
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.read().decode("utf-8", "replace")
     except Exception as ex:  # noqa: BLE001
