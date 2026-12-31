@@ -36,6 +36,7 @@ body{width:1080px;height:1080px}.sky{left:330px;right:auto;width:600px}.st{right
 # first: data-d), then with only the pick's, then none. A day used to lose every line at once when one was too many (2026-12-30).
 FIT = """window.fit=()=>{const x=document.querySelector('.box'),s=document.querySelector('.s'),L=LIMIT,G=GAP,used=()=>{x.style.height='auto';const h=x.getBoundingClientRect().height+G*(x.children.length-1);x.style.height='';return h},
 wide=()=>[...x.querySelectorAll('*')].some(q=>{const r=q.getBoundingClientRect();return r.width&&r.right>1022});document.querySelectorAll('[data-fit]').forEach(b=>{const w=b.scrollWidth;if(w>+b.dataset.fit)b.style.fontSize=parseFloat(getComputedStyle(b).fontSize)*b.dataset.fit/w+'px'});
+document.querySelectorAll('[data-tall]').forEach(b=>{for(let z=parseFloat(getComputedStyle(b).fontSize);b.getBoundingClientRect().height>+b.dataset.tall&&z>60;){z-=4;b.style.fontSize=z+'px'}});
 const W=[...x.querySelectorAll('.r .w')].sort((a,b)=>(+a.dataset.d||0)-(+b.dataset.d||0)),T=[['',TOPK,.8,0]];for(let i=1;i<W.length;i++)T.push(['',TOPK,.86,i]);T.push(['nw',1.1,.72,0],['nl',1.05,.6,0]);
 let hit=null;for(const [c,hi,lo,cut] of T){x.className='box '+c;W.forEach((w,i)=>w.style.display=i<cut?'none':'');for(let k=hi;k>=lo&&!hit;k-=.02){s.style.setProperty('--k',k);if(used()<=L&&!wide())hit={k,lines:c||(cut?'less '+cut:'')}}if(hit)break}
 const n=x.children.length,free=hit?(L-used()+G*(n-1))/Math.max(1,n-1):0;if(hit&&(n<2||free>84)){x.style.justifyContent=n<2?'flex-start':'space-evenly'}

@@ -1170,6 +1170,8 @@ def render_week(ctx):
                'is on its way. Earlier weeks are in the <a href="archive.html">archive</a>.</p>')
     rail = specials_rail(ctx)   # with it on the page, a day's three picks wait until that day is tapped
     out.append(rail)
+    from tools import gen_big_dates
+    out.append(gen_big_dates.strip(sun))   # the next big dates after this week, with the page that has them all (2026-12-30)
     # day tiles, Monday to Sunday; the page's script marks today and the days already gone. They filter (and stack
     # with the other filters); the All tile, on by default, shows every day's full list.
     tiles = [f'<button class="day-tab d-all" role="tab" type="button" data-d="" aria-selected="true">'

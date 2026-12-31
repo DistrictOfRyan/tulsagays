@@ -74,7 +74,7 @@ def render(by_day, getting=(), checked=None):
     <p class="topic-intro">New here, or just never sure which night is which? These come round on their own. Each one stays on this list only while its own bar or group keeps announcing it, and plans still change, so look at the source before you go.{read} For what is different this week, see <a href="/">this week in Tulsa</a>.</p>
     <p>{" · ".join(f'<a href="#{d.lower()}">{d}</a>' for d, rows in by_day.items() if rows)}</p>
     {"".join(body)}
-    <p class="topic-cta">Run one of these, or know one that is missing? <a href="/submit.html">Send it in</a>.</p>
+    <p class="topic-cta">Run one of these, or know one that is missing? <a href="/submit.html">Send it in</a>. The one-time nights months ahead are under <a href="/guides/dates-worth-saving.html">dates worth saving</a>.</p>
   </div>
 </main>
 {G.FOOTER}"""

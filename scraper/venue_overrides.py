@@ -17,6 +17,7 @@ Never raises into callers; a missing or broken file logs and no-ops.
 import json
 import logging
 import os
+import re
 import sys
 
 # Allow running this file directly (python scraper/venue_overrides.py) for the
@@ -131,12 +132,44 @@ def drop_wrong_rows(events):
     return kept
 
 
+_SHORT = {"street": "st", "str": "st", "avenue": "ave", "boulevard": "blvd", "road": "rd", "place": "pl", "drive": "dr", "parkway": "pkwy",
+          "east": "e", "west": "w", "north": "n", "south": "s"}
+
+
+def _street(text):
+    """'621 East 4th Street, Tulsa, OK 74120' -> '621 e 4th st'; '' when the text doesn't start with a house number."""
+    words = [_SHORT.get(w, w) for w in re.findall(r"[a-z0-9]+", (text or "").split(",")[0].lower())]
+    return " ".join(words) if words and words[0].isdigit() and len(words) > 2 else ""
+
+
+def name_places(events):
+    """A row that gives only a street gets the name of the house at that street (data/venue_addresses.json), and a title that says where
+    the event moved to gets that place. The First Thursday art show stood at '621 E 4th St' and scored as a straight event, at the
+    Equality Center of all places; a book club's title said 'New Location: Fajitas Grill' over the old restaurant (2026-12-30)."""
+    try:
+        with open(os.path.join(config.DATA_DIR, "venue_addresses.json"), encoding="utf-8") as f:
+            houses = {_street(v["street"]): v["names"][0] for v in json.load(f)["venues"] if _street(v.get("street"))}
+    except Exception as exc:
+        logger.error("[venue-override] no address table: %s", exc)
+        houses = {}
+    for ev in events:
+        moved = re.match(r"^(.{4,}?)[\s:,;(\u2013-]*\bnew (?:location|venue)\s*[:!-]\s*([A-Z].{3,90}?)\)?$", ev.get("name") or "", re.I)
+        if moved:
+            ev["venue_override_from"] = ev.get("venue", "")
+            ev["name"], place = moved.group(1).strip(), moved.group(2)
+            ev["venue"] = re.sub(r"\bStr\b\.?", "St", re.sub(r"\s+[-\u2013]\s+(?=\d)", ", ", place)).strip(" .,")
+        name = houses.get(_street(ev.get("venue")))
+        if name:
+            ev["venue"] = f"{name}, {ev['venue'].split(',')[0].strip()}"
+    return events
+
+
 def apply_venue_overrides(events):
     """Overwrite venue (and optional time/url) on any event matching an override
     whose scope covers the event's date. Tags the event `venue_override_applied`
     and records the prior value in `venue_override_from`. Mutates and returns the
     same list."""
-    events[:] = drop_wrong_rows(events)
+    events[:] = name_places(drop_wrong_rows(events))
     overrides = _load_doc().get("overrides", [])
     if not overrides:
         return events
@@ -213,6 +246,17 @@ def _selftest():
     assert override_venue_mismatch(
         {"name": "Homo Hotel Happy Hour", "date": "2026-08-07",
          "venue": "Courtyard Downtown, 415 S Boston Ave, Tulsa"}) is None
+    # A bare street gets the name of its house; a moved event gets the place its title names (2026-12-30).
+    rows = name_places([{"name": "First Thursday Art Show", "venue": "621 East 4th Street, Tulsa, OK 74120"},
+                        {"name": "Improv", "venue": "1615 E 3rd St"}, {"name": "Bingo", "venue": "9999 E 3rd St"},
+                        {"name": "'Meditations' by Marcus Aurelius New Location: Fajitas Grill - 6219 E. 61st Str.", "venue": "Silver Skillet"},
+                        {"name": "New Location Party", "venue": "Mercury Lounge"}])
+    got = [(r["name"], r["venue"]) for r in rows]
+    assert got[0][1] == "Dennis R. Neill Equality Center, 621 East 4th Street", got[0]
+    assert got[1][1] == "The Black Cat Theatre Cafe, 1615 E 3rd St", got[1]
+    assert got[2][1] == "9999 E 3rd St", got[2]
+    assert got[3] == ("'Meditations' by Marcus Aurelius", "Fajitas Grill, 6219 E. 61st St"), got[3]
+    assert got[4] == ("New Location Party", "Mercury Lounge"), got[4]
     print("venue_overrides selftest OK")
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 CSS = """.k{position:absolute;left:62px;top:128px;font:400 46px/1 Anton;text-transform:uppercase;color:var(--ac);letter-spacing:.02em}
-.wm{position:absolute;left:62px;top:196px;width:940px;font:400 var(--w)/1.06 Anton;text-transform:uppercase}
+.wm{position:absolute;left:62px;top:196px;width:940px;font:400 var(--w)/1.06 Anton;text-transform:uppercase;text-wrap:balance}
 .p{position:absolute;left:62px;top:786px;width:600px;font:700 37px/1.3 "Hanken Grotesk";text-wrap:balance}
 .r .w{color:var(--fg);opacity:1;font-weight:600}.top .it{font-size:46px}.r h3{color:var(--ac)}.one .t{display:none}.one.r{grid-template-columns:1fr}"""
 
@@ -60,9 +60,9 @@ def draw(row, folder):
     day = date.fromisoformat(row["date"])
     e = SL.e
     foot = lambda a, b: f'<div class="ft"><b>{e(a)}</b><span>{e(b)}</span></div>'
-    size = 150 if len(row["title"]) > 34 else 176 if len(row["title"]) > 22 else 206
-    pages = [("cover", SL._draw(f'{SL._art(day, "pink", 330)}<div class="k">{e(row["kicker"])}</div><div class="wm" style="--w:{size}px">{e(row["title"])}</div>'
-                                f'<div class="p">{e(row["sub"])}</div><div class="box"></div>' + foot("tulsagays.com", row.get("foot") or "Town news"), "pink", 10, css=CSS))]
+    size = 176 if len(row["title"]) > 22 else 206   # and smaller when it needs more rows than there is room for (data-tall, slides.FIT)
+    pages = [("cover", SL._draw(f'{SL._art(day, "pink", 330)}<div class="k">{e(row["kicker"])}</div><div class="wm" data-tall="568" style="--w:{size}px">{e(row["title"])}</div>'
+                                f'<div class="p">{e(tie(row["sub"]))}</div><div class="box"></div>' + foot("tulsagays.com", row.get("foot") or "Town news"), "pink", 10, css=CSS))]
     for n, c in enumerate(row["cards"]):
         pal = SC.ORDER[n % len(SC.ORDER)]
         items = "".join(f'<div class="r{"" if i.get("left") else " one"}"><span class="t">{e(i.get("left") or "")}</span><div><h3>{e(tie(i["head"]))}</h3><p class="w">{e(tie(i["text"]))}</p></div></div>' for i in c["items"])

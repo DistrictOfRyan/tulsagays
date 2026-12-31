@@ -19,6 +19,8 @@
   {"names": ["Foolish Things Coffee"], "street": "1001 S Main St", "locality": "Tulsa", "zip": "74119", "source": "https://www.meetup.com/shutupandwritetulsa/events/317811558/", "checked": "2026-12-29"},
   {"names": ["Martin East Regional Library"], "street": "2601 S Garnett Rd", "locality": "Tulsa", "source": "https://www.meetup.com/vegetarian-society-of-tulsa/events/317813021/", "checked": "2026-12-29"},
   {"names": ["The Dance Place"], "street": "3310 W 42nd Pl", "locality": "Tulsa", "zip": "74107", "source": "https://www.eventbrite.com/e/the-white-affair-saturday-latin-night-social-2027-tickets-2005346409092", "checked": "2026-12-29"},
+  {"names": ["Dennis R. Neill Equality Center"], "street": "621 E 4th St", "locality": "Tulsa", "zip": "74120", "source": "https://okeq.org/contact/", "checked": "2026-12-30"},
+  {"names": ["The Black Cat Theatre Cafe"], "street": "1615 E 3rd St", "locality": "Tulsa", "zip": "74120", "source": "https://www.eventbrite.com/e/comedy-church-comedy-show-tickets-2006889701120", "checked": "2026-12-30"},
   {"names": ["Bradford Grill"], "street": "6823 S Yale Ave", "locality": "Tulsa", "source": "https://www.meetup.com/tulsa-book-club-meetup/events/317957406/", "checked": "2026-12-29"}
  ]
 }

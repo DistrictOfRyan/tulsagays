@@ -1,0 +1,417 @@
+{
+ "_note": "Big dates ahead in gay Tulsa, one row each, for docs/guides/dates-worth-saving.html and the short list on the home page (tools/gen_big_dates.py). `say` is what the source page must still say; `okeq` is a title on the Equality Center's own calendar for that date. Never add a row without having read its page. `short` is the name on the home page; `big` true = worth naming there weeks ahead. `gay` true = an LGBTQ+ event or performer, false = a big citywide night many of us go to.",
+ "dates": [
+  {
+   "id": "les-mis",
+   "date": "2027-01-08",
+   "end": "2027-01-24",
+   "time": "",
+   "name": "Les Misérables",
+   "where": "Tulsa PAC, Williams Theatre",
+   "street": "110 E 2nd St",
+   "cost": "",
+   "gay": false,
+   "what": "Theatre Tulsa's own production, with a live orchestra. Opening night is January 8.",
+   "url": "https://theatretulsa.org/events",
+   "say": [
+    "Les Mis.rables\\s+January 8 ?[-–] ?24, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "sam-briggs",
+   "date": "2027-01-14",
+   "end": "",
+   "time": "7pm, doors 6:30",
+   "name": "New Songs for a New Year: a cabaret by Sam Briggs",
+   "where": "Dennis R. Neill Equality Center",
+   "street": "621 E 4th St",
+   "cost": "From $19.37",
+   "gay": true,
+   "what": "Broadway songs from Waitress to Maybe Happy Ending, with guest stars and a cash bar. One night only.",
+   "url": "https://www.eventbrite.com/e/new-songs-for-a-new-year-a-cabaret-by-sam-briggs-tickets-2005583263530",
+   "say": [
+    "2027-01-14T19:00|January 14, 2027",
+    "Lynn Riggs"
+   ],
+   "checked": "2026-12-30",
+   "short": "Sam Briggs, a Broadway cabaret"
+  },
+  {
+   "id": "miss-gay-america",
+   "date": "2027-01-22",
+   "end": "",
+   "time": "5:30pm Tulsa time",
+   "name": "Miss Gay America final, on the live stream",
+   "where": "Online, from Atlanta",
+   "street": "",
+   "cost": "$50 for the final",
+   "gay": true,
+   "what": "Tulsa's own Tracy La Louisianne hands over the crown. Miss Gay Oklahoma America, Alanna Paige, is one of the contestants.",
+   "url": "https://tickets.catapultvideo.com/e/miss-gay-america-2027",
+   "say": [
+    "MGA Final[^$]{0,60}(?:January|Jan) 22",
+    "6:30"
+   ],
+   "checked": "2026-12-30",
+   "short": "Miss Gay America, final night"
+  },
+  {
+   "id": "opera-jazz",
+   "date": "2027-01-23",
+   "end": "",
+   "time": "7:30pm",
+   "name": "Opera in the Key of Jazz",
+   "where": "Dennis R. Neill Equality Center",
+   "street": "621 E 4th St",
+   "cost": "",
+   "gay": true,
+   "what": "Tulsa Opera's resident artists swing opera favorites, cabaret style, in the Center's own theater.",
+   "url": "https://tulsaopera.com/season-2026-27/",
+   "say": [
+    "Opera in the Key of Jazz\\s+Saturday, January 23, 2027 . 7:30 PM"
+   ],
+   "checked": "2026-12-30",
+   "short": "Opera in the Key of Jazz"
+  },
+  {
+   "id": "hotmess",
+   "date": "2027-01-28",
+   "end": "",
+   "time": "by 11:59pm",
+   "name": "Last day to join HotMess dodgeball",
+   "where": "Online sign-up",
+   "street": "",
+   "cost": "",
+   "gay": true,
+   "what": "The LGBTQ+ league's winter season opens February 4. No team? Sign up as a free agent.",
+   "url": "https://hotmesssports.sportngin.com/register/form/185677137",
+   "say": [
+    "1/28/27 AT 11:59PM"
+   ],
+   "checked": "2026-12-30",
+   "short": "Last day to join HotMess dodgeball"
+  },
+  {
+   "id": "positively-grateful",
+   "date": "2027-01-30",
+   "end": "",
+   "time": "7pm",
+   "name": "Positively Grateful drag show",
+   "where": "Dennis R. Neill Equality Center",
+   "street": "621 E 4th St",
+   "cost": "$10, or $45 for a table of four",
+   "gay": true,
+   "what": "The second annual fundraiser for the HIV+ support group that meets at the Center every Friday.",
+   "url": "https://positivelygrateful24.org/drag2027.php",
+   "say": [
+    "Drag Show 2027",
+    "\\$10 General Admission"
+   ],
+   "okeq": "2nd Annual Positively Grateful Drag Fundraiser",
+   "checked": "2026-12-30",
+   "short": "Positively Grateful drag show"
+  },
+  {
+   "id": "steel-magnolias",
+   "date": "2027-02-05",
+   "end": "2027-02-14",
+   "time": "",
+   "name": "Steel Magnolias",
+   "where": "Theatre Tulsa Studios",
+   "street": "",
+   "cost": "",
+   "gay": false,
+   "what": "Truvy's salon, live on a small stage. Pack tissues and hairspray.",
+   "url": "https://theatretulsa.org/events",
+   "say": [
+    "Steel Magnolias\\s+February 5-14, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "wedding-brunch",
+   "date": "2027-02-13",
+   "end": "",
+   "time": "11am and 1:30pm",
+   "name": "Get in Loser, We're Getting Married! Drag brunch",
+   "where": "Elote",
+   "street": "514 S Boston Ave",
+   "cost": "",
+   "gay": true,
+   "what": "A full bridal party of queens, matching outfits and all, the day before Valentine's.",
+   "url": "https://www.eventbrite.com/e/get-in-loser-were-getting-married-elotes-drag-brunch-tickets-2006516128755",
+   "say": [
+    "2027-02-13T11:00"
+   ],
+   "checked": "2026-12-30",
+   "short": "The drag wedding brunch"
+  },
+  {
+   "id": "john-lloyd-young",
+   "date": "2027-02-13",
+   "end": "",
+   "time": "8pm",
+   "name": "John Lloyd Young's Broadway",
+   "where": "Tulsa PAC, Liddy Doenges Theatre",
+   "street": "110 E 2nd St",
+   "cost": "",
+   "gay": false,
+   "what": "Broadway's first Frankie Valli in Jersey Boys, and he has the Tony to prove it.",
+   "url": "https://tulsapac.com/tpac-presents",
+   "say": [
+    "John Lloyd Young.s Broadway\\s+February 13, 2027 at 8 p\\.m\\."
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "rue-the-day",
+   "date": "2027-02-19",
+   "end": "2027-02-21",
+   "time": "",
+   "name": "Rue the Day: a Rue McClanahan weekend",
+   "where": "OKPOP Museum and the Equality Center",
+   "street": "",
+   "cost": "Friday pay what you can, Saturday free",
+   "gay": true,
+   "what": "Friday, a night of kaftans at OKPOP. Saturday from 4pm at the Equality Center: Golden Girls episodes, a cheesecake contest, then drag queens host the trivia. Sunday, her new mural.",
+   "url": "https://twistedfest.org/wp-content/uploads/2026/10/Rue-the-Day-Schedule.pdf",
+   "say": [
+    "Friday, February 19",
+    "Saturday, February 20",
+    "Cheesecake"
+   ],
+   "okeq": "Twisted Arts: Rue the Day-Golden Girl Tribute",
+   "checked": "2026-12-30",
+   "short": "Rue the Day, a Golden Girls weekend",
+   "big": true
+  },
+  {
+   "id": "matteo-lane",
+   "date": "2027-02-20",
+   "end": "",
+   "time": "8pm, doors 7",
+   "name": "Matteo Lane",
+   "where": "Hard Rock Live",
+   "street": "777 W Cherokee St, Catoosa",
+   "cost": "From $29.50, 21 and up",
+   "gay": true,
+   "what": "Gay comic, trained opera singer, and a man with firm views on pasta.",
+   "url": "https://tickets.hardrockcasinotulsa.com/eventperformances.asp?evt=566",
+   "say": [
+    "Matteo Lane at 8 p\\.m\\. Saturday, Feb\\. 20, 2027"
+   ],
+   "checked": "2026-12-30",
+   "short": "Matteo Lane"
+  },
+  {
+   "id": "werq-the-world",
+   "date": "2027-02-28",
+   "end": "",
+   "time": "8pm, doors 7",
+   "name": "RuPaul's Drag Race: Werq the World News",
+   "where": "Tulsa Theater",
+   "street": "105 W Reconciliation Way",
+   "cost": "18 and up",
+   "gay": true,
+   "what": "Asia O'Hara hosts Vanessa Vanjie, Jewels Sparkles, Morphine Love Dion, Roxxxy Andrews, Plane Jane and surprise guests from season 19.",
+   "url": "https://tulsatheater.com/event/rupauls-drag-race-werq-the-world-news-2027/tulsa-theater/",
+   "say": [
+    "Sunday, February 28 Doors . 7 pm // Show . 8 pm"
+   ],
+   "checked": "2026-12-30",
+   "short": "Drag Race: Werq the World News",
+   "big": true
+  },
+  {
+   "id": "shucked",
+   "date": "2027-03-02",
+   "end": "2027-03-07",
+   "time": "",
+   "name": "Shucked",
+   "where": "Tulsa PAC",
+   "street": "110 E 2nd St",
+   "cost": "",
+   "gay": false,
+   "what": "The Broadway tour with more corn puns than you can stand, and you'll stand them.",
+   "url": "https://www.celebrityattractions.com/shows/10231/Shucked/Tulsa/2027",
+   "say": [
+    "March 2-7, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "merrily",
+   "date": "2027-03-12",
+   "end": "2027-03-21",
+   "time": "",
+   "name": "Merrily We Roll Along",
+   "where": "Theatre Tulsa Studios",
+   "street": "",
+   "cost": "",
+   "gay": false,
+   "what": "Sondheim runs a friendship backwards. Bring the friend you'd call from jail.",
+   "url": "https://theatretulsa.org/events",
+   "say": [
+    "Merrily We Roll Along\\s+March 12 ?[-–] ?21, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "mamma-mania",
+   "date": "2027-03-14",
+   "end": "",
+   "time": "7pm, doors 6",
+   "name": "Mamma Mania! ABBA tribute",
+   "where": "Cain's Ballroom",
+   "street": "423 N Main St",
+   "cost": "",
+   "gay": false,
+   "what": "A whole night of ABBA at Cain's. All ages, and yes, Dancing Queen.",
+   "url": "https://www.cainsballroom.com/event/mamma-mania/cains-ballroom/tulsa--oklahoma/",
+   "say": [
+    "2027-03-14T19:00"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "dwts",
+   "date": "2027-03-17",
+   "end": "",
+   "time": "7:30pm",
+   "name": "Dancing with the Stars: Live!",
+   "where": "BOK Center",
+   "street": "200 S Denver Ave",
+   "cost": "",
+   "gay": false,
+   "what": "The show's pros on tour, with Taylor Hanson as the hometown guest.",
+   "url": "https://www.bokcenter.com/events/detail/dwts27",
+   "say": [
+    "Mar 17\\s*, 2027",
+    "7:30 PM"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "heather-mcmahan",
+   "date": "2027-03-20",
+   "end": "",
+   "time": "8pm, doors 7",
+   "name": "Heather McMahan",
+   "where": "Tulsa Theater",
+   "street": "105 W Reconciliation Way",
+   "cost": "",
+   "gay": false,
+   "what": "Stand-up from her Burning Down the House tour.",
+   "url": "https://tulsatheater.com/event/heather-mcmahan-burning-down-the-house-tour/tulsa-theater/",
+   "say": [
+    "Saturday, March 20 Doors . 7 pm // Show . 8 pm"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "icao-coronation",
+   "date": "2027-04-01",
+   "end": "2027-04-04",
+   "time": "",
+   "name": "Imperial Court of All Oklahoma: Coronation 19",
+   "where": "616 W 7th St",
+   "street": "",
+   "cost": "Ball $125, weekend $175 ($150 until March 13)",
+   "gay": true,
+   "what": "Four days of crowns for charity: the out-of-town show, the Coronation Ball and Sunday brunch.",
+   "url": "https://www.zeffy.com/en-US/ticketing/icao-coronation-19-tickets",
+   "say": [
+    "Apr 1, 2027",
+    "616 W 7th St"
+   ],
+   "by_eye": "2026-12-30",
+   "checked": "2026-12-30",
+   "short": "Imperial Court coronation",
+   "big": true
+  },
+  {
+   "id": "death-becomes-her",
+   "date": "2027-04-06",
+   "end": "2027-04-11",
+   "time": "",
+   "name": "Death Becomes Her",
+   "where": "Tulsa PAC",
+   "street": "110 E 2nd St",
+   "cost": "",
+   "gay": false,
+   "what": "The musical of the movie you quote. Two frenemies, one potion, no aging gracefully.",
+   "url": "https://www.celebrityattractions.com/shows/10232/Death-Becomes-Her/Tulsa/2027",
+   "say": [
+    "April 6-11, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "chili-cookoff",
+   "date": "2027-04-10",
+   "end": "",
+   "time": "1pm",
+   "name": "Positively Grateful chili cook-off",
+   "where": "Dennis R. Neill Equality Center",
+   "street": "621 E 4th St",
+   "cost": "",
+   "gay": true,
+   "what": "The second one, from the same HIV+ support group that throws the January drag show.",
+   "url": "https://okeq.org/event-calendar/",
+   "say": [],
+   "okeq": "2nd annual Positively Grateful Chili Cookoff",
+   "checked": "2026-12-30",
+   "short": "Positively Grateful chili cook-off"
+  },
+  {
+   "id": "guys-and-dolls",
+   "date": "2027-04-15",
+   "end": "2027-04-18",
+   "time": "",
+   "name": "Guys and Dolls",
+   "where": "Tulsa PAC, Williams Theatre",
+   "street": "110 E 2nd St",
+   "cost": "",
+   "gay": false,
+   "what": "Gamblers, showgirls and a fourteen-year engagement, from Theatre Tulsa.",
+   "url": "https://theatretulsa.org/events",
+   "say": [
+    "Guys and Dolls\\s+April 15-18, 2027"
+   ],
+   "checked": "2026-12-30"
+  },
+  {
+   "id": "blondshell",
+   "date": "2027-05-24",
+   "end": "",
+   "time": "7:30pm, doors 6:30",
+   "name": "Blondshell",
+   "where": "Cain's Ballroom",
+   "street": "423 N Main St",
+   "cost": "",
+   "gay": true,
+   "what": "$1 of every ticket goes to The Ally Coalition, which works for LGBTQ youth without a home. All ages.",
+   "url": "https://www.cainsballroom.com/event/blondshell/cains-ballroom/tulsa--oklahoma/",
+   "say": [
+    "2027-05-24T19:30"
+   ],
+   "checked": "2026-12-30",
+   "short": "Blondshell"
+  }
+ ],
+ "waiting": [
+  {
+   "name": "Tulsa Pride 2027",
+   "say": "No date yet. It has been in October since 2024."
+  },
+  {
+   "name": "Council Oak Men's Chorale, spring concert",
+   "say": "Nothing announced yet."
+  },
+  {
+   "name": "HotMess spring kickball",
+   "say": "Sign-up isn't open yet."
+  }
+ ]
+}
