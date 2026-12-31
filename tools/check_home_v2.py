@@ -315,7 +315,8 @@ def round6_markup(h, wk):
     by_id = {c["id"]: c for c in cards}
     # 1 a row never sits at a time the place's own page gives to a meeting the page leaves out (All Souls' Sunday
     # services are 9:00 and 11:00; 10:00 to 11:00 on Dec 13 is the members' bylaws vote)
-    souls = [c for c in cards if c["id"].startswith("event-all-souls") and "congregational" not in c["id"]]
+    # (only the services: its book club on Jan 10 at 1:00 PM failed this and would have stopped every correction that week, 2026-12-31)
+    souls = [c for c in cards if c["id"].startswith("event-all-souls") and "service" in c["id"]]
     souls_times = sorted({c["time"].split(" - ")[0] for c in souls})
     if souls and souls_times != ["11:00 AM", "9:00 AM"]:
         bad.append(f"R6-1: All Souls rows sit at {souls_times}, its services are 9:00 and 11:00 AM")

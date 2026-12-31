@@ -231,6 +231,7 @@ _DRAG_KW = {
     "drag show", "drag bingo", "drag brunch",
     "drag queen", "drag king",
     "drag performance", "drag night", "drag performer",
+    "rupaul's drag race", "rupaul\u2019s drag race", "drag race watch", "drag race viewing",
     "dragnificent", "inner circle drag",
     "drag extravaganza", "drag pageant", "drag ball",
     "drag revue",
@@ -344,15 +345,25 @@ _DRAG_RACING_KW = (
 )
 
 
+_DRAG_RACE_TV = re.compile(r"\bru ?paul|\bdrag race (?:watch|viewing|premiere|finale|season|night|uk|all stars)|\b(?:watch|viewing) part(?:y|ies)\b", re.I)
+
+
 def _is_drag_racing(e: Dict) -> bool:
-    return any(kw in _text(e) for kw in _DRAG_RACING_KW)
+    """Cars. RuPaul's Drag Race on a bar's screen is not: Studio 66's season premiere counted as a motor sport (2026-12-31)."""
+    t = _text(e)
+    hits = [kw for kw in _DRAG_RACING_KW if kw in t]
+    return bool(hits) and not (hits == ["drag race"] and _DRAG_RACE_TV.search(t))
+
+
+_DRAG_TITLE = re.compile(r"\bdrag\b(?!\s+(?:boats?|week|weekend|strips?|rac\w+|cars?|wars?|kart\w*|net\w*))", re.I)
 
 
 def _is_drag(e: Dict) -> bool:
     if _is_drag_racing(e):
         return False
     t = _text(e)
-    return any(kw in t for kw in _DRAG_KW)
+    # the word alone in the title is enough: "Power Up Wednesdays: Drag at The Max Retropub" matched no phrase (2026-12-31)
+    return any(kw in t for kw in _DRAG_KW) or bool(_DRAG_TITLE.search(e.get("name") or ""))
 
 
 def _is_queer_perf(e: Dict) -> bool:
@@ -1613,6 +1624,12 @@ def _selftest() -> int:
         fails.append("a recurring.py karaoke night at the Eagle is weekly bar programming")
     if is_weekly_bar({"name": "Weekly Queer Book Club", "venue": eqc}, fr):
         fails.append("weekly programming outside a bar is not 'weekly bar'")
+    watch = {"name": "RuPaul's Drag Race Watch Party: Season Premiere", "venue": "The Rabbit Hole, 116 S Elgin Ave", "source": "manual", "description": "Studio 66 shows the new episode"}
+    cars = {"name": "Midnight Drag Race Series", "venue": "Tulsa Raceway Park", "source": "manual", "description": "street cars at the drag strip, season opener"}
+    if _is_drag_racing(watch) or not _is_drag(watch) or _is_drag(cars) or not _is_drag_racing(cars) or not _is_drag_racing(dict(cars, venue="Osage Casino", description="muscle cars line up")):
+        fails.append("RuPaul's Drag Race on a screen is no motor sport, and a drag race with cars still is")
+    if not _is_drag({"name": "Power Up Wednesdays: Drag at The Max Retropub", "venue": "The Max Retropub"}) or any(_is_drag({"name": n, "venue": "Keystone Lake"}) for n in ("Drag Boat Nationals", "Hot Rod Drag Week")):
+        fails.append("the word drag in a title is a drag show, unless boats or cars follow it")
     if not is_bar_venue({"venue": "The Max Retropub, 114 S Elgin Ave"}) or is_bar_venue({"venue": "Republic Square, 1 Main St"}):
         fails.append("a retropub is a bar, a republic isn't (its bingo pushed Club Majestic's show out of a Sunday, 2026-12-31)")
     parade = {"name": "Downtown Tulsa Holiday Parade of Lights", "source": "major_tulsa", "date": sat,

@@ -45,6 +45,8 @@ QUIET = re.compile(r"\b(networking|business alliance|eba|mixer|journal\w*|circle
 _DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _MONTHLY = re.compile(rf"\b(monthly|(?:every|each) month|once a month|(?:first|second|third|fourth|last|1st|2nd|3rd|4th)\s+{_DAY}s?(?!\s+of\s+(?:the\s+)?(?:run|show)))\b", re.I)
 _REPEATS = re.compile(rf"\b(weekly|nightly|every\s+(?:week|night|other|{_DAY})|each\s+(?:week|{_DAY})|{_DAY}s\b|(?:join us|back) every|the last one of|this week's|as always)", re.I)
+# neither once a month nor every week: The Max's drag shows are on the first and third Wednesday, under the name "Power Up Wednesdays"
+_TWICE = re.compile(rf"\b(?:1st|first|2nd|second)\s*(?:and|&|\+)\s*(?:the\s+)?(?:3rd|third|4th|fourth)\s+{_DAY}s?\b|\btwice (?:a|each|every) month\b", re.I)
 _MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec"
 _UNTIL = re.compile(rf"\b(?:through|thru|until|closes|closing)\s+(?:{_DAY},?\s+)?({_MONTHS})[a-z]*\.?\s+(\d{{1,2}})\b", re.I)
 _RUNS = re.compile(rf"\b(opening night|closing night|(?:through|thru|until)\s+(?:{_MONTHS})[a-z]*\.?\s+\d|runs?\s+(?:from\s+)?(?:{_MONTHS})[a-z]*\.?\s+\d)", re.I)
@@ -222,12 +224,12 @@ class Book:
         return sorted({d for kk, d, _ in (self.all if pool is None else pool) if ES._same_series(k, kk)} | ({_day(e.get("date"))} if pool is None else set()))
 
     def _table(self, e):
-        """The row of scraper/recurring.py this is, if it is one: ('weekly' | 'monthly', weekday)."""
+        """The row of scraper/recurring.py this is, if it is one: 'weekly', 'twice' (a month) or 'monthly'."""
         from scraper.recurring import RECURRING
         k, wd = ES._series_key(e), _day(e.get("date"))
         for r in RECURRING:
             if wd and r["day"] == f"{wd:%A}" and ES._same_series(k, ES._series_key(r)):
-                return "weekly" if r["freq"] == "weekly" else "monthly"
+                return "weekly" if r["freq"] == "weekly" else "twice" if "+" in r["freq"] else "monthly"
         return ""
 
     def _runs(self, e) -> bool:
@@ -268,6 +270,8 @@ class Book:
                 if end and (end.group(1).lower(), int(end.group(2))) == (f"{day:%b}".lower(), day.day):
                     return f"Closes {day:%A}"
                 return "Last date on sale" if self._calendar_reaches(e, day) else ""
+            return ""
+        if table == "twice" or _TWICE.search(text):
             return ""
         if table == "monthly" or (_MONTHLY.search(text) and not _REPEATS.search(text)):
             return "Once a month"
@@ -320,12 +324,16 @@ class Book:
         return any(x.get("source") == src and d > day + timedelta(6) for _, d, x in self.all)
 
     def every(self, e) -> str:
-        """'Every Friday' when we can show it is on every week, else ''."""
+        """'Every Friday' when we can show it is on every week, 'Twice a month' when that is what its host says, else ''."""
         day = _day(e.get("date"))
-        if not day or self.label(e) or ES._is_hh(e) or ES._is_council(e):
-            return ""
+        if not day or self.label(e) or ES._is_hh(e) or ES._is_council(e) or re.match(r"\s*\((?:cancell?ed|postponed)\)", e.get("name") or "", re.I):
+            return ""   # "Every Thursday" beside "(Cancelled)" says two things at once
+        if self._table(e) == "twice" or _TWICE.search(said(e)):
+            return "Twice a month"
         k = ES._series_key(e)
-        weeks = {week_key(d) for kk, d, _ in self.history if d.weekday() == day.weekday() and (self.monday - d).days <= 28 and ES._same_series(k, kk)}
+        seen = {d for kk, d, _ in self.history if d.weekday() == day.weekday() and (self.monday - d).days <= 28 and ES._same_series(k, kk)}
+        # two sightings are not "every" when they are two weeks apart: one pair of weeks in a row is asked for (2026-12-31)
+        weeks = seen if any((a - b).days == 7 for a in seen | {day} for b in seen) else set()
         by_name = bool(re.search(rf"\b(?:every\s+{day:%A}|{day:%A}s)\b", said(e), re.I))
         return f"Every {day:%A}" if len(weeks) >= 2 or by_name or self._table(e) == "weekly" else ""
 
@@ -701,6 +709,15 @@ def selftest() -> int:
             assert got[(rows[i]["name"], rows[i]["date"])] == w, (rows[i]["name"], rows[i]["date"], got[(rows[i]["name"], rows[i]["date"])], w)
         assert book.every(rows[0]) == "Every Thursday", book.every(rows[0])
         assert not book.every(rows[1])
+        # on the first and third Wednesday, whatever its name says; and two sightings two weeks apart are not "every week"
+        for twice in (row("Power Up Wednesdays: Drag at The Max Retropub", "2027-01-06", "The Max Retropub, 114 S Elgin Ave", source="recurring"),
+                      row("Movie Mondays", "2026-12-28", description="On the 2nd and 4th Monday of the month.")):
+            assert (book.label(twice), book.every(twice), book.weekly(twice)) == ("", "Twice a month", True), (twice["name"], book.label(twice), book.every(twice))
+        assert not book.every(row("(Cancelled) Movie Mondays", "2026-12-28", description="On the 2nd and 4th Monday of the month."))
+        for apart, words in (((7, 14), "Every Saturday"), ((14, 28), ""), ((14, 21), "Every Saturday")):
+            book.history, keep = [(ES._series_key(row("Bear Hour", "2027-01-02")), book.monday + timedelta(days=5 - a), row("Bear Hour", "2027-01-02")) for a in apart], book.history
+            assert book.every(row("Bear Hour", "2027-01-02")) == words, (apart, book.every(row("Bear Hour", "2027-01-02")))
+            book.history = keep
         journal = row("Journal Circle", "2026-12-31", "Equality Center, 621 E 4th St", description="This once-monthly club writes together, with a new topic each month.", source="okeq_calendar")
         assert book.kind(journal) == 1.5 and book.kind(rows[0]) == 2 and book.kind(rows[1]) == 0, [book.kind(x) for x in (journal, rows[0], rows[1])]
         assert not [e for e, _ in pick(book, pool=[journal], confirmed=lambda e: True)]

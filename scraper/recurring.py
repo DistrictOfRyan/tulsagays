@@ -339,7 +339,7 @@ RECURRING = [
         "time": "10:00 PM",
         "venue": "The Max Retropub, 114 S Elgin Ave",
         "url": "https://www.instagram.com/themaxretropub/",
-        "description": "Drag in an eighties arcade bar, hosted by Karma Eclectic, on the first and third Wednesday. 21 and over.",
+        "description": "Drag shows in an eighties arcade bar, hosted by Karma Eclectic, on the first and third Wednesday. 21 and over.",
         "priority": 1,
     },
     {
