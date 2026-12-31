@@ -992,6 +992,20 @@ def fill_times(rows, base, tz, today, get, most=40):
     return rows
 
 
+def mend_links(rows, final, get):
+    """A site that took a new name often still writes the old one into its event data, and those pages are gone (a singer's, 2026-12-31: ten
+    dead links). Where the old address is dead, the event gets its page under the name we read it from, or else that calendar."""
+    here = urllib.parse.urlsplit(final)
+    for old in sorted({host(e["url"]) for e in rows if e["url"]} - {host(final), ""}):
+        mine = [e for e in rows if e["url"] and host(e["url"]) == old]
+        if PLATFORMS.search(old) or re.search(r"(?:^|\.)(?:facebook|instagram)\.com$", old) or get(mine[0]["url"]).status not in (404, 410):
+            continue
+        same = [urllib.parse.urlunsplit((here.scheme, here.netloc, p.path, p.query, "")) for p in (urllib.parse.urlsplit(e["url"]) for e in mine)]
+        lives = get(same[0]).status == 200
+        for e, u in zip(mine, same):
+            e["url"] = u if lives else final
+
+
 def read(url, tz=TZ, today=None, days=120, near="", get=fetch, follow=25, draw=None, force=False):
     """{'url','final','status','kind','events','away','name','note'}: every coming event the link's page or its calendar feed states.
     `draw` opens the page in a hidden browser when its plain text holds no events (with force=True, right away)."""
@@ -1096,6 +1110,7 @@ def read(url, tz=TZ, today=None, days=120, near="", get=fetch, follow=25, draw=N
             r["kind"] = "script"
     if not r["events"] and not r["note"]:
         r["note"] = "no dated events we could read on this page"
+    mend_links(r["events"], r["final"], get)
     return r
 
 
@@ -1298,7 +1313,12 @@ END:VCALENDAR""".split("\n"))
         "https://www.eventbrite.com/o/corner-bar-9": ("text/html", '<title>Corner Bar</title><script type="application/ld+json">%s</script>' % json.dumps({"@type": "Event", "name": "NYE Party", "startDate": "2027-01-09T22:00:00-06:00"})),
         "https://www.eventbrite.com/d/local/events/": ("text/html", "<title>Eventbrite</title>" + "".join("<div><h3>Webinar %s</h3>January %d, 2027, 8 PM</div>" % (chr(65 + n), n + 10) for n in range(8))),
         "https://shut.example/": ("text/html", "<title>Shut</title><div><h3>A\u00d1O NUEVO \u00b7 Cerrado</h3>January 8, 2027</div><div><h3>New Coffee Shop Hours</h3>January 9, 2027, 8 AM</div>"
-                                  "<div><h3>Trivia</h3>January 10, 2027, 12:00 AM</div><div><h3>Drag Bingo</h3>January 11, 2027, 7 PM</div>")}
+                                  "<div><h3>Trivia</h3>January 10, 2027, 12:00 AM</div><div><h3>Drag Bingo</h3>January 11, 2027, 7 PM</div>"),
+        "https://newname.example/shows": ("text/html", "<title>Singer</title>" + "".join('<script type="application/ld+json">%s</script>' % json.dumps(
+            {"@type": "Event", "name": n, "startDate": "2027-01-%02dT20:00:00-06:00" % d, "url": u}) for n, d, u in (
+                ("At the Annex", 9, "https://oldname.example/event/1/annex"), ("At the Pier", 10, "https://oldname.example/event/2/pier"),
+                ("At the Park", 11, "https://lost.example/x"), ("At the Shop", 12, "https://www.eventbrite.com/e/shop-tickets-404"), ("At the Club", 13, "https://club.example/night")))),
+        "https://newname.example/event/1/annex": ("text/html", "<title>x</title>"), "https://club.example/night": ("text/html", "<title>x</title>")}
 
     def get(u, timeout=25):
         if u.startswith("https://t.example/wp-json/tribe/"):
@@ -1343,6 +1363,8 @@ END:VCALENDAR""".split("\n"))
         ("a front page with two shows leads to the calendar behind it", len(read_any("https://front.example", get=get, draw=None, tz=mx, today=day)["source"]["events"]) == 4),
         ("a doors time gives way to the show time on the event's page, and says so when there is none",
          [(e["start"].strftime("%H%M"), bool(e.get("doors"))) for e in rd("https://doors.example")["events"]] == [("1930", False), ("1900", True)]),
+        ("a site's old name gives way to the one it answers to, a live or a ticket link stays", [e["url"] for e in rd("https://newname.example/shows")["events"]] ==
+         ["https://newname.example/event/1/annex", "https://newname.example/event/2/pier", "https://newname.example/shows", "https://www.eventbrite.com/e/shop-tickets-404", "https://club.example/night"]),
         ("closed days and shop hours are no events", [e["title"] for e in rd("https://shut.example")["events"]] == ["Trivia", "Drag Bingo"]),
         ("a title keeps its own words and loses the date around it",
          [trim(x) for x in ("Friday, January 8 - Drag Bingo, 8pm", "Drag Shows Nightly at 10pm and 1am at La Noche", "Queer Prom (January 15, 2027)", "8:00 PM | Raja", "Drag Bingo, January 8, 8pm at the Eagle")] ==

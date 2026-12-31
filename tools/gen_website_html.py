@@ -1730,3 +1730,10 @@ for _p in _share_pages:
     except OSError:
         pass
 print(f"Wrote {_written} per-event share pages to docs/e/")
+
+# last week's pages are gone now: what someone holding one of those links sees instead (2026-12-31)
+try:
+    from tools import gen_lost_page as _lost
+    _lost.build()
+except Exception as _lost_err:  # noqa: BLE001  it never stops the page; verify_all.py has the check
+    print(f"[lost-page] not rebuilt: {_lost_err}")

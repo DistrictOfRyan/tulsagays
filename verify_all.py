@@ -60,6 +60,7 @@ SELFTESTS = [
     ("big dates selftest", ["tools/gen_big_dates.py", "--selftest"]),
     ("big dates feed selftest", ["scraper/big_dates.py", "--selftest"]),
     ("one menu on every page", ["tools/site_menu.py", "--check"]),
+    ("a way back from an old link", ["tools/gen_lost_page.py", "--check"]),
     ("town_news selftest", ["tools/town_news.py", "--selftest"]),
     # one checked sentence per event, from the event's own page (2026-12-30)
     ("own_page selftest", ["content/own_page.py"]),
