@@ -29,6 +29,7 @@ Selftest: python scraper/email_tips.py --selftest   (parses a synthetic email)
 from __future__ import annotations
 
 import email
+import html
 import imaplib
 import json
 import logging
@@ -220,7 +221,7 @@ _ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 def _form_body(msg) -> str:
     for part in msg.walk():
         if part.get_content_type() == "text/plain":
-            return part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace")
+            return html.unescape(part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace"))   # Formspree writes "&" as "&amp;"
     return ""
 
 
@@ -400,10 +401,10 @@ def _selftest() -> int:
     assert form_tip(email.message_from_string(form.replace("_honey:\n\n", "_honey:\nbuy now\n"))) is None, "a robot's form went through"
     print("form:", t["fields"])
     biz = ("From: Formspree <noreply@formspree.io>\r\nSubject: Tulsa Gays Business Suggestion\r\nMessage-ID: <f2@formspree.io>\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
-           "Hey there,\n\nSomeone just submitted your form.\n\n\nbusiness_name:\nCorner Cuts\n\n\ncategory:\nBeauty & Hair\n\n\naddress:\n1 Main St\n\n\nwebsite:\nhttps://corner.example\n\n\ndescription:\nQueer owned.\n\n\n"
+           "Hey there,\n\nSomeone just submitted your form.\n\n\nbusiness_name:\nCorner Cuts\n\n\ncategory:\nBeauty &amp; Hair\n\n\naddress:\n1 Main St\n\n\nwebsite:\nhttps://corner.example\n\n\ndescription:\nQueer owned.\n\n\n"
            "your_name:\nPat\n\n\nyour_email:\npat@corner.example\n\n\nSubmitted 09:12 PM - 2 January 2027\n---\n")
     b = business_tip(email.message_from_string(biz))
-    assert b["kind"] == "business" and b["subject"] == "Corner Cuts" and b["sender"] == "pat@corner.example" and "Queer owned." in b["text"] and "pat@" not in b["text"], b
+    assert b["kind"] == "business" and b["subject"] == "Corner Cuts" and b["sender"] == "pat@corner.example" and "Queer owned." in b["text"] and "Beauty & Hair" in b["text"] and "pat@" not in b["text"], b
     assert business_tip(email.message_from_string(biz.replace("Corner Cuts", "TEST, please ignore"))) is None, "our own test went through"
     # somebody asking about their own things is not an event; a privacy line at the bottom of an event is not a request
     for s, t in (("Please delete my data", "hi"), ("Re: We got your events", "Thanks, but please remove my email from your list"), ("story", "Can you take down our photo?"), ("Privacy request", "see below"),
