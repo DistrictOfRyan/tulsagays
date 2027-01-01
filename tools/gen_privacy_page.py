@@ -96,6 +96,8 @@ def build():
         nl = "\r\n" if "\r\n" in xml else "\n"
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(xml.replace("</urlset>", f"  <url>{nl}    <loc>{URL}</loc>{nl}    <changefreq>yearly</changefreq>{nl}    <priority>0.1</priority>{nl}  </url>{nl}</urlset>"))
+    import gen_share_cards
+    gen_share_cards.build(DOCS)   # a page just written has no share picture in it
     print(f"[privacy] docs/privacy.html written, the link added to {len(n)} footer(s)")
 
 

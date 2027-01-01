@@ -67,6 +67,11 @@ def own_picture(rel, head, docs):
     return u if not u.startswith(SITE) or (Path(docs) / u[len(SITE):].split("?")[0]).exists() else ""
 
 
+def drawn(f):
+    """A picture, not the empty file a stopped browser leaves behind (2027-01-01: the privacy page's was 0 bytes, and "it exists" was the whole check)."""
+    return Path(f).exists() and Path(f).stat().st_size > 5000
+
+
 def name_of(rel, label, title):
     key = re.sub(r"[^a-z0-9]+", "-", rel[:-5].lower()).strip("-")
     return f"{key}-{hashlib.sha1(f'{LOOK}|{label}|{title}'.encode()).hexdigest()[:6]}.jpg"
@@ -140,7 +145,7 @@ def build(docs):
         label, title = words(rel, head)
         name = name_of(rel, label, title)
         plan.append((rel, t, name))
-        if not (folder / name).exists():
+        if not drawn(folder / name):
             todo[name] = (label, title)
     small = []
     if todo:
@@ -150,7 +155,7 @@ def build(docs):
             print(f"[share-cards] could not draw: {type(e).__name__}: {str(e)[:160]}")
     changed = 0
     for rel, t, name in plan:
-        new = tagged(t, f"{SITE}share/{name}" if (folder / name).exists() else SITE + SPARE)
+        new = tagged(t, f"{SITE}share/{name}" if drawn(folder / name) else SITE + SPARE)
         if new != t:
             with open(docs / rel, "w", encoding="utf-8", newline="") as f:
                 f.write(new)
@@ -169,8 +174,8 @@ def check(docs):
         u = meta(t.split("</head>")[0], "og:image")
         if not u:
             bad.append(f"{rel}: no share picture")
-        elif u.startswith(SITE) and not (Path(docs) / u[len(SITE):].split("?")[0]).exists():
-            bad.append(f"{rel}: its share picture does not exist ({u[len(SITE):]})")
+        elif u.startswith(SITE) and not drawn(Path(docs) / u[len(SITE):].split("?")[0]):
+            bad.append(f"{rel}: its share picture does not exist or is empty ({u[len(SITE):]})")
     print(f"share cards: {len(bad)} page(s) without a picture" + ("" if not bad else ": " + "; ".join(bad[:8])))
     return 1 if bad else 0
 
@@ -194,6 +199,13 @@ def selftest():
         assert not own_picture("blog/a.html", new_b.split("</head>")[0], d), "a page on the general picture gets its own card on the next run"
         assert own_picture("blog/b.html", got["blog/b.html"].split("</head>")[0], d) and not own_picture("blog/a.html", one.split("</head>")[0], d)
     assert name_of("blog/a.html", "x", "y") != name_of("blog/a.html", "x", "z")
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(d + "/share")
+        open(d + "/p.html", "w", encoding="utf-8").write(tagged(one, SITE + "share/p.jpg"))
+        open(d + "/share/p.jpg", "wb").close()
+        assert check(d) == 1, "an empty picture is no picture"
+        open(d + "/share/p.jpg", "wb").write(b"x" * 9000)
+        assert check(d) == 0
     print("gen_share_cards selftest: passed")
     return 0
 
