@@ -375,7 +375,8 @@ def render_org(org, events, today=None):
 {FOOTER}"""
 
 
-def _update_sitemap(ids):
+def _update_sitemap(ids, changed=()):
+    """Add new pages, and give every page whose words changed today's date as its <lastmod>."""
     if not os.path.exists(SITEMAP):
         return 0
     xml = open(SITEMAP, encoding="utf-8").read()
@@ -383,9 +384,11 @@ def _update_sitemap(ids):
     for i in ids:
         u = f"{BASE}/org/{i}.html"
         if u not in xml:
-            inject += f"  <url><loc>{u}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>\n"
+            inject += f"  <url><loc>{u}</loc><lastmod>{date.today().isoformat()}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>\n"
             added += 1
-    if inject and "</urlset>" in xml:
+        elif i in changed:
+            xml = re.sub(r"(<loc>" + re.escape(u) + r"</loc>)\s*(?:<lastmod>[^<]*</lastmod>)?", lambda m: f"{m[1]}<lastmod>{date.today().isoformat()}</lastmod>", xml)
+    if (inject or changed) and "</urlset>" in xml:
         open(SITEMAP, "w", encoding="utf-8").write(xml.replace("</urlset>", inject + "</urlset>"))
     return added
 
@@ -393,21 +396,25 @@ def _update_sitemap(ids):
 def run():
     os.makedirs(ORG_DIR, exist_ok=True)
     census = _load_census()
-    made, skipped = [], []
+    made, skipped, changed = [], [], set()
     for org in census:
         events = _aggregate_events(org)
         page = os.path.join(ORG_DIR, f"{org['id']}.html")
         # A page that is already up is always written again, even with nothing on it now: a church's page kept 26 of Club
         # Majestic's drag shows (its old short name was the club's street) because "too thin" meant "leave the old one".
         if len(events) >= MIN_EVENTS or org["id"] in ANCHORS or os.path.exists(page):
-            open(page, "w", encoding="utf-8").write(
-                render_org(org, events))
+            old = open(page, encoding="utf-8").read() if os.path.exists(page) else ""
+            new = render_org(org, events)
+            open(page, "w", encoding="utf-8").write(new)
+            words = lambda h: re.sub(r"<[^>]+>", " ", h.split('class="about-content"')[-1]).split()
+            if words(old) != words(new):
+                changed.add(org["id"])
             made.append((org["id"], len(events)))
         else:
             skipped.append(org["id"])
     from tools import gen_topic_pages
     gen_topic_pages.share_cards()
-    added = _update_sitemap([m[0] for m in made])
+    added = _update_sitemap([m[0] for m in made], changed)
     print(f"[org-profiles] wrote {len(made)} profiles ({len(skipped)} skipped as thin); sitemap +{added}")
     for i, n in made:
         print(f"  /org/{i}.html  ({n} events)")
