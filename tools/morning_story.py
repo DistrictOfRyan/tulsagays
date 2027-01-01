@@ -293,7 +293,7 @@ def planned(day: date, frame: str, plan: dict) -> dict:
         plans = [(d, ED.load("tulsa", d, options(d, False))) for d in days]
         if not all(x for _, x in plans):
             return {"skip": "tomorrow has no edited plan yet"}
-        rows = [r for _, x in plans for r in by_time(x["picks"])]
+        rows = [r for _, x in plans for r in by_time(x["picks"] if len(days) == 1 else ED.weekend(x["picks"]))]   # two a day on the page with three days
         if len(days) == 1:
             d, x = plans[0]
             title, at, foot = "Tomorrow", when(d), "Make a plan tonight"
@@ -301,7 +301,7 @@ def planned(day: date, frame: str, plan: dict) -> dict:
         else:
             title, foot = "This weekend", "Pick yours now"
             at = f"{days[0]:%B} {days[0].day} to {f'{days[-1]:%B} ' if days[0].month != days[-1].month else ''}{days[-1].day}"
-            blocks = [b for d, x in plans for b in [("head", f"{d:%A}")] + [("row", edited(r, False)) for r in by_time(x["picks"])]]
+            blocks = [b for d, x in plans for b in [("head", f"{d:%A}")] + [("row", edited(r, False)) for r in by_time(ED.weekend(x["picks"]))]]
     else:
         rows, title, tagged = [r for r in by_time(plan["picks"]) if r["o"]["t"] >= LATE], "Still ahead", True
         if not rows:
