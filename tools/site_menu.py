@@ -2,6 +2,8 @@
 
 It had grown four versions: the blog had no way to the guides, and the guides had no way to send in an event.
 
+The line at the bottom has one too: the link to the privacy page (2027-01-01; tools/gen_privacy_page.py checks it).
+
     python tools/site_menu.py            put the menu on every page that has one
     python tools/site_menu.py --check    exit 1 when a page's menu differs
 """
@@ -52,6 +54,28 @@ def run(check=False):
             open(p, "w", encoding="utf-8", newline="").write(new)
     print(f"[site-menu] {len(changed)} page(s) " + ("with another menu" if check else "changed") + (": " + ", ".join(changed[:6]) if changed else ""))
     return changed
+
+
+LINK = '<a href="/privacy.html"%s>Privacy</a>'
+FOOT = [(re.compile(r"(<p>Updated weekly (?:&middot;|\u00b7) Your guide to LGBTQ\+ Tulsa)(</p>)"), " &middot; " + LINK % ""),
+        (re.compile(r'(<a href="https://linktr\.ee/tulsagays"[^>]*>linktr\.ee/tulsagays</a>)(</p>\s*</footer>)'), " &middot; " + LINK % ' style="color:var(--gold);"')]
+
+
+def footers(check=False):
+    """Put the privacy link in every footer. Returns the pages that got it, or with check the ones that have a footer and no link."""
+    out = []
+    for p in pages():
+        html = open(p, encoding="utf-8", newline="").read()
+        if "</footer>" not in html or '<a href="/privacy.html"' in html:
+            continue
+        new = html
+        for rx, link in FOOT:
+            new = rx.sub(lambda m: m[1] + link + m[2], new, count=1)
+        if check or new != html:
+            out.append(os.path.relpath(p, DOCS).replace("\\", "/"))
+        if not check and new != html:
+            open(p, "w", encoding="utf-8", newline="").write(new)
+    return out
 
 
 if __name__ == "__main__":

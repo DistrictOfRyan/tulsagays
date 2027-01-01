@@ -69,6 +69,8 @@ SELFTESTS = [
     ("no article without its fact sheet", ["tools/article_facts.py", "--sheets"]),
     ("big dates feed selftest", ["scraper/big_dates.py", "--selftest"]),
     ("one menu on every page", ["tools/site_menu.py", "--check"]),
+    ("privacy page, and its link in every footer", ["tools/gen_privacy_page.py", "--check"]),
+    ("what people send: events, businesses, deletions", ["scraper/email_tips.py", "--selftest"]),
     ("a way back from an old link", ["tools/gen_lost_page.py", "--check"]),
     ("town_news selftest", ["tools/town_news.py", "--selftest"]),
     # one checked sentence per event, from the event's own page (2026-12-30)

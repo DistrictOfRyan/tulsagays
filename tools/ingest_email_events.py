@@ -37,6 +37,7 @@ AUTOREPLY_LOG = ROOT / "data" / "email_autoreply_log.json"
 AUTORESPONSE_TXT = ROOT / "data" / "email_autoresponse.txt"
 ANSWERS = ROOT / "data" / "event_answers.json"
 WEEKLY_MAX = 3
+NO_EVENT = ("privacy", "business")   # somebody's own data to delete, a place for the directory: never on the calendar, never answered like an event
 _EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
 
 _UNSAFE = (
@@ -115,7 +116,7 @@ def answer_tips(send=None, now: datetime | None = None) -> str:
     done, now, sent = {a["id"] for a in log.get("answered", [])}, now or datetime.now(), 0
     for t in add_tip._load(add_tip.INBOX_FILE, []):
         to = (t.get("submitted_by") or "").strip()
-        if t.get("channel") not in ("email", "form") or t["id"] in done or not _EMAIL.fullmatch(to) or t.get("captured_at", "") < texts.get("since", "9"):
+        if t.get("status") in NO_EVENT or t.get("channel") not in ("email", "form") or t["id"] in done or not _EMAIL.fullmatch(to) or t.get("captured_at", "") < texts.get("since", "9"):
             continue
         week = [a for a in log.get("answered", []) if a["to"] == to.lower() and a["at"] > (now - timedelta(days=7)).isoformat()]
         body = community_sources.answer_for(t, texts)
@@ -147,15 +148,20 @@ def ingest(auto_publish: bool = True) -> dict:
     msgs = [m for m in msgs if m.get("message_id") not in have]
     if not msgs:
         email_tips._save_state(state)
-        return {"collected": 0, "auto_published": [], "held": [], "autoresponses": "0"}
+        return {"collected": 0, "auto_published": [], "held": [], "autoresponses": "0", "privacy": [], "business": []}
 
     trusted = _load(TRUSTED_FILE, {})
     now = datetime.now()
 
-    new_ids, sender_by_id = [], {}
+    new_ids, sender_by_id, other = [], {}, {k: [] for k in NO_EVENT}
     for m in msgs:
         entry = ingest_dm_tips.build_tip_entry(m, inbox, now)
         entry["channel"] = m.get("channel") or "email"
+        if m.get("kind") in NO_EVENT:
+            entry.update(status=m["kind"], name=(m.get("subject") or "")[:80], date="", time="", venue="", url=(m.get("fields") or {}).get("url", ""), needs_voice_polish=False)
+            inbox.append(entry)
+            other[m["kind"]].append(entry["id"])
+            continue
         for k, v in (m.get("fields") or {}).items():          # the form says which answer is which; no guessing
             if v:
                 entry[k] = (add_tip.parse_time(v) or v) if k == "time" else v
@@ -194,7 +200,7 @@ def ingest(auto_publish: bool = True) -> dict:
 
     # nobody in the spam folder gets the standard letter: a forged sender would send our mail to a stranger
     replies = "after the links are read" if answers_on() else _autorespond({s for i, s in sender_by_id.items() if not entries.get(i, {}).get("from_spam")}, now)
-    return {"collected": len(msgs), "auto_published": auto, "held": held, "autoresponses": replies}
+    return {"collected": len(msgs), "auto_published": auto, "held": held, "autoresponses": replies, **other}
 
 
 if __name__ == "__main__":

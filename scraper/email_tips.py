@@ -181,17 +181,29 @@ def _is_automatic(msg) -> bool:
                 or msg.get("List-Id") or str(msg.get("Precedence") or "").strip().lower() in ("bulk", "junk", "list", "auto_reply"))
 
 
-FORM_FROM, FORM_SUBJECT = "noreply@formspree.io", "Tulsa Gays Event Submission"
+# "Delete my data", "take down our photo", "borren mi correo": a person asking about their own things, never an event (tulsagays.com/privacy.html
+# promises it within 30 days, 2027-01-01). The bare word "privacy" counts only in the subject: half the signatures carry a privacy line at the bottom.
+PRIVACY = re.compile(r"(?i)\b(?:delete|remove|erase|take down|stop (?:using|sharing))\b[^.\n]{0,40}\b(?:my|our|me|us)\b(?:[^.\n]{0,40}\b(?:data|info(?:rmation)?|e-?mails?|photos?|pictures?|story|stories|"
+                     r"posts?|accounts?|names?|comments?|address|from your (?:story|stories|list|site|page))\b)|\b(?:borr|elimin|quit|dej[ae]n? de compartir)\w*\b[^.\n]{0,40}\b(?:mis?|nuestr[ao]s?)\b"
+                     r"[^.\n]{0,40}\b(?:datos|informaci[o\u00f3]n|correos?|fotos?|historias?|publicaci[o\u00f3]n|cuenta|nombre)\b")
+PRIVACY_SUBJECT = re.compile(r"(?i)\b(?:privacy|data deletion|gdpr)\b")
 
 
-def form_fields(body: str) -> Dict[str, str]:
+def about_privacy(subject: str, body: str) -> bool:
+    return bool(PRIVACY_SUBJECT.search(subject or "") or PRIVACY.search((subject or "") + "\n" + (body or "")))
+
+
+FORM_FROM, FORM_SUBJECT, BUSINESS_SUBJECT = "noreply@formspree.io", "Tulsa Gays Event Submission", "Tulsa Gays Business Suggestion"
+
+
+def form_fields(body: str, keys=()) -> Dict[str, str]:
     """{'event_name': ...} from the form service's email: a name and a colon on one line, the answer on the lines under it."""
     out, name = {}, ""
     for line in (body or "").replace("\r", "").split("\n"):
         if re.match(r"\s*Submitted \d\d:\d\d [AP]M\b|---\s*$", line):
             break
         m = re.match(r"([a-z_]+):\s*(.*)$", line)
-        if m and m.group(1) in FORM_KEYS:
+        if m and m.group(1) in (keys or FORM_KEYS):
             name = m.group(1)
             out[name] = m.group(2).strip()
         elif name:
@@ -201,16 +213,34 @@ def form_fields(body: str) -> Dict[str, str]:
 
 FORM_KEYS = ("event_name", "event_date", "start_time", "end_time", "venue_name", "venue_address", "description", "event_url", "is_recurring", "frequency", "runs_until",
              "submitter_name", "email", "_honey", "_replyto")
+BUSINESS_KEYS = ("business_name", "category", "address", "website", "description", "your_name", "your_email", "_gotcha", "_subject")
+_ADDRESS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def _form_body(msg) -> str:
+    for part in msg.walk():
+        if part.get_content_type() == "text/plain":
+            return part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace")
+    return ""
+
+
+def business_tip(msg) -> Dict | None:
+    """One suggestion for the directory, from the form on tulsagays.com/directory.html (never connected until 2027-01-01: whoever filled it in read
+    "Form not yet configured"). It is no event, so it waits for Sunday's look under its own status. None when it is empty, a robot's or our test."""
+    f = form_fields(_form_body(msg), BUSINESS_KEYS)
+    name = f.get("business_name", "")
+    if not name or f.get("_gotcha") or re.match(r"(?i)test\b", name):
+        return None
+    who = f.get("your_email", "") if _ADDRESS.fullmatch(f.get("your_email", "")) else ""
+    return {"kind": "business", "text": "\n".join(x for x in (name, f.get("category", ""), f.get("address", ""), f.get("website", ""), f.get("description", "")) if x)[:MAX_BODY],
+            "channel": "form", "sender": who or f.get("your_name", "")[:80], "subject": name, "source_kind": "form",
+            "message_id": _decode(msg.get("Message-ID", "")).strip(), "permalink": "", "flyer_images": [], "captured_ts": _decode(msg.get("Date", "")),
+            "fields": {"name": name, "url": f.get("website", "")}}
 
 
 def form_tip(msg) -> Dict | None:
     """One tip from one form email, or None when it is empty or a robot filled the hidden box."""
-    body = ""
-    for part in msg.walk():
-        if part.get_content_type() == "text/plain":
-            body = part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", "replace")
-            break
-    f = form_fields(body)
+    f = form_fields(_form_body(msg))
     if f.get("_honey") or not (f.get("event_name") or f.get("event_url")):
         return None
     hours = " - ".join(x for x in (f.get("start_time", ""), f.get("end_time", "")) if x)
@@ -268,7 +298,8 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                          f'(HEADER "Delivered-To" "{INTAKE_ADDR}" SINCE {since})',
                          f'(HEADER "X-Forwarded-To" "{INTAKE_ADDR}" SINCE {since})',
                          f'(CC "{INTAKE_ADDR}" SINCE {since})',
-                         f'(FROM "{FORM_FROM}" SUBJECT "{FORM_SUBJECT}" SINCE {since})'):
+                         f'(FROM "{FORM_FROM}" SUBJECT "{FORM_SUBJECT}" SINCE {since})',
+                         f'(FROM "{FORM_FROM}" SUBJECT "{BUSINESS_SUBJECT}" SINCE {since})'):
                 try:
                     typ, data = M.search(None, crit)
                     if typ == "OK" and data and data[0]:
@@ -283,7 +314,8 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                     msg = email.message_from_bytes(data[0][1])
                 except Exception:
                     continue
-                form = _sender_addr(msg) == FORM_FROM and FORM_SUBJECT in _decode(msg.get("Subject", ""))
+                head = _decode(msg.get("Subject", ""))
+                form = _sender_addr(msg) == FORM_FROM and (form_tip if FORM_SUBJECT in head else business_tip if BUSINESS_SUBJECT in head else None)
                 if not form and not _addressed_to_intake(msg):
                     continue
                 mid = _decode(msg.get("Message-ID", "")) or f"uid-{uid.decode() if isinstance(uid, bytes) else uid}"
@@ -291,7 +323,7 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                     continue
                 seen.add(mid)
                 if form:
-                    tip = form_tip(msg)
+                    tip = form(msg)
                     if tip:
                         out.append(tip)
                     continue
@@ -309,7 +341,8 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                 body = _plain_body(msg)
                 flyers = _save_flyers(msg, mid)
                 text = (subject + "\n" + body).strip() if subject else body
-                if not text and not flyers or _is_bare_reply(subject, body, flyers):
+                private = about_privacy(subject, body)
+                if not text and not flyers or _is_bare_reply(subject, body, flyers) and not private:
                     continue
                 out.append({
                     "text": text,
@@ -322,6 +355,7 @@ def collect(lookback_days: int = LOOKBACK_DAYS, state: dict | None = None) -> Li
                     "flyer_images": flyers,
                     "captured_ts": _decode(msg.get("Date", "")),
                     **({"from_spam": True} if "Spam" in box else {}),
+                    **({"kind": "privacy"} if private else {}),
                 })
     finally:
         try:
@@ -365,6 +399,18 @@ def _selftest() -> int:
     assert t["sender"] == "pat@hall.example" and "Dress code: glitter." in t["text"] and t["channel"] == "form", t
     assert form_tip(email.message_from_string(form.replace("_honey:\n\n", "_honey:\nbuy now\n"))) is None, "a robot's form went through"
     print("form:", t["fields"])
+    biz = ("From: Formspree <noreply@formspree.io>\r\nSubject: Tulsa Gays Business Suggestion\r\nMessage-ID: <f2@formspree.io>\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n"
+           "Hey there,\n\nSomeone just submitted your form.\n\n\nbusiness_name:\nCorner Cuts\n\n\ncategory:\nBeauty & Hair\n\n\naddress:\n1 Main St\n\n\nwebsite:\nhttps://corner.example\n\n\ndescription:\nQueer owned.\n\n\n"
+           "your_name:\nPat\n\n\nyour_email:\npat@corner.example\n\n\nSubmitted 09:12 PM - 2 January 2027\n---\n")
+    b = business_tip(email.message_from_string(biz))
+    assert b["kind"] == "business" and b["subject"] == "Corner Cuts" and b["sender"] == "pat@corner.example" and "Queer owned." in b["text"] and "pat@" not in b["text"], b
+    assert business_tip(email.message_from_string(biz.replace("Corner Cuts", "TEST, please ignore"))) is None, "our own test went through"
+    # somebody asking about their own things is not an event; a privacy line at the bottom of an event is not a request
+    for s, t in (("Please delete my data", "hi"), ("Re: We got your events", "Thanks, but please remove my email from your list"), ("story", "Can you take down our photo?"), ("Privacy request", "see below"),
+                 ("hola", "Por favor borren mi correo de su lista")):
+        assert about_privacy(s, t), "a deletion request was taken for an event: " + s + " / " + t
+    for s, t in (("Drag bingo Friday", "8pm, $10. Privacy policy | Unsubscribe"), ("New calendar", "Please remove our old event, the new date is Jan 9"), ("Our events", "Add our page to your list, our photos are attached")):
+        assert not about_privacy(s, t), "an event was taken for a deletion request: " + s + " / " + t
     print("email_tips selftest OK")
     return 0
 

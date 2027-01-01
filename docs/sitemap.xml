@@ -356,4 +356,9 @@
   <url><loc>https://www.tulsagays.com/org/edq_educators.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.tulsagays.com/guides/every-week-in-gay-tulsa.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.tulsagays.com/guides/dates-worth-saving.html</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url>
+    <loc>https://www.tulsagays.com/privacy.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.1</priority>
+  </url>
 </urlset>

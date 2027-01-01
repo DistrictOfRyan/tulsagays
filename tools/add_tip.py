@@ -299,7 +299,7 @@ def cmd_add(args, now=None, inbox_path=INBOX_FILE):
 
 def cmd_list(args, inbox_path=INBOX_FILE):
     inbox = _load(inbox_path, [])
-    pending = [e for e in inbox if e.get("status") == "pending_review"]
+    pending = [e for e in inbox if e.get("status") in ("pending_review", "business")]
     if not args.all:
         shown = pending
     else:
@@ -422,6 +422,19 @@ def cmd_reject(args, inbox_path=INBOX_FILE):
     e["reject_reason"] = args.reason or ""
     _save(inbox_path, inbox)
     print(f"[add_tip] Rejected {args.id}" + (f": {args.reason}" if args.reason else "."))
+    return 0
+
+
+def cmd_listed(args, inbox_path=INBOX_FILE):
+    """A business somebody sent for the directory has its entry there now (docs/directory.html)."""
+    inbox = _load(inbox_path, [])
+    e = _find(inbox, args.id)
+    if not e or e.get("status") != "business":
+        print(f"[add_tip] {args.id} is no business for the directory.")
+        return 1
+    e["status"] = "listed"
+    _save(inbox_path, inbox)
+    print(f"[add_tip] {args.id} is in the directory.")
     return 0
 
 
@@ -583,6 +596,8 @@ def main(argv=None):
     p_rej = sub.add_parser("reject", help="mark a tip rejected")
     p_rej.add_argument("id")
     p_rej.add_argument("--reason")
+
+    sub.add_parser("listed", help="a business somebody sent is in the directory now").add_argument("id")
 
     args = ap.parse_args(argv)
     if args.selftest:
