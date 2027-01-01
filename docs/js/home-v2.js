@@ -367,23 +367,48 @@
     });
   })();
 
-  // a phone's first screen answers "what's on tonight?": the day's own picks, the ones not over yet, else the next day's (2026-12-31,
-  // the owner: "people know that we're looking for a quick answer as to what's happening tonight")
+  // a phone's first screen answers "what's on tonight?": the day's own picks, the ones not over yet, each with its reason to go (2026-12-31,
+  // the owner: "people know that we're looking for a quick answer as to what's happening tonight"). Once they are down to one or two, what
+  // else is still on steps in (data-next, tools/home_v2.py stand_ins), one bar night at most while anything else is on; and only when nothing
+  // is left tonight does it name the next day (2027-01-01: on a Saturday at 9:30 PM it was already on to Sunday)
   (function () {
     var box = document.getElementById("now");
     if (!box) return;
     var m = now.getHours() * 60 + now.getMinutes();
-    var open = function (d) {
-      return $$('.dpicks[data-day="' + d + '"] .dpick').filter(function (p) {
-        var st = p.getAttribute("data-start"), en = p.getAttribute("data-end");
-        return st === null ? d >= today : dayMin(d, m) <= (en !== null ? +en : +st + 180);
-      });
+    var json = function (el, k) { try { return JSON.parse(el && el.getAttribute(k) || "[]"); } catch (err) { return []; } };
+    // the start a reader can still make: a play until 45 minutes in, a class for an hour and a half, a bar night for three hours, or until the
+    // posted end; of two shows the next one (at 6:30 PM the box gave a play's matinee time). null when it is over.
+    var soon = function (r, d) {
+      if (r.s === null) return d >= today ? r : null;
+      var x = dayMin(d, m), list = r.sh && r.sh.length ? r.sh : [[+r.s, r.h, r.a]], stay = { show: 45, out: 90 }[r.k] || 180;
+      for (var i = 0; i < list.length; i++) {
+        if (x <= (r.k !== "show" && +r.e && i === list.length - 1 ? +r.e : list[i][0] + stay)) { r.s = list[i][0]; r.h = list[i][1]; r.a = list[i][2]; return r; }
+      }
+      return null;
+    };
+    var ahead = function (list, d) { return list.map(function (r) { return soon(r, d); }).filter(Boolean); };
+    var row = function (p) {
+      var t = $(".event-time", p), ap = $(".event-ampm", p), l = $("h4 a", p), w = $(".at", p), tag = $(".tag", p), hk = $(".hk", p), why = tag ? tag.textContent.trim() : "";
+      return { n: p.getAttribute("data-short") || ($("h4", p) || p).textContent.trim(), v: w ? w.textContent.trim() : "", u: l ? l.href : "", out: l && l.target,
+        w: why === "Top pick" ? "" : why, s: p.getAttribute("data-start"), e: p.getAttribute("data-end"), k: p.getAttribute("data-kind"), sh: json(p, "data-shows"),
+        h: t ? t.textContent : "", a: ap ? ap.textContent : "", hk: hk ? hk.textContent : "" };
     };
     var day = "", picks = [];
-    isos.slice().sort().forEach(function (d) { if (!day && open(d).length) { day = d; picks = open(d); } });
+    isos.slice().sort().forEach(function (d) {
+      if (day) return;
+      var evening = d < today || (d === today && m >= 960), rows = ahead($$('.dpicks[data-day="' + d + '"] .dpick').map(row), d);
+      var next = d > today ? [] : ahead(json($('.dpicks[data-day="' + d + '"]'), "data-next"), d);   // tonight's others
+      var timed = rows.filter(function (r) { return r.s !== null; });
+      if (evening) rows = timed;   // an exhibition with no hour is not what is on tonight
+      // one bar night at most while anything else is on; after that a second one only when it isn't on every week
+      [false, true].forEach(function (any) {
+        next.forEach(function (x) {
+          if (rows.length < 3 && !rows.some(function (r) { return r === x || r.v === x.v; }) && (x.k !== "bar" || any && !x.r || !rows.some(function (r) { return r.k === "bar"; }))) rows.push(x);
+        });
+      });
+      if (rows.length) { day = d; picks = rows.sort(function (p, q) { return (p.s === null ? 9999 : +p.s) - (q.s === null ? 9999 : +q.s); }); }
+    });
     if (!day) return;
-    var timed = picks.filter(function (p) { return p.getAttribute("data-start") !== null; });
-    if (timed.length > 1) picks = timed;   // an exhibition with no hour is not what is on tonight
     var a = new Date(day + "T12:00:00"), gap = Math.round((a - new Date(today + "T12:00:00")) / 864e5);
     var word = gap < 0 || (gap === 0 && m >= 960) ? "Tonight" : gap === 0 ? "Today" : gap === 1 ? "Tomorrow" : a.toLocaleDateString("en-US", { weekday: "long" });
     var add = function (to, tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; to.appendChild(n); return n; };
@@ -392,14 +417,14 @@
     var ul = add(box, "ul");
     picks.forEach(function (p) {
       var li = add(ul, "li");
-      li.setAttribute("data-start", p.getAttribute("data-start") || ""); li.setAttribute("data-end", p.getAttribute("data-end") || "");
-      var t = $(".event-time", p), ap = $(".event-ampm", p), l = $("h4 a", p), w = $(".at", p), tag = $(".tag", p);
-      var tm = add(li, "div", "tm"); add(tm, "b", "", t ? t.textContent : ""); add(tm, "small", "", ap ? ap.textContent : "");
-      var bd = add(li, "div", "bd"), link = add(bd, "a", "", p.getAttribute("data-short") || ($("h4", p) || p).textContent.trim());
-      if (l) { link.href = l.href; if (l.target) { link.target = l.target; link.rel = "noopener"; } }
-      var sub = add(bd, "div", "sub"), why = tag ? tag.textContent.trim() : "";
-      if (why && why !== "Top pick") { add(sub, "i", "", why); sub.appendChild(document.createTextNode(" \u00b7 ")); }
-      sub.appendChild(document.createTextNode(w ? w.textContent.trim() : ""));
+      li.setAttribute("data-start", p.s || ""); li.setAttribute("data-end", p.e || ""); li.setAttribute("data-kind", p.k || ""); li.setAttribute("data-weekly", p.r ? "1" : "");
+      var tm = add(li, "div", "tm"); add(tm, "b", "", p.h); add(tm, "small", "", p.a);
+      var bd = add(li, "div", "bd"), link = add(bd, "a", "", p.n);
+      if (p.u) { link.href = p.u; if (p.out || p.u.indexOf("http") === 0 && p.u.indexOf(location.origin) !== 0) { link.target = "_blank"; link.rel = "noopener"; } }
+      if (p.hk) add(bd, "div", "hk", p.hk);
+      var sub = add(bd, "div", "sub");
+      if (p.w) { add(sub, "i", "", p.w); sub.appendChild(document.createTextNode(" \u00b7 ")); }
+      sub.appendChild(document.createTextNode(p.v));
     });
     var n = $$('.event-card[data-date="' + day + '"]', agenda).length;
     var all = add(box, "a", "all", "All " + plural(n) + (gap === 0 ? " today" : " on " + a.toLocaleDateString("en-US", { weekday: "long" })));

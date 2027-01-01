@@ -47,6 +47,14 @@ def main():
         print(("  ok   " if ok else "  FAIL ") + name + ("" if ok else f": {said}"))
         bad.extend([] if ok else [name])
 
+    # the first screen once the day's three are over: a queer night, a play that opens this week, never a comic at the casino (2027-01-01)
+    sat = [dict(name="Shake It Up Saturday", venue="Club Majestic", time="9:00 PM", s=5, source="recurring"),
+           dict(name="Les Miserables", venue="Tulsa Performing Arts Center - Williams Theatre", time="2:00 PM & 7:30 PM", s=3, human_verified={"evidence_url": "https://example.com/e/d"}),
+           dict(name="David Spade", venue="River Spirit Casino", time="8:00 PM", s=2), dict(name="Party Kings", venue="Riffs at Hard Rock Hotel", time="8:00 PM", s=2),
+           dict(name="OKEQ Health Clinic", venue="Dennis R. Neill Equality Center", time="6:00 PM", s=4)]
+    _, c = picks(sat, "Saturday", iso="2027-01-09")
+    rest = [e["name"] for e in hv.stand_ins(c, c["events_by_day"]["Saturday"], [])]
+    check("the first screen's others: the queer night, then the play, no comic, no casino band, no clinic", rest == ["Shake It Up Saturday", "Les Miserables"], rest)
     got, _ = picks(tue, "Tuesday", iso="2027-01-05")
     check("a free afternoon at a park comes before a second regular bar night", "National Bird Day" in [e["name"] for e in got[:3]], [e["name"] for e in got])
     # one bar night or party a day at most, special or not (his yes, 2026-12-31): two one-night parties and a craft evening

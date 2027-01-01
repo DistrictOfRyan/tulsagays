@@ -1063,23 +1063,37 @@ def rail_browser(b, url):
     """The same row in a browser: on no day still to come does it show a night that is over."""
     import datetime as _dt
     bad, out = [], {}
+    stay = {"show": 45, "out": 90}   # minutes a play or a class can still be joined; a bar night three hours, or its posted end
+    gone = lambda st, en, kind, mins: (en if en and kind != "show" else st + stay.get(kind, 180)) < mins
     for d in _week_dates():
-        for hm in ("03:00", "12:00", "22:00"):
+        for hm in ("03:00", "12:00", "18:30", "22:00"):
             ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, timezone_id="America/Chicago")
             pg = ctx.new_page()
             pg.clock.install(time=_dt.datetime.fromisoformat(f"{d}T{hm}:00-06:00"))
             pg.goto(url, wait_until="load")
             got = pg.evaluate("[...document.querySelectorAll('#specials .spk')].filter(e => e.offsetParent).map(e => [e.dataset.date, +(e.dataset.start || 1439), +(e.dataset.end || 0)])")
             built = pg.evaluate("[...document.querySelectorAll('#specials .spk')].map(e => e.dataset.on.slice(0, 10)).sort()[0] || ''")
-            tonight = pg.evaluate("(() => {const n = document.getElementById('now'); return n && n.offsetParent ? [n.dataset.day, [...n.querySelectorAll('li')].map(e => [+(e.dataset.start || 1439), +(e.dataset.end || 0)]), Math.round(n.getBoundingClientRect().top), n.querySelector('.now-h b').textContent] : null})()")
+            tonight = pg.evaluate("(() => {const n = document.getElementById('now'); return n && n.offsetParent ? [n.dataset.day, [...n.querySelectorAll('li')].map(e => [+(e.dataset.start || 1439), +(e.dataset.end || 0), e.dataset.kind, e.dataset.weekly, e.querySelector('.bd a').textContent, (e.querySelector('.hk') || {}).textContent || '', e.querySelector('.sub').lastChild.textContent]), Math.round(n.getBoundingClientRect().top), n.querySelector('.now-h b').textContent] : null})()")
+            # why to go stands on the day's pick cards: the box has to say the same, word for word
+            hooks = dict(pg.evaluate("[...document.querySelectorAll('.dpick.say')].map(p => [p.dataset.date + p.dataset.short, p.querySelector('.hk').textContent])"))
+            others = pg.evaluate("d => JSON.parse((document.querySelector('.dpicks[data-day=\"' + d + '\"]') || {dataset: {}}).dataset.next || '[]')", tonight[0]) if tonight else []
             ctx.close()
             # the first screen names what is on, and nothing that is over (R9-2)
             if not tonight and (d, hm) != (_week_dates()[-1], "22:00"):
                 bad.append(f"R9-2: on {d} at {hm} the first screen names nothing")
             elif tonight:
                 mins = int(hm[:2]) * 60 + (1440 if tonight[0] < d else 0)
-                if tonight[0] <= d and any((en or st + 180) < mins for st, en in tonight[1]) or tonight[2] > 700:
+                rows = tonight[1]
+                if tonight[0] <= d and any(gone(st, en, kind, mins) for st, en, kind, *_ in rows) or tonight[2] > 700:
                     bad.append(f"R9-2: on {d} at {hm} the first screen shows {tonight}")
+                if any(hooks.get(tonight[0] + name, hk) != hk for *_, name, hk, _v in rows):
+                    bad.append(f"R9-6: on {d} at {hm} the first screen leaves out why to go: {rows}")
+                # one bar night at most while anything else is on, and nothing to choose from is left out (2027-01-01)
+                here = [x for x in others if tonight[0] <= d and not gone(x["s"], x["e"], x["k"], mins)]
+                free = [x for x in here if x["k"] != "bar" and x["v"] not in {r[6] for r in rows}]
+                bars = [r for r in rows if r[2] == "bar"]
+                if len(bars) > 1 and (free or any(r[3] for r in bars[1:])):
+                    bad.append(f"R9-7: on {d} at {hm} the first screen shows {len(bars)} bar nights: {[r[4] for r in bars]}")
             if not built or d < built:   # built later in the week: nothing to show for the days before
                 continue
             out[f"{d} {hm}"] = len(got)

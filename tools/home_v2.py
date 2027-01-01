@@ -1125,6 +1125,42 @@ def drafted_picks(ctx, day, rows):
     return picks
 
 
+def stand_ins(ctx, rows, picks):
+    """What the first screen names once the day's three are over, best first. At 6:30 PM on a Saturday with 21 events it named one, and at
+    9:30 PM it was already on to Sunday while the bars were filling up (rehearsal of January 9, seen 2027-01-01). Queer things first, then
+    what isn't on every week, then anything away from the bars. From the rest of town only a one-off on a real stage: never a comic or a
+    casino lounge band. Never a service, a closing note or a row nobody confirmed."""
+    from tools import specials as S
+    book, nf = specials_book(ctx), _never_feature()
+    offs, conf, mins = ctx.get("off_links") or {}, S.confirmed_rows(book), ctx["minutes"]
+    taken = {id(e) for e, _ in picks}
+    ok = [e for e in rows if id(e) not in taken and not nf(e) and not _off_tag(e.get("name", ""))[0] and (e.get("date", ""), _link(e)) not in offs
+          and not S.blocked(e) and conf(e) and mins(e.get("time")) < 9998
+          and (S.gay(e) and ctx["score"](e) >= 3 or worth_it(e) and book.kind(e) < 2 and not _STANDUP.search(f"{e.get('name')} {e.get('venue')}")
+               and not re.search(r"(?i)riffs|track 5|amp bar|casino|\bbar\b|lounge", e.get("venue") or ""))]
+    return sorted(ok, key=lambda e: (not S.gay(e), book.kind(e), S.outing(e) == "bar", -ctx["score"](e), mins(e.get("time"))))
+
+
+def shows_attr(e, ctx):
+    """Every start of a row with two shows, so the first screen names the one still to come: at 6:30 PM it gave a play's matinee time."""
+    shows = show_list(e, ctx["minutes"])
+    return [[m, *ctx["format_time"](label)] for m, label in shows] if len(shows) > 1 else []
+
+
+def next_rows(ctx, rows, picks):
+    """The stand-ins as the page's script reads them: name, place, link, label, start and end in minutes, kind of outing, and "r" for one that
+    is on every week."""
+    from tools import specials as S
+    out = []
+    for e in stand_ins(ctx, rows, picks)[:12]:
+        st, en = over_times(e, ctx["minutes"])
+        hour, ampm = ctx["format_time"](e.get("time"))
+        venue = unglue_venue(ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or ""))[0]
+        out.append({"n": quick_name(e, ctx), "v": venue, "u": _link(e) or f"/e/{ctx['card_id'](e)}.html", "w": S.badge(specials_book(ctx), e) or "",
+                    "s": st, "e": en or 0, "k": S.outing(e), "r": int(specials_book(ctx).kind(e) > 1), "h": hour, "a": ampm, "sh": shows_attr(e, ctx)})
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
 def unglue_venue(v):
     """'Woody Guthrie Center102 E Reconciliation Way' -> ('Woody Guthrie Center', '102 E Reconciliation Way')."""
     from tools.site_list import tidy_venue
@@ -1386,14 +1422,14 @@ def render_week(ctx):
             # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
             st, en = over_times(e, ctx["minutes"])
             cards.append(f'<article class="dpick{" top" if k == 0 and worth else ""}{" say" if hook else ""}" data-date="{e.get("date", "")}" data-short="{esc(quick_name(e, ctx))}"'
-                         + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f'>{tag}'
+                         + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f' data-kind="{S.outing(e)}"' + (f' data-shows="{esc(json.dumps(shows_attr(e, ctx)))}"' if shows_attr(e, ctx) else "") + f'>{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
                          + (f'<p class="hk">{esc(hook)}</p>' if hook else "")   # why to go, big; the name under it, as on the slide
                          + f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
                          + (f'<div class="at">{v}</div>' if v else "")
                          + (f'<p>{esc(desc)}</p>' if desc else "")
                          + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
-        out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}"{"" if d == first and not rail else " hidden"}>'
+        out.append(f'<div class="dpicks d-{SHORT[d]}" data-day="{iso}" data-next="{esc(next_rows(ctx, rows, picks))}"{"" if d == first and not rail else " hidden"}>'
                    f'<div class="dp-head"><h3>{d}: <small>{("our pick", "our two picks", "our three picks")[len(cards) - 1]}</small></h3>'
                    f'<span class="sub">Picked from {len(rows)} events on {dates[d].strftime("%b")} {dates[d].day}</span></div>'
                    + "".join(cards) + "</div>")

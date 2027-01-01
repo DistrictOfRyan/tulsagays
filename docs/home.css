@@ -799,6 +799,7 @@ body.tgv2{
   .tgv2 .now .tm b{display:block;font:400 20px/1.05 var(--deco);color:var(--white)}
   .tgv2 .now .tm small{font:600 10px/1 var(--label);letter-spacing:.12em;color:var(--muted)}
   .tgv2 .now .bd a{display:block;font:700 15.5px/1.25 var(--body);color:var(--white);text-decoration:none;overflow-wrap:anywhere}
+  .tgv2 .now .hk{font:500 14px/1.35 var(--body);color:var(--white);margin-top:2px}
   .tgv2 .now .sub{font:500 13px/1.35 var(--body);color:var(--muted);margin-top:2px}
   .tgv2 .now .sub i{font-style:normal;color:var(--pink-hi)}
   .tgv2 .now .all{display:block;padding:11px 0 2px;border-top:1px solid var(--line);font:700 12px/1.2 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--pink-hi);text-decoration:none}
