@@ -390,20 +390,24 @@
     var row = function (p) {
       var t = $(".event-time", p), ap = $(".event-ampm", p), l = $("h4 a", p), w = $(".at", p), tag = $(".tag", p), hk = $(".hk", p), why = tag ? tag.textContent.trim() : "";
       return { n: p.getAttribute("data-short") || ($("h4", p) || p).textContent.trim(), v: w ? w.textContent.trim() : "", u: l ? l.href : "", out: l && l.target,
-        w: why === "Top pick" ? "" : why, s: p.getAttribute("data-start"), e: p.getAttribute("data-end"), k: p.getAttribute("data-kind"), sh: json(p, "data-shows"),
+        w: why === "Top pick" ? "" : why, s: p.getAttribute("data-start"), e: p.getAttribute("data-end"), k: p.getAttribute("data-kind"), r: p.getAttribute("data-weekly") ? 1 : 0, sh: json(p, "data-shows"),
         h: t ? t.textContent : "", a: ap ? ap.textContent : "", hk: hk ? hk.textContent : "" };
     };
     var day = "", picks = [];
     isos.slice().sort().forEach(function (d) {
       if (day) return;
       var evening = d < today || (d === today && m >= 960), rows = ahead($$('.dpicks[data-day="' + d + '"] .dpick').map(row), d);
-      var next = d > today ? [] : ahead(json($('.dpicks[data-day="' + d + '"]'), "data-next"), d);   // tonight's others
+      var next = ahead(json($('.dpicks[data-day="' + d + '"]'), "data-next"), d);   // what else is on that day
       var timed = rows.filter(function (r) { return r.s !== null; });
       if (evening) rows = timed;   // an exhibition with no hour is not what is on tonight
-      // one bar night at most while anything else is on; after that a second one only when it isn't on every week
+      // one bar night at most while anything else is on; after that a second one only when it isn't on every week. A day posted before that
+      // rule can have two among its three: the one that isn't on every week stays, the other goes to the end of the line.
+      var bar = function (r) { return r.k === "bar"; }, bars = rows.filter(bar), stays = bars.filter(function (r) { return !r.r; })[0] || bars[0];
+      rows = rows.filter(function (r) { return !bar(r) || r === stays; });
+      next = next.concat(bars.filter(function (r) { return r !== stays; }));
       [false, true].forEach(function (any) {
         next.forEach(function (x) {
-          if (rows.length < 3 && !rows.some(function (r) { return r === x || r.v === x.v; }) && (x.k !== "bar" || any && !x.r || !rows.some(function (r) { return r.k === "bar"; }))) rows.push(x);
+          if (rows.length < 3 && !rows.some(function (r) { return r === x || r.v === x.v; }) && (!bar(x) || any && !x.r || !rows.some(bar))) rows.push(x);
         });
       });
       if (rows.length) { day = d; picks = rows.sort(function (p, q) { return (p.s === null ? 9999 : +p.s) - (q.s === null ? 9999 : +q.s); }); }

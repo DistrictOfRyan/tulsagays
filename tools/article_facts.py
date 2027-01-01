@@ -74,8 +74,9 @@ def tokens(s):
         n = n.replace(",", "").rstrip(".")
         n = re.sub(r"\.0+$", "", n)
         out.add(n.lstrip("0") or "0")
-    y = dt.date.today().year
-    return out - {str(y), str(y + 1)}
+    # the site's own years need no page ("checked in December 2026"). Counted from the current year, "2026" became a claim in 15 sentences at
+    # midnight on New Year's Eve, and every publish would have stopped (2027-01-01)
+    return out - {str(y) for y in range(2026, dt.date.today().year + 2)}
 
 
 # tools/photo_credits.py checks the name and the licence
@@ -292,7 +293,7 @@ def selftest():
     gaps = [g for s, near in passages(page) for g in left(s, near, rows)]
     tests = {
         "one spelling for an hour": t("8pm") == t("8:00 PM") == t("20:00") == {"20:00"}, "a range's first hour": t("8-10pm") == {"20:00", "22:00"}, "noon": t("noon") == {"12:00"}, "price": t("$10") == t("10.00"),
-        "date": t("March 6, 2027") == {"mar 6"}, "ordinal": t("first Saturday") == {"1"} == t("1st Saturday"), "address": t("1338 E 3rd St") == {"1338", "3"}, "a written number": t("four gay bars") == {"4"},
+        "the site's own years": t("checked in December 2026, for 2027") == set() and t("open since 2019") == {"2019"}, "date": t("March 6, 2027") == {"mar 6"}, "ordinal": t("first Saturday") == {"1"} == t("1st Saturday"), "address": t("1338 E 3rd St") == {"1338", "3"}, "a written number": t("four gay bars") == {"4"},
         "only the unproven record is left": gaps == ["oldest"], "a question asks, it doesn't claim": left("Is it 21+?", "", []) == [], "menus and our own blocks are left out": not any("1999" in s or "10pm" in s for s, _ in passages(page)),
         "a line it calls fine is no doubt": doubts("3: Trivial formatting aside, no issue.\n1: matches, so fine; no issue.\n0: Page says private shows; no small dinners.\n2: Page doesn't say the city sets the limit.", 4) == {0: "Page says private shows; no small dinners.", 2: "Page doesn't say the city sets the limit."}, "a photo credit has its own check": left("Photo: Tim Morgan / CC BY-SA 3.0 (Wikimedia Commons).", "", []) == [], "a middle initial in a photo credit": [x for x, _ in passages("<title>T</title><figcaption>Photo: G. Edward Johnson / CC BY 4.0 (Wikimedia Commons). The club in 1927.</figcaption>")] == ["The club in 1927."], "our own weekly page is no claim": left("Check the weekly events guide.", "", []) == [], "the date line": left("July 8, 2026 \u25c7 Tulsa Gays", "", []) == [], "a place needs a page": left("The bar is in the Arts District.", "", []) == ["Arts District"], "the other bar's row doesn't count": left("It is 21+.", flat("Club Majestic"), [{"claim": "21+", "with": "Eagle", "url": "a", "words": "21+"}]) == ["21"],
         "a regular night backs its own day and hour": left("Karaoke starts at 9pm on Tuesdays.", flat("Tulsa Eagle"), [], nights(week)) == [], "but not another hour": left("Karaoke starts at 8pm on Tuesdays.", flat("Tulsa Eagle"), [], nights(week)) == ["20:00"],

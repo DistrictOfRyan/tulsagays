@@ -1422,7 +1422,7 @@ def render_week(ctx):
             # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
             st, en = over_times(e, ctx["minutes"])
             cards.append(f'<article class="dpick{" top" if k == 0 and worth else ""}{" say" if hook else ""}" data-date="{e.get("date", "")}" data-short="{esc(quick_name(e, ctx))}"'
-                         + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f' data-kind="{S.outing(e)}"' + (f' data-shows="{esc(json.dumps(shows_attr(e, ctx)))}"' if shows_attr(e, ctx) else "") + f'>{tag}'
+                         + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f' data-kind="{S.outing(e)}"' + (' data-weekly="1"' if specials_book(ctx).kind(e) > 1 else "") + (f' data-shows="{esc(json.dumps(shows_attr(e, ctx)))}"' if shows_attr(e, ctx) else "") + f'>{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
                          + (f'<p class="hk">{esc(hook)}</p>' if hook else "")   # why to go, big; the name under it, as on the slide
                          + f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
