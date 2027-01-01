@@ -630,7 +630,8 @@ STANDING_SOURCES = {"recurring", "community_groups", "bars"}
 
 def yields_to_dated(rows, clean_venue, parse_minutes):
     """[(standing_row, dated_row)] for each standing row whose venue posted a different dated event that night,
-    starting within two hours of it."""
+    starting within two hours of it. By day a place runs one thing after another, so there only the same half hour counts: a book club
+    at 1 PM had taken the 11 AM church service off January 10 (found in a rehearsal, 2026-12-31)."""
     out = []
     for a in rows:
         if a.get("source") not in STANDING_SOURCES:
@@ -642,7 +643,7 @@ def yields_to_dated(rows, clean_venue, parse_minutes):
                 continue
             vb = _venue_tokens(b, clean_venue)
             sb = _start(b, parse_minutes)
-            if va and vb and va & vb and sa is not None and sb is not None and abs(sa - sb) <= 120:
+            if va and vb and va & vb and sa is not None and sb is not None and abs(sa - sb) <= (120 if sa >= 17 * 60 else 30):
                 out.append((a, b))
                 break
     return out
@@ -853,6 +854,11 @@ def venue_in_title(name, venue, at_form=True) -> str:
     bare = _bare_venue(venue)
     if not at_form:  # a note line prints no venue of its own, so it keeps the title's ' at <venue>'
         return ""
+    # ' - Tulsa VFW - 01/09/27' over VFW Post 577: every word of the tail that isn't the town is the venue's (2026-12-31)
+    m = re.match(r"^(.{3,}?)\s+[-\u2013|]\s+([^\d\u2013|]{3,40}?)(?:\s+-\s+\d{1,2}/\d{1,2}(?:/\d{2,4})?)?$", name or "")
+    said = set(re.findall(r"[a-z0-9]+", (m.group(2) if m else "").lower())) - {"tulsa", "ok", "oklahoma", "the", "at", "in", "live"}
+    if said and said <= set(re.findall(r"[a-z0-9]+", (venue or "").lower())):
+        return m.group(1).strip()
     m = re.match(r"^(.{3,}?)\s+at\s+(.+?)[.!]?$", name or "", re.I)
     if m and bare and len(bare) >= 4 and venue_key(m.group(2)) == venue_key(bare):
         return m.group(1).strip()

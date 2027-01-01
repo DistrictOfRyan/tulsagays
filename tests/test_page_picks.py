@@ -26,21 +26,45 @@ def minutes(t):
     return m + 1440 if m < 300 else m
 
 
-def picks(rows, day="Friday", score=None, iso=DAY):
+def picks(rows, day="Friday", score=None, iso=DAY, deck=None):
     """day_picks on one day's rows, with a book that knows only them."""
     week = {d: [] for d in hv.DAYS}
     week[day] = [dict({"date": iso, "source": "t", "url": "https://example.com/e/" + r["name"].lower().replace(" ", "-")}, **r) for r in rows]
     tmp = Path(tempfile.mkdtemp())
-    ctx = {"off_links": {}, "eotw_keys": set(), "featured_by_day": {}, "score": lambda e: e.get("s", 2), "minutes": minutes, "events_by_day": week,
+    ctx = {"off_links": {}, "eotw_keys": set(), "featured_by_day": {day: deck or []}, "score": lambda e: e.get("s", 2), "minutes": minutes, "events_by_day": week,
            "week_key": "2027-W01", "book": S.Book("2027-W01", tmp, rows=week[day])}
     return [e for e, _ in hv.day_picks(ctx, day, week[day])], ctx
 
 
 def main():
     bad = []
+    # 2026-12-31, "still just posting bar events": Tuesday showed two Eagle nights and left out a free afternoon at a park
+    tue = [{"name": "Tea Party Tuesday", "venue": "Tulsa Eagle", "time": "2:00 PM - 8:00 PM", "s": 5, "source": "recurring"}, {"name": "Tuesday Karaoke", "venue": "Tulsa Eagle", "time": "9:00 PM", "s": 5, "source": "recurring"},
+           {"name": "Beginner Two-Step Dance Lessons", "venue": "LaFortune Park", "time": "5:45 PM", "s": 2, "human_verified": {"evidence_url": "https://example.com/e/a"}},
+           {"name": "National Bird Day", "venue": "Gathering Place", "time": "3:00 PM", "s": 2, "own_line": "Hands-on bird activities, free to all.", "human_verified": {"evidence_url": "https://example.com/e/b"}}]
+
     def check(name, ok, said=""):
         print(("  ok   " if ok else "  FAIL ") + name + ("" if ok else f": {said}"))
         bad.extend([] if ok else [name])
+
+    got, _ = picks(tue, "Tuesday", iso="2027-01-05")
+    check("a free afternoon at a park comes before a second regular bar night", "National Bird Day" in [e["name"] for e in got[:3]], [e["name"] for e in got])
+    # one bar night or party a day at most, special or not (his yes, 2026-12-31): two one-night parties and a craft evening
+    seen = {"human_verified": {"evidence_url": "https://example.com/e/c"}}
+    two = [dict(name="Homo Hotel Happy Hour", venue="The Campbell Hotel", time="6:00 PM", s=5, description="Once a month, the second Friday.", **seen),
+           dict(name="Drag Race Watch Party: Season Premiere", venue="The Rabbit Hole", time="7:00 PM", s=5, **seen),
+           dict(name="Close-up Magic for Twenty", venue="The Shrine", time="7:00 PM", own_line="Twenty guests a night.", **seen), dict(name="Lantern Walk on the River", venue="Guthrie Green", time="5:30 PM", own_line="Bring a lantern.", **seen)]
+    got, _ = picks(two)
+    check("one bar night or party a day at most", [S.outing(e) for e in got[:3]].count("bar") == 1 and len(got) == 3, [e["name"] for e in got])
+    got, _ = picks(two + [dict(name="Les Miserables", venue="Tulsa Performing Arts Center - Williams Theatre", time="7:30 PM", s=3, **seen)])
+    check("and the play that opens that night stays", "Les Miserables" in {e["name"] for e in got[:3]} and [S.outing(e) for e in got[:3]].count("bar") == 1, [e["name"] for e in got])
+    # a deck drawn from an edited day has headlines in it; without that day's plan its rows are ordinary picks again
+    week = [dict(name="Queer Book Club", venue="Some Church", time="6:00 PM", s=5, **seen)]
+    rows = [dict({"date": DAY, "source": "t", "url": "https://example.com/e/queer-book-club"}, **week[0])]
+    tmp = {"off_links": {}, "eotw_keys": set(), "featured_by_day": {"Friday": [dict(rows[0], hook="Pull up a chair.")]}, "score": lambda e: e.get("s", 2), "minutes": minutes,
+           "events_by_day": dict({d: [] for d in hv.DAYS}, Friday=rows), "week_key": "2027-W01", "book": S.Book("2027-W01", Path(tempfile.mkdtemp()), rows=rows)}
+    got = hv.drafted_picks(tmp, "Friday", rows)
+    check("a headline never stays on a day whose plan is gone", len(got) == 1 and not got[0][1].get("hook"), got)
 
     contest = dict(name="Ho You Think You Can Dance: Drag Contest", time="Doors 9 PM, Contest 12:30 AM", venue="Club Majestic, 124 N Boston Ave", s=5, source="recurring", description="Every Friday drag contest")
     price = dict(name="Friday Happy Hour", time="2:00 PM", venue="Tulsa Eagle, 1338 E 3rd St", s=5, source="recurring", description="Every Friday at the gay bar")

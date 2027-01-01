@@ -1908,6 +1908,9 @@ def test_round5_review_locks():
     dated = row("Merry Christmas Mommie Dearest", "9:30 PM", "Club Majestic", source="instagram", date="2026-12-10")
     check("R5-7 a weekly slot yields to the venue's own dated show that night",
           sl.yields_to_dated([std, dated], clean, mins) == [(std, dated)])
+    church = row("All Souls Unitarian Sunday Service", "11:00 AM", "All Souls Unitarian Church, 2952 S Peoria Ave", source="recurring", date="2027-01-10")
+    club = row("All Souls Reads", "1:00 PM", "All Souls Unitarian Church, 2952 S Peoria Ave", source="all_souls", date="2027-01-10")
+    check("a book club after church does not take the service off the list", sl.yields_to_dated([church, club], clean, mins) == [])
     check("R5-7 a different night does not yield",
           sl.yields_to_dated([std, dict(dated, date="2026-12-11")], clean, mins) == [])
     from scraper.community_groups import CommunityGroupsScraper
@@ -2038,6 +2041,10 @@ def test_round6_review_locks():
     check("venue_in_title strips ' @ Tulsa Theater' over Tulsa Theater",
           sl.venue_in_title("Emo Orchestra @ Tulsa Theater", "Tulsa Theater") == "Emo Orchestra")
     check("venue_in_title keeps an act at another place", sl.venue_in_title("Emo Orchestra @ Cain's", "Tulsa Theater") == "")
+    check("venue_in_title cuts a ' - Tulsa VFW - 01/09/27' tail over VFW Post 577",
+          sl.venue_in_title("NIGHT 2: An Evening With JOHN FULLBRIGHT & FRIENDS - Tulsa VFW - 01/09/27", "VFW Post 577") == "NIGHT 2: An Evening With JOHN FULLBRIGHT & FRIENDS")
+    check("venue_in_title keeps a tail that says more than the place", sl.venue_in_title("Homo Hotel Happy Hour - New Year at The Campbell", "The Campbell Hotel") == ""
+          and sl.venue_in_title("It's Britney, Brunch! - Elote's Drag Brunch", "Elote Cafe & Catering, Tulsa") == "")
     check("title_note lifts 'closes Thursday' off a title",
           sl.title_note("UTulsa Alumni Exhibition closes Thursday") == ("UTulsa Alumni Exhibition", "Closes Thursday"))
     check("a meeting keeps its source month when its line names that month",

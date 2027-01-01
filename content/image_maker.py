@@ -1810,7 +1810,7 @@ def _card(ev: Dict, name_key: str = "name") -> Dict:
     place = re.sub(r"^Tulsa Performing Arts Center(?:\s*[-,]\s*)?", lambda m: "Tulsa PAC" + (", " if m.end() < len(place) else ""), place)
     return {"title": clean_text(ev.get(name_key) or ev.get("name", "")), "venue": place,
             "when": short_clock(ev.get("time")), "why": clean_text(ev.get("slide_description") or ev.get("description") or ""), "score": _flamingo_score(ev),
-            "tag": ev.get("_badge") or ev.get("badge") or "", "plain": bool(ev.get("_plain"))}
+            "tag": ev.get("_badge") or ev.get("badge") or "", "plain": bool(ev.get("_plain")), "hook": clean_text(ev.get("hook") or "")}
 
 
 def _week_day(day_name: str):
@@ -1849,7 +1849,7 @@ def make_day_slide(day_name: str, events: List[Dict], also_happening: Optional[L
     LAST_DAY_LAYOUT.clear()
     if rows:
         LAST_DAY_LAYOUT.update({"day": day_name, "order": order, "feat_idx": at, "box": tuple(m["box"] or (0, 0)), "tag_glyph": tuple(m["tag"] or (0, 0)), "tag_plate": tuple(m["tag"] or (0, 0)),
-                                "header_bottom": m["head"], "spans": [tuple(s) for s in m["spans"]], "content_bottom": m["foot"], "look": "2026-12-28", "size": m.get("k"),
+                                "header_bottom": m["head"], "spans": [tuple(s) for s in m["spans"]], "content_bottom": m["foot"], "look": "2026-12-28", "size": m.get("k"), "text": m.get("text", ""),
                                 "truncated": not m["fits"] or m["spans"][-1][1] > m["foot"]})
         if LAST_DAY_LAYOUT["truncated"]:
             _record_layout_issue(day_name.lower(), "the day's events do not fit the slide")

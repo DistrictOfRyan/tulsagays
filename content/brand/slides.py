@@ -7,6 +7,7 @@ numbers they need. Text is never cut: the biggest type that fits is used, then t
 from __future__ import annotations
 
 import datetime as dt
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -28,6 +29,8 @@ body{width:1080px;height:1080px}.sky{left:330px;right:auto;width:600px}.st{right
 .ld{position:relative;border:4px solid var(--ac);border-radius:24px;padding:calc(30px*var(--k)) 30px calc(22px*var(--k));background:color-mix(in srgb,var(--ac) 11%,var(--bg))}
 .ld u{position:absolute;top:0;left:28px;transform:translateY(-52%);text-decoration:none;background:var(--ac);color:var(--bg);font:400 27px/1 Anton;letter-spacing:.03em;text-transform:uppercase;padding:8px 15px 9px;border-radius:8px}
 .ld h2{font:400 calc(58px*var(--k))/1.12 Anton;text-transform:uppercase;text-wrap:balance}.ld .v{font-size:calc(35px*var(--k));opacity:1}.ld .v b{font:400 1.2em/1 Anton;color:var(--ac);margin-right:.4em}.ld .sh{margin-top:calc(14px*var(--k))}
+.ld .nm{font:800 calc(37px*var(--k))/1.15 "Hanken Grotesk";margin-top:calc(8px*var(--k))}.v .nm{font-weight:800;opacity:1;color:var(--ac)}
+.t .sh{display:block;margin-top:calc(7px*var(--k));font-size:calc(22px*var(--k))}
 .nw .w{display:none}.nw .ld .w{display:block}.nl .w{display:none}
 .ft{position:absolute;left:62px;bottom:44px;width:720px}.ft b{display:block;font:400 50px/1.1 Anton;text-transform:uppercase;color:var(--ac)}.ft span{display:block;margin-top:4px;font:700 29px/1.25 "Hanken Grotesk"}
 .pill{display:inline-block;font:700 27px/1 "Hanken Grotesk";letter-spacing:.13em;text-transform:uppercase;border:2px solid color-mix(in srgb,var(--fg) 34%,transparent);border-radius:99px;padding:14px 24px}
@@ -41,7 +44,7 @@ const W=[...x.querySelectorAll('.r .w')].sort((a,b)=>(+a.dataset.d||0)-(+b.datas
 let hit=null;for(const [c,hi,lo,cut] of T){x.className='box '+c;W.forEach((w,i)=>w.style.display=i<cut?'none':'');for(let k=hi;k>=lo&&!hit;k-=.02){s.style.setProperty('--k',k);if(used()<=L&&!wide())hit={k,lines:c||(cut?'less '+cut:'')}}if(hit)break}
 const n=x.children.length,free=hit?(L-used()+G*(n-1))/Math.max(1,n-1):0;if(hit&&(n<2||free>84)){x.style.justifyContent=n<2?'flex-start':'space-evenly'}
 const q=a=>{const r=a.getBoundingClientRect();return [r.top,r.bottom]},ld=x.querySelector('.ld'),u=x.querySelector('.ld u');
-return {fits:!!hit,...(hit||{}),spans:[...x.children].map(q),box:ld?q(ld):null,tag:u?q(u):null,head:document.querySelector('.top')?q(document.querySelector('.top'))[1]:0,foot:q(document.querySelector('.ft'))[0]}}"""
+return {fits:!!hit,...(hit||{}),text:s.innerText,spans:[...x.children].map(q),box:ld?q(ld):null,tag:u?q(u):null,head:document.querySelector('.top')?q(document.querySelector('.top'))[1]:0,foot:q(document.querySelector('.ft'))[0]}}"""
 
 
 def _draw(body: str, pal: str, limit: int, gap=26, topk=1.24, css="", fit=True):
@@ -60,14 +63,32 @@ def _art(day, pal, tall, solemn=False, extra=""):
     return f'<div class="sky">{SC.city()}</div>{SC.flags(day, 1080, 112, 12, pal, solemn)}{st}'
 
 
+def short_name(name):
+    """The event's name under a headline, without a tail that only names the host: "... Dance Lessons @ TCWDA"."""
+    return re.sub(r"\s+@\s+\S.*$", "", name)
+
+
 def _lead(x, tag, own=True):
-    return (f'<div class="ld">{f"<u>{e(tag)}</u>" if tag else ""}<h2>{e(x["title"])}</h2><p class="v"><b>{e(x["when"])}</b>{e(x["venue"])}</p>'
+    """With a headline (tools/day_plan.py) the reason to go is the big type and the event's name stands under it (2026-12-31, the owner: "very dry
+    and boring ... It just says 'New Year's, New Year's' at different bars")."""
+    hook = x.get("hook") if own else ""
+    return (f'<div class="ld">{f"<u>{e(tag)}</u>" if tag else ""}<h2>{e(hook or x["title"])}</h2>{f"<p class=nm>{e(short_name(x['title']))}</p>" if hook else ""}<p class="v"><b>{e(x["when"])}</b>{e(x["venue"])}</p>'
             + (f'<p class="w">{e(x["why"])}</p>' if x.get("why") and own else "") + (kit.score(x["score"]) if x["score"] >= 3 else "") + "</div>")
+
+
+def together(venue) -> str:
+    """A short venue name stays on one line: "VFW Post / 577" left the number alone on its own (2026-12-31)."""
+    return f'<span style="white-space:nowrap">{e(venue)}</span>' if venue and len(venue) <= 30 else e(venue)
 
 
 def _row(x, drop=0):
     when = e(x["when"]).replace(" + ", " +<br>")  # two shows: the second hour goes under the first, or it runs into the title (2026-12-31)
-    return (f'<div class="r"><span class="t">{when}</span><div><h3>{e(x["title"])}</h3><p class="v">{f"<b>{e(x['tag'])}</b> \u00b7 " if x.get("tag") else ""}{e(x["venue"])}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</p>'
+    hook, name, tag = x.get("hook") or "", x["title"], x.get("tag") or ""
+    if hook:
+        name = short_name(name)
+    said = (f"<span class=nm>{e(name)}</span> \u00b7 " if hook else "") + (f"<b>{e(tag)}</b> \u00b7 " if tag and tag.lower() not in name.lower() else "")
+    # the drillers stand under the hour: behind a headline's name, reason and place they wrapped onto a line of their own
+    return (f'<div class="r"><span class="t">{when}{kit.score(x["score"], label=False) if x["score"] >= 4 else ""}</span><div><h3>{e(hook or x["title"])}</h3><p class="v">{said}{together(x["venue"])}</p>'
             + (f'<p class="w" data-d="{drop}">{e(x["why"])}</p>' if x.get("why") else "") + "</div></div>")
 
 

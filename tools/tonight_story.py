@@ -135,16 +135,16 @@ def to_come(e, start: int):
     return " & ".join(x for m, x in sorted({(IM._parse_event_time(x), x) for x in shows}) if start <= m < 9999)
 
 
-def rows_from(day: date, start: int = EVENING):
+def rows_from(day: date, start: int = EVENING, all_day: bool = False):
     """(problems, the day's rows we may show that start at `start` or later, how many the website has). morning_story.py
-    asks from an earlier hour; the rules are the same."""
+    asks from an earlier hour; the rules are the same. all_day: what has no hour because it is simply open (an exhibit) too."""
     wk = week_key(day)
     p = ROOT / "data" / "events" / f"{wk}_rendered.json"
     if not p.exists():
         return [f"the website list for {wk} is missing"], [], 0
     ev = [e for e in json.loads(p.read_text(encoding="utf-8"))["events"] if e.get("date") == day.isoformat()]
     ts, site = truth_status.load(wk), scores(wk)
-    evening = [e for e in ev if to_come(e, start) and not R._is_clearly_not_lgbtq(e)]
+    evening = [e for e in ev if (to_come(e, start) or all_day and not (e.get("time") or "").strip()) and not R._is_clearly_not_lgbtq(e)]
     rows = []
     for e in evening:
         text = f"{e.get('name', '')} {e.get('venue', '')}"
@@ -158,7 +158,7 @@ def rows_from(day: date, start: int = EVENING):
         if not (ts.featurable(e) or (s >= 4 and confirmed_live(e))):
             continue
         hours = to_come(e, start)
-        rows.append(dict(e, time=hours, _site_score=s, _venue=venue, _t=IM._parse_event_time(hours)))
+        rows.append(dict(e, time=hours, _site_score=s, _venue=venue, _t=IM._parse_event_time(hours) if hours else start))
     return [], rows, len(evening)
 
 

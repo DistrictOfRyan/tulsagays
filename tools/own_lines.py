@@ -146,7 +146,10 @@ def regular_night(e, doc=None):
 
 
 def facts(e, pages, doc=None):
-    return {k: v for k, v in (("page", pages.text(e)), ("notes", their_words(e)), ("regular_night", regular_night(e, doc))) if v}
+    # who puts it on, when the listing names a group: "'Meditations' by Marcus Aurelius" is a night of the "Feisty and Fifty Book Club for Men
+    # and Women over 50", and no text about it said so (2026-12-31)
+    group = (e.get("group_name") or "").strip()
+    return {k: v for k, v in (("page", pages.text(e)), ("notes", their_words(e)), ("regular_night", regular_night(e, doc)), ("group", group and f'Put on by the group "{group}".')) if v}
 
 
 def source(e, f):

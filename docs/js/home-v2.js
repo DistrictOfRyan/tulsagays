@@ -395,7 +395,7 @@
       li.setAttribute("data-start", p.getAttribute("data-start") || ""); li.setAttribute("data-end", p.getAttribute("data-end") || "");
       var t = $(".event-time", p), ap = $(".event-ampm", p), l = $("h4 a", p), w = $(".at", p), tag = $(".tag", p);
       var tm = add(li, "div", "tm"); add(tm, "b", "", t ? t.textContent : ""); add(tm, "small", "", ap ? ap.textContent : "");
-      var bd = add(li, "div", "bd"), link = add(bd, "a", "", ($("h4", p) || p).textContent.trim());
+      var bd = add(li, "div", "bd"), link = add(bd, "a", "", p.getAttribute("data-short") || ($("h4", p) || p).textContent.trim());
       if (l) { link.href = l.href; if (l.target) { link.target = l.target; link.rel = "noopener"; } }
       var sub = add(bd, "div", "sub"), why = tag ? tag.textContent.trim() : "";
       if (why && why !== "Top pick") { add(sub, "i", "", why); sub.appendChild(document.createTextNode(" \u00b7 ")); }

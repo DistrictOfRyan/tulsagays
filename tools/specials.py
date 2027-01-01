@@ -159,6 +159,30 @@ def venue_name(e) -> str:
     return re.sub(r"(?<=\w{4} \w{4}) Tulsa$", "", re.sub(r"(?<=\S)\s+\([^()]*\)\s*$", "", short_venue(e.get("venue") or "")))
 
 
+# What sort of evening it is (2026-12-31, the owner: "it looks like we're still just posting bar events"). His yes the same day: one bar or
+# party at most among a day's three. So the week's five never announce two for one day either.
+GAY_BAR = re.compile(r"tulsa eagle|club majestic|yellow brick road|\bybr\b|\bdvl\b|renegade|retropub|\briffs\b|amp bar|track 5|center bar|sports bar|cerveceria|cantina|saloon|tavern", re.I)
+BAR_NIGHT = re.compile(r"karaoke|\bdj\b|happy hour|\bbar crawl\b|jukebox|touchtunes|watch party|\brave\b|dance party", re.I)
+STAGE = re.compile(r"mercury lounge|the shrine|vanguard|cain's|hard rock live|comedy|theat(?:er|re)|performing arts|river spirit|bok center|\bpac\b|lowdown|whittier bar|soundpony|elote", re.I)
+FILM = re.compile(r"circle cinema|admiral twin|movie|screening|\bfilm\b", re.I)
+# an evening in one of these rooms is a bar night too (a happy hour in a tiki bar, a band in a pub), unless it is there for a reason of its own
+BAR_ROOM = re.compile(r"saturn room|rabbit hole|hunt club|valkyrie|inner circle|hodges bend|fassler|mcnellie|cellar dweller|soul city|starlite|\bbar\b(?!-b)|\bpub\b|lounge|night ?club|tap ?room|brew|distiller", re.I)
+OWN_REASON = re.compile(r"\b(?:books?|novel|knit\w*|craft\w*|paint\w*|draw\w*|workshop|class|lessons?|drive|benefit|fundraiser|trivia|bingo|games?|dodgeball)\b|['\u2019] by \w", re.I)
+
+
+def outing(e) -> str:
+    """bar: a bar, club or lounge night, a watch party. show: a concert, comedy, theater, a drag brunch. out: everything else."""
+    venue = e.get("_venue") or venue_name(e)
+    t = f"{e['name']} {venue}"
+    if FILM.search(t):
+        return "out"
+    if GAY_BAR.search(venue) or BAR_NIGHT.search(e["name"]):
+        return "bar"
+    if STAGE.search(t) or re.search(r"\bdrag\b|concert|\btour\b|stand-?up|\bvfw\b|\ban evening with\b", t, re.I):   # VFW Post 577 is a concert hall on its nights
+        return "show"
+    return "bar" if BAR_ROOM.search(venue) and not OWN_REASON.search(e["name"]) else "out"
+
+
 def blocked(e) -> str:
     """Why a row can never be a pick, or ''."""
     from content.holiday_theme import is_solemn
@@ -423,6 +447,8 @@ def pick(book: Book, first: str | None = None, pool: list | None = None, confirm
         where = venue_name(e).split(" at ")[-1].lower()
         if len(out) == MOST or places.get(where, 0) == 2 or any(same_show(e, x) for x, _ in out):
             continue
+        if pin(e) == len(pins) and outing(e) == "bar" and any(outing(x) == "bar" and x["date"] == e["date"] for x, _ in out):
+            continue   # one bar night or party a day, as in the day's three
         places[where] = places.get(where, 0) + 1
         out.append((e, book.label(e) or "Event of the week"))
     return out
@@ -638,6 +664,9 @@ def check_hand(book: Book, hand: dict) -> list:
             bad.append(f"{who}: it is on every week")
     if len({(i.get("name"), i.get("date")) for i in items}) != len(items):
         bad.append("the same event twice")
+    nights = [(it["date"], it["title"]) for it in items if it.get("date") and it.get("title") and (r := row_for(it, known)) is not None and outing(r) == "bar"]
+    for d in sorted({d for d, _ in nights if sum(d == x for x, _ in nights) > 1}):
+        bad.append(f"two bar nights on {d}, one at most: " + ", ".join(t for x, t in nights if x == d))
     return bad
 
 
@@ -756,6 +785,18 @@ def selftest() -> int:
         assert short_of({"name": "Party", "voice_passed": True, "slide_description": "DJ Konnect on the beat, Shanel Sterling serving drag, and you sparkling into 2027 like you planned it all year."}) == "DJ Konnect on the beat, Shanel Sterling serving drag"
         hand = {"items": [card(book, e, lab) for e, lab in picks]}
         assert check_hand(book, hand) == [], check_hand(book, hand)
+        # one bar night or party a day at most (the owner's yes, 2026-12-31): the second of the same day leaves, a play or a brunch that day stays
+        two = [row("Season Premiere Watch Party", "2027-01-01", "The Rabbit Hole, 116 S Elgin Ave"), row("Homo Hotel Happy Hour, one night only", "2027-01-01", "The Campbell Hotel", time="6:00 PM"), rows[8]]
+        assert [outing(x) for x in two] == ["bar", "bar", "show"] and outing(row("Night 2: An Evening With A Band", "2027-01-02", "VFW Post 577", time="6:00 PM")) == "show"
+        assert outing(row("Movie Night", "2027-01-02")) == "out" and outing(row("Karaoke", "2027-01-02", "Some Lounge")) == "bar" == outing(row("Late Set", "2027-01-02", "Some Lounge"))
+        assert outing(row("Queer Women's Collective Tulsa", "2027-01-06", "Saturn Room, 209 N Boulder Ave", time="5:30 PM")) == "bar" and outing(row("Radkey", "2027-01-02", "Mercury Lounge")) == "show"
+        assert outing(row("'Under the Whispering Door' by T J Klune", "2027-01-02", "Albert G's Bar-B-Q")) == "out" == outing(row("Hunter Games Trivia", "2027-01-02", "Inner Circle Vodka Bar"))
+        label, book.label = book.label, lambda e: "One night only"
+        assert sorted(outing(e) for e, _ in pick(book, pool=two, confirmed=lambda e: True)) == ["bar", "show"]
+        both = {"items": [dict(date=x["date"], name=x["name"], title=x["name"][:20], tag="One night only", time="9pm", venue="V") for x in two]}
+        book.rows, keep = book.rows + two[:2], book.rows
+        assert any("two bar nights on 2027-01-01" in b for b in check_hand(book, both)), check_hand(book, both)
+        book.rows, book.label = keep, label
         # the page, the cover and the Reel read one list: the week written by hand, in its order and words, while it holds
         (d / "specials").mkdir()
         mine = [dict(hand["items"][4], short="Five queens"), hand["items"][0], dict(hand["items"][1], name="Les Miserables, the musical")]

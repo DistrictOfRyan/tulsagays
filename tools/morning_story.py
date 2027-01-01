@@ -35,6 +35,7 @@ import tonight_story as T  # noqa: E402
 import story_day as SD  # noqa: E402
 import story_editor as ED  # noqa: E402
 from tools import specials as S  # noqa: E402
+from tools.site_list import venue_in_title  # noqa: E402
 from eotw_selector import Freshness, rarity  # noqa: E402
 from content import holiday_theme as HT  # noqa: E402
 from content import image_maker as IM  # noqa: E402
@@ -82,6 +83,7 @@ def tidy(e) -> str:
     n = T.shown_name(n)
     short = re.sub(rf"(?i)\s+(at|@)\s+(the\s+)?{re.escape(re.sub(r'(?i)^the ', '', v))}.*$", "", n)
     short = re.sub(rf"(?i)^{re.escape(v)}['\u2019]?s?\s+(?=\S+\s+\S)", "", short)
+    short = venue_in_title(short, v) or re.sub(r"\s+@\s+[A-Z]{3,6}$", "", short)   # "Magic Mustache Club @ Venue Shrine" over The Shrine, "... Lessons @ TCWDA"
     return short if len(short) >= 5 else n
 
 
@@ -229,20 +231,17 @@ def draw_today(s: Set, out: Path, link: bool) -> Path:
 
 
 # ---------------------------------------------------------------- the edited day (2026-12-31)
-GAY_BAR = re.compile(r"tulsa eagle|club majestic|yellow brick road|\bybr\b|\bdvl\b|renegade|retropub|\briffs\b|amp bar|track 5|center bar|sports bar|cerveceria|cantina|saloon|tavern", re.I)
-BAR_NIGHT = re.compile(r"karaoke|\bdj\b|happy hour|\bbar crawl\b|jukebox|touchtunes", re.I)
-STAGE = re.compile(r"mercury lounge|the shrine|vanguard|cain's|hard rock live|comedy|theat(?:er|re)|performing arts|river spirit|bok center|\bpac\b|lowdown|whittier bar|soundpony|elote", re.I)
-FILM = re.compile(r"circle cinema|admiral twin|movie|screening|\bfilm\b", re.I)
-
-
 def kind(e) -> str:
-    """bar: a bar, club or lounge night. show: a concert, comedy, theater, a drag brunch. out: everything else."""
-    t = f"{e['name']} {e['_venue']}"
-    if FILM.search(t):
-        return "out"
-    if GAY_BAR.search(e["_venue"]) or BAR_NIGHT.search(e["name"]):
-        return "bar"
-    return "show" if STAGE.search(t) or re.search(r"\bdrag\b|concert|\btour\b|stand-?up", t, re.I) else "out"
+    """bar, show or out: what sort of evening it is. The week's five specials go by the same answer (tools/specials.py)."""
+    return S.outing(e)
+
+
+def open_all_day(day: date) -> list:
+    """An exhibit has no hour, so nothing that goes by the clock sees it. On a thin day the editor may choose it too (2026-12-31: Monday,
+    January 4 had a book club, a bar night and a free bird exhibit, and the exhibit was the one row without a headline)."""
+    rows = [e for e in T.rows_from(day, DAY_FROM, all_day=True)[1] if not e["time"]]
+    return [dict(e, _badge="", _weekly=False, _no_pick=False) for e in rows if not NOWHERE.match(e["_venue"].strip()) and not OFF.search(f"{e['name']} {e.get('description') or ''}")
+            and not off_season(e, day) and not FOR_KIDS.search(e["name"])]
 
 
 def options(day: date, facts=True) -> list:
@@ -250,10 +249,16 @@ def options(day: date, facts=True) -> list:
     from content import own_page
     from content.textclean import short_clock
     from tools import own_lines as OL
-    d = Day(day)
+    from tools.home_v2 import _never_feature
+    never, d = _never_feature(), Day(day)   # what the page never picks is in the list only: a cheer contest, a service, a support group by its own words
+    listed = lambda e: bool(never(e) or never(dict(e, description=e.get("source_description") or "")))  # noqa: E731
+    # the check before Monday's post reads the headline and the sentence too, and "support" in them makes any evening a service (2026-12-31)
+    refuse = lambda e: lambda words: "" if listed(e) or not never(dict(e, description=words)) else "the check before posting would take this for a service"  # noqa: E731
     rows = [] if d.problem else [e for e in d.picks + d.more if not (S.blocked(e) and kind(e) == "bar")]
+    if not d.problem and len({place(e) for e in rows}) < 3:
+        rows += open_all_day(day)
     pages, doc = (own_page.Pages(rows=rows), OL.load(str(ROOT / "data" / "every_week.json"), {})) if facts else (None, None)
-    return [dict(id=f"{e['date']}|{e['name']}|{e['_venue']}", name=tidy(e), venue=re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"]), clock=short_clock(e["time"]), t=e["_t"], kind=kind(e), queer=e["_site_score"] >= 4,
+    return [dict(id=f"{e['date']}|{e['name']}|{e['_venue']}", name=tidy(e), venue=re.sub(r" Hotel & Casino Tulsa$", " Casino", e["_venue"]), clock=short_clock(e["time"]) or "Open", t=e["_t"], kind=kind(e), queer=e["_site_score"] >= 4, listed=listed(e), refuse=refuse(e),
                  weekly=bool(e["_weekly"]), label=e["_badge"] or "", price=str(e.get("price") or ""), facts=" ".join(OL.facts(e, pages, doc).values()) if facts else None,   # never our own earlier sentence: an old mistake would vouch for itself
                  url=e.get("url") or "", row=e) for e in rows]
 

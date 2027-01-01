@@ -390,6 +390,11 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
 /* the day's picks: each card as tall as its own copy */
 .tgv2 .dpicks{align-items:start}
 .tgv2 .dp-head h3 small{font-size:19px}
+/* a pick with a headline: why to go is the big line, the event's name stands under it, as on the slide */
+.tgv2 .dpick .hk{font:400 27px/1.15 var(--deco);color:var(--white);margin:0;text-wrap:balance}
+.tgv2 .dpick.say h4{font:700 17px/1.3 var(--body);text-transform:none;letter-spacing:0}
+.tgv2 .dpick.say h4 a{color:var(--pink-hi)}.tgv2 .dpick.say h4 a:hover{color:var(--white)}
+.tgv2 .dpick.say .at{color:var(--white);margin-top:-6px}
 
 /* rows that are on the page but not in the count: called off, and out of town */
 .tgv2 .side-notes{margin:var(--s6) 0 0;padding:var(--s5) 0 0;border-top:1px solid var(--line-2);display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s4) var(--s6)}
@@ -681,6 +686,7 @@ body.tgv2 a:focus-visible,body.tgv2 button:focus-visible,body.tgv2 input:focus-v
   .tgv2 .dpick{padding:22px 16px 14px;gap:7px}
   .tgv2 .dpick .n{font-size:32px}
   .tgv2 .dpick h4{font-size:21px}
+  .tgv2 .dpick .hk{font-size:22px}.tgv2 .dpick.say h4{font-size:15px}.tgv2 .dpick.say{gap:8px}
   .tgv2 .dpick .at{font-size:14px}
   .tgv2 .dpick p{font-size:14px;line-height:1.5}
   .tgv2 .dpick .bot{padding-top:10px}

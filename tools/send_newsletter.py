@@ -129,8 +129,11 @@ def build_email(week_key):
             when = " · ".join(x for x in [e.get("time", "")] if x)
             ven = (e.get("venue") or "").split(",")[0].strip()
             # the title as the page shows it; the raw one ("SUNDAY SERENADE KARAOKE W/KJ THOMAS") is the match key
-            line = f'<strong>{_esc(e.get("shown_name") or e.get("name",""))}</strong>'
-            meta = " · ".join(x for x in [when, ven] if x)
+            name, meta = e.get("shown_name") or e.get("name", ""), " · ".join(x for x in [when, ven] if x)
+            # the edited day's headline first, as on the slide, and the name under it (tools/day_plan.py, 2026-12-31)
+            line = f'<strong>{_esc(e.get("hook") or name)}</strong>'
+            if e.get("hook"):
+                line += f'<br><span style="color:#d81b5c">{_esc(name)}</span>'
             if meta:
                 line += f' <span style="color:#888">· {_esc(meta)}</span>'
             parts.append(f'<p style="margin:8px 0">{line}<br>'

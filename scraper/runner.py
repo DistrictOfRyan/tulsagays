@@ -652,6 +652,8 @@ _NEVER_FEATURE_SIGNALS = (
     "cognitive behavioral", "therapy-based", "dialectical behavioral", "dbt",
     "behavioral therapy", "group therapy", "hiv+ support", "hiv support",
     "peer support", "smart recovery", "recovery meeting", "monthly meeting",
+    # a youth cheer contest at Expo Square passed for "Freedom Fest" and could have led a Saturday (2026-12-31, read on its own page)
+    "freedom fest", "spirit championship", "cheerleading", "cheer competition",
     "girl scout", "shut up & write", "raise your spiritual iq", "mix and mingle",
     "ttrpg", "free testing", "guiding right", "okeq senior", "okeq health",
     "sunday service", "sunday services", "open meditation", "drop-in",
@@ -1434,7 +1436,14 @@ def _load_upcoming() -> List[Dict]:
     try:
         with open(UPCOMING_LEDGER, "r", encoding="utf-8") as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
+        rows = data if isinstance(data, list) else []
+        # Rows saved before the Equality Center's scraper gave an entry without a link of its own the calendar it stands on: seven
+        # events of January 4 to 10 had no "Source" on their pages (found in a rehearsal, 2026-12-31).
+        from scraper.okeq_calendar import CALENDAR_URL
+        for e in rows:
+            if e.get("source") == "okeq" and not e.get("url"):
+                e["url"] = CALENDAR_URL
+        return rows
     except (OSError, json.JSONDecodeError):
         return []
 

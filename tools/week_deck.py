@@ -25,7 +25,7 @@ def slide_event(r):
     return {"name": r["name"], "date": r["date"], "time": r.get("shown_time") or r.get("time") or "",
             "venue": r.get("venue") or "", "url": r.get("url") or "", "description": r.get("line") or "",
             "slide_description": r.get("line") or "", "_site_score": int(r["score"]), "source": "homepage",
-            "_pick": bool(r.get("pick")), "badge": r.get("badge") or "",
+            "_pick": bool(r.get("pick")), "badge": r.get("badge") or "", "hook": r.get("hook") or "",   # the edited day's headline (tools/day_plan.py)
             "_no_pick": bool(r.get("plain"))}   # neither special, gay nor citywide: listed, never boxed
 
 
@@ -50,7 +50,7 @@ def build(wk, root=ROOT, out_dir=None):
         # the rest (round 5: Wednesday's slide topped up with two museum listings the page does not pick)
         events = [e for e in events if e.get("_pick")]
         drawn[day] = {"shown": [{"name": e["name"], "time": e.get("time", ""), "venue": e.get("venue", ""),
-                                 "score": im._flamingo_score(e), "line": e.get("slide_description", "")}
+                                 "score": im._flamingo_score(e), "line": e.get("slide_description", ""), "hook": e.get("hook", "")}
                                 for e in events if not im._is_garbage(e)][:4],
                       "total": total_day_events}
         img = real(day, events, also_happening=also_happening, total_day_events=total_day_events)
@@ -61,6 +61,7 @@ def build(wk, root=ROOT, out_dir=None):
         drawn[day]["drawn"] = [e.get("name") for e in order]
         at = lay.get("feat_idx", 0)
         drawn[day]["top"] = order[at].get("name") if order and at >= 0 else ""   # -1: no box that day
+        drawn[day]["text"] = lay.get("text", "")   # the words as the drawn slide shows them, so a check can read the picture and not the plan
         return img
 
     im.make_day_slide = spy
@@ -136,7 +137,7 @@ def build(wk, root=ROOT, out_dir=None):
         # corrected 7:00 PM one share a title), and always the page's own time, venue and link, which the slide prints
         base = dict(next((c for c in cands if _sl.venue_key(c.get("venue", "")) == _sl.venue_key(r.get("venue", ""))), cands[0]))
         base.update({"name": raw, "date": r["date"], "time": r.get("time") or "", "venue": r.get("venue") or "",
-                     "url": r.get("url") or base.get("url") or "", "slide_description": r.get("line") or "",
+                     "url": r.get("url") or base.get("url") or "", "slide_description": r.get("line") or "", "hook": r.get("hook") or "",
                      "flamingo": r.get("score", base.get("flamingo"))})
         base.setdefault("source", "homepage")
         # the title as the page shows it ("Bingo for a Benefit", not "BINGO FOR A BENEFIT"); `name` stays the raw title
@@ -150,12 +151,15 @@ def build(wk, root=ROOT, out_dir=None):
                 base[f] = _sl.supported_copy(base, base[f])
         # the sentence the slide prints, checked against the event's own page (tools/own_lines.py), is the pick's short copy
         # everywhere: Tuesday's newsletter prints this field, and it used to print the first deck's unchecked one (2026-12-30)
-        base["description"] = r.get("line") or base.get("description") or ""
+        # Without one it prints nothing: the stock sentence called David Spade "where you go to be around your people" (2026-12-31)
+        base["description"] = r.get("line") or ("" if base.get("voice_source") != "llm" else base.get("description") or "")
         # and its long copy is what its own page prints, not the paragraph written before anyone had read the source
         # ("have one song request ready", for a casino band nobody had looked up)
         if base.get("own_line"):
             from tools.home_v2 import event_line
             base["website_description"] = event_line(base, limit=320)
+        if r.get("hook"):   # the edited day's sentence: a second reader has held it against the event's own page (tools/day_plan.py)
+            base["own_line"] = " ".join(x for x in (r.get("line"), base.get("own_line")) if x)
         return base
 
     def slim(e):
@@ -179,6 +183,7 @@ def build(wk, root=ROOT, out_dir=None):
                 "slide_count": len(paths), "list_digest": digest, "drawn_from": "homepage",
                 "deck_check": {d: {"shown": drawn.get(d, {}).get("shown", []), "total": drawn.get(d, {}).get("total", 0),
                                    "drawn": drawn.get(d, {}).get("drawn", []), "top": drawn.get(d, {}).get("top", ""),
+                                   "text": drawn.get(d, {}).get("text", ""),
                                    "page_count": deck[d]["count"]} for d in DAYS},
                 "layout_warnings": layout.get("warnings", []),
                 # the cover's seasonal lines as drawn, so a line that names a kind of event can be held to the week

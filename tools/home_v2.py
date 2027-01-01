@@ -241,6 +241,17 @@ def tidy_title(n):
     return n
 
 
+def quick_name(e, ctx) -> str:
+    """The event in a few words, for the box on a phone's first screen: the cover's own title when the week's five have it, else a long
+    name without its tail. "Homo Hotel Happy Hour - New Year at The Campbell" took three lines there and pushed the list down (2026-12-31)."""
+    t = re.sub(r"(?i)^(?:night \d+\s*:\s*)?(?:an )?evening with\s+(?=\S+\s+\S)", "", shown_title(e))
+    for x, card in week_specials(ctx):
+        if x is e or (x.get("name"), x.get("date")) == (e.get("name"), e.get("date")):
+            return card.get("title") or t
+    head = re.split(r"\s+[-\u2013|@]\s+|:\s+", t, maxsplit=1)[0].strip()
+    return head if len(t) > 34 and len(head) >= 8 else t
+
+
 def short_title(t, limit):
     """t cut to at most `limit` characters at a word, with an ellipsis, never mid-word (round 7: share titles were
     cut at 80 characters mid-phrase)."""
@@ -789,12 +800,14 @@ def worth_it(e):
     return S.stage(e) or bool(_ROOM.search(e.get("venue") or ""))
 
 
-def one_offs(ctx, day, rows, picks, nf, checkable):
+def one_offs(ctx, day, rows, picks, nf, checkable, since=17):
+    """Things that aren't on every week and aren't a gay night, from `since` o'clock on. Before 5 PM only what we have a checked sentence for."""
     from eotw_selector import rarity
     deck = [p.get("name") for p in (ctx["featured_by_day"].get(day) or [])]
     taken = {id(ep[0]) for ep in picks}
     ok = [e for e in rows if id(e) not in taken and not nf(e) and checkable(e) and ctx["score"](e) == 2
-          and rarity(e, ctx["fresh"]) == 0 and 17 * 60 <= ctx["minutes"](e.get("time")) < 9999]
+          and rarity(e, ctx["fresh"]) == 0 and since * 60 <= ctx["minutes"](e.get("time")) < 9999
+          and (ctx["minutes"](e.get("time")) >= 17 * 60 or e.get("own_line"))]
     ok.sort(key=lambda e: (not worth_it(e), bool(_STANDUP.search(f"{e.get('name')} {e.get('venue')}")), e.get("name") not in deck, ctx["minutes"](e.get("time"))))
     return [(e, {}) for e in ok]
 
@@ -915,7 +928,45 @@ def picked_before(ctx, day):
     return out
 
 
+def edited_picks(ctx, day, rows):
+    """The edited day (tools/day_plan.py): three kinds of outing, each with a headline that says why to go. What the week's cover announces
+    for that night has to be among them, or the cover would promise what the day's slide doesn't show, and it leads."""
+    from tools import day_plan as DP, specials as S
+    iso = ctx["day_dates"][day].isoformat() if "day_dates" in ctx else next((e.get("date", "") for e in rows), "")
+    nf, offs, sure = _never_feature(), ctx.get("off_links") or {}, S.confirmed_rows(specials_book(ctx))
+    # an exhibit without an hour is no pick of the page's own (_listing), but the editor is only offered one on a day with fewer than three choices
+    usable = lambda e: not (nf(e) or _off_tag(e.get("name", ""))[0] or (e.get("date", ""), _link(e)) in offs or closed_notice(e.get("name", ""))) and sure(e)
+    edited = DP.picks(iso, rows, usable=usable) if iso else []
+    if not edited:
+        return []
+    name = lambda e: (e.get("name") or "").strip().lower()
+    eotw = {n.strip().lower() for n, _ in (ctx.get("eotw_keys") or set())}
+    cover = [name(e) for e, _ in week_specials(ctx) if e.get("date") == iso] if ctx.get("events_by_day") is not None else []
+    due = [name(e) for e in rows if name(e) in eotw] + cover
+    gone = [n for n in due if n not in {name(e) for e, _ in edited}]
+    if gone:
+        ctx.setdefault("plan_misses", {})[day] = gone
+        return []
+    ctx.setdefault("pick_notes", {})[day] = "the edited day"
+    return sorted(edited, key=lambda ep: due.index(name(ep[0])) if name(ep[0]) in due else len(due))
+
+
 def day_picks(ctx, day, rows):
+    """The day's three: the edited day when there is one, topped up with (or else made of) what drafted_picks finds."""
+    edited = edited_picks(ctx, day, rows)
+    if len(edited) >= 3:
+        return edited
+    drafted = drafted_picks(ctx, day, rows)
+    if not edited:
+        return drafted
+    has, at = {(e.get("name") or "").strip().lower() for e, _ in edited}, {(e.get("venue") or "").strip().lower() for e, _ in edited}
+    more = [ep for ep in drafted if (ep[0].get("name") or "").strip().lower() not in has]
+    from tools.specials import outing
+    bar = any(outing(e) == "bar" for e, _ in edited)   # one bar night a day at most, so a second one fills the day only when nothing else is left
+    return edited + sorted(more, key=lambda ep: (bar and outing(ep[0]) == "bar", (ep[0].get("venue") or "").strip().lower() in at))[:3 - len(edited)]
+
+
+def drafted_picks(ctx, day, rows):
     """The day's three, straight from the deck (slide_manifest featured_by_day), each one
     re-checked live, topped up from the day's highest scores if the deck's pick is gone."""
     nf0 = _never_feature()
@@ -946,7 +997,9 @@ def day_picks(ctx, day, rows):
         # the deck's pick is re-scored live: W50's Sunday slide featured the "Pride Invitational", a competition at
         # Expo Square that scores 2 once "Pride" there needs a second sign (2026-12-11 review)
         if e is not None and id(e) not in seen and not nf(e) and ctx["score"](e) >= 3 and not told(e):
-            picks.append((e, p))
+            # a deck drawn from an edited day has headlines in it; without that day's plan the row is an ordinary pick again (the page build
+            # stopped here in a rehearsal, 2026-12-31)
+            picks.append((e, {k: v for k, v in p.items() if k != "hook"}))
             seen.add(id(e))
     # top-ups: one-off nights before the weekly regulars, then by score, then by time
     weekly = lambda x: 1 if (x.get("source") == "recurring" or re.search(r"\b(weekly|every week)\b", (x.get("description") or "").lower())) else 0
@@ -1002,6 +1055,31 @@ def day_picks(ctx, day, rows):
             k = next(i for i, (e, _) in enumerate(picks[:3]) if book.kind(e) == 2)
             picks[k:k] = once
             why.append("a one-off ahead of a weekly night: " + display_name(row_title(once[0][0])))
+    # and never two regular nights on one day while something else is on, an afternoon included (2026-12-31, the owner: "it looks like
+    # we're still just posting bar events"). Tuesday's slide had two Eagle nights and left out a free bird day at Gathering Place.
+    # From January 4 one bar night or party a day at most, special or not: his yes of the same day, and the same for an edited day.
+    from tools.day_plan import START
+    if iso >= START:   # the first bar night keeps its place, the others go behind everything else in line (the opening of a play, say)
+        later = [ep for ep in picks if S.outing(ep[0]) == "bar"][1:]
+        picks = [ep for ep in picks if not any(ep is x for x in later)] + later
+
+    def second():
+        if iso < START:   # the week of December 28 is posted: its page keeps the three its slides show
+            return []
+        regular = [i for i, (e, _) in enumerate(picks[:3]) if book.kind(e) == 2]
+        bars = [i for i, (e, _) in enumerate(picks[:3]) if S.outing(e) == "bar"]
+        return (regular[1:] or bars[1:])[:1]
+
+    while second():
+        # never a casino lounge band or a comic: that is one more bar, and a checked sentence means there is something to say about it
+        other = [ep for ep in one_offs(ctx, day, rows, picks[:3], fresh, checkable, since=9) if ep[0].get("own_line")
+                 and S.outing(ep[0]) != "bar" and not re.search(r"(?i)riffs|track 5|amp bar|casino|\bbar\b|lounge", ep[0].get("venue") or "")
+                 and not _STANDUP.search(f"{ep[0].get('name')} {ep[0].get('venue')}")][:1]
+        if not other:
+            break
+        k = second()[0]
+        picks[k:k] = other
+        why.append("something else ahead of a second weekly night: " + display_name(row_title(other[0][0])))
     picks = picks[:3]
     unchk = [ep[0] for ep in picks if not checkable(ep[0])]
     if unchk:
@@ -1292,7 +1370,8 @@ def render_week(ctx):
             # easiest exit in town, darling" while the ticket page calls it a live radio play (2026-12-11 review)
             # strict: a pick card is the page's recommendation, so a sentence addressing the reader is left out even
             # when the source wrote it (round 5: "This one's got your name on it, sugar" led Saturday's top pick)
-            desc = event_line(e, ctx["common"], strict=True)
+            hook = (p or {}).get("hook") or ""
+            desc = p["line"] if hook else event_line(e, ctx["common"], strict=True)
             v = esc(unglue_venue(ctx["clean_venue"](e.get("venue", "") or "") or ctx["clean_venue"](e.get("location", "") or ""))[0])
             cid = ctx["card_id"](e)
             url = _link(e)
@@ -1301,15 +1380,16 @@ def render_week(ctx):
             from tools import specials as S
             why = S.badge(specials_book(ctx), e)   # "One night only", "Every Friday"
             lead = why or ("Event of the week" if (e.get("name", "") or "").strip().lower() in eotw_names else "Top pick")
-            worth = boxed(ctx, e)   # a matcha night that is neither gay nor citywide is listed, never called the top pick
+            worth = bool(hook) or boxed(ctx, e)   # a matcha night that is neither gay nor citywide is listed, never called the top pick
             tag = f'<span class="tag">{lead}</span>' if (k == 0 and worth) or why else ""
             # the page's script marks a pick "Over" once its end has passed, or three hours after its LAST start
             # (round 7: Rose Rock's 2:00 and 7:00 shows read Over at 5 PM, the brunch's 1:30 show at 2:15)
             st, en = over_times(e, ctx["minutes"])
-            cards.append(f'<article class="dpick{" top" if k == 0 and worth else ""}" data-date="{e.get("date", "")}"'
+            cards.append(f'<article class="dpick{" top" if k == 0 and worth else ""}{" say" if hook else ""}" data-date="{e.get("date", "")}" data-short="{esc(quick_name(e, ctx))}"'
                          + (f' data-start="{st}"' if st < 9998 else "") + (f' data-end="{en}"' if en else "") + f'>{tag}'
                          f'<div class="hd">{_timebox(e.get("time"), ctx["format_time"], esc)}<span class="n">{pos + 1:02d}</span></div>'
-                         f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
+                         + (f'<p class="hk">{esc(hook)}</p>' if hook else "")   # why to go, big; the name under it, as on the slide
+                         + f'<h4><a href="{href}"{ext}>{_titled(row_title(e), esc)}</a></h4>'
                          + (f'<div class="at">{v}</div>' if v else "")
                          + (f'<p>{esc(desc)}</p>' if desc else "")
                          + f'<div class="bot">{drillers(ctx["score"](e), label=False)}<a href="#{cid}" data-jump="{cid}">On the list</a></div></article>')
@@ -1400,7 +1480,8 @@ def week_deck_spec(ctx):
     deck = {}
     for d in DAYS:
         rows = ctx["events_by_day"][d]
-        picks = [e for e, _ in day_picks(ctx, d, rows)]
+        chosen = day_picks(ctx, d, rows)
+        picks, plan = [e for e, _ in chosen], {id(e): p for e, p in chosen if p and p.get("hook")}
         pid = {id(e) for e in picks}
         rest = sorted((e for e in rows if id(e) not in pid), key=lambda e: (ctx["minutes"](e.get("time")), row_title(e)))
 
@@ -1408,9 +1489,9 @@ def week_deck_spec(ctx):
 
         def item(e, pick):
             from tools import specials as S
-            why = S.badge(specials_book(ctx), e)
-            # the same rule as the page's pick card
-            plain = pick and bool(picks) and e is picks[0] and not boxed(ctx, e)
+            why, ed = S.badge(specials_book(ctx), e), plan.get(id(e)) if pick else None
+            # the same rule as the page's pick card; an edited day always has a lead
+            plain = pick and bool(picks) and e is picks[0] and not ed and not boxed(ctx, e)
             hour, ampm = ctx["format_time"](e.get("time") or "")
             shown = f"{hour} {ampm}".strip() if hour else ""
             shows = show_list(e, ctx["minutes"])
@@ -1421,12 +1502,12 @@ def week_deck_spec(ctx):
                     "shown_time": shown, "venue": unglue_venue(ctx["clean_venue"](e.get("venue", "") or "")
                                                                                    or ctx["clean_venue"](e.get("location", "") or ""))[0],
                     "url": _link(e), "score": int(ctx["score"](e)), "pick": pick, "card": ctx["card_id"](e),
-                    "badge": why, "plain": plain,
-                    "line": event_line(e, ctx["common"], strict=True) if pick else ctx["lines"].get(id(e), "")}
+                    "badge": why, "plain": plain, "hook": ed["hook"] if ed else "",
+                    "line": ed["line"] if ed else event_line(e, ctx["common"], strict=True) if pick else ctx["lines"].get(id(e), "")}
         deck[d] = {"date": ctx["day_dates"][d].isoformat(), "count": len(rows),
                    "rows": [item(e, True) for e in picks] + [item(e, False) for e in rest]}
     # a pick's line is on its slide, so a changed line is a changed deck
-    sig = [(d, deck[d]["count"], [(r["name"], r["time"], r["venue"], r["score"], r["pick"], r["line"] if r["pick"] else "")
+    sig = [(d, deck[d]["count"], [(r["name"], r["time"], r["venue"], r["score"], r["pick"], (r["hook"] and r["hook"] + " / ") + r["line"] if r["pick"] else "")
                                   for r in deck[d]["rows"]])
            for d in DAYS] + [sorted(ctx.get("eotw_keys") or [])]
     return deck, hashlib.sha1(json.dumps(sig, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()[:16]
