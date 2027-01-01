@@ -70,17 +70,18 @@
     "wait_until": "load",
     "wait_ms": 4000,
     "container": ".events-item",
-    "empty": ".events-wrapper .w-dyn-empty",
     "title": ".event-card-title",
     "date": ".event-date",
     "date_format": "%b %d, %Y",
+    "empty_selector": ".events-wrapper .w-dyn-empty",
+    "empty_text": "No Events found",
     "link": "a.button",
     "link_attr": "href",
     "sample": {
       "name": "Storytime at Philbrook",
       "date": "2026-06-18"
     },
-    "note": "2026-11-06: wait_until networkidle -> load (+4s settle). networkidle never fires here (the site keeps polling), so every run burned the 30s goto cap; 'load' returned the same event count in 7-21s. | Clean Webflow CMS event cards. 9 .events-item blocks each with .event-card-title and .event-date ('Jun 18, 2026' -> strptime %b %d, %Y). Verified end-to-end through the framework's _extract_dom: 9/9 events dated. Link points to /events/<slug> detail page."
+    "note": "2026-11-06: wait_until networkidle -> load (+4s settle). networkidle never fires here (the site keeps polling), so every run burned the 30s goto cap; 'load' returned the same event count in 7-21s. | Clean Webflow CMS event cards. 9 .events-item blocks each with .event-card-title and .event-date ('Jun 18, 2026' -> strptime %b %d, %Y). Verified end-to-end through the framework's _extract_dom: 9/9 events dated. Link points to /events/<slug> detail page. | 2027-01-01: the page printed its own 'No Events found' (holiday gap), the guard read DEAD, and auto-repair switched this spec to JSON-LD that only holds Apr-May 2026 events. Reverted to dom; empty_selector/empty_text now read that message as IDLE. Never use this page's JSON-LD: it is a stale static block."
   },
   {
     "name": "Greenwood Cultural Center",

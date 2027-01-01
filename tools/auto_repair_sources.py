@@ -6,7 +6,7 @@ is a DOM change (a venue renamed its event-card class, or switched to JSON-LD).
 This tool re-renders the page and re-derives a working extraction by trying, in
 order: (1) JSON-LD on the rendered HTML, (2) a library of known-good event-card
 selector patterns (the ones proven across our live specs), (3) a generic
-"repeating block with a <time> tag" heuristic. If any yields >=1 dated event it
+"repeating block with a <time> tag" heuristic. If any yields >=1 UPCOMING event it
 hot-fixes the spec in data/rendered_site_specs.json (after backing it up) and
 verifies. If nothing works, it escalates the source to the blocked-on-the owner
 registry (which the guard surfaces on the TODAY dashboard).
@@ -18,6 +18,7 @@ Usage:
   python tools/auto_repair_sources.py --all-enabled    # re-test every enabled spec, repair any yielding 0
   python tools/auto_repair_sources.py --spec "BOK"     # repair one spec by name substring
   python tools/auto_repair_sources.py --dry-run        # show repairs without writing
+  python tools/auto_repair_sources.py --selftest       # offline proof, no network
 """
 import argparse
 import json
@@ -53,6 +54,17 @@ def _dated(events):
     return [e for e in events if len(e.get("date", "")) == 10 and e["date"][:4].isdigit()]
 
 
+def _upcoming(events, today=None):
+    """Dated events that are today or later (or still running, by end_date).
+
+    2027-01-01: a repair used to pass on any dated event. Philbrook's calendar was
+    empty for the holidays, and the repair "fixed" it by switching to a leftover
+    JSON-LD block whose ten events were all from April and May 2026, so the source
+    read healthy while it could never yield a usable event."""
+    today = today or datetime.now().strftime("%Y-%m-%d")
+    return [e for e in _dated(events) if max(e["date"], (e.get("end_date") or "")[:10]) >= today]
+
+
 def repair_spec(s: RenderedSitesScraper, spec: dict):
     """Return a repaired spec dict (with working strategy/selectors) or None."""
     html = s._render(spec["url"], spec.get("wait_until", "networkidle"),
@@ -64,7 +76,7 @@ def repair_spec(s: RenderedSitesScraper, spec: dict):
 
     # 1. JSON-LD (the venue may have added structured data)
     jl = s._extract_json_ld_from_soup(soup, spec["name"], int(spec.get("priority", 2)))
-    if _dated(jl):
+    if _upcoming(jl):
         out = dict(spec)
         out.update({"strategy": "json_ld", "enabled": True})
         for k in ("container", "title", "date", "date_attr", "date_format"):
@@ -80,7 +92,7 @@ def repair_spec(s: RenderedSitesScraper, spec: dict):
             trial["date_attr"] = date_attr
         else:
             trial.pop("date_attr", None)
-        got = _dated(s._extract_dom(html, trial))
+        got = _upcoming(s._extract_dom(html, trial))
         if len(got) >= 1:
             trial["enabled"] = True
             return trial
@@ -100,7 +112,7 @@ def repair_spec(s: RenderedSitesScraper, spec: dict):
                     trial.update({"strategy": "dom", "container": "." + ".".join(cls[:1]),
                                   "title": "h1, h2, h3, a", "date": "time", "date_attr": "datetime",
                                   "date_format": "iso", "enabled": True})
-                    if _dated(s._extract_dom(html, trial)):
+                    if _upcoming(s._extract_dom(html, trial)):
                         return trial
                 anc = anc.find_parent()
     return None
@@ -121,7 +133,60 @@ def _broken_from_health():
     return names
 
 
+def _selftest() -> int:
+    """Offline replay of the 2027-01-01 Philbrook false repair, both directions."""
+    empty = ('<div class="events-wrapper"><div class="w-dyn-empty">No Events found</div></div>')
+    card = ('<div class="events-wrapper"><div class="events-item"><h3 class="event-card-title">Art Talk'
+            '</h3><div class="event-date">%s</div></div></div>')
+    ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event",'
+          '"name":"Storytime at Philbrook","startDate":"%s"}</script>')
+    spec = {"name": "Philbrook Museum", "url": "https://x", "strategy": "dom", "container": ".events-item",
+            "title": ".event-card-title", "date": ".event-date", "date_format": "%b %d, %Y",
+            "empty_selector": ".events-wrapper .w-dyn-empty", "empty_text": "No Events found"}
+    bare = {k: v for k, v in spec.items() if not k.startswith("empty_")}
+    fails = []
+
+    def ck(label, cond):
+        print(f"  [{'ok' if cond else 'FAIL'}] {label}")
+        if not cond:
+            fails.append(label)
+
+    s = RenderedSitesScraper()
+
+    def page(html):
+        s._render = lambda *a, **k: html
+
+    def idle(html, sp):
+        page(html)
+        evs = s._scrape_spec(sp)
+        return not evs and s.last_read.get("ok") is True and s.last_read.get("items") == 0
+
+    page(empty + ld % "2026-05-06T09:30:00")
+    ck("the stale block does parse, so the test is real",
+       len(_dated(s._scrape_spec({**bare, "strategy": "json_ld"}))) == 1)
+    ck("JSON-LD holding only past events is not a repair", repair_spec(s, bare) is None)
+    page(ld % "2099-05-06T09:30:00")
+    ck("JSON-LD holding an upcoming event is a repair",
+       (repair_spec(s, bare) or {}).get("strategy") == "json_ld")
+    page(card % "Jan 5, 2099")
+    ck("a library selector with an upcoming event is a repair",
+       (repair_spec(s, {**bare, "container": ".gone"}) or {}).get("container") == ".events-item")
+    page(card % "Jan 5, 2020")
+    ck("a library selector with only past events is not", repair_spec(s, {**bare, "container": ".gone"}) is None)
+    ck("a run still open by end_date counts as upcoming",
+       len(_upcoming([{"date": "2026-10-01", "end_date": "2027-03-01"}], "2027-01-01")) == 1)
+    ck("the site's own empty message reads as idle", idle(empty, spec))
+    ck("without the spec keys the same page is not idle", not idle(empty, bare))
+    ck("a page with neither cards nor the message is not idle", not idle("<div>redesigned</div>", spec))
+    ck("cards that fail to parse are not idle",
+       not idle(empty + '<div class="events-item">x</div>', spec))
+    print("SELFTEST PASS" if not fails else f"SELFTEST FAIL ({len(fails)})")
+    return 1 if fails else 0
+
+
 def main():
+    if "--selftest" in sys.argv:
+        sys.exit(_selftest())
     ap = argparse.ArgumentParser()
     ap.add_argument("--all-enabled", action="store_true")
     ap.add_argument("--spec", help="repair specs whose name contains this")
@@ -158,13 +223,15 @@ def main():
                 continue
             # Confirm it's actually broken right now (skip ones still working).
             current = _dated(s._scrape_spec(spec)) if spec.get("strategy") != "dead" else []
-            if current:
+            read = getattr(s, "last_read", {}) or {}
+            if current or (spec.get("strategy") != "dead" and read.get("ok")
+                           and read.get("items") == 0):  # the site says nothing is scheduled
                 still_ok.append(name)
                 continue
             fixed = repair_spec(s, spec)
             if fixed:
-                # Verify the repaired spec yields dated events.
-                got = _dated(s._scrape_spec(fixed))
+                # Verify the repaired spec yields upcoming events.
+                got = _upcoming(s._scrape_spec(fixed))
                 if got:
                     repaired.append((name, fixed.get("strategy"), len(got)))
                     if not args.dry_run:
@@ -195,7 +262,7 @@ def main():
     print(f"[auto-repair] {'DRY RUN -- ' if args.dry_run else ''}"
           f"repaired {len(repaired)}, escalated {len(escalated)}, still-ok {len(still_ok)}")
     for name, strat, n in repaired:
-        print(f"  + REPAIRED {name} -> {strat} ({n} dated events)")
+        print(f"  + REPAIRED {name} -> {strat} ({n} upcoming events)")
     for name in escalated:
         print(f"  ! ESCALATED {name} -> fleet repair queue (needs a person to re-point the spec)")
 

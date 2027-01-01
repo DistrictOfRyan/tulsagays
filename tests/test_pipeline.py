@@ -2439,12 +2439,14 @@ def test_an_empty_calendar_is_not_a_broken_one():
     """Philbrook's own calendar said "No Events found" on January 1, 2027, and the nightly check called the reader broken. A page that says
     it is empty is quiet; a page without our event blocks and without that line is still broken."""
     from scraper.rendered_sites import RenderedSitesScraper as R, _load_specs
-    spec = {"container": ".ev", "empty": ".none"}
-    assert R.says_empty('<div class="none">No Events found</div>', spec)
-    assert not R.says_empty('<div class="none"></div><div class="ev">x</div>', spec)
-    assert not R.says_empty('<div class="new-layout">x</div>', spec)
-    assert not R.says_empty('<div class="none">x</div>', {"container": ".ev"})
-    assert next(x for x in _load_specs() if x["name"] == "Philbrook Museum").get("empty")
+    spec = {"container": ".ev", "empty_selector": ".none", "empty_text": "No Events found"}
+    assert R._says_empty('<div class="none">No Events found</div>', spec)
+    assert not R._says_empty('<div class="none">Loading</div>', spec)
+    assert not R._says_empty('<div class="none">No Events found</div><div class="ev">x</div>', spec)
+    assert not R._says_empty('<div class="new-layout">x</div>', spec)
+    assert not R._says_empty('<div class="none">No Events found</div>', {"container": ".ev"})
+    spec = next(x for x in _load_specs() if x["name"] == "Philbrook Museum")
+    assert spec.get("empty_selector") and spec.get("empty_text")
 
 
 if __name__ == "__main__":
