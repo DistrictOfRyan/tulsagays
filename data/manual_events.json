@@ -1866,5 +1866,23 @@
       "by": "read of the organizer's own post, 2026-12-31",
       "at": "2026-12-31T03:55:00"
     }
+  },
+  {
+    "name": "Dragapalooza",
+    "date": "2027-01-17",
+    "time": "3:00 PM",
+    "venue": "Bricktown Comedy Club Tulsa, 5982 S Yale Ave",
+    "description": "Porsche Lynn hosts one 80s afternoon of drag, comedy and games, with Shanel Sterling and Iman Scott. Your crimping iron has waited since 1987 for this.",
+    "website_description": "It's the 80s again for one Sunday afternoon. Porsche Lynn hosts, Shanel Sterling and Iman Scott join her, and the flyer promises comedy, chaos and games. Doors open at 2 and the show starts at 3. Tickets are $18 online with the fees already in, and more at the door if any are left. It's 18 and up with ID, with two things to order from the menu, and a soda counts. General admission is first come, first served, so come at 2 if you'd like to choose your own hiding place.",
+    "url": "https://www.bricktowntulsa.com/shows/402542",
+    "source": "manual",
+    "priority": 1,
+    "lgbtq_relevant": true,
+    "human_verified": {
+      "evidence_url": "https://www.bricktowntulsa.com/shows/402542",
+      "by": "read on the club's ticket page",
+      "at": "2027-01-01"
+    },
+    "source_note": "Sent in as a flyer by email on January 1, 2027. The club's ticket page confirms the day, 3 PM (doors 2 PM), $18 with fees, 18+, two-item minimum. Cast and the 80s theme are from the flyer."
   }
 ]

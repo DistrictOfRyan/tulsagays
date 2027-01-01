@@ -70,6 +70,7 @@
     "wait_until": "load",
     "wait_ms": 4000,
     "container": ".events-item",
+    "empty": ".events-wrapper .w-dyn-empty",
     "title": ".event-card-title",
     "date": ".event-date",
     "date_format": "%b %d, %Y",

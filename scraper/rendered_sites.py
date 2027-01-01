@@ -23,6 +23,7 @@ Spec schema (one object per site in data/rendered_site_specs.json):
     "date_attr": "datetime",             # read this attribute instead of text (optional)
     "date_format": "iso",                # "iso" | "auto" | a strptime format
     "link": "a", "link_attr": "href",   # optional
+    "empty": ".w-dyn-empty",             # optional: what the page shows when nothing is on
     # strategy "json" (optional):
     "json_venue_key": "location",        # per-event venue (else spec name)
     "json_link_key": "uri",              # per-event link, joined onto url
@@ -738,8 +739,9 @@ class RenderedSitesScraper(BaseScraper):
         # last_read lets the health guard tell an API feed that answered with
         # nothing scheduled (IDLE: a seasonal farmers market, a club calendar
         # between terms) from one that failed to answer (DEAD). Set by the json
-        # and ical readers only; a DOM page with no matching blocks stays DEAD
-        # because that is indistinguishable from selector rot.
+        # and ical readers, and for a DOM page only when the page itself says that
+        # its list is empty ("empty" in the spec); any other page with no matching
+        # blocks stays DEAD, because that is indistinguishable from selector rot.
         self.last_read = {"ok": False, "items": None}
         strat = spec.get("strategy", "dom")
         if strat == "dead" or not spec.get("enabled", True):
@@ -788,7 +790,20 @@ class RenderedSitesScraper(BaseScraper):
                     ev["url"] = spec["url"]
                 ev.setdefault("listing_page", spec["url"])
             return evs
-        return self._extract_dom(html, spec)
+        evs = self._extract_dom(html, spec)
+        if not evs and self.says_empty(html, spec):
+            self.last_read = {"ok": True, "items": 0}
+        return evs
+
+    @staticmethod
+    def says_empty(html: str, spec: Dict) -> bool:
+        """The page itself says its list is empty: Philbrook's calendar read "No Events found" on January 1, 2027, and the nightly check
+        called the reader broken. Only with a spec's "empty" selector, and only when no event block is on the page (selector rot stays DEAD)."""
+        if not spec.get("empty"):
+            return False
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
+        return bool(soup.select_one(spec["empty"])) and not soup.select(spec.get("container") or "body")
 
     @staticmethod
     def _drop_out_of_metro(soup, evs: List[Dict], name: str) -> List[Dict]:

@@ -2159,7 +2159,8 @@ def main():
         check("event names carry no HTML entities", False, str(e))
     print("the calendar:")
     for name, fn in (("the week's number over New Year's", test_week_key_new_year), ("every regular night has an hour of its own evening", test_regular_nights_have_a_plain_hour),
-                     ("a regular night and the bar's own posting of it are one event", test_regular_night_and_its_own_posting)):
+                     ("a regular night and the bar's own posting of it are one event", test_regular_night_and_its_own_posting),
+                     ("a calendar that says it is empty is not a broken reader", test_an_empty_calendar_is_not_a_broken_one)):
         try:
             fn()
             check(name, True)
@@ -2432,6 +2433,18 @@ def test_week_key_new_year():
             config.datetime = keep
         assert get_week_key(day) == want
         date.fromisocalendar(int(want[:4]), int(want[-2:]), 1)
+
+
+def test_an_empty_calendar_is_not_a_broken_one():
+    """Philbrook's own calendar said "No Events found" on January 1, 2027, and the nightly check called the reader broken. A page that says
+    it is empty is quiet; a page without our event blocks and without that line is still broken."""
+    from scraper.rendered_sites import RenderedSitesScraper as R, _load_specs
+    spec = {"container": ".ev", "empty": ".none"}
+    assert R.says_empty('<div class="none">No Events found</div>', spec)
+    assert not R.says_empty('<div class="none"></div><div class="ev">x</div>', spec)
+    assert not R.says_empty('<div class="new-layout">x</div>', spec)
+    assert not R.says_empty('<div class="none">x</div>', {"container": ".ev"})
+    assert next(x for x in _load_specs() if x["name"] == "Philbrook Museum").get("empty")
 
 
 if __name__ == "__main__":
