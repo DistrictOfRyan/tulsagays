@@ -188,10 +188,17 @@ PRIVACY = re.compile(r"(?i)\b(?:delete|remove|erase|take down|stop (?:using|shar
                      r"posts?|accounts?|names?|comments?|address|from your (?:story|stories|list|site|page))\b)|\b(?:borr|elimin|quit|dej[ae]n? de compartir)\w*\b[^.\n]{0,40}\b(?:mis?|nuestr[ao]s?)\b"
                      r"[^.\n]{0,40}\b(?:datos|informaci[o\u00f3]n|correos?|fotos?|historias?|publicaci[o\u00f3]n|cuenta|nombre)\b")
 PRIVACY_SUBJECT = re.compile(r"(?i)\b(?:privacy|data deletion|gdpr)\b")
+# "You used our flyer without asking", "take it off the website": something of theirs on our pages. "Watch the boys take it off!" and "no photos
+# without permission" are events, so "off" needs one of our places after it and "without" needs a "you" before it.
+TAKEDOWN = re.compile(r"(?i)\byou(?:'ve|\u2019ve| have)?\b[^.\n]{0,30}\b(?:us(?:ed|ing)|post(?:ed|ing)|publish\w*|shar(?:ed|ing)|cop(?:ied|ying)|took)\b[^.\n]{0,60}\bwithout\b|"
+                      r"\b(?:take|pull|get) (?:it|this|that|them|me|us) off\b[^.\n]{0,15}\b(?:your|the|this) (?:web ?site|site|web ?page|page|list|calendar|stor(?:y|ies)|instagram|facebook)\b|"
+                      r"\bplease (?:remove|delete|take down) (?:it|this|that|them|me|us)\b|\b(?:remove|delete) (?:it|this|that|them|me|us)\b[^.\n]{0,15}\bplease\b|"
+                      r"\b(?:photo|image|picture|flyer|poster|artwork|logo|design)s?\b[^.\n]{0,30}\bbelongs? to (?:me|us)\b|\bcopyright (?:claim|complaint|infring\w*|violation|notice)\b")
 
 
 def about_privacy(subject: str, body: str) -> bool:
-    return bool(PRIVACY_SUBJECT.search(subject or "") or PRIVACY.search((subject or "") + "\n" + (body or "")))
+    text = (subject or "") + "\n" + (body or "")
+    return bool(PRIVACY_SUBJECT.search(subject or "") or PRIVACY.search(text) or TAKEDOWN.search(text))
 
 
 FORM_FROM, FORM_SUBJECT, BUSINESS_SUBJECT = "noreply@formspree.io", "Tulsa Gays Event Submission", "Tulsa Gays Business Suggestion"
@@ -410,6 +417,12 @@ def _selftest() -> int:
     for s, t in (("Please delete my data", "hi"), ("Re: We got your events", "Thanks, but please remove my email from your list"), ("story", "Can you take down our photo?"), ("Privacy request", "see below"),
                  ("hola", "Por favor borren mi correo de su lista")):
         assert about_privacy(s, t), "a deletion request was taken for an event: " + s + " / " + t
+    for t in ("You used our flyer without asking, remove it please", "This image belongs to me. Take it off the website.", "You\u2019ve posted our poster without permission.", "Please take this off your page.",
+              "Please remove it.", "This is a copyright notice about the picture on your home page."):
+        assert about_privacy("Hi", t), "a takedown request was taken for an event: " + t
+    for t in ("Watch the boys take it off! Friday 10 PM, $10.", "No photos or video without permission. Show at 8 PM.", "We take down the tables at 10. Bingo on January 20, 7 PM.",
+              "Attached is our flyer. You can post it.", "Our show on January 9 was removed from the calendar, new date January 16.", "You can't get them off the dance floor. Saturday 9 PM.", "Please remove your shoes at the door. Yoga, 6 PM."):
+        assert not about_privacy("Event", t), "an event was taken for a takedown request: " + t
     for s, t in (("Drag bingo Friday", "8pm, $10. Privacy policy | Unsubscribe"), ("New calendar", "Please remove our old event, the new date is Jan 9"), ("Our events", "Add our page to your list, our photos are attached")):
         assert not about_privacy(s, t), "an event was taken for a deletion request: " + s + " / " + t
     print("email_tips selftest OK")
