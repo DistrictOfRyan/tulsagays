@@ -16,7 +16,7 @@
    "say": [
     "Les Mis.rables\\s+January 8 ?[-–] ?24, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "sam-briggs",
@@ -34,8 +34,28 @@
     "2027-01-14T19:00|January 14, 2027",
     "Lynn Riggs"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Sam Briggs, a Broadway cabaret"
+  },
+  {
+   "id": "dragapalooza",
+   "date": "2027-01-17",
+   "end": "",
+   "time": "3pm, doors 2",
+   "name": "Dragapalooza",
+   "where": "Bricktown Comedy Club",
+   "street": "5982 S Yale Ave",
+   "cost": "$18 online with fees, 18 and up",
+   "gay": true,
+   "drag": true,
+   "what": "Porsche Lynn hosts an 80s afternoon of drag, comedy and games, with Shanel Sterling and Iman Scott.",
+   "url": "https://www.bricktowntulsa.com/shows/402542",
+   "say": [
+    "Dragapalooza",
+    "01/17/2027 3:00 PM"
+   ],
+   "checked": "2027-01-02",
+   "short": "Dragapalooza"
   },
   {
    "id": "miss-gay-america",
@@ -53,7 +73,7 @@
     "MGA Final[^$]{0,60}(?:January|Jan) 22",
     "6:30"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Miss Gay America, final night",
    "list": false
   },
@@ -72,7 +92,7 @@
    "say": [
     "Opera in the Key of Jazz\\s+Saturday, January 23, 2027 . 7:30 PM"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Opera in the Key of Jazz"
   },
   {
@@ -90,7 +110,7 @@
    "say": [
     "1/28/27 AT 11:59PM"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Last day to join HotMess dodgeball",
    "list": false
   },
@@ -111,7 +131,7 @@
     "\\$10 General Admission"
    ],
    "okeq": "2nd Annual Positively Grateful Drag Fundraiser",
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Positively Grateful drag show"
   },
   {
@@ -129,7 +149,7 @@
    "say": [
     "Steel Magnolias\\s+February 5-14, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "wedding-brunch",
@@ -146,7 +166,7 @@
    "say": [
     "2027-02-13T11:00"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "The drag wedding brunch"
   },
   {
@@ -164,7 +184,7 @@
    "say": [
     "John Lloyd Young.s Broadway\\s+February 13, 2027 at 8 p\\.m\\."
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "rue-the-day",
@@ -185,7 +205,7 @@
     "Cheesecake"
    ],
    "okeq": "Twisted Arts: Rue the Day-Golden Girl Tribute",
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Rue the Day, a Golden Girls weekend",
    "big": true,
    "days": [
@@ -230,7 +250,7 @@
    "say": [
     "Matteo Lane at 8 p\\.m\\. Saturday, Feb\\. 20, 2027"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Matteo Lane"
   },
   {
@@ -248,7 +268,7 @@
    "say": [
     "Sunday, February 28 Doors . 7 pm // Show . 8 pm"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Drag Race: Werq the World News",
    "big": true
   },
@@ -267,7 +287,7 @@
    "say": [
     "March 2-7, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "gilcrease",
@@ -283,7 +303,7 @@
    "say": [
     "March 6, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "merrily",
@@ -300,7 +320,7 @@
    "say": [
     "Merrily We Roll Along\\s+March 12 ?[-–] ?21, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "mamma-mania",
@@ -317,7 +337,7 @@
    "say": [
     "2027-03-14T19:00"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "dwts",
@@ -335,7 +355,7 @@
     "Mar 17\\s*, 2027",
     "7:30 PM"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "heather-mcmahan",
@@ -352,7 +372,7 @@
    "say": [
     "Saturday, March 20 Doors . 7 pm // Show . 8 pm"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "icao-coronation",
@@ -399,7 +419,7 @@
    "say": [
     "April 6-11, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "chili-cookoff",
@@ -415,7 +435,7 @@
    "url": "https://okeq.org/event-calendar/",
    "say": [],
    "okeq": "2nd annual Positively Grateful Chili Cookoff",
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Positively Grateful chili cook-off"
   },
   {
@@ -433,7 +453,7 @@
    "say": [
     "Guys and Dolls\\s+April 15-18, 2027"
    ],
-   "checked": "2026-12-31"
+   "checked": "2027-01-02"
   },
   {
    "id": "blondshell",
@@ -450,7 +470,7 @@
    "say": [
     "2027-05-24T19:30"
    ],
-   "checked": "2026-12-31",
+   "checked": "2027-01-02",
    "short": "Blondshell"
   }
  ],
