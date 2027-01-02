@@ -369,6 +369,16 @@ ORGS: List[Dict] = [
         "only": r"\bdrag\b",
         "blurb": "A drag night at The Max Retropub. Details on Instagram @themaxretropub.",
     },
+    {
+        # Lesbian Social Group - Tulsa, found by the weekly web search 2027-01-02. Listed on okeq.org/community-resources;
+        # Instagram is its only feed. Places change (Good Cause Brewing, October 24, 2026), so a post that names none gets none.
+        "username": "lsg_tulsa",
+        "source_name": "lsg_tulsa_ig",
+        "default_venue": "",
+        "priority": 1,
+        "blurb": "Lesbian Social Group - Tulsa is a grassroots, trans-inclusive group that puts on lesbian events. "
+                 "Details on Instagram @lsg_tulsa.",
+    },
 ]
 
 

@@ -213,6 +213,7 @@ def _probe_rendered_sites(only=None) -> list:
                 out.append(_skip_row(src, spec.get("url", "")))
                 continue
             t0 = time.time()
+            s.last_render_error = None
             try:
                 ev = s._scrape_spec(spec)
                 dated = sum(1 for e in ev if _is_dated(e))
@@ -224,6 +225,9 @@ def _probe_rendered_sites(only=None) -> list:
                 if status == DEAD and read.get("ok") and read.get("items") == 0:
                     row["status"] = IDLE
                     row["error"] = "feed answered with 0 items (nothing scheduled)"
+                elif status == DEAD and getattr(s, "last_render_error", None):
+                    # the page never loaded: a different fault from a page that loaded empty
+                    row["error"] = f"page did not load: {s.last_render_error}"
                 out.append(row)
             except Exception as e:
                 out.append({"source": f"rendered_sites/{spec['name']}", "url": spec.get("url", ""),
@@ -678,6 +682,7 @@ def main():
                        if r["status"] in (JUNK, DEAD) and prev.get(r["source"]) == OK]
     else:
         def _reprobe(names):
+            time.sleep(20)  # let a network blip pass before the second look (2027-01-02)
             _set_deadline(args.confirm_budget)
             return run(full=args.full, quick=args.quick,
                        skip_rendered=args.skip_rendered, only=names)

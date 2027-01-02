@@ -53,6 +53,7 @@ import logging
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import List, Dict, Optional
@@ -138,6 +139,25 @@ class RenderedSitesScraper(BaseScraper):
         self._pw = None
 
     def _render(self, url: str, wait_until: str, wait_ms: int) -> Optional[str]:
+        """Page HTML, or None with the reason kept in self.last_render_error.
+
+        A navigation that dies fast (connection reset, network changed) gets one retry
+        after a pause: on 2027-01-02 Guthrie Green failed in 0.4s at 2:20am, the reason
+        was not kept, and a working source was alerted as broken. Timeouts are not
+        retried; they already cost 30s."""
+        self.last_render_error = None
+        html = self._render_once(url, wait_until, wait_ms)
+        if html is None and "Timeout" not in (self.last_render_error or ""):
+            time.sleep(self.RENDER_RETRY_PAUSE)
+            html = self._render_once(url, wait_until, wait_ms)
+        if html is not None:
+            self.last_render_error = None
+        return html
+
+    RENDER_RETRY_PAUSE = 4
+    last_render_error = None
+
+    def _render_once(self, url: str, wait_until: str, wait_ms: int) -> Optional[str]:
         pg = None
         try:
             br = self._ensure_browser()
@@ -160,6 +180,7 @@ class RenderedSitesScraper(BaseScraper):
                 pg.wait_for_timeout(int(wait_ms))
             return pg.content()
         except Exception as e:
+            self.last_render_error = f"{type(e).__name__}: {str(e)[:160]}"
             logger.warning("[rendered_sites] render failed %s: %s %s",
                            url, type(e).__name__, str(e)[:120])
             return None
