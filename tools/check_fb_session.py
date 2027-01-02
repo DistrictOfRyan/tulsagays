@@ -152,6 +152,10 @@ def main():
     group_ok, group_detail = check_group_profile()
     print(f"[group blast  ] data/fb_session.json: "
           f"{'OK' if group_ok else 'DEAD'} ({group_detail})")
+    from scraper.facebook_events import pause
+    if pause() == "rest":   # every visit keeps Facebook's "going too fast" going; the saved cookies say enough for a day or two (2027-01-02)
+        print("NOT OPENED: Facebook told this login to slow down. The saved login is " + ("complete." if group_ok else "NOT complete."))
+        sys.exit(0 if group_ok else 1)
     print("[scraper/page ] data/fb_session.json: checking...")
 
     if not os.path.exists(SESSION_FILE):

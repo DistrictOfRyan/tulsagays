@@ -104,7 +104,24 @@ def read(how, blocked_at=None):
     return opened, slept, bool(started), told
 
 
+def look(group_ok):
+    """(exit code, what it said) of the daily login check while the login rests; starting a browser would raise."""
+    from scraper import facebook_events as fe
+    from tools import check_fb_session as CS
+    keep, said = (fe.pause, CS.check_group_profile, PW.sync_playwright, GS.state_path), io.StringIO()
+    fe.pause, CS.check_group_profile, PW.sync_playwright, GS.state_path = (lambda: "rest"), (lambda: (group_ok, "x")), None, (lambda: "x")
+    try:
+        with contextlib.redirect_stdout(said):
+            CS.main()
+    except SystemExit as e:
+        return e.code, said.getvalue(), GS._visit(5, True), GS.last_error
+    finally:
+        fe.pause, CS.check_group_profile, PW.sync_playwright, GS.state_path = keep
+    return None, said.getvalue(), None, ""
+
+
 from scraper import facebook_events as FE  # noqa: E402
+whole, torn = look(True), look(False)
 rest, slow, quiet, hit = read("rest"), read("slow"), read(""), read("", blocked_at=3)
 all_, some, none = blast(None), blast(2), blast(None, acting=False)
 checks = [
@@ -118,6 +135,8 @@ checks = [
      slow[0] == [u for u, _ in FE.SEARCH_URLS[:6]] + FE.PAGE_URLS and len(slow[1]) == len(slow[0]) and min(slow[1]) >= 6),
     ("on any other day it reads everything", len(quiet[0]) == len(FE.SEARCH_URLS) + len(FE.PAGE_URLS) + len(FE.GROUP_URLS) and quiet[1] == []),
     ("and it stops at the first refusal", len(hit[0]) == 4 and hit[3] == ["blocked"]),
+    ("the login check judges the saved login without opening Facebook while it rests", whole[:2] == (0, whole[1]) and "NOT OPENED" in whole[1] and torn[0] == 1),
+    ("keeping it warm waits too, and says why instead of calling it a logout", whole[2] is False and whole[3].startswith("not opened")),
 ]
 for name, ok in checks:
     print("ok  " if ok else "FAIL", name)

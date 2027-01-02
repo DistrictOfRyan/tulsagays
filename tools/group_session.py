@@ -123,6 +123,10 @@ def _visit(timeout_s, keep_warm):
     last_error = ""
     if not state_path():
         return False
+    from scraper.facebook_events import pause
+    if pause() == "rest":   # every visit keeps Facebook's "going too fast" going, and the stories wait for its end (2027-01-02)
+        last_error = "not opened: Facebook told this login to slow down"
+        return False
     try:
         from playwright.sync_api import sync_playwright
     except Exception:
