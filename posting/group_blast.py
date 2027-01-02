@@ -447,6 +447,22 @@ def _post_to_group(page, group, image_paths):
         return res
 
 
+# 2027-01-01: Facebook answered every click with "You're Temporarily Blocked ... going too fast" (error 3252001) and showed nothing on
+# the page. Each further try keeps such a block going, so the run stops at the first one and the groups left over wait for a later run.
+BLOCKED = re.compile(r'"error":3252001\b|"errorSummary":"[^"]*Temporarily Blocked')
+ANSWERS = []   # what Facebook answered this group's own requests; only read when the group failed
+
+
+def told_to_stop(answers=None) -> bool:
+    for r in ANSWERS if answers is None else answers:
+        try:
+            if BLOCKED.search(r.text()):
+                return True
+        except Exception:  # the answer is no longer there
+            continue
+    return False
+
+
 # ───────────────────────── orchestration ──────────────────────────────────
 def run(dry_run=False, headed=False, week=None):
     week = week or _current_week()
@@ -499,6 +515,8 @@ def run(dry_run=False, headed=False, week=None):
         # Page", and that switch must not leak into the shared store.
         b, ctx = open_context(pw, headless=not headed)
         page = ctx.new_page()
+        ANSWERS.clear()
+        page.on("response", lambda r: ANSWERS.append(r) if "/ajax/" in r.url or "graphql" in r.url else None)
 
         # AUTH PRE-CHECK: detect an expired session up front and fail LOUDLY,
         # instead of silently erroring "composer not found" on all 17 groups
@@ -524,7 +542,11 @@ def run(dry_run=False, headed=False, week=None):
                 "(REAL Chrome — Google trusts it; do NOT use capture_group_auth.py, "
                 "its Chrome-for-Testing browser is blocked at Google login).")
 
-        if not _switch_to_page(page):
+        acting = _switch_to_page(page)
+        if not acting and told_to_stop():
+            b.close()
+            raise SystemExit(f"TOO FAST: Facebook paused this login before the first group. {len(plan)} groups wait for a later run.")
+        if not acting:
             # Keep what FB showed: W42-W44 died here with nothing on disk, and the
             # cause (renamed FB menu labels) took a separate debugging session to find.
             shot = post_dir / "group_blast_switch_fail.png"
@@ -551,6 +573,7 @@ def run(dry_run=False, headed=False, week=None):
                                 "error": "run wall-clock cap hit before this group",
                                 "at": datetime.now(timezone.utc).isoformat()})
                 break
+            ANSWERS.clear()
             r = _post_to_group(page, g, image_paths)
             since_submit = r.pop("_since_submit", 0)
             r["at"] = datetime.now(timezone.utc).isoformat()
@@ -563,6 +586,9 @@ def run(dry_run=False, headed=False, week=None):
                                  "partial": True}, results)
             print(f"  [{r['status']:9}] {g['name']}"
                   + (f"  ({r.get('error')})" if r.get("error") else ""))
+            if r["status"] == "error" and told_to_stop():
+                print(f"TOO FAST: Facebook paused this login at '{g['name']}'. {len(plan) - i} groups wait for a later run.")
+                break
             if i < len(plan) - 1:
                 # spam-safe pacing between Post clicks; outcome checks count toward it
                 time.sleep(max(0, PACE_SECONDS - since_submit))

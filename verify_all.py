@@ -77,6 +77,7 @@ SELFTESTS = [
     ("own_page selftest", ["content/own_page.py"]),
     ("own_lines selftest", ["tools/own_lines.py", "--selftest"]),
     ("page switch", ["tests/test_page_switch.py"]),
+    ("group posts rest when Facebook says too fast", ["tests/test_group_pause.py"]),
     ("page picks", ["tests/test_page_picks.py"]),
     ("venue_overrides selftest", ["scraper/venue_overrides.py"]),
     ("page deck selftest", ["tools/page_deck.py", "--selftest"]),
