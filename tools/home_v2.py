@@ -1753,10 +1753,17 @@ def eotw_next(e, nights, ctx):
         lines = sorted(((9999 if st is None else st, k, p, st, en, when) for k, p in enumerate(picks)
                         for st, en, when in next_items(p, iso, ctx)), key=lambda x: (x[0], x[1]))
         for _, _, p, st, en, when in lines:
-            items.append((0 if specials_book(ctx).kind(p) == 0 else 1, _next_line(p, iso, ctx, st, en, when)))
+            items.append((next_rank(p, ctx), _next_line(p, iso, ctx, st, en, when)))
     items = [x for _, x in sorted(items, key=lambda x: x[0])]   # specials first, whatever the day: the line named a weekly karaoke while Saturday's drag brunch was still ahead (2026-12-30)
     return (f'<div class="eotw-next" hidden><p class="wr">{esc(display_name(e.get("name", "")))} has wrapped for this '
             f'week.</p>{"".join(items)}</div>')
+
+
+def next_rank(p, ctx) -> int:
+    """0 a gay special away from the bars, 1 another special away from the bars, 2 a bar's special, 3 anything else. On Saturday January 2, 2027 the
+    line named the Eagle's monthly leather night, which the box above it had already, and not Sunday's Shrek Drag Brunch, first among the specials below it."""
+    from tools import specials as S
+    return 3 if specials_book(ctx).kind(p) else 2 if S.outing(p) == "bar" else 0 if S.gay(p) else 1
 
 
 def next_items(p, iso, ctx):
@@ -1789,7 +1796,7 @@ def _next_line(p, iso, ctx, st, en, when):
     v = unglue_venue(ctx["clean_venue"](p.get("venue", "") or ""))[0]
     bits = [f"{dt.strftime('%a %b')} {dt.day}"] + ([when] if when else []) + ([v] if v else [])
     return (f'<p class="nx" data-date="{iso}"' + (f' data-start="{st}"' if st is not None else "")
-            + (f' data-end="{en}"' if en else "") + (' data-special="1"' if specials_book(ctx).kind(p) == 0 else "") + ' hidden>'
+            + (f' data-end="{en}"' if en else "") + ("" if next_rank(p, ctx) == 3 else f' data-special="{next_rank(p, ctx) + 1}"') + ' hidden>'
             f'<span class="nl">Still ahead this week:</span> <a href="#{cid}" data-jump="{cid}">{esc(display_name(row_title(p)))}</a> '
             f'<span>{esc(" &middot; ".join(bits)).replace("&amp;middot;", "&middot;")}</span></p>')
 

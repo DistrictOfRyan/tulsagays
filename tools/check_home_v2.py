@@ -181,8 +181,8 @@ def round5_markup(h, wk):
         sun = (mon + timedelta(days=6)).isoformat()
         nxt = re.search(r'<div class="eotw-next"[^>]*>(.*?)</div>', h, re.S)
         if nights[-1] < sun:
-            items = re.findall(r'<p class="nx" data-date="([\d-]+)"(?: data-start="(\d+)")?(?: data-end="\d+")?( data-special="1")?', nxt.group(1)) if nxt else []
-            keyed = [(0 if sp else 1, d, int(s or 1200)) for d, s, sp in items]
+            items = re.findall(r'<p class="nx" data-date="([\d-]+)"(?: data-start="(\d+)")?(?: data-end="\d+")?(?: data-special="(\d)")?', nxt.group(1)) if nxt else []
+            keyed = [(int(sp or 4), d, int(s or 1200)) for d, s, sp in items]   # the order home_v2.next_rank gives: a bar's special never before one away from the bars
             if not nxt or 'class="wr"' not in nxt.group(1) or not items:
                 bad.append(f"R5-1: the run ends {nights[-1]}, before Sunday, and the box has no wrapped note with picks still ahead")
             elif any(d <= nights[-1] for _, d, _ in keyed) or keyed != sorted(keyed):
