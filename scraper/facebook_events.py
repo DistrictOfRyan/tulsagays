@@ -16,6 +16,8 @@ comedy, dance parties -- all of it.
 import os
 import sys
 import re
+import time
+import random
 import logging
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Tuple
@@ -109,6 +111,30 @@ LGBTQ_KEYWORDS = [
 # these grow week over week. De-duped so a re-promotion is a no-op.
 PAGE_URLS = _dyn.merge_unique(PAGE_URLS, _dyn.fb_page_urls())
 GROUP_URLS = _dyn.merge_unique(GROUP_URLS, _dyn.fb_group_urls())
+
+
+QUEER_SEARCHES = 6   # the first six of SEARCH_URLS
+
+
+def _pause_book():
+    """The one place that knows when Facebook told this login to slow down; None on a computer without it."""
+    try:
+        sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "scripts"))
+        import bs_story
+        return bs_story
+    except Exception:
+        return None
+
+
+def pause() -> str:
+    """'rest' while Facebook's "going too fast" is being waited out, 'slow' in the day after that, '' otherwise. The daily stories and the group
+    posts use the same login, and on January 2, 2027 they were at rest while this reader would have opened 49 pages on Monday at 3 AM."""
+    book = _pause_book()
+    return "" if book is None else "rest" if book.limited() else "slow" if book.gentle() else ""
+
+
+class TooFast(Exception):
+    """Facebook answered a page with "You're Temporarily Blocked"."""
 
 
 def _get_week_range(week_offset: int = 0) -> Tuple[datetime, datetime]:
@@ -289,6 +315,9 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
             return []
 
         full_text = data.get("text", "")
+        if not data.get("orderedIds") and re.search(r"(?i)you.re temporarily blocked", full_text):
+            book = _pause_book()
+            raise TooFast(book.blocked_now() if book else "Facebook says we go too fast")
         link_names = data.get("linkNames", {})
         ordered_ids = data.get("orderedIds", [])
         logger.debug(f"[facebook_events] {len(ordered_ids)} event links, sample: {dict(list(link_names.items())[:5])}")
@@ -595,8 +624,24 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
                 logger.info(f"[{source_label}] + {event['name']} ({date_str or 'no date'})")
             return added
 
+        # the day after a pause: the queer searches and the venues' own pages, with air between them
+        slow = pause() == "slow"
+        searches, groups = (SEARCH_URLS[:QUEER_SEARCHES], []) if slow else (SEARCH_URLS, GROUP_URLS)
+        air = (lambda: time.sleep(random.uniform(6, 12))) if slow else (lambda: None)
+        if slow:
+            logger.info(f"[facebook_events] slowly, a day after a pause: {len(searches) + len(PAGE_URLS)} of {len(SEARCH_URLS) + len(PAGE_URLS) + len(GROUP_URLS)} pages")
+        try:
+            self._read_all(searches, groups, air, _add_events)
+        except TooFast as e:   # what was read before it counts
+            logger.warning(f"[facebook_events] stopped: {e}")
+
+        logger.info(f"[facebook_events] Done: {len(all_events)} total events in target week")
+        return all_events
+
+    def _read_all(self, searches, groups, air, _add_events):
         # 1. Event searches
-        for search_url, always_include in SEARCH_URLS:
+        for search_url, always_include in searches:
+            air()
             label = search_url.split("q=")[-1]
             logger.info(f"[facebook_events] search: {label}")
             cards = self._scrape_search_page(search_url, always_include)
@@ -605,6 +650,7 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
 
         # 2. Venue/org page event tabs
         for page_url in PAGE_URLS:
+            air()
             label = page_url.split("facebook.com/")[-1].split("/events")[0]
             logger.info(f"[facebook_events] page: {label}")
             cards = self._scrape_search_page(page_url, always_include=True)
@@ -612,17 +658,18 @@ class FacebookEventsScraper(PlaywrightBaseScraper):
             logger.info(f"[facebook_events]   {len(cards)} parsed, {added} new in week")
 
         # 3. Group event tabs
-        for group_url in GROUP_URLS:
+        for group_url in groups:
+            air()
             label = "group/" + group_url.split("/groups/")[-1].split("/events")[0]
             logger.info(f"[facebook_events] group: {label}")
             cards = self._scrape_search_page(group_url, always_include=True)
             added = _add_events(cards, f"fb:{label}")
             logger.info(f"[facebook_events]   {len(cards)} parsed, {added} new in week")
 
-        logger.info(f"[facebook_events] Done: {len(all_events)} total events in target week")
-        return all_events
-
     def safe_scrape(self) -> List[Dict]:
+        if pause() == "rest":
+            logger.warning("[facebook_events] resting: Facebook said this login goes too fast, so nothing is read there now")
+            return []
         try:
             self._start_browser()
             if not self._context:

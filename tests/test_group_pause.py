@@ -1,4 +1,5 @@
-"""Facebook says "You're Temporarily Blocked ... going too fast": the group posts stop at the first refusal and the rest wait. Offline.
+"""Facebook says "You're Temporarily Blocked ... going too fast": the group posts stop at the first refusal and the rest wait, and the event
+reader, which uses the same login, rests with them. Offline.
 
 python tests/test_group_pause.py   exit 0 = all right
 """
@@ -77,6 +78,34 @@ def blast(refused_at, acting=True):
     return tried, [r["name"] for r in (book or [[]])[-1]], said.getvalue()
 
 
+def read(how, blocked_at=None):
+    """(pages opened, pauses between them, browser started, what the pause book heard) for one reading of Facebook's event pages."""
+    from scraper import facebook_events as fe
+    opened, slept, started, told = [], [], [], []
+
+    def page_text(self, url, always_include):
+        opened.append(url)
+        if blocked_at is not None and len(opened) > blocked_at:
+            told.append("blocked")
+            raise fe.TooFast("too fast")
+        return []
+    fake = {"_start_browser": lambda s: started.append(1) or setattr(s, "_context", type("C", (), {"storage_state": lambda *a, **k: None, "close": lambda *a: None})()),
+            "_stop_browser": lambda s: None, "_scrape_search_page": page_text}
+    keep, keep_fn = {k: getattr(fe.FacebookEventsScraper, k) for k in fake}, (fe.pause, fe.time.sleep)
+    for k, v in fake.items():
+        setattr(fe.FacebookEventsScraper, k, v)
+    fe.pause, fe.time.sleep = (lambda: how), slept.append
+    try:
+        fe.FacebookEventsScraper().safe_scrape()
+    finally:
+        for k, v in keep.items():
+            setattr(fe.FacebookEventsScraper, k, v)
+        fe.pause, fe.time.sleep = keep_fn
+    return opened, slept, bool(started), told
+
+
+from scraper import facebook_events as FE  # noqa: E402
+rest, slow, quiet, hit = read("rest"), read("slow"), read(""), read("", blocked_at=3)
 all_, some, none = blast(None), blast(2), blast(None, acting=False)
 checks = [
     ("the refusal is recognized, a post that talks about one is not", gb.told_to_stop([FINE, REFUSED]) and not gb.told_to_stop([FINE, Answer(None)])),
@@ -84,6 +113,11 @@ checks = [
     ("refused at the third group: it stops there and says how many wait", some[0] == ["G0", "G1", "G2"] and "TOO FAST" in some[2] and "3 groups wait" in some[2]),
     ("the two before it stay in the ledger, so the next run skips what was posted", some[1] == ["G0", "G1", "G2"]),
     ("refused before the first group: no group is tried", none[0] == [] and "TOO FAST" in none[2] and "5 groups wait" in none[2]),
+    ("the event reader opens nothing while the login rests", rest == ([], [], False, [])),
+    ("the day after, it reads the queer searches and the venues' pages, with air between them",
+     slow[0] == [u for u, _ in FE.SEARCH_URLS[:6]] + FE.PAGE_URLS and len(slow[1]) == len(slow[0]) and min(slow[1]) >= 6),
+    ("on any other day it reads everything", len(quiet[0]) == len(FE.SEARCH_URLS) + len(FE.PAGE_URLS) + len(FE.GROUP_URLS) and quiet[1] == []),
+    ("and it stops at the first refusal", len(hit[0]) == 4 and hit[3] == ["blocked"]),
 ]
 for name, ok in checks:
     print("ok  " if ok else "FAIL", name)
